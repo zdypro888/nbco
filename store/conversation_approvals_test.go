@@ -192,3 +192,42 @@ func TestConversationApprovalExpiryAndRevokedIdentity(t *testing.T) {
 		t.Fatal("expired list did not close turn")
 	}
 }
+
+// A resumed engine can stop before consuming any or all of a batch. Cleanup
+// must be idempotent and limited to this exact approval and its argument set.
+func TestRevokeConversationApprovalGrants(t *testing.T) {
+	ctx, s := t.Context(), openTestStore(t)
+	user := mkUser(t, s, "first", false)
+	other := mkUser(t, s, "second", false)
+	claim := func(u *User) *ConversationApproval {
+		t.Helper()
+		_, request := makePausedApproval(t, s, u, 2)
+		a, _, claimed, err := s.DecideConversationApproval(ctx, u.ID, "web:ihtml", request.ID, map[string]bool{"call-0": true, "call-1": true})
+		if err != nil || !claimed {
+			t.Fatalf("claim: %v %v", claimed, err)
+		}
+		return a
+	}
+	a := claim(user)
+	b := claim(other)
+	mustExec(t, s, `INSERT INTO pending_approvals(user_id,tool,args_hash,session_id,requested_message_id,expires_at,consent_message_id)
+      SELECT user_id,tool,'unrelated',session_id,requested_message_id,expires_at,consent_message_id
+      FROM pending_approvals WHERE consent_message_id=$1 AND tool='delete-0'`, *a.ConsentMessageID)
+	check := func(wantFirst int) {
+		t.Helper()
+		var first, second, unrelated int
+		err := s.pool.QueryRow(ctx, `SELECT count(*) FILTER(WHERE consent_message_id=$1 AND args_hash<>'unrelated'),
+                count(*) FILTER(WHERE consent_message_id=$2), count(*) FILTER(WHERE args_hash='unrelated')
+                FROM pending_approvals`, *a.ConsentMessageID, *b.ConsentMessageID).Scan(&first, &second, &unrelated)
+		if err != nil || first != wantFirst || second != 2 || unrelated != 1 {
+			t.Fatalf("remaining grants: first=%d second=%d unrelated=%d err=%v", first, second, unrelated, err)
+		}
+	}
+	check(2)
+	for range 2 {
+		if err := s.RevokeConversationApprovalGrants(ctx, a.ID); err != nil {
+			t.Fatal(err)
+		}
+		check(0)
+	}
+}

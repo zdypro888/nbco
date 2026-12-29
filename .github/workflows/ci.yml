@@ -18,15 +18,16 @@ jobs:
         ports:
           - 6334:6334
       postgres:
-        image: postgres:17.12-alpine
+        image: postgres:17.12-bookworm
         env:
           POSTGRES_USER: nbco
           POSTGRES_PASSWORD: nbco
           POSTGRES_DB: nbco_test
+          POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U nbco"
+          --health-cmd "pg_isready -U nbco -d nbco_test"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10

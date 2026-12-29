@@ -9,7 +9,6 @@ import (
 	"github.com/cloudwego/eino/adk"
 	"github.com/cloudwego/eino/schema"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -80,16 +79,16 @@ func (s *PostgresRuntimeStore) AppendEvents(ctx context.Context, sessionID strin
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	for _, event := range encoded {
-		_, err = tx.Exec(ctx,
+		tag, err := tx.Exec(ctx,
 			`INSERT INTO eino_session_events (session_id, event_id, kind, payload)
-			 VALUES ($1, $2, $3, $4)`,
+			 VALUES ($1, $2, $3, $4) ON CONFLICT (session_id, event_id) DO NOTHING`,
 			sessionID, event.id, string(event.kind), event.payload)
 		if err != nil {
-			var pgErr *pgconn.PgError
-			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-				return adk.ErrDuplicateEventID
-			}
 			return fmt.Errorf("append Eino session event %q: %w", event.id, err)
+		}
+		if tag.RowsAffected() == 0 {
+			// Leave the transaction uncommitted so the entire batch rolls back.
+			return adk.ErrDuplicateEventID
 		}
 	}
 	return tx.Commit(ctx)

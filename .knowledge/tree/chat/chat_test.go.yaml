@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: chat/chat_test.go
-        hash: sha256:e096f7c6c40ca2205b7553dfea265c2fd537a85075610d683eea3c32e0b235eb
+        hash: sha256:ca56727982e31ef0c4456f1afa09e2313aed51d8b364487c4b7097738f18b0ea
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

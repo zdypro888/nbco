@@ -19,3 +19,14 @@ nodes:
         lines: [129, 164]
       status: fresh
       since: 2026-12-28T14:09:11.787075Z
+    - id: chat/approval.go#Orchestrator.ResumeApprovalWithExtension
+      level: function
+      anchor:
+        file: chat/approval.go
+        symbol: Orchestrator.ResumeApprovalWithExtension
+        hash: sha256:b013b858db3a64e0cecd7907721559fb36397dd7f584a139ec594ee8b5e72cbe
+        struct_hash: sha256:6763f7a418d1f61025d8013930eeb122131e20d9834c4478c0fbb292679f824a
+        doc_struct_hash: sha256:2ee027cf29e3c1565f8af8474ee2ea483d35b16d3703efa9ba7c5b31461ad604
+        lines: [29, 86]
+      status: fresh
+      since: 2026-12-29T16:42:02.43073Z

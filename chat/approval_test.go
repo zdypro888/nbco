@@ -143,7 +143,7 @@ func TestOrchestratorApprovalResumePreservesTurnAndDomainGate(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id=$1`, u.ID) })
+			cleanupChatTestUser(t, s, u.ID)
 			eng := &approvalLifecycleEngine{}
 			runs := 0
 			extension := TurnExtension{RequireApproval: true, Tools: []ai.Tool{{Name: "host_danger", RequiredAction: "superadmin", ApprovalRequired: true, Effect: ai.ToolEffectWrite,

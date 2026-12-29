@@ -281,6 +281,9 @@ func (s *Store) RevokeConversationApprovalGrants(ctx context.Context, approvalID
 	 WHERE a.id=$1 AND a.turn_id=t.id AND p.user_id=t.user_id AND p.session_id=t.session_id
 	 AND p.consent_message_id=a.consent_message_id
 	 AND p.requested_message_id=t.user_message_id
-	 AND EXISTS(SELECT 1 FROM jsonb_array_elements(a.tools) tool WHERE tool->>'tool_name'=p.tool AND tool->>'args_hash'=p.args_hash)`, approvalID)
+	 AND EXISTS (
+	   SELECT 1 FROM jsonb_array_elements(a.tools) AS approved(item)
+	   WHERE approved.item->>'tool_name'=p.tool AND approved.item->>'args_hash'=p.args_hash
+	 )`, approvalID)
 	return wrapErr(err)
 }

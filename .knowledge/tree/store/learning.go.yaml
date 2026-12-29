@@ -211,10 +211,10 @@ nodes:
       anchor:
         file: store/learning.go
         symbol: Store.CreateLearningCandidate
-        hash: sha256:678c518f4d12b7f8f5674a483550cf02cb22dba235002332df29936416d725b5
-        struct_hash: sha256:801efa4e29d2100b0fc19424bf1ab83bc60cc188410bfb049f7bff182ae31b0a
-        doc_struct_hash: sha256:801efa4e29d2100b0fc19424bf1ab83bc60cc188410bfb049f7bff182ae31b0a
-        lines: [173, 175]
+        hash: sha256:c710db46c2f0e8d0c2bd3f1094b667696b63a62583c8b0ea43b274245a949d24
+        struct_hash: sha256:8a784bf4f11cc0534c052decd3674f692e03306bc59aa2de78da6db27e6ce04f
+        doc_struct_hash: sha256:8a784bf4f11cc0534c052decd3674f692e03306bc59aa2de78da6db27e6ce04f
+        lines: [174, 176]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -553,10 +553,10 @@ nodes:
       anchor:
         file: store/learning.go
         symbol: Store.insertLearningCandidate
-        hash: sha256:0f7d1e5d7c8cc6235918a1e91167f8910d0a7b81dca261f40cfe817a176c8128
-        struct_hash: sha256:6477d81c7ad8c8ab6a8b46da80f221ac4ed9a0ab8d805664fa5d091586e0f9b3
-        doc_struct_hash: sha256:6477d81c7ad8c8ab6a8b46da80f221ac4ed9a0ab8d805664fa5d091586e0f9b3
-        lines: [185, 219]
+        hash: sha256:8f2e09c68bfe3631be2818649036b5e9ce5ce44733d0951f73bce3ef193cbb2f
+        struct_hash: sha256:c80d6aed2b7c7d39d3c3a631698c00c659c46f5a94cf810f6d3db7ed2c29c05a
+        doc_struct_hash: sha256:c80d6aed2b7c7d39d3c3a631698c00c659c46f5a94cf810f6d3db7ed2c29c05a
+        lines: [186, 228]
       status: fresh
       since: 2026-12-29T04:43:51.742034Z
     - id: store/learning.go#Store.RecordPublishedLearning

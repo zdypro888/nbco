@@ -1096,6 +1096,23 @@ func (e *deadlineRepairEngine) productRequests() []*ai.TurnRequest {
 	return append([]*ai.TurnRequest(nil), e.normalReqs...)
 }
 
+// Clean up only this fixture's message projections before PostgreSQL cascades
+// through the user and chat sessions, which both reference the evidence.
+func cleanupChatTestUser(t *testing.T, s *store.Store, userID int64) {
+	t.Helper()
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if _, err := s.Pool().Exec(ctx, `DELETE FROM work_evidence w USING chat_messages m, chat_sessions c
+			WHERE w.source_message_id=m.id AND m.session_id=c.id AND c.user_id=$1`, userID); err != nil {
+			t.Errorf("remove test evidence: %v", err)
+		}
+		if _, err := s.Pool().Exec(ctx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
+			t.Errorf("remove test user: %v", err)
+		}
+	})
+}
+
 func TestConversationCanonicalStoragePreservesAuthorizedSecrets(t *testing.T) {
 	dsn := os.Getenv("NBCO_TEST_PG_DSN")
 	if dsn == "" {
@@ -1126,7 +1143,7 @@ func TestConversationCanonicalStoragePreservesAuthorizedSecrets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id = $1`, u.ID) })
+	cleanupChatTestUser(t, s, u.ID)
 
 	secret := strings.Repeat("a", 48)
 	eng := &fakeEngine{reply: "已接收，后续继续使用 token=" + secret}
@@ -1178,7 +1195,7 @@ func TestConversationProjectsCommunicationAndGroundedFacts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id = $1`, u.ID) })
+	cleanupChatTestUser(t, s, u.ID)
 
 	eng := &fakeEngine{reply: "已记录。"}
 	o := New(s, eng, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, time.Minute)
@@ -1378,7 +1395,7 @@ func TestUnknownGroupSpeakerIsNotAttributedToTranscriptOwner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id = $1`, owner.ID) })
+	cleanupChatTestUser(t, s, owner.ID)
 
 	o := New(s, &fakeEngine{reply: "ok"}, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, time.Minute)
 	chatRef := fmt.Sprintf("-%d", time.Now().UnixNano())
@@ -1442,7 +1459,7 @@ func TestTurnFinalizationPersistsAfterDeadlineRepair(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id = $1`, u.ID) })
+	cleanupChatTestUser(t, s, u.ID)
 
 	o := New(s, &deadlineRepairEngine{}, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, 5*time.Second)
 	channel := fmt.Sprintf("api:deadline-finalize:%d", time.Now().UnixNano())
@@ -1503,7 +1520,7 @@ func TestRepairedTurnBecomesCanonicalHistoryForFreshAgentTurn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id = $1`, u.ID) })
+	cleanupChatTestUser(t, s, u.ID)
 
 	engine := &deadlineRepairEngine{}
 	o := New(s, engine, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, 5*time.Second)
@@ -1675,7 +1692,7 @@ func TestRecordGroupMessageRepairsMissingActiveSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = s.Pool().Exec(context.Background(), `DELETE FROM users WHERE id = $1`, u.ID) })
+	cleanupChatTestUser(t, s, u.ID)
 
 	engine := &fakeEngine{}
 	o := New(s, engine, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, time.Minute)

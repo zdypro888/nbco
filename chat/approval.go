@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/store"
@@ -54,9 +55,14 @@ func (o *Orchestrator) ResumeApprovalWithExtension(ctx context.Context, user *st
 	defer func() {
 		finalCtx, finalCancel := turnFinalizationContext(ctx)
 		defer finalCancel()
-		_ = o.store.RevokeConversationApprovalGrants(finalCtx, approval.ID)
+		// Finalization cannot safely replay a tool that may have run already.
+		if cleanupErr := o.store.RevokeConversationApprovalGrants(finalCtx, approval.ID); cleanupErr != nil {
+			slog.Error("回收未使用的审批授权失败", "turn", turn.ID, "approval", approval.ID, "err", cleanupErr)
+		}
 		if err != nil {
-			_ = o.store.FailConversationTurnAttempt(finalCtx, turn.ID, turn.Attempts, sanitizeEngineError(err))
+			if failErr := o.store.FailConversationTurnAttempt(finalCtx, turn.ID, turn.Attempts, sanitizeEngineError(err)); failErr != nil {
+				slog.Error("保存审批恢复失败状态出错", "turn", turn.ID, "approval", approval.ID, "err", failErr)
+			}
 		}
 	}()
 	session, err := o.store.SessionByID(ctx, turn.SessionID)

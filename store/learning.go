@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -209,13 +210,21 @@ func (s *Store) insertLearningCandidate(ctx context.Context, in LearningCandidat
 	}
 	in.MemoryClass = NormalizeLearningMemoryClass(in.Kind, in.MemoryClass)
 	contentIdentity := learningContentIdentity(in.Title, in.Content)
-	return scanLearningCandidate(s.pool.QueryRow(ctx,
+	candidate, err := scanLearningCandidate(s.pool.QueryRow(ctx,
 		`INSERT INTO learning_candidates
 		   (kind, scope, title, content, tags, evidence, confidence, status, source_type, source_ref, created_by, memory_class, content_identity, reviewed_by, published_knowledge_id, reviewed_at)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,$14,$15,CASE WHEN $14::bigint IS NOT NULL THEN now() END)
+		 ON CONFLICT (kind, memory_class, scope, content_identity)
+		   WHERE status IN ('pending','published') DO NOTHING
 		 RETURNING `+learningCandidateCols,
 		in.Kind, in.Scope, in.Title, in.Content, in.Tags, in.Evidence, in.Confidence,
 		in.Status, in.SourceType, in.SourceRef, in.CreatedBy, in.MemoryClass, contentIdentity, reviewerID, knowledgeID))
+	// Only the active identity can take the no-row branch. Keep the public
+	// conflict result without raising a database error for ordinary duplicates.
+	if errors.Is(err, ErrNotFound) {
+		return nil, ErrConflict
+	}
+	return candidate, err
 }
 
 func learningContentIdentity(title, content string) string {

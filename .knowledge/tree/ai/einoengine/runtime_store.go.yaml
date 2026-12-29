@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: ai/einoengine/runtime_store.go
         symbol: PostgresRuntimeStore.AppendEvents
-        hash: sha256:da393dd93263dea23607563813de4f3f87aaad3daf1d62d64aff51fc7200cc86
-        struct_hash: sha256:fc7c08f98ee37bb2ac76e45459aa8bc4b426c20788ccbd00754b3fc0fb7d61a9
-        doc_struct_hash: sha256:fc7c08f98ee37bb2ac76e45459aa8bc4b426c20788ccbd00754b3fc0fb7d61a9
-        lines: [39, 96]
+        hash: sha256:7f728e89ccee5e996ce7c42fdd0aab9fc400981ffce3989ac2e39391c1887aed
+        struct_hash: sha256:4e09a742109a2b1ce12c71f1722315f4a83abdec554106769f74173ca2fbdc25
+        doc_struct_hash: sha256:4e09a742109a2b1ce12c71f1722315f4a83abdec554106769f74173ca2fbdc25
+        lines: [38, 95]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
