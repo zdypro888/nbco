@@ -8,3 +8,11 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T11:15:11.905018Z
+      keywords:
+        - testworkerresponsesdeliveryandreplay
+        - testresponseslonghistorykeepswholeturns
+        - testresponsesrejectspartialorambiguouscommands
+        - 工作机端到端
+        - 回包重放
+        - 工具回放
+        - 原生验收

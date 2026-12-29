@@ -8,3 +8,11 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T11:15:11.905691Z
+      keywords:
+        - testworkerresponsesleaseandrollingupgrade
+        - testworkermodelcancellationdropslatecommand
+        - testonlyvalidrunheartbeatrefreshesworkerpresence
+        - 滚动更新
+        - 旧版接单
+        - 工作机租约
+        - 领取次数
