@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/team.js
-        hash: sha256:b1c8e9edf2ed50ff7b622e5bfdb5296d9b462c2716ced9583003a323e8b8898c
+        hash: sha256:d1c2714abf0e33196427a60e1b80ebe8e8a5fa4b7f96c6a71dd768b88c5b07e2
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:50:59.485325Z

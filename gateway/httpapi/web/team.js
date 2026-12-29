@@ -12,8 +12,9 @@ export function workerDownloads(files, admin) {
     const filename = `nbco-worker-${target}`;
     if (!Array.isArray(files) || !files.includes(filename)) return "";
     const url = `/downloads/worker/${filename}`;
-    return `<li><a href="${url}" download>${label}</a>
-      <a href="${url}.sha256" aria-label="${label} 校验文件" download>SHA-256</a></li>`;
+    // Bypass copies cached before stable download URLs began sending no-store.
+    return `<li><a href="${url}?download=1" download>${label}</a>
+      <a href="${url}.sha256?download=1" aria-label="${label} 校验文件" download>SHA-256</a></li>`;
   }).join("");
   if (!rows) return admin
     ? `<p>中枢还没有可下载的客户端。用 Compose 启动时可叠加 <code>docker-compose.workers.yml</code> 并重新构建。已有客户端可以直接绑定。</p>`

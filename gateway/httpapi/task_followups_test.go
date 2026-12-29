@@ -47,6 +47,20 @@ func seedFollowups(t *testing.T, db *store.Store, u *store.User) []int64 {
 	return ids
 }
 
+func TestFollowupAuthenticationResponseIsNotCached(t *testing.T) {
+	h := (&Server{}).Handler()
+	for _, tc := range []struct{ method, path string }{
+		{"GET", "/api/task-followups?limit=0"},
+		{"POST", "/api/task-followups/1"},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, nil))
+		if got := w.Result().Header.Get("Cache-Control"); w.Code != 401 || got != "no-store" {
+			t.Errorf("%s %s: status %d Cache-Control %q", tc.method, tc.path, w.Code, got)
+		}
+	}
+}
+
 func TestWebTelegramFollowups(t *testing.T) {
 	db, boss, member := openAdminAPIFixture(t)
 	owner, other := newTeamClient(t, db, boss), newTeamClient(t, db, member)
@@ -60,12 +74,6 @@ func TestWebTelegramFollowups(t *testing.T) {
 			t.Fatalf("invalid page %s %v", body, err)
 		}
 		return p
-	}
-	r := httptest.NewRequest("GET", path, nil)
-	w := httptest.NewRecorder()
-	owner.h.ServeHTTP(w, r)
-	if w.Code != 401 || w.Header().Get("Cache-Control") != "no-store" {
-		t.Fatalf("anonymous %d", w.Code)
 	}
 	for _, bad := range []string{"?limit=-1", "?limit=51", "?offset=bad", "?view=all"} {
 		owner.request("GET", path+bad, "", "", 400)

@@ -8,7 +8,9 @@ test('workstation setup only links published executables and their checksum file
   assert.doesNotMatch(workerDownloads(undefined, false), /docker-compose|href=/);
   const html = workerDownloads(['nbco-worker-windows-arm64.exe', 'nbco-worker-darwin-amd64', 'unknown/<bad>'], true);
   assert.match(html, /macOS · Intel/);
-  assert.match(html, /\/downloads\/worker\/nbco-worker-windows-arm64.exe.sha256/);
+  const base = "/downloads/worker/nbco-worker-windows-arm64.exe";
+  assert.ok(html.includes(`href="${base}?download=1"`));
+  assert.ok(html.includes(`href="${base}.sha256?download=1"`));
   assert.equal(html.match(/href=/g)?.length, 4);
   assert.doesNotMatch(html, /bad|linux|Apple|https?:/);
 });

@@ -43,11 +43,21 @@ func TestWorkerReleasePairs(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		status int
-	}{{primary, 200}, {another + ".sha256", 200}, {"local-only", 404}, {primary + ".sha256.sha256", 404}, {"local-only.sha256", 404}} {
+	}{{primary, 200}, {another, 200}, {another + ".sha256", 200}, {"local-only", 404}, {primary + ".sha256.sha256", 404}, {"local-only.sha256", 404}} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/downloads/worker/"+tc.name, nil))
 		if w.Code != tc.status {
 			t.Errorf("GET %s = %d", tc.name, w.Code)
 		}
+		if got := w.Result().Header.Get("Cache-Control"); got != "no-store" {
+			t.Errorf("GET %s Cache-Control = %q", tc.name, got)
+		}
+	}
+	req := httptest.NewRequest(http.MethodGet, "/downloads/worker/"+another+"?download=1", nil)
+	req.Header.Set("Range", "bytes=0-2")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != http.StatusPartialContent || w.Body.String() != "app" || w.Result().Header.Get("Cache-Control") != "no-store" {
+		t.Errorf("partial download = %d %s %q", w.Code, w.Result().Header.Get("Cache-Control"), w.Body.String())
 	}
 }

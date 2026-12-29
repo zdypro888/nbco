@@ -24,12 +24,28 @@ nodes:
       anchor:
         file: gateway/httpapi/downloads.go
         symbol: Server.handleWorkerDownloadBinary
-        hash: sha256:0bbb66fa623b1ce1a60046ab2fdb888663efa732d39be1102a7cd823f96fdd1a
-        struct_hash: sha256:fe9a3206bf550fbdc1bddd0b2f8f6144902c7c38bba54b6a37cbb6468efe463c
-        doc_struct_hash: sha256:fe9a3206bf550fbdc1bddd0b2f8f6144902c7c38bba54b6a37cbb6468efe463c
-        lines: [49, 78]
-      status: undigested
+        hash: sha256:4a041f791494f6e824e21e5864a102ec93c104d843e4b41b235edd624b9d767e
+        struct_hash: sha256:df665aaf791dccf2b09a57c0708d06acea2a62295f0a40937ddc53ed04f2a8b7
+        doc_struct_hash: sha256:df665aaf791dccf2b09a57c0708d06acea2a62295f0a40937ddc53ed04f2a8b7
+        lines: [49, 81]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_fea9fc84
+          kind: pitfall
+          text: 固定 Worker 地址按版本原地替换。CDN 可能缓存 .exe 而实时读取 .sha256，同目录原子更换也无法保障两次公网下载一致。响应必须在发送前设置 no-store，发布要经公网逐文件比对。
+          confidence: inferred
+          at: 2026-12-29T08:44:47.921887Z
+          author: codex
+      keywords:
+        - 工作机客户端下载
+        - worker 下载
+        - 缓存
+        - cache-control
+        - cloudflare
+        - 版本
+        - sha256
+        - windows 下载校验不匹配
     - id: gateway/httpapi/downloads.go#Server.workerDownloads
       level: function
       anchor:

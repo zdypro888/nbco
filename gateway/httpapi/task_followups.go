@@ -11,7 +11,6 @@ import (
 )
 
 func allowFollowup(w http.ResponseWriter, r *http.Request, u *store.User) bool {
-	w.Header().Set("Cache-Control", "no-store")
 	if u == nil {
 		return false
 	}
@@ -23,6 +22,7 @@ func allowFollowup(w http.ResponseWriter, r *http.Request, u *store.User) bool {
 }
 
 func (s *Server) handleTaskFollowups(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if !allowFollowup(w, r, u) {
 		return
@@ -55,6 +55,7 @@ func (s *Server) handleTaskFollowups(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleTaskFollowupReview(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if !allowFollowup(w, r, u) {
 		return

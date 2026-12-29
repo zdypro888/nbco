@@ -47,6 +47,9 @@ func (s *Server) workerDownloads() []string {
 }
 
 func (s *Server) handleWorkerDownloadBinary(w http.ResponseWriter, r *http.Request) {
+	// Both sides of a release pair use stable names. A CDN may otherwise
+	// cache a previous .exe while serving the new .sha256 from the origin.
+	w.Header().Set("Cache-Control", "no-store")
 	name := strings.TrimSpace(r.PathValue("name"))
 	if !slices.Contains(workerDownloadNames, strings.TrimSuffix(name, ".sha256")) {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "worker 发行文件不存在"})
