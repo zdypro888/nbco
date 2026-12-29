@@ -46,9 +46,9 @@ nodes:
       anchor:
         file: chat/native_toolsearch_smoke_test.go
         symbol: TestSmokeRealDeliveredScheduleStatusDoesNotResend
-        hash: sha256:d1b598cd14961d5fc9a12b6c3e18101b59be29d3faddba2882be3f0f3fb0f4a9
-        struct_hash: sha256:01fcbcf603f89d0c770bc3c6b4257070117bed47e96b0873158a5f90bd0ad478
-        doc_struct_hash: sha256:01fcbcf603f89d0c770bc3c6b4257070117bed47e96b0873158a5f90bd0ad478
+        hash: sha256:9f02c9716a11f7fbe42b9f2e1ac1cfae9db50810858eaad0daa16f881acfa6d5
+        struct_hash: sha256:dd2fbaed180e22c455dd688a4dd3241dfdc10b12047e39bcc61c35359af39d0d
+        doc_struct_hash: sha256:dd2fbaed180e22c455dd688a4dd3241dfdc10b12047e39bcc61c35359af39d0d
         lines: [230, 301]
-      status: suspect
+      status: fresh
       since: 2026-07-20T08:12:20.013979Z

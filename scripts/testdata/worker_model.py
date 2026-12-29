@@ -7,6 +7,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 class Model(BaseHTTPRequestHandler):
     def do_POST(self):
+        if self.path == "/v1/embeddings":
+            inputs = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["input"]
+            count = 1 if isinstance(inputs, str) else len(inputs)
+            self.send_json({"data": [{"index": i, "embedding": [0.6, 0.8]} for i in range(count)]})
+            return
         native = os.getenv("WORKER_API") == "responses"
         if self.path != ("/v1/responses" if native else "/v1/chat/completions"):
             self.send_error(404)
@@ -32,7 +37,7 @@ class Model(BaseHTTPRequestHandler):
                 args = {"command": "cat .nbco-task/current/attachments/* > .nbco-task/current/artifacts/report.txt"}
         else:
             # Leave notification phrasing unavailable to exercise the persisted fallback.
-            self.send_error(400)
+            self.send_json({"error": {"message": "Notification fallback test", "type": "fixture_error"}}, 400)
             return
         fn = {"name": name, "arguments": json.dumps(args)}
         if native:
@@ -43,8 +48,11 @@ class Model(BaseHTTPRequestHandler):
             message = {"role": "assistant", "tool_calls": [call]}
             reply = {"choices": [{"message": message, "finish_reason": "tool_calls"}]}
         reply["usage"] = {"input_tokens": 8, "output_tokens": 4} if native else {"prompt_tokens": 8, "completion_tokens": 4}
+        self.send_json(reply)
+
+    def send_json(self, reply, status=200):
         body = json.dumps(reply).encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

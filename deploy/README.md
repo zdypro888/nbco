@@ -1,6 +1,6 @@
 # 部署辅助
 
-- [升级与验证](../docs/upgrade.md) 包含 0101 至 0108 的数据库迁移、Docker 附件卷、回退和验收步骤。
+- [升级与验证](../docs/upgrade.md) 包含 0101 至 0109 的数据库迁移、Docker 附件卷、回退和验收步骤。
 - 使用 `scripts/upgrade-nbco.sh` 时，默认会检测并重启本机工作机。若工作机已停用或由其他流程管理，设置 `NBCO_UPGRADE_WORKER=0` 只升级中枢。可下载的客户端由 `scripts/build-worker-releases.sh` 单独构建。
 - [backup](backup/README.md) 提供 PostgreSQL 备份、systemd 和 launchd 模板。文件原件需要另外备份 `file_store_path`。
 - [qdrant](qdrant/README.md) 提供本机语义索引服务。索引可以从 PostgreSQL 记录重建。
@@ -9,6 +9,14 @@
 - [工作机容器](worker-sandbox/README.md) 提供本机中枢接入、远程绑定和可选 CLI 镜像。
 
 ## 给 systemd 服务提供凭据
+
+中枢用 `$HOME/.config/credentials` 解析凭据引用。某些系统服务没有 `HOME`。请在中枢的 `[Service]` 中通过 `Environment=HOME=/部署账户的主目录` 指定实际路径，例如 root 账户用 `Environment=HOME=/root`。修改后运行 `systemctl daemon-reload`。手动发布或临时单元也应使用相同的账户和主目录。可在停服前用下列命令检查 root 部署的实际配置，其他账户请替换用户名、主目录、工作目录和程序路径。
+
+```bash
+systemd-run --quiet --wait --pipe --collect --uid=root --setenv=HOME=/root \
+  --property=WorkingDirectory=/root/nbco \
+  /root/nbco/bin/nbco -config /root/nbco/nbco.json -check-config
+```
 
 Qdrant 和本地 Telegram Bot API 模板共享一个 Python 3 启动器。从仓库根目录安装。
 

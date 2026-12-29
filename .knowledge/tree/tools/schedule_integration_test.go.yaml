@@ -24,11 +24,11 @@ nodes:
       anchor:
         file: tools/schedule_integration_test.go
         symbol: TestUpdateSchedulePreservesAudienceAndAutomationIdentity
-        hash: sha256:20ac242d261796a9a5ac93d6856b1677c4de52967d2d2857d4eca0143899101f
-        struct_hash: sha256:fcd42fbc0878d79df2d814bcd3319e5b6a9176872af86ff4ec940d408b010cfa
-        doc_struct_hash: sha256:fcd42fbc0878d79df2d814bcd3319e5b6a9176872af86ff4ec940d408b010cfa
+        hash: sha256:7924abe028ca4cf96b1aeee4f001b98d4ef010d7f24a0ca8d4832cd573849742
+        struct_hash: sha256:64f02bacec4890b4cb6cc7c3f4d5312f6d5ff5301a7652191aac02e40272ed33
+        doc_struct_hash: sha256:64f02bacec4890b4cb6cc7c3f4d5312f6d5ff5301a7652191aac02e40272ed33
         lines: [59, 132]
-      status: suspect
+      status: fresh
       since: 2026-07-25T04:57:24.807345Z
     - id: tools/schedule_integration_test.go#TestRecipientCanMuteIncomingBroadcastWithoutCancellingIt
       level: function

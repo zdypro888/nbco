@@ -189,11 +189,11 @@ nodes:
       anchor:
         file: store/automation_runs.go
         symbol: Store.RetryAutomationRun
-        hash: sha256:e180f2df0e0f8636f0b28f126785313b275ec1b1477a82fa7e90d8f4c0a4bec7
-        struct_hash: sha256:d5a7ab705cc09332a6beda61d1e0320e20f33574ff3fb1ca002da23551659f14
-        doc_struct_hash: sha256:d5a7ab705cc09332a6beda61d1e0320e20f33574ff3fb1ca002da23551659f14
-        lines: [196, 198]
-      status: suspect
+        hash: sha256:950a55885ef059e38d456e95d3cbe9f6b935d70993af2fbf8dadb501a798b3e8
+        struct_hash: sha256:3cce42817fce7f806964fd3889dee543708d544c0cc8e5706e4ac074735003d4
+        doc_struct_hash: sha256:3cce42817fce7f806964fd3889dee543708d544c0cc8e5706e4ac074735003d4
+        lines: [215, 217]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_562f81e2
@@ -206,8 +206,9 @@ nodes:
         - id: e_7eaa8328
           kind: contract
           text: 自动化重试由每个 occurrence 的 expires_at 界定，而非调用方狭窄小时窗口；日/周/月调度在完整有效期内持续认领，统一清理过期 pending 或失租 processing。普通重试保留 action_started、结果文本和已有业务 outcome，replay-safe 重试仅在完整轨迹证明零副作用后清空它们；耗尽预算或过期将运行状态置 failed，但不覆盖已证明的 succeeded/no_change outcome。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-05T08:31:02.552322Z
+          confirmed_at: 2026-12-29T16:55:04.705416Z
           author: codex-mcp-client
       keywords:
         - automation retry window

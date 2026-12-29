@@ -656,19 +656,25 @@ nodes:
           confidence: inferred
           at: 2026-08-20T12:57:12.32578Z
           author: codex-mcp-client
+          superseded_by: e_5ed4b109
         - id: e_bd745d8e
           kind: pitfall
           text: claim_owner 不能代表 update 仍在执行；心跳只能续租 Gateway 当前 activeInboundClaims 中的 ID，队列收尾即使 ack 失败也必须释放本地 ID，让 PostgreSQL 租约恢复生效。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-20T12:57:12.327599Z
+          confirmed_at: 2026-12-29T16:56:47.035358Z
           author: codex-mcp-client
+        - id: e_5ed4b109
+          kind: contract
+          text: Webhook 在 EnqueueTelegramInboundUpdate 把该 update_id 及序列化消息的哈希提交 PostgreSQL 后才交给异步路由。相同内容可重复确认。相同 ID 不同哈希会记录冲突、保留原记录并回 204，不能把 204 一概解释为新消息已写入。其他落库错误返回 503。
+          confidence: verified
+          at: 2026-12-29T16:56:46.739822Z
+          confirmed_at: 2026-12-29T16:57:07.295259Z
+          author: codex
       keywords:
         - telegram 入站持久化
         - webhook 204
-        - update 重放
-        - claim 心跳
-        - 租约恢复
-        - durable inbox
+        - update_id 冲突
     - id: gateway/telegram/telegram.go#Gateway.routeUpdate
       level: function
       anchor:

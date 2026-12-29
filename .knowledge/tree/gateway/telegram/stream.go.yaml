@@ -68,18 +68,19 @@ nodes:
       anchor:
         file: gateway/telegram/stream.go
         symbol: Gateway.newStreamEditorEvery
-        hash: sha256:579592e7e6d9ed9a1808e17962c3d89c00f978524fbb43fc5974c9ef940b56f0
-        struct_hash: sha256:dcf08b3babc5fc47ac8cc7e5e0ca60d1533337924c643ab4d26bba67493c47fc
-        doc_struct_hash: sha256:c70f8551d91f7f0a1de4d40ca7434e2ec83e1e9ec75418e2e89efc445840430b
-        lines: [53, 59]
-      status: suspect
+        hash: sha256:63c7fb732b3269c655ccadcd1f07725dc3454eea59b204813caa7bc14849a237
+        struct_hash: sha256:f68ae39d495fa4df84cab210342a194ac2b3a296ba58bc16417c568a4beb7471
+        doc_struct_hash: sha256:1917dc612033aafab142036ea5c26a643175249a30ecbc5d2b6754c25d219d1e
+        lines: [54, 60]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_712d8837
           kind: contract
           text: 流式编辑器启动时只续 typing，不立即创建占位消息；首个可见 delta 才发送占位。finish 必须先停止后台编辑，再让最终首片编辑/兜底发送与后续分片共用 conversation turn 的持久投递账本，避免重放留下空占位或重复最终答复。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-20T13:02:08.432128Z
+          confirmed_at: 2026-12-29T16:55:03.992024Z
           author: codex-mcp-client
       keywords:
         - lazy telegram stream placeholder

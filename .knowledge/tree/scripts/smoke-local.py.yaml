@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: scripts/smoke-local.py
-        hash: sha256:33118a1dee27f26fe165e61d3938655e91b48d4924dc70356b068be48bb0a4f3
+        hash: sha256:eee4ecdae832481a80333230e806005eef3117e5a500f058bedafb3cf13cbaaf
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T17:46:46.493335Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: scripts/smoke-local.py
         symbol: main
-        hash: sha256:b062cc8c4da9bead185c7d38334f20b30d3b1d57665fd22f86d5dfe715023a39
-        struct_hash: sha256:38a6250d7fca8fb5942030c3cfe16100062e9c5e369f6e2ae9fa97cec581a0ab
-        doc_struct_hash: sha256:38a6250d7fca8fb5942030c3cfe16100062e9c5e369f6e2ae9fa97cec581a0ab
-        lines: [254, 327]
+        hash: sha256:74ca3a66244508957321552bf2a4d27a631e68416ed8439b7ea383f9d5475664
+        struct_hash: sha256:caf83027a833d06f67a9352cd5cea08e937c6923ad54f08a1dc8905e91d58ca1
+        doc_struct_hash: sha256:caf83027a833d06f67a9352cd5cea08e937c6923ad54f08a1dc8905e91d58ca1
+        lines: [305, 400]
       status: fresh
       since: 2026-12-28T17:46:46.569356Z
     - id: scripts/smoke-local.py#exercise
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: scripts/smoke-local.py
         symbol: exercise
-        hash: sha256:0fd77cb2fb1b1d076fe5441309ed982435026e8d0c6b945565a0f6190a6d3c54
-        struct_hash: sha256:5b9e5a85e7e69037bb0cd3b48848ca6b1f7b42c6285a2573a497b7410bbaf216
-        doc_struct_hash: sha256:5b9e5a85e7e69037bb0cd3b48848ca6b1f7b42c6285a2573a497b7410bbaf216
-        lines: [182, 249]
+        hash: sha256:94e166726e51fcc50270cfcf84aa6e5cbbe2044cde9334f2a2efaad33c463d62
+        struct_hash: sha256:650182133cef82e348e52383b8434552ce3ebce2b09bb1b580c3cde0e68000a9
+        doc_struct_hash: sha256:650182133cef82e348e52383b8434552ce3ebce2b09bb1b580c3cde0e68000a9
+        lines: [219, 302]
       status: fresh
       since: 2026-12-28T17:46:46.647185Z
     - id: scripts/smoke-local.py#require
@@ -118,3 +118,25 @@ nodes:
         lines: [74, 179]
       status: fresh
       since: 2026-12-28T19:19:02.851625Z
+    - id: scripts/smoke-local.py#check_index
+      level: function
+      anchor:
+        file: scripts/smoke-local.py
+        symbol: check_index
+        hash: sha256:83144d149555a3916a0f351278424fb3e0cfd16b739e514e911094541096953c
+        struct_hash: sha256:d7f4b638a0afdab41b9a105f3b3bbea4316d4c0b06a9c29917f46f1560badca9
+        doc_struct_hash: sha256:d7f4b638a0afdab41b9a105f3b3bbea4316d4c0b06a9c29917f46f1560badca9
+        lines: [185, 192]
+      status: fresh
+      since: 2026-12-29T17:08:06.956647Z
+    - id: scripts/smoke-local.py#stored_points
+      level: function
+      anchor:
+        file: scripts/smoke-local.py
+        symbol: stored_points
+        hash: sha256:41343de1a42702fce8e9c5fb9e040127aa24ea297306195ec52d6660e7d5fd1b
+        struct_hash: sha256:334bed628baa97dbf0b6628549107e96a0d6c83cb3b110fa866adb8348f15296
+        doc_struct_hash: sha256:334bed628baa97dbf0b6628549107e96a0d6c83cb3b110fa866adb8348f15296
+        lines: [195, 216]
+      status: fresh
+      since: 2026-12-29T17:08:07.056195Z

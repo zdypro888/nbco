@@ -210,16 +210,22 @@ nodes:
         - id: e_36b8212e
           kind: contract
           text: nbco.local.json.example 只面向本机 Compose，有意留空 ai.model，填一个可用模型后只需要解析一个统一凭据引用。完整 Compose 继承同一中枢与数据库定义，单独挂载 nbco.json 并保留 Qdrant。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T17:42:37.399951Z
+          confirmed_at: 2026-12-29T16:56:47.460669Z
           author: nbco-local
+        - id: e_2e1096e3
+          kind: pitfall
+          text: 中枢的 credential:/ 引用由 config.readCredentials 通过 os.UserHomeDir 找到统一 JSON。Linux 上系统单元和 systemd-run 即使以 root 运行也可能没有 HOME，导致登录终端检查成功而停机后重启失败。预检需覆盖实际服务的主目录，并在引用生效后验证。Qdrant 的 StandardInput 启动器与中枢的路径解析是两条链路。
+          confidence: verified
+          at: 2026-12-29T17:07:50.282444Z
+          confirmed_at: 2026-12-29T17:08:06.189237Z
+          author: codex
       keywords:
-        - docker compose
-        - 精简版
-        - 首次启动
-        - -check-config
-        - 凭据引用
-        - config.load
+        - home is not defined
+        - systemd-run
+        - 中枢凭据预检
+        - 配置检查
     - id: config/config.go#QdrantConfig.loadTLS
       level: function
       anchor:

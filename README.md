@@ -140,7 +140,16 @@ go build -o nbco ./cmd/nbco
 
 ### 使用 Docker Compose
 
-以下命令面向新实例。使用示例配置时，把 `postgres_dsn` 的主机改为 `postgres`，`qdrant.url` 改为 `http://qdrant:6334`，`listen` 改为 `0.0.0.0:8900`。服务仅发布宿主机回环端口。`file_store_path` 使用 `files` 或 `/files`，对应命名卷。使用其他目录时，同步改卷的目标路径。
+以下命令面向启用语义索引的新实例。已有实例请按[升级步骤](docs/upgrade.md)保留原项目名、数据卷和凭据。只需要数据库和中枢时使用[本机快速启动](#本机快速启动)。
+
+从 `nbco.json.example` 准备 `nbco.json`。将 `postgres_dsn` 的主机改为 `postgres`，将 `listen` 改为 `0.0.0.0:8900`。服务仅发布宿主机回环端口。`file_store_path` 使用 `files` 或 `/files`，对应命名卷。填写实际模型和嵌入服务，配置 `qdrant.url` 为 `https://qdrant:6334`、`qdrant.tls_ca_file` 为 `/etc/nbco/qdrant.pem`。
+
+首次部署用 OpenSSL 1.1.1 或以上版本生成仅匹配 Compose 服务名 `qdrant` 的证书。目录已存在时请复用或按[换证步骤](deploy/qdrant/README.md)更新。中枢只挂载公开证书，私钥留在索引服务。
+
+```bash
+mkdir -p "$HOME/.config/nbco"
+deploy/qdrant/loopback-cert.sh "$HOME/.config/nbco/qdrant-tls" --compose
+```
 
 `docker-compose.credentials.yml` 会将**整个统一凭据文件**只读挂载到中枢容器，仅在信任该容器时启用。Qdrant 使用同一来源的单个字段。示例命令需要 `jq`，如已有字段路径不同，请同时调整选择器与配置引用。避免将解析后的 Compose 配置输出到日志。
 
@@ -149,7 +158,9 @@ go build -o nbco ./cmd/nbco
   set -e
   QDRANT_API_KEY="$(jq -er '.nbco.qdrant.api_key | strings | select(test("\\S"))' "$HOME/.config/credentials")"
   export QDRANT_API_KEY
-  docker compose -f docker-compose.yml -f docker-compose.credentials.yml up --build --wait -d
+  export NBCO_QDRANT_TLS_DIR="$HOME/.config/nbco/qdrant-tls"
+  docker compose -f docker-compose.yml -f docker-compose.qdrant-tls.yml \
+    -f docker-compose.credentials.yml up --build --wait -d
 )
 curl -fsS http://127.0.0.1:8900/readyz
 ```
@@ -604,7 +615,7 @@ python3 -m unittest discover -s deploy -p 'test_*.py'
 python3 -m unittest discover -s deploy/backup -p 'test_*.py'
 ```
 
-有 Docker 时运行 `python3 scripts/smoke-local.py`，用随机项目名和本机端口构建镜像，验证首次登录、邀请、交付、两容器重建后的文件与验收、定时提醒和实时未读数。加 `--workers` 可下载并校验六个客户端，再用本地模拟模型验证工作机绑定、重建后接单、交付、通知降级和验收。脚本使用模拟凭据，结束时清理本次测试的容器和卷。需要支持 [!override](https://docs.docker.com/reference/compose-file/merge/) 和 [configs.content](https://docs.docker.com/reference/compose-file/configs/) 的 Docker Compose。
+有 Docker 时运行 `python3 scripts/smoke-local.py`，用随机项目名和本机端口构建镜像，验证首次登录、邀请、交付、两容器重建后的文件与验收、定时提醒和实时未读数。加 `--workers` 可下载并校验六个客户端，再用本地模拟模型验证工作机绑定、重建后接单、交付、通知降级和验收。搭配 `--workers --qdrant-tls` 还会用本地模拟嵌入服务测试完整版 Compose，验证 TLS、容器重建后的向量内容及服务启动日志。脚本使用模拟凭据，结束时清理本次测试的容器和卷。需要支持 [!override](https://docs.docker.com/reference/compose-file/merge/) 和 [configs.content](https://docs.docker.com/reference/compose-file/configs/) 的 Docker Compose。
 
 下例假设已经启动独立的测试服务。真实模型测试需要单独启用，默认跳过。
 

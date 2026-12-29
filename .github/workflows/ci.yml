@@ -71,3 +71,5 @@ jobs:
           sh -n deploy/worker-sandbox/entrypoint.sh
           NBCO_SERVER=https://nbco.example.com docker compose -f deploy/worker-sandbox/docker-compose.yml -f deploy/worker-sandbox/docker-compose.cli.yml config --quiet
           python3 scripts/smoke-local.py --workers
+      - name: Verify full Compose with Qdrant TLS and Chat Completions
+        run: python3 scripts/smoke-local.py --workers --qdrant-tls --worker-api chat_completions

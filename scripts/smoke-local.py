@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import http.client
 import json
+import os
 import secrets
 import subprocess
 import tempfile
@@ -181,7 +182,41 @@ def exercise_sandbox(compose, admin, owner, worker_api):
     raise RuntimeError("Timed out waiting for Worker delivery or the review notification")
 
 
-def exercise(compose, worker_api):
+def check_index(compose, admin):
+    index = admin.request("/api/admin/ops")["semantic_index"]
+    require(index.get("configured") and index.get("available"), "Qdrant TLS health check failed")
+    logs = compose("logs", "--no-color", "nbco", "qdrant", capture=True)
+    require("API key is being used without TLS" not in logs, "Qdrant key sent without TLS")
+    require("TLS enabled for gRPC" in logs, "Expected gRPC TLS in Qdrant logs")
+    issues = (" WARN ", " ERROR ", "level=WARN", "level=ERROR", "panic:")
+    require(not any(tag in logs for tag in issues), "Unexpected NBCO or Qdrant warning at startup")
+
+
+def stored_points(compose, cert):
+    # Test-only loopback mapping. Verify the same DNS name the hub uses.
+    address = compose("port", "qdrant", "6333", capture=True)
+    require(address.startswith("127.0.0.1:"), "Unexpected Qdrant test port")
+
+    def api(path, *args):
+        raw = subprocess.check_output([
+            "curl", "--noproxy", "*", "-fsS", "--max-time", "8", "--cacert", str(cert),
+            "--connect-to", "qdrant:6333:" + address, "-H", "api-key: offline-vector-fixture",
+            "-H", "Content-Type: application/json", *args, "https://qdrant:6333/collections" + path,
+        ])
+        return json.loads(raw)["result"]
+
+    points = {}
+    for item in api("")["collections"]:
+        name = item["name"]
+        result = api(f"/{name}/points/scroll", "-d", '{"limit":512,"with_payload":true,"with_vector":true}')
+        require(not result.get("next_page_offset"), "Unexpectedly large test collection")
+        for row in result["points"]:
+            points[(name, row["id"])] = row
+    require(points, "Expected points indexed by NBCO")
+    return points
+
+
+def exercise(compose, worker_api, cert):
     def endpoint():
         address = compose("port", "nbco", "8900", capture=True)
         require(address.startswith("127.0.0.1:"), "Expected a private Docker port")
@@ -196,6 +231,8 @@ def exercise(compose, worker_api):
             asset = admin.request(f"/ui/ihtml-{module}.{suffix}")
             require(len(asset) > 1024 and b"<!doctype html" not in asset[:256].lower(), "Missing ihtml asset")
     owner = admin.register("负责人")
+    if cert:
+        check_index(compose, admin)
     downloads = admin.request("/api/admin/workers?downloads=1")["downloads"]
     expected = {
         f"nbco-worker-{system}-{arch}" + (".exe" if system == "windows" else "")
@@ -224,8 +261,22 @@ def exercise(compose, worker_api):
     print("Web 注册、邀请、任务派发和带附件交付通过", flush=True)
 
     # The published port can change when Docker replaces a container.
-    compose("up", "--no-build", "--force-recreate", "--wait", "--wait-timeout", "120", "-d")
+    recreate = ("up", "--no-build", "--force-recreate", "--wait", "--wait-timeout", "120", "-d")
+    if cert:
+        compose("stop", "nbco")
+        # Let Qdrant complete a default five-second flush after the last writer stops.
+        time.sleep(6)
+        before = stored_points(compose, cert)
+        compose(*recreate, "postgres", "model", "qdrant")
+        require(stored_points(compose, cert) == before, "Vector data changed before the hub reconnected")
+        print(f"中枢重启前复查 {len(before)} 条已保存向量及关联数据，全部一致", flush=True)
+        compose(*recreate, "--no-deps", "nbco")
+    else:
+        compose(*recreate)
     admin.endpoint = member.endpoint = endpoint()
+    if cert:
+        check_index(compose, admin)
+        print("Qdrant TLS 与中枢 gRPC 连接在容器重建前后均通过", flush=True)
     require(not admin.request("/api/bootstrap")["required"], "Lost team after recreation")
     require(admin.request(f"/api/files/{file_id}") == content, "File changed after recreation")
     admin.tool("accept_task", task_id=task_id, expected_revision=delivery["revision"], comment="通过")
@@ -256,7 +307,10 @@ def main():
     parser.add_argument("--workers", action="store_true", help="verify all Worker releases and a sandbox delivery")
     parser.add_argument("--worker-api", choices=("responses", "chat_completions"), default="responses",
                         help="model protocol to exercise with --workers (default: responses)")
+    parser.add_argument("--qdrant-tls", action="store_true", help="test full Compose using the Worker fixture for embeddings")
     options = parser.parse_args()
+    if options.qdrant_tls and not options.workers:
+        parser.error("--qdrant-tls requires --workers for the local embedding service")
     # No host credential file, existing instance, named user volume or fixed port.
     project = "nbco-smoke-" + secrets.token_hex(8)
     with tempfile.TemporaryDirectory(prefix=project) as work:
@@ -265,6 +319,16 @@ def main():
         config["ai"].update(model="smoke", base_url=model_url, timeout_ms=3000)
         if options.workers:
             config["ai"]["openai_api"] = options.worker_api
+        env = os.environ.copy()
+        cert = None
+        if options.qdrant_tls:
+            tls_dir = str(Path(work) / "tls")
+            subprocess.run([ROOT / "deploy/qdrant/loopback-cert.sh", tls_dir, "--compose"], check=True)
+            cert = Path(tls_dir) / "server.pem"
+            env.update(NBCO_QDRANT_TLS_DIR=tls_dir, QDRANT_API_KEY="offline-vector-fixture")
+            config["ai"]["embed_model"] = "smoke-embed"
+            config["qdrant"] = {"url": "https://qdrant:6334", "api_key": "credential:/nbco/qdrant/api_key",
+                                "tls_ca_file": "/etc/nbco/qdrant.pem"}
         config["daily_summary_hour"] = -1
         path = Path(work) / "local.json"
         path.write_text(json.dumps(config), encoding="utf-8")
@@ -283,6 +347,10 @@ def main():
   worker-xiaoma:
     environment:
       NBCO_SERVER: http://nbco:8900"""
+        if options.qdrant_tls:
+            model += """
+  qdrant:
+    ports: ["127.0.0.1:0:6333"]"""
         override = """
 services:%s
   nbco:
@@ -297,7 +365,7 @@ services:%s
         target: /root/.config/credentials
 configs:
   fixture:
-    content: '{"nbco":{"ai":{"api_key":"offline-fixture"}}}'
+    content: '{"nbco":{"ai":{"api_key":"offline-fixture"},"qdrant":{"api_key":"offline-vector-fixture"}}}'
 """ % (model, json.dumps(str(path)))
 
         # Bind consumes stdin for the one-time code. Keep the same service
@@ -306,12 +374,17 @@ configs:
         overlay.write_text(override, encoding="utf-8")
 
         def compose(*args, capture=False, stdin=None):
-            command = ["docker", "compose", "-p", project, "-f", "docker-compose.local.yml"]
+            command = ["docker", "compose", "-p", project]
+            if options.qdrant_tls:
+                command.extend(["-f", "docker-compose.yml", "-f", "docker-compose.qdrant-tls.yml"])
+            else:
+                command.extend(["-f", "docker-compose.local.yml"])
             if options.workers:
                 command.extend(["-f", "docker-compose.workers.yml", "-f", "docker-compose.sandbox.yml"])
             command.extend(["-f", str(overlay), *args])
-            result = subprocess.run(command, cwd=ROOT, input=stdin, text=True, check=True,
-                                    stdout=subprocess.PIPE if capture else None)
+            result = subprocess.run(command, cwd=ROOT, env=env, input=stdin, text=True, check=True,
+                                    stdout=subprocess.PIPE if capture else None,
+                                    stderr=subprocess.STDOUT if args[0] == "logs" else None)
             if capture:
                 return result.stdout.strip()
 
@@ -322,7 +395,7 @@ configs:
             compose("build", "nbco")
             compose("run", "--no-deps", "--rm", "nbco", "-config", "/etc/nbco/nbco.json", "-check-config")
             compose("up", "--no-build", "--wait", "--wait-timeout", "120", "-d")
-            exercise(compose, options.worker_api if options.workers else None)
+            exercise(compose, options.worker_api if options.workers else None, cert)
         finally:
             compose("--profile", "sandbox", "down", "--volumes", "--rmi", "local")
 

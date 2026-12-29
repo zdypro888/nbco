@@ -1,0 +1,22 @@
+# Add to docker-compose.yml. Only Qdrant receives the server's private key.
+services:
+  qdrant:
+    environment:
+      QDRANT__SERVICE__ENABLE_TLS: "true"
+      QDRANT__TLS__CERT: /qdrant/tls/server.pem
+      QDRANT__TLS__KEY: /qdrant/tls/server.key
+    volumes:
+      - type: bind
+        source: ${NBCO_QDRANT_TLS_DIR:?set NBCO_QDRANT_TLS_DIR to the Qdrant certificate directory}
+        target: /qdrant/tls
+        read_only: true
+        bind:
+          create_host_path: false
+  nbco:
+    volumes:
+      - type: bind
+        source: ${NBCO_QDRANT_TLS_DIR:?set NBCO_QDRANT_TLS_DIR to the Qdrant certificate directory}/server.pem
+        target: /etc/nbco/qdrant.pem
+        read_only: true
+        bind:
+          create_host_path: false

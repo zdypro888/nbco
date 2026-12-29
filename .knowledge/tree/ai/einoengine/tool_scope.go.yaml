@@ -1,13 +1,5 @@
 schema: 1
 nodes:
-    - id: ai/einoengine/tool_scope.go
-      level: file
-      anchor:
-        file: ai/einoengine/tool_scope.go
-        hash: sha256:332b3c051297ee6c5c6592826b15fa47cb36637df03782202f3d1dff7b3ca248
-        lines: [0, 0]
-      status: undigested
-      since: 2026-07-19T22:18:48.167775Z
     - id: ai/einoengine/tool_scope.go#deepAgentRuntimeVersion
       level: decl
       anchor:
@@ -63,17 +55,6 @@ nodes:
         lines: [55, 82]
       status: fresh
       since: 2026-07-20T03:54:13.32795Z
-    - id: ai/einoengine/tool_scope.go#turnToolMiddleware.BeforeModelRewriteState
-      level: function
-      anchor:
-        file: ai/einoengine/tool_scope.go
-        symbol: turnToolMiddleware.BeforeModelRewriteState
-        hash: sha256:7e91c3670503e198309b99f8ca5fbcded8118e42eb824e95295ee2fa7f3ec451
-        struct_hash: sha256:f8be9f2b6ca8bdd48c8ece4bc3da401f8c90eba12f6318ab29096a887f82a47b
-        doc_struct_hash: sha256:f8be9f2b6ca8bdd48c8ece4bc3da401f8c90eba12f6318ab29096a887f82a47b
-        lines: [84, 125]
-      status: suspect
-      since: 2026-07-20T03:54:13.328675Z
     - id: ai/einoengine/tool_scope.go#turnToolMiddleware.AfterModelRewriteState
       level: function
       anchor:
@@ -272,17 +253,6 @@ nodes:
         lines: [389, 416]
       status: undigested
       since: 2026-07-20T08:38:49.997524Z
-    - id: ai/einoengine/tool_scope.go#observedModel
-      level: decl
-      anchor:
-        file: ai/einoengine/tool_scope.go
-        symbol: observedModel
-        hash: sha256:87b08cd865d855f81c34f742d5ac7d0aa04bb91970e8191b37ea1a9270a4f163
-        struct_hash: sha256:3ea0df3798f9768ec204832b29140b7771545901a8a09b57e69c4ea86d5901ba
-        doc_struct_hash: sha256:3ea0df3798f9768ec204832b29140b7771545901a8a09b57e69c4ea86d5901ba
-        lines: [418, 421]
-      status: suspect
-      since: 2026-07-19T22:18:48.168358Z
     - id: ai/einoengine/tool_scope.go#observedModel.Generate
       level: function
       anchor:

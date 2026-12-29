@@ -1,6 +1,6 @@
 # Qdrant 语义索引
 
-PostgreSQL 保存业务记录。Qdrant 保存可重建的向量索引，服务只监听回环地址。索引丢失后重新生成会消耗嵌入模型用量。
+PostgreSQL 保存业务记录。Qdrant 保存可重建的向量索引，systemd 实例只监听回环地址，Compose 只在容器网络中开放索引服务。索引丢失后重新生成会消耗嵌入模型用量。
 
 ## 本地 systemd 部署
 
@@ -30,6 +30,12 @@ systemctl enable --now nbco-qdrant
   }
 }
 ```
+
+## Docker Compose
+
+[完整版启动步骤](../../README.md#使用-docker-compose)使用 `docker-compose.qdrant-tls.yml` 和 `loopback-cert.sh 目录 --compose`。该证书只匹配容器网络的 `qdrant` 主机名。设置 `NBCO_QDRANT_TLS_DIR` 为专用目录的绝对路径，目录只存本服务的 `server.pem` 和 `server.key`。中枢挂载 `server.pem`，不需要私钥。若 macOS 自带的 `openssl` 不支持主机名验证，请先将 OpenSSL 3 的 `bin` 目录放到 `PATH` 前面。
+
+重建或换证时先停止中枢和其他索引写入方，等已提交的写入至少经历一个完整的落盘周期。仓库测试镜像的 `flush_interval_sec` 默认为 5 秒。继续用原项目名和 `qdrantdata` 卷。换证请在新目录生成密钥对，更新 `NBCO_QDRANT_TLS_DIR`，重建索引服务和中枢使只读挂载生效。验证之前保留旧目录用于回退。
 
 ## 升级旧实例
 

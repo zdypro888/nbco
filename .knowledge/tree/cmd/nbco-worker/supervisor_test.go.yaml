@@ -68,22 +68,22 @@ nodes:
       anchor:
         file: cmd/nbco-worker/supervisor_test.go
         symbol: TestAgentSupervisorAuditsNarrativeOnlyTurns
-        hash: sha256:3b7236988ab1654a15d79d3d9fbf6c3b7b6acc20ecf88b3883d01125453d20ff
-        struct_hash: sha256:cb77819a2deb08cd3dd4973f85bd42f9706ad3df94c646aa5a1d9e4f429de6af
-        doc_struct_hash: sha256:cb77819a2deb08cd3dd4973f85bd42f9706ad3df94c646aa5a1d9e4f429de6af
-        lines: [135, 179]
-      status: suspect
+        hash: sha256:38cbc17e4d0b2de17a7cc410c2ea212d98853c6ce11c7f6810bfa1858ff5287a
+        struct_hash: sha256:fd458fe325a582b4bb60df9e09a00ac1e12552b29bc6b0f467f55f4c4b4dd6d5
+        doc_struct_hash: sha256:fd458fe325a582b4bb60df9e09a00ac1e12552b29bc6b0f467f55f4c4b4dd6d5
+        lines: [134, 178]
+      status: fresh
       since: 2026-07-21T04:37:52.827115Z
     - id: cmd/nbco-worker/supervisor_test.go#TestAgentSupervisorReviewsCompletionEvidence
       level: function
       anchor:
         file: cmd/nbco-worker/supervisor_test.go
         symbol: TestAgentSupervisorReviewsCompletionEvidence
-        hash: sha256:4ec5bcd5c47efc96b78daadc44a6618a8f0f80fbb10b926cf089eac66ee124c6
-        struct_hash: sha256:20d4298498b616047274a7b7339484e05df6d02a1db2e1e7924eb9f0715d5700
-        doc_struct_hash: sha256:20d4298498b616047274a7b7339484e05df6d02a1db2e1e7924eb9f0715d5700
-        lines: [181, 211]
-      status: suspect
+        hash: sha256:3059036581fc1f33a8b90ec715cd0500b76cfb795122253d45b5d89a0366df08
+        struct_hash: sha256:92b1420d45292cdf63f636af6c5975849642941381fd994d8a9261820dcdcc1f
+        doc_struct_hash: sha256:92b1420d45292cdf63f636af6c5975849642941381fd994d8a9261820dcdcc1f
+        lines: [204, 234]
+      status: fresh
       since: 2026-07-21T04:37:52.827821Z
     - id: cmd/nbco-worker/supervisor_test.go#TestArtifactEvidenceIncludesTextAndLabelsBinary
       level: function

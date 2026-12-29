@@ -1,10 +1,2 @@
 schema: 1
-nodes:
-    - id: ai/einoengine/responses.go
-      level: file
-      anchor:
-        file: ai/einoengine/responses.go
-        hash: sha256:5b41018036421ef3038810351f60c241c9e35894948921af9778ca9e2de58404
-        lines: [0, 0]
-      status: orphaned
-      since: 2026-12-29T12:05:48.686191Z
+nodes: []
