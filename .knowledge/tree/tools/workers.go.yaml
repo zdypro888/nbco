@@ -30,8 +30,9 @@ nodes:
         - id: e_48854b06
           kind: contract
           text: Worker 创建、补发都需审批。仅 WebChatChannel 以 host 注入的渠道和已验证调用键交给本人，不把码给模型，成功、恢复、重放须一致。此路径保留原工作机码短期 recovery_code 至兑换、轮换、停用或过期清理。其他渠道回执成功照常清空短期恢复值，避免改变原有领取方式。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T19:31:00.792047Z
+          confirmed_at: 2026-12-29T15:54:38.226102Z
           author: nbco-local
       keywords:
         - 工作机绑定码
