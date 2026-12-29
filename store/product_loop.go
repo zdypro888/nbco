@@ -742,7 +742,7 @@ func (s *Store) ProductHealthStats(ctx context.Context, since time.Time) (*Produ
 		   (SELECT count(*) FROM action_turns WHERE outcome = 'tool_handler_error' AND created_at >= $1),
 		   (SELECT count(*) FROM conversation_turns WHERE status = 'failed' AND updated_at >= $1),
 		   (SELECT count(*) FROM worker_runs WHERE status = 'awaiting_input'),
-		   (SELECT count(*) FROM worker_runs WHERE status = 'retry_wait')`, since).
+		   (SELECT count(*) FROM worker_runs WHERE status = 'retry_wait' AND dispatch_paused_at IS NULL)`, since).
 		Scan(&stats.LearningPending, &stats.LearningConflicts, &stats.DeliveryFailures24H,
 			&stats.NotificationFailures24H, &stats.NotificationUncertain,
 			&stats.ExternalActionFailures, &stats.ExternalActionUncertain,

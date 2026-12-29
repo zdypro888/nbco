@@ -66,7 +66,7 @@ export function workerSummary(worker) {
   const label = Object.hasOwn(engines, engine) ? engines[engine] : engine;
   const platform = [cap.OS || cap.os, cap.Arch || cap.arch].filter(Boolean).join(" / ");
   const activity = worker.activity;
-  const queue = [["claimed", "已领取"], ["queued", "排队"], ["retrying", "待重试"], ["awaiting_input", "待补充"]]
+  const queue = [["claimed", "已领取"], ["queued", "排队"], ["retrying", "待重试"], ["paused", "已暂停派发"], ["awaiting_input", "待补充"]]
     .filter(([key]) => activity?.[key] > 0)
     .map(([key, name]) => `${name} ${Number(activity[key])}`).join(" · ");
   const upgrade = worker.status !== "disabled" && worker.requires_upgrade === true;

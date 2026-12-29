@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: config/openai.go
         symbol: OpenAIReasoningEffort
-        hash: sha256:b31d4e15b145966911fdd257ff24ef598e72e6d715399c1066605d950a90ff6e
-        struct_hash: sha256:2fb1990f6d3d21c6248c69798fdbcbd6cf2556e0e13c1977ba9d6f19ba550699
-        doc_struct_hash: sha256:d759cd9b24d46501075be0bd505f9265a6b844074a6a9394984ed2a95ab84da7
-        lines: [5, 15]
+        hash: sha256:8a00da19f78f85aab5331f5c204b858de9faa3061ea2b36e00f0a68290ac8087
+        struct_hash: sha256:d11d3bb4b8dc4e57e8918b5ba7f47598a1e3607bcabe56420aaf70cdcd61fbce
+        doc_struct_hash: sha256:15dbc9be7b0f5af597e64425e150189e12b31913e9a3f4085b92a332c33923cf
+        lines: [5, 9]
       status: fresh
       since: 2026-12-29T12:05:48.687837Z
       lineage:

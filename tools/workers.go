@@ -387,7 +387,7 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 						result = "；执行记录：" + clipRunes(result, 800)
 					}
 					fmt.Fprintf(&b, "- %s %s：%s（worker %d，执行器 %s，证据层级 %s%s，尝试 %d 次，执行层结果 %s%s）\n",
-						internalRef("执行", run.ID), run.Title, run.Status, run.WorkerID, run.Executor,
+						internalRef("执行", run.ID), run.Title, run.DispatchLabel(), run.WorkerID, run.Executor,
 						run.Executor.EvidenceScope(), linked, run.Attempts, firstNonEmpty(run.Outcome, "尚未结束"), result)
 				}
 				return b.String(), nil

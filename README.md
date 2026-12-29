@@ -39,7 +39,9 @@ curl -fsS http://127.0.0.1:8900/readyz
 
 ### 网页助手
 
-展开回答里的“处理过程”，可以看出助手调用了哪些工具。异步工作显示“已接收”时，请到工作中心查看进度和交付。可用“对话记录”跨话题查看问答。“清屏”只清理当前显示，“新话题”会让后续提问从新的上下文开始。
+展开回答里的“处理过程”，可以看出助手调用了哪些工具。异步工作显示“已接收”后，点“任务进度”就能跟踪后台执行。任务派发人和超级管理员可暂停或恢复尚未领取的任务，也可以让等待重试的任务提前重试。暂停不会打断已领取的工作。点“去验收”打开交付详情，核对后再通过或打回。
+
+可以直接问“把本周我负责的任务按状态分组，列出数量并画条形图”。当助手返回结构化报表时，可在表格和图表间切换、搜索和排序。可用“对话记录”跨话题查看问答。“清屏”只清理当前显示，“新话题”会让后续提问从新的上下文开始。
 
 如果在确认前关闭了页面，重新回到“对话”就能看到原问题和未过期的操作。点“核对并恢复确认”可取回当前账号的待确认卡。核对本身不执行操作，请检查卡片中的目标和影响，再选择确认或拒绝。升级前已经打开的旧卡如果失效，刷新对话重新核对。
 
@@ -69,8 +71,8 @@ curl -fsS http://127.0.0.1:8900/readyz
 - **中枢只走 API 引擎**：`eino` 引擎直调模型 API（客户自带 key 的产品路径）。本机 CLI 只允许由 `nbco-worker` 通过交互式 PTY 驱动，严禁 `claude -p` / `codex exec` 这类 headless 入口。
 - **Eino 双执行模式**：主对话和可能产生动作的系统轮次只经过一个 `DeepAgent`，由其原生循环负责规划、工具选择、skill 加载、连续执行与最终回答；`tool_search` 延迟发现权限内业务工具，summarization 管理长上下文，patchtoolcalls 修复中断会话的悬空工具调用。nbco 不在 Agent 前再跑意图分类或工具路由，也不在 Agent 后重写正常答复。Memory Miner、摘要压缩和受控内部分析使用普通 `ChatModelAgent` 的 `OneShot` 模式，严格禁止工具和 skill，只做一次生成。Deep 会话事件和 interrupt/cancel checkpoint 持久化到 PostgreSQL，服务重启后继续使用同一 agent 上下文；OneShot 仅用于独立的结构化分析和终端输出截断修复，不参与业务决策。
 - **工具即权限边界**：每个工具 handler 内部做权限校验（超管专属工具只组装给超管），每次调用写审计日志。
-- **分渠道排版**：系统提示按会话渠道注入格式指引——Telegram 用其 HTML 子集（粗体/代码/引用）+ emoji，网关先按 HTML 发送、格式非法自动降级纯文本；Web/API 输出纯文本。
-- **[ihtml](https://github.com/zdypro888/ihtml) 动态工作台**：`/ui/` 以固定提交版本作为 Go 库挂进控制中心，Item、页面、KV 和修订与 nbco 共用 PostgreSQL，并按稳定内部用户 ID 隔离。ihtml 不再创建第二套模型或 Agent；它通过 `chat.TurnExtension` 把当前用户作用域的 `ui_*` 能力接入同一个 Orchestrator/Eino DeepAgent，继续复用模型切换、会话、权限、知识、skill、审计和上下文压缩。控制中心每次响应签发 CSP nonce，动态脚本无需放开全站 `unsafe-inline`。
+- **分渠道排版**：系统提示按会话渠道注入格式指引——Telegram 使用 HTML 子集，发送失败时可降级为纯文本。网页助手使用 Markdown，支持只读的 `ihtml-view` 报表。普通 API 继续用纯文本。
+- **[ihtml](https://github.com/zdypro888/ihtml) 动态工作台**：控制中心将 [`v0.7.0`](https://github.com/zdypro888/ihtml/tree/v0.7.0) 嵌入 `/ui/`，对话只加载聊天资源，打开工作台时再加载编辑器。Item、页面、KV 和修订与 nbco 共用 PostgreSQL，并按稳定内部用户 ID 隔离。ihtml 不再创建第二套模型或 Agent；它通过 `chat.TurnExtension` 把当前用户作用域的 `ui_*` 能力接入同一个 Orchestrator/Eino DeepAgent，继续复用模型切换、会话、权限、知识、skill、审计和上下文压缩。控制中心每次响应签发 CSP nonce，动态脚本无需放开全站 `unsafe-inline`。
 
 ## 配置
 
@@ -187,6 +189,8 @@ DNS 必须先指向服务器，并确保公网 `80/443` 可达，Caddy 才能完
 ### 任务看板
 
 `GET /api/task-board` 一次返回 `tasks`、`counts`、`as_of`、`limit` 和 `offset`。总览展示前六项，工作中心支持搜索、翻页和验收。原有任务接口仍可使用。
+
+`GET /api/task-board?view=jobs&limit=10&offset=0` 返回当前用户可见的任务进度。下一页将 `cursor` 作为 `offset`。只展示服务端提供的 `actions`，选择后调用 `POST /api/tasks/{id}/dispatch`，请求体包含 `action`（`pause`、`resume` 或 `retry`）和列表返回的 `version`。版本过期返回 409。遇到冲突或网络中断，请重新读取任务并核对，避免自动重发。`open=review` 仅用于导航，验收仍按交付版本独立确认。
 
 | 参数 | 含义 |
 | --- | --- |

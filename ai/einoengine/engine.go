@@ -26,8 +26,7 @@ func New(ctx context.Context, cfg config.AIConfig, opts ...Option) (*Engine, err
 	runtime, err := shared.New(ctx, shared.Config{
 		AgentName: "nbco", AgentDescription: "nbco 公司运营中枢",
 		Provider: cfg.Provider, OpenAIAPI: cfg.OpenAIAPI, APIKey: cfg.APIKey,
-		HTTPClient: responsesClient(cfg),
-		BaseURL:    cfg.BaseURL, Model: cfg.Model, MaxTokens: cfg.MaxTokens,
+		BaseURL: cfg.BaseURL, Model: cfg.Model, MaxTokens: cfg.MaxTokens,
 		MaxCompletionTokens: cfg.MaxCompletionTokens, ReasoningEffort: cfg.ReasoningEffort,
 		Temperature: cfg.Temperature, TimeoutMS: cfg.TimeoutMS, MaxTurns: cfg.MaxTurns,
 		SummarizeAfterTokens: cfg.SummarizeAfterTokens, SummarizeAfterMessages: cfg.SummarizeAfterMessages,
@@ -57,6 +56,7 @@ func (e *Engine) RunTurn(ctx context.Context, req *ai.TurnRequest) (*ai.TurnResu
 		return nil, err
 	}
 	input := &sharedai.TurnRequest{
+		Experiences:     req.Experiences,
 		RequireApproval: req.RequireApproval,
 		Mode:            sharedai.TurnMode(req.Mode), SessionID: req.SessionID, InvocationScope: req.InvocationScope,
 		EngineSession: req.EngineSession, DisableSession: req.DisableSession, SessionCapability: req.SessionCapability,

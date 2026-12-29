@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/zdypro888/ihtml/experience"
+
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/store"
 )
@@ -74,15 +76,21 @@ func TestSimulatedEvalToolsNeverInvokeProductionHandler(t *testing.T) {
 func TestConversationAssetUsagesDistinguishesCandidatesFromLoadedSkills(t *testing.T) {
 	usages := conversationAssetUsages(
 		[]int64{2},
-		[]ai.Skill{{Name: "nbco-skill-9"}, {Name: "external-skill"}},
-		[]ai.Step{{Kind: ai.StepToolCall, ToolName: "skill", Args: json.RawMessage(`{"skill":"nbco-skill-9"}`)}},
+		[]experience.Exposure{
+			{Reference: experience.Reference{Name: "nbco-skill-9", Revision: "v1"}, Loaded: true},
+			{Reference: experience.Reference{Name: "nbco-skill-10", Revision: "v2"}},
+			{Reference: experience.Reference{Name: "external-skill"}, Loaded: true},
+		},
+		[]ai.Step{{Kind: ai.StepToolCall, ToolName: "skill", Args: json.RawMessage(`{"skill":"nbco-skill-10"}`)},
+			{Kind: ai.StepToolCall, ToolName: "skill", Args: json.RawMessage(`{"skill":"nbco-skill-22"}`)}},
 		AutomationExecution{ActionCalls: 1, SuccessfulActionCalls: 1},
 		"",
 	)
 	want := map[string]bool{
-		"2:" + store.AssetPhaseInjected:  true,
-		"9:" + store.AssetPhaseCandidate: true,
-		"9:" + store.AssetPhaseLoaded:    true,
+		"2:" + store.AssetPhaseInjected:   true,
+		"9:" + store.AssetPhaseCandidate:  true,
+		"10:" + store.AssetPhaseCandidate: true,
+		"9:" + store.AssetPhaseLoaded:     true,
 	}
 	for _, usage := range usages {
 		key := strconv.FormatInt(usage.KnowledgeID, 10) + ":" + usage.Phase

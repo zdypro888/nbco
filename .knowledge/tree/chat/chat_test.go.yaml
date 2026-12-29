@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: chat/chat_test.go
         symbol: TestStyleFor
-        hash: sha256:2961a33d9163d5ff07201186021fe649008153dc37a9a1b89aef474f4c602180
-        struct_hash: sha256:949dc1e31d72a8c4a4934d66bf6526c4f7aae51aec3effded2bf959b15f1da6c
-        doc_struct_hash: sha256:949dc1e31d72a8c4a4934d66bf6526c4f7aae51aec3effded2bf959b15f1da6c
-        lines: [123, 133]
+        hash: sha256:6dffc71a9680259854cf75876a15d8068fa1caa00f027a1e8769ea41d7fd5c81
+        struct_hash: sha256:9b520841c235a0429e9d6853580599edc805acac8b7a0fc24e012bc5d87fab88
+        doc_struct_hash: sha256:9b520841c235a0429e9d6853580599edc805acac8b7a0fc24e012bc5d87fab88
+        lines: [211, 224]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat_test.go#TestExtendedUserTextKeepsHostStateAtUserTrustLevel
@@ -442,10 +442,10 @@ nodes:
       anchor:
         file: chat/chat_test.go
         symbol: TestDegenerateReplyRepairUsesOneShotWithoutCapabilities
-        hash: sha256:c1dbf2d7a82ccd30d8cbea8349fcab079a9feaeafe09ddf35b9e33c636a577dc
-        struct_hash: sha256:5eb02cd216ac87bb297c4c96c5a81762b6e62eb10e894539f79cfb52c5a1de57
-        doc_struct_hash: sha256:5eb02cd216ac87bb297c4c96c5a81762b6e62eb10e894539f79cfb52c5a1de57
-        lines: [662, 699]
+        hash: sha256:1a2c27dfddd3c52210cab24c65abde6052b435df7539664b4b951d3ba1eda008
+        struct_hash: sha256:623e0360f92fc931f08e83eadac1e9b80d1c512664985a81dff59fc65d85ca34
+        doc_struct_hash: sha256:623e0360f92fc931f08e83eadac1e9b80d1c512664985a81dff59fc65d85ca34
+        lines: [951, 988]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat_test.go#containsString

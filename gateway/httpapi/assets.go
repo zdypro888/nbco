@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/zdypro888/ihtml"
 )
 
 // All modules in a release share a directory. Relative ES imports resolve
@@ -43,6 +45,9 @@ func buildWebBundle(files fs.FS) *webBundle {
 		raw, err := fs.ReadFile(files, name)
 		if err != nil {
 			panic(err)
+		}
+		if name == "assistant.js" {
+			raw = bytes.ReplaceAll(raw, []byte("__IHTML_VERSION__"), []byte(ihtml.UIVersion))
 		}
 		fmt.Fprintf(version, "%s:%x\n", name, sha256.Sum256(raw))
 		var buf bytes.Buffer

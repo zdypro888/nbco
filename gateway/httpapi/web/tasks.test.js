@@ -281,3 +281,30 @@ test('a cancel draft cannot be sent as review feedback after a new submission',a
   delete fields.cancelReason;
   assert.throws(()=>action('cancel-task'),/取消或合并任务必须/);
 });
+
+test('dispatch only renders allowed queue controls and never retries transport errors', async () => {
+  const { dispatchHTML, sendDispatch } = await import('./task-board.js');
+  const { requestJSON } = await import('./http-client.js');
+  const esc = s => String(s).replaceAll('"','&quot;');
+  const task = {id:7, execution:{dispatch_actions:['resume','retry','cancel','accept']}};
+  assert.equal(dispatchHTML(task, esc), '');
+  task.execution.dispatch_version = 'rt1"';
+  const view = dispatchHTML(task, esc);
+  assert.match(view, /data-version="rt1&quot;"/);
+  assert.match(view, /恢复派发/);
+  assert.match(view, /提前重试/);
+  assert.doesNotMatch(view, /cancel|accept/);
+  let attempts = 0;
+  const original = global.fetch;
+  global.fetch = async () => { attempts++; throw new Error("no response"); };
+  try {
+    const send = patch => sendDispatch(requestJSON, {id:'7', action:'resume',version:'v1', ...patch});
+    assert.throws(() => send({id:'../7'}));
+    assert.throws(() => send({action:'accept'}));
+    assert.throws(() => send({version:''}));
+    assert.throws(() => send({signal:AbortSignal.abort()}));
+    assert.equal(attempts, 0);
+    await assert.rejects(send({}), /连接中断/);
+    assert.equal(attempts, 1);
+  } finally { global.fetch = original; }
+});

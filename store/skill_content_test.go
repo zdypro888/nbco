@@ -44,3 +44,20 @@ func TestDecodeSkillContentIsStrict(t *testing.T) {
 		}
 	}
 }
+
+func TestSkillContentSchemaCompatibility(t *testing.T) {
+	content := SkillContent{Trigger: " trigger ", Summary: "summary", Procedure: "method"}
+	got, err := EncodeSkillContent(content)
+	if err != nil || got != `{"version":1,"trigger":"trigger","summary":"summary","procedure":"method","constraints":""}` {
+		t.Fatalf("legacy v1 encoding: %s %v", got, err)
+	}
+	content.Version = 2
+	if _, err := EncodeSkillContent(content); !errors.Is(err, ErrInvalidSkillContent) {
+		t.Fatalf("unknown schema rewritten: %v", err)
+	}
+	for _, field := range []string{`"summary":"second",`, `"Summary":"second",`, `"constraints":null,`} {
+		if _, err := DecodeSkillContent("{" + field + got[1:]); !errors.Is(err, ErrInvalidSkillContent) {
+			t.Errorf("accepted ambiguous field %s", field)
+		}
+	}
+}

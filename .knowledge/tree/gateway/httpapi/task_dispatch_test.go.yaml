@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_dispatch_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_dispatch_test.go
+        hash: sha256:636b47e6c5da0cfdee725b6fd905a1f3af18c5ac2bbec03dff63bf6190fe1b65
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T15:23:02.676529Z

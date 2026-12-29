@@ -2,6 +2,7 @@ package einoengine
 
 import (
 	"cmp"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -122,13 +123,38 @@ func TestResponsesSummaryLeavesMainEffortIntact(t *testing.T) {
 }
 
 func TestResponsesClientKeepsProtocolBoundaries(t *testing.T) {
-	for _, cfg := range []config.AIConfig{{Provider: "claude"}, {Provider: "openai", OpenAIAPI: "chat_completions"}} {
-		if responsesClient(cfg) != nil {
-			t.Fatal("other transports must keep their own client")
+	for _, slow := range []bool{false, true} {
+		// Stop the turn after the first HTTP timeout. The agent has a
+		// separate retry budget and may otherwise retry a transient timeout.
+		ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+		defer cancel()
+		var forwarded, requests atomic.Int32
+		var timedOut atomic.Bool
+		dest := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { forwarded.Add(1) }))
+		defer dest.Close()
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			requests.Add(1)
+			if slow {
+				_, _ = io.Copy(io.Discard, r.Body)
+				select {
+				case <-r.Context().Done():
+					timedOut.Store(ctx.Err() == nil)
+					cancel()
+				case <-time.After(2 * time.Second):
+				}
+				return
+			}
+			http.Redirect(w, r, dest.URL, http.StatusTemporaryRedirect)
+		}))
+		defer srv.Close()
+		cfg := config.AIConfig{Provider: "openai", OpenAIAPI: "auto", BaseURL: srv.URL + "/v1", Model: "gpt-6.3-astra", APIKey: "fixture", TimeoutMS: 200}
+		e, err := New(t.Context(), cfg)
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	client := responsesClient(config.AIConfig{Provider: "openai", OpenAIAPI: "responses", TimeoutMS: 12345})
-	if client.Timeout != 12345*time.Millisecond || client.CheckRedirect(nil, nil) != http.ErrUseLastResponse {
-		t.Fatal("must retain the timeout and no-redirect policy")
+		_, err = e.RunTurn(ctx, &ai.TurnRequest{Mode: ai.TurnModeOneShot, UserText: "hello"})
+		if err == nil || requests.Load() != 1 || forwarded.Load() != 0 || timedOut.Load() != slow {
+			t.Fatalf("expected timeout or redirect refusal, slow=%t err=%v redirected=%d", slow, err, forwarded.Load())
+		}
 	}
 }

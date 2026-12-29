@@ -10,6 +10,7 @@ import (
 // CLI's execution model from it.
 type WorkerActivity struct {
 	Queued        int        `json:"queued"`
+	Paused        int        `json:"paused"`
 	Claimed       int        `json:"claimed"`
 	Retrying      int        `json:"retrying"`
 	AwaitingInput int        `json:"awaiting_input"`
@@ -26,9 +27,10 @@ func (s *Store) WorkerActivities(ctx context.Context, ids []int64) (map[int64]Wo
 	}
 	rows, err := s.pool.Query(ctx, `
 		WITH queue AS (
-			SELECT worker_id, count(*) FILTER (WHERE status='queued') AS queued,
+			SELECT worker_id, count(*) FILTER (WHERE status='queued' AND dispatch_paused_at IS NULL) AS queued,
+				count(*) FILTER (WHERE status IN ('queued','retry_wait') AND dispatch_paused_at IS NOT NULL) AS paused,
 				count(*) FILTER (WHERE status='claimed') AS claimed,
-				count(*) FILTER (WHERE status='retry_wait') AS retrying,
+				count(*) FILTER (WHERE status='retry_wait' AND dispatch_paused_at IS NULL) AS retrying,
 				count(*) FILTER (WHERE status='awaiting_input') AS awaiting
 			FROM worker_runs
 			WHERE worker_id=ANY($1::bigint[]) AND status IN ('queued','claimed','retry_wait','awaiting_input')
@@ -39,7 +41,7 @@ func (s *Store) WorkerActivities(ctx context.Context, ids []int64) (map[int64]Wo
 				AND created_at >= now()-interval '30 days'
 			ORDER BY user_id,created_at DESC,id DESC
 		)
-		SELECT w.id, coalesce(q.queued,0), coalesce(q.claimed,0), coalesce(q.retrying,0), coalesce(q.awaiting,0),
+		SELECT w.id, coalesce(q.queued,0), coalesce(q.paused,0), coalesce(q.claimed,0), coalesce(q.retrying,0), coalesce(q.awaiting,0),
 			coalesce(r.model,''),r.created_at
 		FROM unnest($1::bigint[]) AS w(id)
 		LEFT JOIN queue q ON q.worker_id=w.id LEFT JOIN recent r ON r.user_id=w.id`, ids)
@@ -50,7 +52,7 @@ func (s *Store) WorkerActivities(ctx context.Context, ids []int64) (map[int64]Wo
 	for rows.Next() {
 		var id int64
 		var a WorkerActivity
-		if err := rows.Scan(&id, &a.Queued, &a.Claimed, &a.Retrying, &a.AwaitingInput, &a.LastModel, &a.LastUsageAt); err != nil {
+		if err := rows.Scan(&id, &a.Queued, &a.Paused, &a.Claimed, &a.Retrying, &a.AwaitingInput, &a.LastModel, &a.LastUsageAt); err != nil {
 			return nil, err
 		}
 		out[id] = a

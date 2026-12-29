@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat_test.go
         symbol: TestIHTMLTurnUsesLatestUserMessageAndBoundsBrowserContext
-        hash: sha256:c765c54317cb5763868027232921a7edb4280da9441af38870430682734adc8d
-        struct_hash: sha256:4bcc92576d0d21aff2c3e0a4ca2213b5e1adb1685d2cf4068d55a619b2929eff
-        doc_struct_hash: sha256:4bcc92576d0d21aff2c3e0a4ca2213b5e1adb1685d2cf4068d55a619b2929eff
-        lines: [66, 82]
+        hash: sha256:7720d6447117e0760129bbde995397eda6985675cf09d90531f939adc6e688e2
+        struct_hash: sha256:474ba6fc43644fbd513e982b471cf6b5848f5c0a2c9b3091102c2f1f02c832c2
+        doc_struct_hash: sha256:474ba6fc43644fbd513e982b471cf6b5848f5c0a2c9b3091102c2f1f02c832c2
+        lines: [66, 88]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_chat_test.go#TestIHTMLHTTPContractStaysAlignedAcrossAgentSurfaces

@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/zdypro888/ihtml/experience"
+
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/interaction"
 	"github.com/zdypro888/nbco/notify"
@@ -207,6 +209,9 @@ func TestGroupChannelRequiresStructuralNamespace(t *testing.T) {
 }
 
 func TestStyleFor(t *testing.T) {
+	if style := styleFor(tools.WebChatChannel); !strings.Contains(style, "Markdown") || strings.Contains(style, "不要 Markdown") || style == channelStyle["api"] {
+		t.Fatalf("web assistant received incompatible formatting instructions %q", style)
+	}
 	if styleFor("telegram:group:-42") != channelStyle["telegram"] {
 		t.Error("群渠道应沿用 telegram 样式")
 	}
@@ -961,7 +966,7 @@ func TestDegenerateReplyRepairUsesOneShotWithoutCapabilities(t *testing.T) {
 		System:        "system",
 		UserText:      "perform work",
 		Tools:         []ai.Tool{{Name: "write"}},
-		Skills:        []ai.Skill{{Name: "procedure"}},
+		Experiences:   &experience.Selection{},
 	}
 	if _, err := orchestrator.repairDegenerateTurn(context.Background(), request, first, nil); err != nil {
 		t.Fatal(err)
@@ -970,7 +975,7 @@ func TestDegenerateReplyRepairUsesOneShotWithoutCapabilities(t *testing.T) {
 	if retry == nil || retry.Mode != ai.TurnModeOneShot {
 		t.Fatalf("repair mode = %v", retry)
 	}
-	if len(retry.Tools) != 0 || len(retry.Skills) != 0 {
+	if len(retry.Tools) != 0 || len(retry.Skills) != 0 || retry.Experiences != nil {
 		t.Fatalf("repair retained agent capabilities: tools=%d skills=%d",
 			len(retry.Tools), len(retry.Skills))
 	}

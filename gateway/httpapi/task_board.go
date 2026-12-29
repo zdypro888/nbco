@@ -32,6 +32,11 @@ func (s *Server) handleTaskBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	params := r.URL.Query()
+	jobs := params.Get("view") == "jobs"
+	if jobs && params.Get("filter") != "" && params.Get("filter") != "all" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": store.ErrTaskBoardQuery.Error()})
+		return
+	}
 	q := store.TaskBoardQuery{
 		Filter: params.Get("filter"), Role: params.Get("role"), Search: params.Get("q"), Limit: 20,
 	}
@@ -63,7 +68,7 @@ func (s *Server) handleTaskBoard(w http.ResponseWriter, r *http.Request) {
 	}
 	var tasks []taskJSON
 	if err == nil {
-		tasks, err = s.tasksJSON(ctx, board.Tasks)
+		tasks, err = s.tasksJSON(ctx, board.Tasks, u)
 	}
 	if err != nil {
 		slog.Error("读取工作中心失败", "user", u.ID, "err", err)
@@ -73,6 +78,14 @@ func (s *Server) handleTaskBoard(w http.ResponseWriter, r *http.Request) {
 	for i, task := range board.Tasks {
 		tasks[i].DependencyCount = len(task.DependsOn)
 		tasks[i].RemainingDependencies = board.Remaining[task.ID]
+	}
+	if jobs {
+		page := taskJobs(tasks, u, board.AsOf)
+		if len(tasks) > 0 && q.Offset+len(tasks) < board.Counts["all"] {
+			page.Cursor = strconv.Itoa(q.Offset + len(tasks))
+		}
+		writeJSON(w, http.StatusOK, page)
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"tasks": tasks, "counts": board.Counts, "as_of": board.AsOf, "limit": q.Limit, "offset": q.Offset,

@@ -68,9 +68,9 @@ nodes:
       anchor:
         file: chat/eval_test.go
         symbol: TestConversationAssetUsagesDistinguishesCandidatesFromLoadedSkills
-        hash: sha256:b3244d62187a26269765e2889a53c907d4a8f200cc652c44aa9741ed718897ed
-        struct_hash: sha256:2cd7e0c2717d4ba872e09cbedb8f0b104f64660f03722ee2a86315ffb9437265
-        doc_struct_hash: sha256:2cd7e0c2717d4ba872e09cbedb8f0b104f64660f03722ee2a86315ffb9437265
-        lines: [74, 97]
+        hash: sha256:ed2350f9d09933bc5c8a2c2a0ec7283854774060c27c6b9a97b98d19ec7f6db2
+        struct_hash: sha256:57e62f2709300909939416c1835829a2c768ba82e4eb8a3d7babd83082f23f8b
+        doc_struct_hash: sha256:57e62f2709300909939416c1835829a2c768ba82e4eb8a3d7babd83082f23f8b
+        lines: [76, 105]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z

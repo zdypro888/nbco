@@ -9,7 +9,16 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/zdypro888/ihtml"
 )
+
+func TestEmbeddedIHTMLVersion(t *testing.T) {
+	source := string(controlCenter().files["assistant.js"].raw)
+	if strings.Contains(source, "__IHTML_VERSION__") || !strings.Contains(source, `const sdkVersion = "`+ihtml.UIVersion+`"`) {
+		t.Fatal("assistant must use the embedded SDK asset version")
+	}
+}
 
 func TestEmbeddedControlCenterAssets(t *testing.T) {
 	h := (&Server{}).Handler()

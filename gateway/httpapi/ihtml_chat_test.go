@@ -74,8 +74,12 @@ func TestIHTMLTurnUsesLatestUserMessageAndBoundsBrowserContext(t *testing.T) {
 	if !strings.Contains(system, `"Oncoin" 控制中心`) || !strings.Contains(system, "同一个公司运营 Agent") || !strings.Contains(system, "ui_list_state") ||
 		!strings.Contains(system, `"path":"/api/overview"`) || !strings.Contains(system, "ihtml.http(path, options)") ||
 		!strings.Contains(system, "ui_publish_page") || !strings.Contains(system, "workspace_url") ||
+		!strings.Contains(system, "ihtml-view") || !strings.Contains(system, "ihtml.createView") ||
 		!strings.Contains(system, "ui-page") || !strings.Contains(system, "design_review.verdict=revise") {
 		t.Fatalf("unexpected host system prompt length/content: %d", len([]rune(system)))
+	}
+	if strings.Contains(crossChannelIHTMLSystem(), "ihtml-view") {
+		t.Error("non-web clients cannot render interactive chat reports")
 	}
 	browser := ihtmlBrowserContext(ihtml.ChatClientContext{Page: ihtml.ChatClientPage{VisibleText: strings.Repeat("x", 5000)}})
 	if len([]rune(browser)) > 2500 || !strings.Contains(browser, `"visible_text"`) {

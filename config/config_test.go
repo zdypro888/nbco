@@ -36,7 +36,7 @@ func TestConfigPointsToLocalErrors(t *testing.T) {
 }
 
 func TestLoadOpenAIAPI(t *testing.T) {
-	for _, api := range []string{"", "chat_completions", "responses", " RESPONSES "} {
+	for _, api := range []string{"", "auto", " AUTO ", "chat_completions", "responses", " RESPONSES "} {
 		t.Run(api, func(t *testing.T) {
 			cfg, err := Load(writeConfig(t, `{"postgres_dsn":"d","ai":{"provider":"openai","api_key":"k","model":"m","openai_api":"`+api+`"}}`))
 			if err != nil {

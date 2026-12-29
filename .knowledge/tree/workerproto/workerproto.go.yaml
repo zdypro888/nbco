@@ -112,18 +112,19 @@ nodes:
       anchor:
         file: workerproto/workerproto.go
         symbol: Executor.EvidenceScope
-        hash: sha256:f99ddbe637fe1af42e8645144f44c3f3bdfa71ee2f0e4c695e88f9de22266f8b
-        struct_hash: sha256:cce09553517dc40525a78b52ae1bc3b9aaedf32e4f9d699455155c7efc379b13
-        doc_struct_hash: sha256:cce09553517dc40525a78b52ae1bc3b9aaedf32e4f9d699455155c7efc379b13
-        lines: [39, 48]
+        hash: sha256:522abafffa6193c49c8aeb896e80b713ad965d139851ad077817129528a9780b
+        struct_hash: sha256:36915c5747e1873e83876458570ac4b3f30251fad9516bd9434ab172eb632e6e
+        doc_struct_hash: sha256:36915c5747e1873e83876458570ac4b3f30251fad9516bd9434ab172eb632e6e
+        lines: [56, 65]
       status: fresh
       since: 2026-07-20T14:59:43.143721Z
       entries:
         - id: e_1ce09157
           kind: contract
           text: 'WorkerRun outcome belongs to the executor evidence layer, never directly to business acceptance: command -> process_execution (exit/process only), agent -> agent_submission (report submission only). Business success must come from output/artifacts or the task review lifecycle.'
-          confidence: inferred
+          confidence: verified
           at: 2026-07-20T15:00:50.008573Z
+          confirmed_at: 2026-12-29T15:24:55.606168Z
           author: codex-mcp-client
       keywords:
         - worker outcome semantics
@@ -190,10 +191,10 @@ nodes:
       anchor:
         file: workerproto/workerproto.go
         symbol: RequiresResponsesTools
-        hash: sha256:1235b430c51a0105e8039e26dae00ff48be6342163046ddde0051a83c86b1287
-        struct_hash: sha256:72b4ffccc1fb3ccd145214d402372c2960e958a6543a508d4a045c2573aa3d14
-        doc_struct_hash: sha256:f59e94bdcb40e91f122164819c5d8c66c12181c3af12c0cafe1b3665bdc654b1
-        lines: [15, 24]
+        hash: sha256:b08977ae09f83465979284a81f8048ac36b0ffe5c858702801c0ce934452940d
+        struct_hash: sha256:c62018e3003bb43ac175f37585a282a545af7a955e039fe2d0a5c3cdb85a914a
+        doc_struct_hash: sha256:5431e2c2a264044f58bbb62e0994f99c3978368bee168fd6855c47092b21e232
+        lines: [19, 23]
       status: fresh
       since: 2026-12-29T11:22:10.587909Z
       entries:

@@ -55,6 +55,7 @@ type WorkerRun struct {
 	Attempts         int
 	Failures         int
 	AvailableAt      time.Time
+	DispatchPausedAt *time.Time
 	LastError        string
 	Summary          string
 	Lessons          string
@@ -203,7 +204,7 @@ const workerRunCols = `id, task_id, task_revision, legacy_task_id, worker_id, re
 result_required, result_schema, result_handler, structured_result,
 title, goal, description, acceptance, scope_type, scope_key, scope_title, priority,
 status, outcome, exit_code, claim_id, claimed_at, attempts, failure_count, available_at, last_error,
-summary, lessons, completed_at, created_at, updated_at`
+summary, lessons, completed_at, created_at, updated_at, dispatch_paused_at`
 
 func scanWorkerRun(row interface{ Scan(...any) error }) (*WorkerRun, error) {
 	var run WorkerRun
@@ -214,7 +215,7 @@ func scanWorkerRun(row interface{ Scan(...any) error }) (*WorkerRun, error) {
 		&run.Title, &run.Goal, &run.Description, &run.Acceptance, &run.ScopeType, &run.ScopeKey, &run.ScopeTitle,
 		&run.Priority, &run.Status, &run.Outcome, &run.ExitCode, &run.ClaimID, &run.ClaimedAt, &run.Attempts, &run.Failures,
 		&run.AvailableAt, &run.LastError, &run.Summary, &run.Lessons, &run.CompletedAt, &run.CreatedAt,
-		&run.UpdatedAt,
+		&run.UpdatedAt, &run.DispatchPausedAt,
 	); err != nil {
 		return nil, wrapErr(err)
 	}
@@ -608,7 +609,7 @@ func (s *Store) claimNextWorkerRun(ctx context.Context, workerID int64, commands
 		 WHERE r.worker_id = $1
 		   AND (NOT $4::boolean OR r.executor = 'command')
 		   AND (
-		     (r.status IN ('queued','retry_wait') AND r.available_at <= now())
+		     (r.status IN ('queued','retry_wait') AND r.dispatch_paused_at IS NULL AND r.available_at <= now())
 		     OR (r.status = 'claimed' AND (
 		       r.claimed_at <= $2
 		       OR (r.claimed_at <= $3 AND NOT EXISTS (
@@ -658,7 +659,7 @@ func (s *Store) claimNextWorkerRun(ctx context.Context, workerID int64, commands
 		 WHERE r.id = $3 AND r.worker_id = $1
 		   AND (NOT $5::boolean OR r.executor = 'command')
 		   AND (
-		     (r.status IN ('queued','retry_wait') AND r.available_at <= now())
+		     (r.status IN ('queued','retry_wait') AND r.dispatch_paused_at IS NULL AND r.available_at <= now())
 		     OR (r.status = 'claimed' AND (
 		       r.claimed_at <= $2
 		       OR (r.claimed_at <= $4 AND NOT EXISTS (
@@ -1270,6 +1271,18 @@ func restartTaskWorkerRunTx(ctx context.Context, tx pgx.Tx, task *Task, reason s
 	run, err := enqueueTaskWorkerRunTx(ctx, tx, task, &previous)
 	if err != nil {
 		return nil, nil, err
+	}
+	// Replacing a paused task's input or assignee is not consent to dispatch.
+	// Carry the hold only from the run superseded in this transaction.
+	if run != nil && len(cancelled) > 0 {
+		if err := tx.QueryRow(ctx, `SELECT max(dispatch_paused_at) FROM worker_runs WHERE id=ANY($1)`, cancelled).Scan(&run.DispatchPausedAt); err != nil {
+			return nil, nil, wrapErr(err)
+		}
+		if run.DispatchPausedAt != nil {
+			if _, err := tx.Exec(ctx, `UPDATE worker_runs SET dispatch_paused_at=$2 WHERE id=$1`, run.ID, run.DispatchPausedAt); err != nil {
+				return nil, nil, wrapErr(err)
+			}
+		}
 	}
 	materialStatus := MaterialNeedsInput
 	var runID *int64

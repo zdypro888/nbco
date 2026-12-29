@@ -35,9 +35,9 @@ nodes:
       anchor:
         file: chat/eval.go
         symbol: Orchestrator.RunEvalCase
-        hash: sha256:515afce7967bd103f58ed8e13111b939ce23b038290387ca65d7046ee14f2520
-        struct_hash: sha256:4636ca30e59904f4525b6efcf47b041561af073deef0336e89f2be3d84826808
-        doc_struct_hash: sha256:3a99f8dcc4da495e41ea890f8eb2445c39ddbe53c20ac38e9dca1eec6d776d9c
+        hash: sha256:cc7d36e2603489e4d3061640c3262e71a7c6f30ebdaca3ce9a8288f8b3d70fe7
+        struct_hash: sha256:a82a451ba87e537c4f0860d5a80b9b74b48308cf9a89b70df2efaf3bb70339c9
+        doc_struct_hash: sha256:fdcd9258124e20c328e913f55918f1d7d16ec1c1c756518229003cd90c2b6a07
         lines: [43, 121]
       status: fresh
       since: 2026-08-20T06:37:28.571482Z

@@ -3,7 +3,11 @@
 // task review and acceptance remain owned by the task domain.
 package workerproto
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/zdypro888/ihtml/modelcap"
+)
 
 // The built-in agent and independent reviewer share a leased, idempotent
 // transport. This is separate from the interactive Codex streaming endpoint.
@@ -15,12 +19,7 @@ const (
 // RequiresResponsesTools lists known Chat tool incompatibilities only.
 // Do not infer tool support from a model prefix or reasoning settings.
 func RequiresResponsesTools(model string) bool {
-	switch strings.TrimSpace(model) {
-	case "gpt-6.1-sol", "gpt-6-astra", "gpt-6.3-astra":
-		return true
-	default:
-		return false
-	}
+	return modelcap.OpenAI(model).RequiresResponsesTools
 }
 
 type Executor string

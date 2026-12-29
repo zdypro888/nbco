@@ -134,10 +134,10 @@ nodes:
       anchor:
         file: config/config_test.go
         symbol: TestLoadOpenAIAPI
-        hash: sha256:3a480148fcf753bd0c2847c300664d5cf5beed21e60921a173329bca36417ceb
-        struct_hash: sha256:e3fec766ceb263ece999257ea93a4ad29ff1cd795a896e38f2c691da012c2769
-        doc_struct_hash: sha256:e3fec766ceb263ece999257ea93a4ad29ff1cd795a896e38f2c691da012c2769
-        lines: [11, 42]
+        hash: sha256:f2017e465799f05d62a1fedc56f94b085d4660f3abcaeb3f203d6f2b78762ef6
+        struct_hash: sha256:b4ad11d1ec7115f260c3c8e602eefe1be3368211ae48fc8e42c1a89ab2218862
+        doc_struct_hash: sha256:b4ad11d1ec7115f260c3c8e602eefe1be3368211ae48fc8e42c1a89ab2218862
+        lines: [38, 69]
       status: fresh
       since: 2026-10-12T06:49:45.940169Z
     - id: config/config_test.go#TestTelegramAdminConfiguration

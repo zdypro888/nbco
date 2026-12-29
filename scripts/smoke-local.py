@@ -117,11 +117,6 @@ def exercise_sandbox(compose, admin, owner, worker_api):
     """)
     compose("stop", service)
     require(wait_online(False) == worker, "Lost worker identity after shutdown")
-    compose("up", "-d", "--no-build", "--force-recreate", service)
-    require(wait_online(True) == worker, "Worker changed identity after recreation")
-    compose("exec", "-T", service, "test", "-f", "/home/worker/nbco-work/smoke-marker")
-    print("工作机绑定、通道检查、下线、容器重建和原身份重连通过", flush=True)
-
     content = b"Smoke test input " + secrets.token_hex(8).encode() + b"\n"
     file_id = admin.upload(content)
     queued = admin.request("/api/admin/workflows/start", {
@@ -130,6 +125,25 @@ def exercise_sandbox(compose, admin, owner, worker_api):
     })
     require(queued["status"] == "accepted", "Worker task not queued")
     task = queued["data"]["task_id"]
+
+    def job():
+        page = admin.request(f"/api/task-board?view=jobs&q=%23{task}")
+        return next(row for row in page["items"] if row["id"] == str(task))
+
+    def control(action):
+        current = job()
+        require(action in current.get("actions", []), f"Missing dispatch control {action}")
+        admin.request(f"/api/tasks/{task}/dispatch", {"version": current["version"], "action": action})
+
+    control("pause")
+    compose("up", "-d", "--no-build", "--force-recreate", service)
+    require(wait_online(True) == worker, "Worker changed identity after recreation")
+    compose("exec", "-T", service, "test", "-f", "/home/worker/nbco-work/smoke-marker")
+    print("工作机绑定、通道检查、下线、容器重建和原身份重连通过", flush=True)
+
+    require(job()["actions"] == ["resume"], "Paused task was claimed on reconnect")
+    control("resume")
+    print("聊天任务面板暂停派发、工作机重连与原队列恢复通过", flush=True)
     deadline = time.monotonic() + 40
 
     def review_messages():
@@ -141,6 +155,8 @@ def exercise_sandbox(compose, admin, owner, worker_api):
         reviews = review_messages()
         if reviews and any(row["id"] == task and row["status"] == "done" for row in pending):
             require(len(reviews) == 1 and not reviews[0].get("superseded"), "Expected one current review")
+            review = job()
+            require(review["open"] == "review" and not review.get("actions"), "Review must not replay the execution")
             activity = admin.request(f"/api/tasks/{task}/activity")
             outputs = [row for row in activity["files"] if row["output"]]
             require(len(outputs) == 1 and admin.request(f"/api/files/{outputs[0]['id']}") == content,
@@ -173,6 +189,10 @@ def exercise(compose, worker_api):
     member = Client(admin.endpoint)
     require(admin.request("/api/bootstrap")["required"], "Expected an empty database")
     require(b"app.js" in admin.request("/"), "Missing Web entry point")
+    for module in ("chat", "workspace"):
+        for suffix in ("js", "css"):
+            asset = admin.request(f"/ui/ihtml-{module}.{suffix}")
+            require(len(asset) > 1024 and b"<!doctype html" not in asset[:256].lower(), "Missing ihtml asset")
     owner = admin.register("负责人")
     downloads = admin.request("/api/admin/workers?downloads=1")["downloads"]
     expected = {

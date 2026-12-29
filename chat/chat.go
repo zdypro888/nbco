@@ -20,6 +20,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/zdypro888/ihtml/experience"
+
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/branding"
 	"github.com/zdypro888/nbco/interaction"
@@ -511,7 +513,7 @@ func (o *Orchestrator) runTurn(
 	storedUserText := text
 	memorySourceText := storedUserText
 	var ruleIDs []int64
-	var turnSkills []ai.Skill
+	var turnSkills *experience.Selection
 	if source, ok := ctx.Value(memorySourceTextKey{}).(string); ok {
 		memorySourceText = source
 	}
@@ -558,7 +560,7 @@ func (o *Orchestrator) runTurn(
 				slog.Warn("轮次失败状态落库失败", "turn", durableTurn.ID, "err", failErr)
 			}
 			if usageErr := o.store.RecordConversationAssetUsages(failCtx, durableTurn.ID,
-				conversationAssetUsages(ruleIDs, turnSkills, nil, AutomationExecution{}, store.AssetOutcomeFailed)); usageErr != nil {
+				conversationAssetUsages(ruleIDs, turnExposures(turnSkills, resume), nil, AutomationExecution{}, store.AssetOutcomeFailed)); usageErr != nil {
 				slog.Warn("失败轮次学习资产归因落库失败", "turn", durableTurn.ID, "err", usageErr)
 			}
 		}()
@@ -704,7 +706,7 @@ func (o *Orchestrator) runTurn(
 		UserText:          modelText,
 		Model:             o.runtimeModel(ctx),
 		Tools:             toolset,
-		Skills:            turnSkills,
+		Experiences:       turnSkills,
 		Reasoning:         automationOptions.Reasoning,
 		JSONOutput:        automationOptions.JSONOutput,
 		MaxOutputTokens:   automationOptions.MaxOutputTokens,
@@ -795,6 +797,7 @@ func (o *Orchestrator) runTurn(
 		if pendingErr != nil {
 			return TurnReply{TurnID: durableTurn.ID}, pendingErr
 		}
+		res.ExperienceExposures = turnExposures(turnSkills, resume)
 		progress, pendingErr := json.Marshal(res)
 		if pendingErr != nil {
 			return TurnReply{TurnID: durableTurn.ID}, pendingErr
@@ -879,7 +882,7 @@ func (o *Orchestrator) runTurn(
 		EnqueueMemory:    true,
 		MemoryEvidence:   verifiedMemoryToolEvidence(toolset, res.Steps),
 		MemorySourceText: &memorySourceText,
-		AssetUsages:      conversationAssetUsages(ruleIDs, turnSkills, res.Steps, execution, ""),
+		AssetUsages:      conversationAssetUsages(ruleIDs, turnExposures(turnSkills, resume), res.Steps, execution, ""),
 	})
 	if err != nil {
 		return TurnReply{TurnID: durableTurn.ID}, fmt.Errorf("提交对话轮次: %w", err)
@@ -1077,6 +1080,7 @@ func (o *Orchestrator) repairDegenerateTurn(ctx context.Context, req *ai.TurnReq
 	retry.History = nil
 	retry.Tools = nil
 	retry.Skills = nil
+	retry.Experiences = nil
 	retry.OnDelta = onDelta
 	retry.StreamReasoning = false
 	retry.Reasoning = ai.ReasoningDisabled
@@ -2971,7 +2975,7 @@ func renderApplicableRules(header string, rules []*store.Knowledge, u *store.Use
 
 // skillsForTurn 用业务检索层召回小规模候选并执行作用域校验。候选元数据交给
 // Eino skill middleware；由主 agent 判断是否加载，不再额外调用一轮 router 模型。
-func (o *Orchestrator) skillsForTurn(ctx context.Context, u *store.User, channel, text string) []ai.Skill {
+func (o *Orchestrator) skillsForTurn(ctx context.Context, u *store.User, channel, text string) *experience.Selection {
 	if utf8.RuneCountInString(strings.TrimSpace(text)) < retrievalMinTextRunes {
 		return nil
 	}
@@ -2986,31 +2990,7 @@ func (o *Orchestrator) skillsForTurn(ctx context.Context, u *store.User, channel
 		slog.Warn("skill 检索失败，本轮跳过", "err", err)
 		return nil
 	}
-	skills = filterApplicableSkills(skills, channel, u)
-	if len(skills) == 0 {
-		return nil
-	}
-	out := make([]ai.Skill, 0, len(skills))
-	for _, k := range skills {
-		parts, err := store.DecodeSkillContent(k.Content)
-		if err != nil {
-			slog.Warn("skill 内容格式无效，本轮跳过", "skill", k.ID, "err", err)
-			continue
-		}
-		description := strings.TrimSpace(k.Title)
-		if parts.Trigger != "" {
-			description += "；触发条件：" + parts.Trigger
-		}
-		if parts.Summary != "" {
-			description += "；用途：" + parts.Summary
-		}
-		out = append(out, ai.Skill{
-			Name:        fmt.Sprintf("nbco-skill-%d", k.ID),
-			Description: textfmt.TruncateRunes(description, 360),
-			Content:     "# " + strings.TrimSpace(k.Title) + "\n\n" + store.RenderSkillContent(parts),
-		})
-	}
-	return out
+	return selectExperiences(o.store, u, channel, skills)
 }
 
 func (o *Orchestrator) turnRetrievalContext(
@@ -3018,14 +2998,14 @@ func (o *Orchestrator) turnRetrievalContext(
 	u *store.User,
 	channel, text string,
 	includeSkills bool,
-) (string, []ai.Skill, []int64) {
+) (string, *experience.Selection, []int64) {
 	rctx, cancel := context.WithTimeout(ctx, retrievalFetchTimeout)
 	defer cancel()
 
 	var (
 		rules   string
 		ruleIDs []int64
-		skills  []ai.Skill
+		skills  *experience.Selection
 		wg      sync.WaitGroup
 	)
 	wg.Add(1)
@@ -3044,7 +3024,7 @@ func (o *Orchestrator) turnRetrievalContext(
 	return rules, skills, ruleIDs
 }
 
-func conversationAssetUsages(ruleIDs []int64, skills []ai.Skill, steps []ai.Step, execution AutomationExecution, forcedOutcome string) []store.ConversationAssetUsage {
+func conversationAssetUsages(ruleIDs []int64, skills []experience.Exposure, steps []ai.Step, execution AutomationExecution, forcedOutcome string) []store.ConversationAssetUsage {
 	outcome := forcedOutcome
 	if !validConversationAssetOutcome(outcome) {
 		outcome = store.AssetOutcomeCompleted
@@ -3064,20 +3044,12 @@ func conversationAssetUsages(ruleIDs []int64, skills []ai.Skill, steps []ai.Step
 	for _, id := range ruleIDs {
 		usages = append(usages, store.ConversationAssetUsage{KnowledgeID: id, Phase: store.AssetPhaseInjected, TurnOutcome: outcome})
 	}
+	// A tool argument can name a retired, denied, or unlisted procedure.
+	// Count only the SDK's successful loads, once per offered revision.
 	for _, skill := range skills {
 		if id, ok := skillKnowledgeID(skill.Name); ok {
 			usages = append(usages, store.ConversationAssetUsage{KnowledgeID: id, Phase: store.AssetPhaseCandidate, TurnOutcome: outcome})
-		}
-	}
-	for _, step := range steps {
-		if step.Kind != ai.StepToolCall || step.ToolName != "skill" || step.Err != "" {
-			continue
-		}
-		var args struct {
-			Skill string `json:"skill"`
-		}
-		if json.Unmarshal(step.Args, &args) == nil {
-			if id, ok := skillKnowledgeID(args.Skill); ok {
+			if skill.Loaded {
 				usages = append(usages, store.ConversationAssetUsage{KnowledgeID: id, Phase: store.AssetPhaseLoaded, TurnOutcome: outcome})
 			}
 		}
@@ -3091,12 +3063,9 @@ func validConversationAssetOutcome(outcome string) bool {
 }
 
 func skillKnowledgeID(name string) (int64, bool) {
-	value := strings.TrimPrefix(strings.TrimSpace(name), "nbco-skill-")
-	if value == name || value == "" {
-		return 0, false
-	}
+	value, ok := strings.CutPrefix(name, "nbco-skill-")
 	id, err := strconv.ParseInt(value, 10, 64)
-	return id, err == nil && id > 0
+	return id, ok && err == nil && id > 0 && strconv.FormatInt(id, 10) == value
 }
 
 func filterApplicableSkills(skills []*store.Knowledge, channel string, u *store.User) []*store.Knowledge {
@@ -3353,7 +3322,8 @@ var channelStyle = map[string]string{
 		"- 列表用「• 」或贴切的 emoji 开头的行；层级用缩进两个空格表达。\n" +
 		"- 正文里的 <、>、& 必须写成 &lt;、&gt;、&amp;（标签本身除外）。\n" +
 		"- 善用 emoji 让消息生动醒目：状态（✅ ⏳ 🔴 ⚠️）、板块（📋 📊 💡 🗓）、动作（📌 🚀 🎉），标题和关键行都可以配，但一行别超过两个。\n",
-	"api": "输出格式：纯文本，不要 Markdown 或 HTML 标记；列表用「• 」或 emoji 开头的行；适度使用 emoji。\n",
+	tools.WebChatChannel: "网页助手使用简洁 Markdown。用宿主支持的只读格式展示有依据的报表，审批只通过确认卡完成。\n",
+	"api":                "输出格式：纯文本，不要 Markdown 或 HTML 标记；列表用「• 」或 emoji 开头的行；适度使用 emoji。\n",
 }
 
 // styleFor 渠道格式指引：精确命中优先，telegram 派生渠道（如群 telegram:group:<id>）

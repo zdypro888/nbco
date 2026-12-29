@@ -614,10 +614,10 @@ nodes:
       anchor:
         file: store/product_loop.go
         symbol: Store.ProductHealthStats
-        hash: sha256:12c4919dad15b84e05e0f9008d8e12c229f88b2ba121f43678c5e03e8e14abf7
-        struct_hash: sha256:1a5afba3ce60c5662cf1d518889b0cd6d14700fd4b5cba3fb9aca024d183b331
-        doc_struct_hash: sha256:1a5afba3ce60c5662cf1d518889b0cd6d14700fd4b5cba3fb9aca024d183b331
-        lines: [616, 654]
+        hash: sha256:fa8465575c8ff438ef74649c0218c833822a3828c39cc6ed8c786b8debe0ac2a
+        struct_hash: sha256:aebd0abbc27aaf79d81ea4d76df007325641fdf25247d99c28f24457ae24a307
+        doc_struct_hash: sha256:aebd0abbc27aaf79d81ea4d76df007325641fdf25247d99c28f24457ae24a307
+        lines: [718, 756]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: store/product_loop.go#Store.RecentStructuredWorkEvidence

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/assistant.test.js
-        hash: sha256:363919d5ada9683258c5b9bb0ef033845ba9a0ef48ee9795c99b2c6848f37ea1
+        hash: sha256:b54bef95068346ab15f0913e2a4f4eda9e5dca2d8cf0a7278d94f09272587e8e
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T16:52:16.735282Z

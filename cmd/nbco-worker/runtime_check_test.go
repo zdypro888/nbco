@@ -117,7 +117,7 @@ func TestWorkerDoctorChecksReviewForLocalAndCentralEngines(t *testing.T) {
 					reviews++
 					path = "/api/worker/llm/responses"
 					if tc.failReview {
-						http.Error(w, "missing service", 503)
+						http.Error(w, "missing service", http.StatusServiceUnavailable)
 						return
 					}
 				} else if !tc.wantExec || engine != tc.engine {

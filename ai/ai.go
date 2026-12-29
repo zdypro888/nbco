@@ -14,6 +14,8 @@ import (
 	"encoding/json"
 	"math"
 
+	"github.com/zdypro888/ihtml/experience"
+
 	"github.com/zdypro888/nbco/interaction"
 )
 
@@ -256,6 +258,9 @@ type TurnRequest struct {
 	// Skills 是已按语义相关性和用户/渠道作用域裁剪的候选执行方法。
 	// 引擎只暴露元数据，由模型按需加载完整 Content。
 	Skills []Skill
+	// Experiences 为设备/用户/渠道约束的动态候选。与静态 Skills 互斥，实际
+	// 加载时重新授权和比对版本，不在请求快照中保存加载器。
+	Experiences *experience.Selection `json:"-"`
 	// OnEvent 可选回调：工具调用与文本产出实时上报（审计/流式）。
 	// 引擎在任意 goroutine 调用它，实现方需自行保证并发安全。
 	OnEvent func(Step)
@@ -284,7 +289,9 @@ type TurnRequest struct {
 
 // TurnResult 一轮对话结果。
 type TurnResult struct {
-	PendingApproval *PendingApproval
+	// 仅供审批中断恢复时合并候选和实际加载记录，不包含技能正文。
+	ExperienceExposures []experience.Exposure `json:"experience_exposures,omitempty"`
+	PendingApproval     *PendingApproval
 	// Text 模型最终答复（给用户看的）。
 	Text string
 	// EngineSession 引擎侧会话标识；调用方应持久化以便下一轮传回。

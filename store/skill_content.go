@@ -1,89 +1,34 @@
 package store
 
 import (
-	"bytes"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"strings"
+
+	"github.com/zdypro888/ihtml/experience"
 )
 
-const SkillContentVersion = 1
+const SkillContentVersion = experience.SchemaVersion
 
-var ErrInvalidSkillContent = errors.New("invalid skill content")
+var ErrInvalidSkillContent = experience.ErrInvalidProcedure
 
-// SkillContent is the durable machine contract for a reusable procedure.
-// Human-facing labels are rendered only at presentation boundaries.
-type SkillContent struct {
-	Version     int    `json:"version"`
-	Trigger     string `json:"trigger"`
-	Summary     string `json:"summary"`
-	Procedure   string `json:"procedure"`
-	Constraints string `json:"constraints"`
-}
+// SkillContent shares the strict stored schema with ihtml. Human-facing
+// labels remain a one-way presentation concern of NBCO.
+type SkillContent = experience.Procedure
 
 func NewSkillContent(trigger, summary, procedure, constraints string) SkillContent {
-	return SkillContent{
-		Version:     SkillContentVersion,
-		Trigger:     strings.TrimSpace(trigger),
-		Summary:     strings.TrimSpace(summary),
-		Procedure:   strings.TrimSpace(procedure),
-		Constraints: strings.TrimSpace(constraints),
-	}
-}
-
-func (c SkillContent) Validate() error {
-	if c.Version != SkillContentVersion {
-		return fmt.Errorf("%w: unsupported version %d", ErrInvalidSkillContent, c.Version)
-	}
-	if strings.TrimSpace(c.Trigger) == "" || strings.TrimSpace(c.Summary) == "" || strings.TrimSpace(c.Procedure) == "" {
-		return fmt.Errorf("%w: trigger, summary, and procedure are required", ErrInvalidSkillContent)
-	}
-	return nil
+	return experience.NewProcedure(trigger, summary, procedure, constraints)
 }
 
 func EncodeSkillContent(content SkillContent) (string, error) {
-	content = NewSkillContent(content.Trigger, content.Summary, content.Procedure, content.Constraints)
-	if err := content.Validate(); err != nil {
-		return "", err
+	// Preserve construction by older callers that omitted the version.
+	if content.Version == 0 {
+		content.Version = SkillContentVersion
 	}
-	raw, err := json.Marshal(content)
-	if err != nil {
-		return "", fmt.Errorf("encode skill content: %w", err)
-	}
-	return string(raw), nil
+	return content.Encode()
 }
 
 func DecodeSkillContent(raw string) (SkillContent, error) {
-	var content SkillContent
-	dec := json.NewDecoder(bytes.NewBufferString(strings.TrimSpace(raw)))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&content); err != nil {
-		return SkillContent{}, fmt.Errorf("%w: %v", ErrInvalidSkillContent, err)
-	}
-	if err := ensureJSONEOF(dec); err != nil {
-		return SkillContent{}, err
-	}
-	content.Trigger = strings.TrimSpace(content.Trigger)
-	content.Summary = strings.TrimSpace(content.Summary)
-	content.Procedure = strings.TrimSpace(content.Procedure)
-	content.Constraints = strings.TrimSpace(content.Constraints)
-	if err := content.Validate(); err != nil {
-		return SkillContent{}, err
-	}
-	return content, nil
-}
-
-func ensureJSONEOF(dec *json.Decoder) error {
-	var trailing any
-	if err := dec.Decode(&trailing); !errors.Is(err, io.EOF) {
-		if err == nil {
-			return fmt.Errorf("%w: multiple JSON values", ErrInvalidSkillContent)
-		}
-		return fmt.Errorf("%w: trailing data: %v", ErrInvalidSkillContent, err)
-	}
-	return nil
+	return experience.Decode(raw)
 }
 
 // RenderSkillContent turns the typed contract into readable instructions.
@@ -100,5 +45,5 @@ func RenderSkillContent(content SkillContent) string {
 }
 
 func SkillSearchText(content SkillContent) string {
-	return strings.Join([]string{content.Trigger, content.Summary, content.Procedure, content.Constraints}, "\n")
+	return content.SearchText()
 }

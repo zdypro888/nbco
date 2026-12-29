@@ -966,6 +966,7 @@ button:disabled {
 .task-activity .form-error { color: var(--red); }
 .task-actions .textarea { min-height: 72px; }
 .task-actions .btn { min-height: 36px; }
+[data-dispatch-zone]:empty { display: none; }
 .task-cancel .input { margin: 6px 0; }
 .task-meta, .task-cancel, .worker-history { color: #526077; margin-bottom: 10px; }
 .task-meta summary, .task-cancel summary, .worker-history summary { padding: 7px 0; cursor: pointer; }
@@ -1529,6 +1530,7 @@ body:has(.action-dialog[open]) { overflow: hidden; }
 @media (max-width: 860px) {
   :is(.route-tasks, .route-command, .route-files, .route-schedules, .route-workers) .main-shell > .inspector:not(.inspector-inline) { display: none; }
   .task-actions .btn, .task-board .btn { min-height: 38px; }
+  [data-dispatch-zone] .btn, [data-dispatch-feedback] .btn { min-height: 44px; }
   .task-actions .textarea, .task-actions .input, .board-search input { font-size: 16px; }
   .app {
     height: auto;

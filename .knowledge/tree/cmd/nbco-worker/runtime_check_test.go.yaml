@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco-worker/runtime_check_test.go
-        hash: sha256:892693a7096ee3720443817853854e78ad7cc501453ac04e0ea63cc0cdc1e68c
+        hash: sha256:68fc7f2540a70ff90a9ebef8ec15ec19cc9ddf810a94f6224dbf4d6e8a84a288
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T18:13:01.590875Z
@@ -41,3 +41,14 @@ nodes:
         lines: [12, 36]
       status: fresh
       since: 2026-12-28T18:20:25.403728Z
+    - id: cmd/nbco-worker/runtime_check_test.go#TestWorkerDoctorChecksReviewForLocalAndCentralEngines
+      level: function
+      anchor:
+        file: cmd/nbco-worker/runtime_check_test.go
+        symbol: TestWorkerDoctorChecksReviewForLocalAndCentralEngines
+        hash: sha256:d4d29ad5b3d27c85aa7a39d8a9b2efdf70b5cba676fd2a8a959a632491684441
+        struct_hash: sha256:9b9b6555713ff4efee97c0d4e81639794e73b6f2fb331ba8eaa33cbe8f8ac53d
+        doc_struct_hash: sha256:9b9b6555713ff4efee97c0d4e81639794e73b6f2fb331ba8eaa33cbe8f8ac53d
+        lines: [97, 135]
+      status: fresh
+      since: 2026-12-29T15:23:03.538667Z

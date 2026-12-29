@@ -1,5 +1,5 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
-import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard } from "./task-board.js";
+import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
@@ -600,7 +600,7 @@ function queueRow(kind, id, title, caption, badge, time) {
 function renderWorkerRunRows(runs) {
   return runs.map(run => queueRow("workerRun", run.id, run.title || `执行 #${run.id}`,
     [`执行 #${run.id}`, run.worker_name || `AI 员工 #${run.worker_id}`, run.task_id ? `任务 #${run.task_id}` : "独立执行",
-      run.failures ? `失败 ${run.failures} 次` : ""], statusPill(run.status), fmtAge(run.updated_at))).join("");
+      run.failures ? `失败 ${run.failures} 次` : ""], statusPill(run.dispatch_paused ? "dispatch_paused" : run.status), fmtAge(run.updated_at))).join("");
 }
 
 function scheduleStatus(s) {
@@ -694,7 +694,23 @@ function boardHTML() {
     renderTaskBoard(state.board, state.route === "command", state.selected, boardUI());
 }
 
+function syncWorkerQueue(tasks) {
+  if (!state.workerRuns.length) return;
+  for (const { execution: run } of tasks) {
+    if (!run) continue;
+    const index = state.workerRuns.findIndex(item => item.id === run.id);
+    const queued = state.workerRuns[index];
+    if (!queued || Date.parse(queued.updated_at) > Date.parse(run.updated_at)) continue;
+    // Omitted booleans and optional fields must clear on resume or recovery.
+    state.workerRuns[index] = run;
+    const row = document.querySelector(`[data-select-kind="workerRun"][data-id="${run.id}"]`);
+    if (row) row.querySelector(".task-state").innerHTML =
+      statusPill(run.dispatch_paused ? "dispatch_paused" : run.status) + `<span class="task-time">${esc(fmtAge(run.updated_at))}</span>`;
+  }
+}
+
 function renderLiveBoard(previous) {
+  syncWorkerQueue(state.board.page.tasks);
   const section = document.querySelector("#task-board");
   const rows = section?.querySelector("#board-results");
   if (!rows) return;
@@ -732,6 +748,10 @@ function refreshTaskDetail(id, after) {
   const open = `<button type="button" class="btn" data-action="refresh-task" data-id="${id}">查看最新任务</button>`;
   if (editing) {
     const stale = Number(panel.dataset.revision) !== after?.revision;
+    const zone = inspector.querySelector("[data-dispatch-zone]");
+    if (zone) zone.innerHTML = stale ? "" : dispatchHTML(after, esc);
+    const label = inspector.querySelector("[data-run-state]");
+    if (!stale && label && after.execution) label.innerHTML = executionLabel(after.execution);
     panel.querySelector("[data-task-change]")?.remove();
     if (stale) {
       for (const button of panel.querySelectorAll("button[data-revision]")) button.disabled = true;
@@ -987,7 +1007,7 @@ function scheduleIHTMLWorkspaceMount() {
     const host = document.querySelector(owner.route === "chat" ? "#ihtmlAssistant" : "#ihtmlWorkspace");
     if (!host) return;
     try {
-      await Promise.all([loadWorkspaceAssets(), restore()]);
+      await Promise.all([loadWorkspaceAssets(owner.route === "chat"), restore()]);
     } catch {
       if (!current()) return;
       host.innerHTML = '<div class="empty" role="alert">资源加载失败，请检查网络连接。<button class="btn" type="button">重新加载</button></div>';
@@ -1046,10 +1066,34 @@ function mountIHTMLWorkspace(generation) {
     if (generation !== ihtmlMountGeneration) return;
     if (chatOnly) host.textContent = "";
     const snapshot = chatOnly && assistantDisplay.userID === String(state.me.id) ? assistantDisplay : null;
+    const account = state.me.id;
+    const assertCurrent = signal => {
+      if (generation !== ihtmlMountGeneration || account !== state.me?.id || state.route !== "chat" || signal?.aborted) {
+        throw new Error("当前会话已切换。");
+      }
+    };
     ihtmlWorkspace = mount.call(window.ihtml, host, {
       base: new URL("/ui/", window.location.origin).toString(),
       auth: getIHTMLTicket,
       connectionAuth: getIHTMLTicket,
+      tasks: chatOnly ? {
+        title: "任务进度",
+        list({ cursor, signal }) {
+          assertCurrent(signal);
+          return api(`/api/task-board?view=jobs&limit=10&offset=${encodeURIComponent(cursor || "0")}`, { quiet: true, signal });
+        },
+        control(request) {
+          assertCurrent(request.signal);
+          return sendDispatch(api, request);
+        },
+        open({ id, signal }) {
+          assertCurrent(signal);
+          // Navigating away destroys the chat connection. Keep a live turn
+          // intact and never interpret a review link as an approval.
+          if (ihtmlWorkspace?.chat?.busy || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) throw new Error("暂时无法打开任务。");
+          return loadRoute("tasks", { taskID: Number(id) });
+        },
+      } : undefined,
       theme: "inherit",
       locale: "zh",
       strings: {
@@ -1060,6 +1104,9 @@ function mountIHTMLWorkspace(generation) {
         agent_deep_hint: "根据目标查阅资料，按你的权限调用工具。",
         session_reset: "已清空本页显示。对话上下文仍保留，可在网页助手里开启新话题。",
         ...(chatOnly ? {
+          jobs_pause: "暂停派发",
+          jobs_resume: "恢复派发",
+          jobs_open_failed: "暂时无法打开任务，请在本轮对话结束后重试。",
           welcome: "我可以帮你查进度、拆解目标或整理交付。需要确认时，请先核对操作对象和影响。",
           composer_placeholder: "输入问题或描述工作目标…",
         } : {}),
@@ -1263,6 +1310,10 @@ function changeSelection(files, checked) {
   if (state.selected?.kind === "file") renderInspector();
 }
 
+function executionLabel(run) {
+  return `RUN-${esc(run.id)} · ${statusPill(run.dispatch_paused ? "dispatch_paused" : run.status)} · ${esc(run.attempts || 0)} 次尝试`;
+}
+
 function taskInspector(task) {
   const participants = taskParticipantText(task);
   const revision = esc(task.revision);
@@ -1280,8 +1331,10 @@ function taskInspector(task) {
       ${task.submitted_by ? `<dt>最近提交</dt><dd>${esc(task.submitted_by_name || `用户 #${task.submitted_by}`)} ${fmtTime(task.submitted_at)}</dd>` : ""}
       ${task.cancel_reason ? `<dt>取消原因</dt><dd>${esc(task.cancel_reason)}</dd>` : ""}
       ${task.superseded_by ? `<dt>替代任务</dt><dd>${taskAnchor(task.superseded_by)}</dd>` : ""}
-      ${task.execution ? `<dt>最近执行</dt><dd>RUN-${esc(task.execution.id)} · ${statusPill(task.execution.status)} · ${esc(task.execution.attempts || 0)} 次尝试</dd>` : ""}
+      ${task.execution ? `<dt>最近执行</dt><dd data-run-state>${executionLabel(task.execution)}</dd>` : ""}
     </dl>
+    <div class="toolbar" data-dispatch-zone>${dispatchHTML(task, esc)}</div>
+    <div data-dispatch-feedback role="status"></div>
     ${taskUpdatesHTML(task, { esc, fmtTime })}
     ${task.execution?.last_error ? `<div class="result bad">${esc(task.execution.last_error)}</div>` : ""}
     ${task.goal ? `<div class="task-note"><strong>目标</strong>${esc(task.goal)}</div>` : ""}
@@ -1314,7 +1367,7 @@ function workerRunInspector(run) {
   if (!run) return `<div class="empty">执行记录不存在或已刷新。</div>`;
   return `<dl class="kv">
     <dt>执行</dt><dd>RUN-${esc(run.id)} ${esc(run.title)}</dd>
-    <dt>状态</dt><dd>${statusPill(run.status)}</dd>
+    <dt>状态</dt><dd>${statusPill(run.dispatch_paused ? "dispatch_paused" : run.status)}</dd>
     <dt>业务任务</dt><dd>${run.task_id ? `${taskAnchor(run.task_id)} · v${esc(run.task_revision || 1)}` : "独立执行"}</dd>
     <dt>Worker</dt><dd>${esc(run.worker_name || `#${run.worker_id}`)}</dd>
     <dt>发起人</dt><dd>${esc(run.requested_by_name || `#${run.requested_by}`)}</dd>
@@ -1614,6 +1667,7 @@ function statusPill(status) {
     queued: ["amber", "排队中"],
     claimed: ["blue", "执行中"],
     retry_wait: ["amber", "等待重试"],
+    dispatch_paused: ["amber", "已暂停派发"],
     completed: ["green", "执行完成"],
   };
   const [cls, label] = map[status] || ["blue", status || "未知"];
@@ -2022,6 +2076,60 @@ async function invokeTool(name, args, key) {
     headers: key ? { "Idempotency-Key": key } : {},
     body: JSON.stringify(args || {}),
   });
+}
+
+async function adjustDispatch(btn) {
+  const zone = btn.closest("#inspector [data-dispatch-zone]");
+  const owner = state, board = state.board, signal = state.controller.signal;
+  const { id, version, control: action } = btn.dataset;
+  const target = visibleTask(id)?.execution;
+  if (!zone || btn.disabled || owner.selected?.kind !== "task" || Number(owner.selected.id) !== Number(id) ||
+      !target?.dispatch_actions?.includes(action) || target.dispatch_version !== version) return;
+  for (const button of zone.querySelectorAll("button")) button.disabled = true;
+  let message = "";
+  try {
+    await sendDispatch(api, { id, action, version, signal });
+  } catch (err) {
+    message = err.message || "请刷新核对派发结果。";
+  }
+  if (signal.aborted || owner !== state || board !== state.board) return;
+  const previous = board.page;
+  // Re-read even after a lost receipt. Never resubmit or clear a task draft.
+  const linked = !previous?.tasks.some(task => task.id === Number(id));
+  const fresh = linked ? { ...newTaskBoard(), query: `#${id}`, exact: true } : { ...board };
+  const versionBeforeRead = board.version;
+  await loadBoardPage(fresh, !linked && owner.route === "command", path => api(path, { quiet: true, signal }));
+  if (signal.aborted || owner !== state || board !== state.board || versionBeforeRead !== board.version) return;
+  if (fresh.page) {
+    if (linked) {
+      if (owner.selected?.kind !== "task" || Number(owner.selected.id) !== Number(id)) return;
+      owner.relatedTask = fresh.page.tasks.find(task => task.id === Number(id)) || null;
+      syncWorkerQueue(fresh.page.tasks);
+      refreshTaskDetail(Number(id), owner.relatedTask);
+    } else {
+      Object.assign(board, fresh);
+      renderLiveBoard(previous);
+    }
+    // A failed POST may leave the same version on screen. Only a successful
+    // read authorizes the next manual attempt, never an automatic resend.
+    const current = visibleTask(id);
+    if (zone.isConnected && current?.execution?.dispatch_version === version) zone.innerHTML = dispatchHTML(current, esc);
+  } else {
+    message = "暂时无法确认派发结果，请刷新任务。";
+  }
+  if (Number(state.selected?.id) !== Number(id) || state.selected?.kind !== "task") return;
+  const feedback = document.querySelector("#inspector [data-dispatch-feedback]");
+  if (feedback) {
+    feedback.textContent = message;
+    if (!fresh.page) {
+      const refresh = document.createElement("button");
+      refresh.type = "button";
+      refresh.className = "btn";
+      refresh.dataset.action = "refresh-task";
+      refresh.textContent = "刷新任务";
+      feedback.append(refresh);
+    }
+  }
 }
 
 async function runTaskAction(action, taskID, revision) {
@@ -2622,6 +2730,8 @@ document.addEventListener("click", async event => {
     const id = btn.dataset.id || state.selected?.id;
     document.querySelector(".inspector-dialog")?.close();
     await loadRoute("tasks", { taskID: id });
+  } else if (action === "adjust-dispatch") {
+    await adjustDispatch(btn);
   } else if (action === "more-activity") {
     await loadActivity(btn.closest(".task-activity"), api, { esc, fmtBytes, fmtTime, icon }, btn);
   } else if (action === "clear-delivery" || action === "clear-upload") {

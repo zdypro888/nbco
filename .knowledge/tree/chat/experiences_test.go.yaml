@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: chat/experiences_test.go
+      level: file
+      anchor:
+        file: chat/experiences_test.go
+        hash: sha256:5cdc0f75af664ab8483659b7dc602cd99a9d07f90574ae989d0b788c2e932c88
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T15:11:01.570536Z

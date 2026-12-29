@@ -46,12 +46,36 @@ nodes:
       anchor:
         file: ai/einoengine/engine.go
         symbol: New
-        hash: sha256:8bb9a879667fb2d425b628ff62436c3acd97868baf9f6286a01dffaf3e02d409
-        struct_hash: sha256:83d3e53e31ec754925cd44434e3803ee44d6a94b9a18f805744e68bf195540ec
-        doc_struct_hash: sha256:83d3e53e31ec754925cd44434e3803ee44d6a94b9a18f805744e68bf195540ec
-        lines: [25, 40]
-      status: undigested
+        hash: sha256:167485e428b6c6cd0e0f1c1943f05f226b8b91898625bccd5aa4a6cfed6fd270
+        struct_hash: sha256:839582c1287a3908ef32a66463ce149ab3be82429b8db680a51aaf876b72ea4e
+        doc_struct_hash: sha256:839582c1287a3908ef32a66463ce149ab3be82429b8db680a51aaf876b72ea4e
+        lines: [25, 39]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_bccebbc3
+          kind: contract
+          text: 共享 Eino 会在模型选择、请求选项和内部摘要阶段独立设置推理强度。只在业务层修改 ReasoningDisabled 无法覆盖内部摘要。按已序列化请求的有效模型匹配 config.OpenAIReasoningEffort，在发出前只调整不兼容的 none，不能改写 input、工具和主对话预算或对非 Responses 端点生效。
+          confidence: inferred
+          at: 2026-12-29T12:06:08.5748Z
+          confirmed_at: 2026-12-29T12:06:21.365693Z
+          author: codex
+          retired_by: chg_20261229T150018Z_fd6d80431cb1df24
+        - id: e_98482d08
+          kind: contract
+          text: ihtml/modelcap 是 OpenAI 模型能力的唯一判定源。NBCO 只传递配置与请求级意图，ihtml/agent/eino 在构造 Responses 请求时统一适配普通对话和摘要的推理档位、温度及协议。不要再为特定模型在宿主 RoundTripper 中重写 JSON，避免遗漏摘要、破坏超时和重定向约束。
+          confidence: verified
+          at: 2026-12-29T15:05:41.831953Z
+          confirmed_at: 2026-12-29T15:05:48.769823Z
+          author: codex
+      keywords:
+        - ihtml/modelcap
+        - responses 短请求
+        - astra
+      lineage:
+        - ai/einoengine/responses.go#responsesTransport.RoundTrip
+        - ai/einoengine/responses.go#responsesClient
+        - ai/einoengine/responses.go
     - id: ai/einoengine/engine.go#newChatModel
       level: function
       anchor:
@@ -90,10 +114,10 @@ nodes:
       anchor:
         file: ai/einoengine/engine.go
         symbol: Engine.RunTurn
-        hash: sha256:23db5493c9facfa3e6024cee4af8d374681e52bcbcad87f84cce27f1afb81ad0
-        struct_hash: sha256:6c8f33517010c3a1299dc509ec4acb53cab2683d65d46f5260f1362a90878997
-        doc_struct_hash: sha256:6c8f33517010c3a1299dc509ec4acb53cab2683d65d46f5260f1362a90878997
-        lines: [53, 102]
+        hash: sha256:bdc9a177113277a372e47d1570dd8d01cc8201fd9716a52ac798cd319c847986
+        struct_hash: sha256:573256bb6df5c99e03e7ecdc2af0b058c39410606a6029481c8afef3c56fa82a
+        doc_struct_hash: sha256:573256bb6df5c99e03e7ecdc2af0b058c39410606a6029481c8afef3c56fa82a
+        lines: [53, 103]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

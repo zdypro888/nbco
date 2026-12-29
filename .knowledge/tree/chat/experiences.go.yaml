@@ -1,0 +1,46 @@
+schema: 1
+nodes:
+    - id: chat/experiences.go
+      level: file
+      anchor:
+        file: chat/experiences.go
+        hash: sha256:e839f86b13dd2daa5f535640d02bf348b4da78ddfe4db5df0273349df54776ed
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T15:11:01.568912Z
+    - id: chat/experiences.go#selectExperiences
+      level: function
+      anchor:
+        file: chat/experiences.go
+        symbol: selectExperiences
+        hash: sha256:a6a628012fc2da11e18b851b11f689bf5ed3a3a5f01834085cec896138bcd78c
+        struct_hash: sha256:ff084d33f0e61fec20375a88a386caf36573791faa2f213e33e4c1a47cd16100
+        doc_struct_hash: sha256:ff084d33f0e61fec20375a88a386caf36573791faa2f213e33e4c1a47cd16100
+        lines: [33, 92]
+      status: fresh
+      since: 2026-12-29T15:11:01.569578Z
+      entries:
+        - id: e_11ce20d4
+          kind: contract
+          text: 检索只给本轮提供元数据和版本。使用时凭用户 ID 和原渠道重新查活跃身份与技能权限，并核对包含更新时间、标题、正文和范围的发布指纹。不得用检索的短期上下文、缓存的正文或模型传参给加载记功。审批中断的暴露记录只按同一引用合并，实际采用及验收由宿主另行记录。
+          confidence: verified
+          at: 2026-12-29T15:11:11.690184Z
+          confirmed_at: 2026-12-29T15:11:22.344747Z
+          author: codex
+      keywords:
+        - ihtml experience.selection
+        - 技能改版
+        - 撤权
+        - 授权候选
+        - 加载归因
+    - id: chat/experiences.go#turnExposures
+      level: function
+      anchor:
+        file: chat/experiences.go
+        symbol: turnExposures
+        hash: sha256:ee352c2867b0e76c6a8715d311526e2fbd3a578d85f82acc46ed3933b4e5c415
+        struct_hash: sha256:dd6cb6a7099b8265b0b2052e14a8f8ab117432058d1e77481ddf113e4fd04336
+        doc_struct_hash: sha256:f92e66f9dc8a6980f9317775a4f95d4b6b6b49087b8c305d8e6d1de00c9f6688
+        lines: [94, 110]
+      status: fresh
+      since: 2026-12-29T15:11:01.570034Z

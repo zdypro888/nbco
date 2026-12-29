@@ -121,3 +121,8 @@ test('worker diagnostics keep local execution, central review and past usage dis
   assert.doesNotMatch(workerDiagnostics({}, null, display), /调用|验收|队列/);
   assert.match(workerDiagnostics({ requires_upgrade: true }, null, display), /保留原绑定.*普通命令.*nbco-worker doctor/);
 });
+
+test('manually held runs remain distinct from an active retry', async () => {
+  const { workerSummary } = await import('./model-check.js');
+  assert.equal(workerSummary({activity:{paused:2,retrying:1}}).queue, '待重试 1 · 已暂停派发 2');
+});

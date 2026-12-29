@@ -1452,7 +1452,7 @@ func renderTaskDetail(ctx context.Context, d Deps, t *store.Task) (string, error
 		fmt.Fprintf(&b, "验收标准: %s\n", t.Acceptance)
 	}
 	if run, rerr := d.Store.LatestWorkerRunForTask(ctx, t.ID); rerr == nil {
-		fmt.Fprintf(&b, "Worker 执行: %s（%s，尝试 %d 次）\n", internalRef("执行", run.ID), run.Status, run.Attempts)
+		fmt.Fprintf(&b, "Worker 执行: %s（%s，尝试 %d 次）\n", internalRef("执行", run.ID), run.DispatchLabel(), run.Attempts)
 		if strings.TrimSpace(run.LastError) != "" {
 			fmt.Fprintf(&b, "Worker 最近错误: %s\n", run.LastError)
 		}

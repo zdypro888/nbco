@@ -173,10 +173,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: renderTaskDetail
-        hash: sha256:9da64920b47a9a86c7393739725c49b8256035ce374af5ef60f7429d53d6ee8c
-        struct_hash: sha256:9d95f9a98cc2fbaa72e53ab1883b6bb8d1e95a426c63681c971f16086a5285a6
-        doc_struct_hash: sha256:9d95f9a98cc2fbaa72e53ab1883b6bb8d1e95a426c63681c971f16086a5285a6
-        lines: [1381, 1473]
+        hash: sha256:8a6544b1224be96facf452f13209bf93b427246ce03bd18878ce2da12f9f7e88
+        struct_hash: sha256:a5173c6411b3edd0bdafbfa4abf8957aa6d3e52fc48efa6197c9517716469b50
+        doc_struct_hash: sha256:a5173c6411b3edd0bdafbfa4abf8957aa6d3e52fc48efa6197c9517716469b50
+        lines: [1419, 1512]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#formatBytes

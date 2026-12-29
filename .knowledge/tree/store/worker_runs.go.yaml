@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: WorkerRun
-        hash: sha256:668b1f5cfe8209b4589efcfbf458dcf72726446baacb6cb04915334181cc7df1
-        struct_hash: sha256:9a0df4055afd7fba207ad6417814038867469c945f906fad22e3a8c6c8c4a9fe
-        doc_struct_hash: sha256:9b0c2f5f381c6f895bb9f56cf3cd6482e93013dbfeeba7599c2f23d2738bb76e
-        lines: [26, 60]
+        hash: sha256:25b4438284feef5c24244a519af20bc9ed9a21f8828c83e5ee502995bcd45d9b
+        struct_hash: sha256:82ff0067f8bae0b6e7c753fccd70e767b07d744f925c71f92817c51415d15ff7
+        doc_struct_hash: sha256:bd103fe8a6215105a4cdbfaed9d83be6de02154004adfc0c6d25bc0f2a01fe70
+        lines: [26, 65]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: store/worker_runs.go#WorkerRunSpec
@@ -222,10 +222,10 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: workerRunCols
-        hash: sha256:fe89b66516209b7d9c7430eca8d87bc6cd310acad536997d4d717e1fce91a6e8
-        struct_hash: sha256:bd925de56c2b628500253a7f57a7f4d0a23cd0fe4cb70b7c95b204e7889a0642
-        doc_struct_hash: sha256:bd925de56c2b628500253a7f57a7f4d0a23cd0fe4cb70b7c95b204e7889a0642
-        lines: [192, 195]
+        hash: sha256:0f8728613b04cae02a2e957bcafcfdfa82e69beb4bf628c06896ed109d9082dd
+        struct_hash: sha256:575775df13301e3ad9cd4e510047fc6d1eddcd88cd48127c2e18bfa9e4901060
+        doc_struct_hash: sha256:575775df13301e3ad9cd4e510047fc6d1eddcd88cd48127c2e18bfa9e4901060
+        lines: [203, 207]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: store/worker_runs.go#scanWorkerRun
@@ -233,10 +233,10 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: scanWorkerRun
-        hash: sha256:d7c94539442b7da7e27ecb98c43e1c4aa9e69fd8db4916d6ae61b549f4c4abf3
-        struct_hash: sha256:5a925b405fd0b7ce50f8f41c4b853b21174bb3de80858bc015398e1395f36a86
-        doc_struct_hash: sha256:5a925b405fd0b7ce50f8f41c4b853b21174bb3de80858bc015398e1395f36a86
-        lines: [197, 211]
+        hash: sha256:bbddff40a9d3bb2f20762d255508263f5f0651d67a437f3aed28b630ae213415
+        struct_hash: sha256:c68063a19a7b789bd9d6fae33ec854b15474835f3040e6afc5fff2e50c96f5b5
+        doc_struct_hash: sha256:c68063a19a7b789bd9d6fae33ec854b15474835f3040e6afc5fff2e50c96f5b5
+        lines: [209, 224]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: store/worker_runs.go#normalizeWorkerRunSpec
@@ -495,10 +495,10 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: restartTaskWorkerRunTx
-        hash: sha256:58352b1cc2b629c115d7fb5ef3ed8e29f9e9feaa57a75f7b7d850771374a5e3b
-        struct_hash: sha256:818160338a8ebaf05ad75bcc2401e247f649fc06597dc930b4e88e425d95d3a7
-        doc_struct_hash: sha256:818160338a8ebaf05ad75bcc2401e247f649fc06597dc930b4e88e425d95d3a7
-        lines: [1156, 1186]
+        hash: sha256:56e8cb48f8b1817538001c61c3567b8b8758ec6cb4a8bb0a54e4df12e111843a
+        struct_hash: sha256:1c61dfcef663aededa7e1ba4c7c337ed4e10c8c19646221ded6adedbc9b7fea5
+        doc_struct_hash: sha256:1c61dfcef663aededa7e1ba4c7c337ed4e10c8c19646221ded6adedbc9b7fea5
+        lines: [1262, 1304]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: store/worker_runs.go#Store.ListWorkerRuns
@@ -592,9 +592,9 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: Store.claimNextWorkerRun
-        hash: sha256:406abc0b54736d52910992b36ad0e0892f7f5eb831dadd03b859774a33109299
-        struct_hash: sha256:68642c7ec2bbc0ba9a302267d882dba3de3ab8261092715e11e1fcf016e38048
-        doc_struct_hash: sha256:68642c7ec2bbc0ba9a302267d882dba3de3ab8261092715e11e1fcf016e38048
-        lines: [518, 742]
+        hash: sha256:126fc376d0a0442b215a653bdbc7a50ebb90c436ed006c13a1e597eb8c67b102
+        struct_hash: sha256:e84ae128534ed1bcb2d2861d35a0dd6c64cb3941c09991722f1c4db24e723016
+        doc_struct_hash: sha256:e84ae128534ed1bcb2d2861d35a0dd6c64cb3941c09991722f1c4db24e723016
+        lines: [519, 743]
       status: fresh
       since: 2026-12-29T11:15:11.901361Z

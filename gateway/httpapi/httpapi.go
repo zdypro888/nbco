@@ -219,6 +219,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/task-followups/{id}", s.handleTaskFollowupReview)
 	mux.HandleFunc("GET /api/task-options", s.handleTaskOptions)
 	mux.HandleFunc("GET /api/tasks/{id}/activity", s.handleTaskActivity)
+	mux.HandleFunc("POST /api/tasks/{id}/dispatch", s.handleTaskDispatch)
 	mux.HandleFunc("GET /api/me/tasks", s.handleMyTasks)
 	mux.HandleFunc("GET /api/me/review", s.handleReview)
 	mux.HandleFunc("GET /api/me/assigned", s.handleAssigned)
@@ -758,7 +759,7 @@ func (s *Server) handleAdminTaskQueue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务队列失败"})
 		return
 	}
-	tasks, err := s.tasksJSON(r.Context(), ts)
+	tasks, err := s.tasksJSON(r.Context(), ts, u)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务参与者失败"})
 		return
@@ -1437,7 +1438,7 @@ func (s *Server) taskList(w http.ResponseWriter, r *http.Request,
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "查询失败"})
 		return
 	}
-	tasks, err := s.tasksJSON(r.Context(), ts)
+	tasks, err := s.tasksJSON(r.Context(), ts, u)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务参与者失败"})
 		return
@@ -1490,7 +1491,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 		pjs = append(pjs, projJSON{ID: p.ID, Name: p.Name, Status: p.Status,
 			Open: c.Open, Awaiting: c.Awaiting, Accepted: c.Accepted})
 	}
-	overdueJSON, err := s.tasksJSON(ctx, overdue)
+	overdueJSON, err := s.tasksJSON(ctx, overdue, u)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务参与者失败"})
 		return
@@ -1507,6 +1508,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 
 // taskJSON 任务的对外表示（带人名，前端免二次查询）。
 type taskJSON struct {
+	latestProgressAuthor  int64
 	DependencyCount       int                     `json:"dependency_count,omitempty"`
 	RemainingDependencies int                     `json:"remaining_dependencies,omitempty"`
 	ID                    int64                   `json:"id"`
@@ -1543,6 +1545,9 @@ type taskJSON struct {
 }
 
 type workerRunJSON struct {
+	DispatchPaused   bool            `json:"dispatch_paused,omitempty"`
+	DispatchVersion  string          `json:"dispatch_version,omitempty"`
+	DispatchActions  []string        `json:"dispatch_actions,omitempty"`
 	ID               int64           `json:"id"`
 	TaskID           *int64          `json:"task_id,omitempty"`
 	TaskRevision     *int64          `json:"task_revision,omitempty"`
@@ -1581,11 +1586,11 @@ func toWorkerRunJSON(run *store.WorkerRun) workerRunJSON {
 		ScopeKey:         run.ScopeKey, ScopeTitle: run.ScopeTitle, Status: run.Status,
 		Outcome: run.Outcome, ExitCode: run.ExitCode, Attempts: run.Attempts, Failures: run.Failures, AvailableAt: run.AvailableAt,
 		LastError: run.LastError, Summary: run.Summary, CreatedAt: run.CreatedAt, UpdatedAt: run.UpdatedAt,
-		CompletedAt: run.CompletedAt,
+		CompletedAt: run.CompletedAt, DispatchPaused: run.Paused(),
 	}
 }
 
-func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task) ([]taskJSON, error) {
+func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task, viewer *store.User) ([]taskJSON, error) {
 	taskIDs := make([]int64, 0, len(ts))
 	for _, task := range ts {
 		taskIDs = append(taskIDs, task.ID)
@@ -1651,11 +1656,16 @@ func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task) ([]taskJSON, e
 			AssigneeID: t.AssigneeID, AssigneeName: names[t.AssigneeID],
 			Participants: taskParticipants, SubmittedBy: t.SubmittedBy, SubmittedByName: submittedByName, SubmittedAt: t.SubmittedAt,
 			CancelReason: t.CancelReason, CancelledAt: t.CancelledAt, SupersededBy: t.SupersededBy,
-			NudgeCount:       t.NudgeCount,
-			LatestProgressID: latestProgress[t.ID].ID, LatestProgress: latest, LatestProgressAt: latestAt, LastRejection: rejection,
+			NudgeCount:           t.NudgeCount,
+			latestProgressAuthor: latestProgress[t.ID].AuthorID, LatestProgressID: latestProgress[t.ID].ID, LatestProgress: latest, LatestProgressAt: latestAt, LastRejection: rejection,
 		})
 		if run := latestRuns[t.ID]; run != nil {
 			value := toWorkerRunJSON(run)
+			state := run.Dispatch(t, viewer, time.Now())
+			if actions := state.Actions(); len(actions) > 0 {
+				value.DispatchActions = actions
+				value.DispatchVersion = state.Version
+			}
 			value.WorkerName = names[run.WorkerID]
 			value.RequestedByName = names[run.RequestedBy]
 			out[len(out)-1].Execution = &value

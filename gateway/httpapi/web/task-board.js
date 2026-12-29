@@ -136,6 +136,7 @@ function taskRow(task, asOf, selected, { esc, fmtTime, statusPill, icon }) {
   const details = [`#${task.id}`, task.assignee_name || "未指定"];
   if (task.last_rejection) details.push(task.status === "done" ? "已重新提交" : "已退回修改");
   if (pending) details.push(`${pending} 项前置未通过`);
+  if (task.execution?.dispatch_paused) details.push("已暂停派发");
   if (task.execution?.failures) details.push(`执行失败 ${task.execution.failures} 次`);
   return `<button type="button" class="task-line" data-select-kind="task" data-id="${task.id}" aria-pressed="${active}" aria-controls="inspector">
     <span class="task-main">
@@ -209,4 +210,20 @@ export function renderTaskRows(board, compact, selected, ui) {
       <button class="btn" data-board-offset="${offset - page.limit}" ${offset <= 0 ? "disabled" : ""}>上一页</button>
       <button class="btn" data-board-offset="${offset + page.limit}" ${end >= total ? "disabled" : ""}>下一页</button>
     </footer>` : ""}`;
+}
+
+const dispatchLabels = new Map([["pause", "暂停派发"], ["resume", "恢复派发"], ["retry", "提前重试"]]);
+
+export function dispatchHTML(task, esc) {
+  const run = task?.execution;
+  if (!run?.dispatch_version || !Array.isArray(run.dispatch_actions)) return "";
+  return run.dispatch_actions.filter(name => dispatchLabels.has(name)).map(name =>
+    `<button class="btn" type="button" data-action="adjust-dispatch" data-id="${esc(task.id)}" data-version="${esc(run.dispatch_version)}" data-control="${name}">${dispatchLabels.get(name)}</button>`
+  ).join("");
+}
+
+export function sendDispatch(api, { id, action, version, signal }) {
+  if (!Number.isSafeInteger(Number(id)) || Number(id) < 1 || String(Number(id)) !== String(id) ||
+      !dispatchLabels.has(action) || !version || signal?.aborted) throw new Error("请刷新后核对派发状态。");
+  return api(`/api/tasks/${id}/dispatch`, { method: "POST", signal, body: JSON.stringify({ action, version }) });
 }

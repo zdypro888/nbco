@@ -4,8 +4,10 @@ import { newRequestID } from "./http-client.js";
 // Both views use one SDK. Preserve a successfully loaded script if the
 // stylesheet fails (and vice versa), and only retry the failed resource.
 const resources = new Map();
-function workspaceResource(kind) {
-  if (resources.has(kind)) return resources.get(kind);
+const sdkVersion = "__IHTML_VERSION__";
+function workspaceResource(module, kind) {
+  const key = module + ":" + kind;
+  if (resources.has(key)) return resources.get(key);
   const script = kind === "script";
   const loading = new Promise((resolve, reject) => {
     const tag = document.createElement(kind);
@@ -19,23 +21,27 @@ function workspaceResource(kind) {
       }
     };
     const timeout = setTimeout(() => finish(false), 15000);
-    tag.onload = () => finish(!script ||
-      (typeof window.ihtml?.mount === "function" && typeof window.ihtml?.mountChat === "function"));
+    tag.onload = () => finish(!script || (window.ihtml?.version === sdkVersion &&
+      (module === "chat" ? typeof window.ihtml.mountChat === "function" :
+        window.ihtml.workspaceReady && typeof window.ihtml.mount === "function")));
     tag.onerror = () => finish(false);
-    if (script) tag.src = "/ui/ihtml.js?v=ad22e2927b7c";
+    const url = `/ui/ihtml-${module}.${script ? "js" : "css"}?v=${sdkVersion}`;
+    if (script) tag.src = url;
     else {
       tag.rel = "stylesheet";
-      tag.href = "/ui/ihtml.css?v=ad22e2927b7c";
+      tag.href = url;
     }
     document.head.append(tag);
   });
-  resources.set(kind, loading);
-  loading.catch(() => resources.delete(kind));
+  resources.set(key, loading);
+  loading.catch(() => resources.delete(key));
   return loading;
 }
 
-export function loadWorkspaceAssets() {
-  return Promise.all([workspaceResource("link"), workspaceResource("script")]);
+export async function loadWorkspaceAssets(chatOnly = false) {
+  const load = module => Promise.all([workspaceResource(module, "link"), workspaceResource(module, "script")]);
+  await load("chat");
+  if (!chatOnly) await load("workspace");
 }
 
 // Only completed question/answer pairs from the active topic are restored.

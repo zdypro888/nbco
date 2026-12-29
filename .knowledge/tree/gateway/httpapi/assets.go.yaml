@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: gateway/httpapi/assets.go
         symbol: buildWebBundle
-        hash: sha256:aa7c933fba036a69aad45d11791c23815cd6452c7882768784fb0b844d1e0e35
-        struct_hash: sha256:50cbc0207967c0523cd88ff45ddff1818e39c35b893eae8e08ecef4de55f8718
-        doc_struct_hash: sha256:50cbc0207967c0523cd88ff45ddff1818e39c35b893eae8e08ecef4de55f8718
-        lines: [31, 60]
+        hash: sha256:f7889f5ca33809ce101e2e0fcf8a8e65ce72dfb9fcb0eacb7c4b629c7a311041
+        struct_hash: sha256:009730b82905fb0a72901ba9b2e0443a98b6680d2767d21c289dcdbd96fb8b12
+        doc_struct_hash: sha256:009730b82905fb0a72901ba9b2e0443a98b6680d2767d21c289dcdbd96fb8b12
+        lines: [33, 65]
       status: fresh
       since: 2026-12-28T17:54:01.39142Z
       entries:

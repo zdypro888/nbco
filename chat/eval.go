@@ -87,7 +87,7 @@ func (o *Orchestrator) RunEvalCase(ctx context.Context, ranBy *store.User, evalC
 		UserText:       modelUserContent(evalCase.UserInput, started, o.tz),
 		Model:          model,
 		Tools:          toolset,
-		Skills:         skills,
+		Experiences:    skills,
 	})
 	if runErr != nil {
 		details.Error = textfmt.RedactSecrets(runErr.Error())

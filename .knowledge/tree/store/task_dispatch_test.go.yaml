@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/task_dispatch_test.go
+      level: file
+      anchor:
+        file: store/task_dispatch_test.go
+        hash: sha256:b0fb5979df78053733f8f645206791c8de65f42776b6fb2a7500493fafd21fa4
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T15:14:53.101884Z

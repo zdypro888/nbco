@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/skill_content_test.go
+      level: file
+      anchor:
+        file: store/skill_content_test.go
+        hash: sha256:fdc16887d0365cec3a9682dafa395937c01e17847bff77676e6e07c8fda65ee2
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T15:08:19.108252Z

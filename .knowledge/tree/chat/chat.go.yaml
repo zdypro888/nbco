@@ -486,10 +486,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.RecordGroupMessage
-        hash: sha256:0126fbe8761616e51facbe41bbac0914a22546e4e627c50efb65468accf5b4a4
-        struct_hash: sha256:01de0ab4c93d8cfd497d9d7d96706d5f1833ce5ea0490a3202a04a90b21444b1
-        doc_struct_hash: sha256:af12e010800f1d27c6fb1933644045c5a3ff47fc18a9644e0343154ceea3f6db
-        lines: [398, 403]
+        hash: sha256:80a99826028f7e96034d092940bde5013d8df58368e2e34ec530f86f304af443
+        struct_hash: sha256:0caeb4fb7f65779b9f0d058a8de2594f32a021bfd4375788d9074eb2868e7ee2
+        doc_struct_hash: sha256:7a7dd43b14a83336156df3610b198146c7ca54196194438ac1c75066016e8a80
+        lines: [400, 405]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -503,8 +503,9 @@ nodes:
         - id: e_f916d95f
           kind: pitfall
           text: 不要只看兼容入口的空 MessageEnvelope 就断言群消息没有稳定身份：Telegram 正常路径调用 RecordGroupMessageWithEnvelope，消息表保存外部来源/actor，且同步投影为 work_evidence；只有显式调用旧兼容入口时才没有外部身份。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-20T06:39:17.222387Z
+          confirmed_at: 2026-12-29T15:24:54.042635Z
           author: codex-mcp-client
       keywords:
         - 群消息作者
@@ -550,10 +551,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.runTurn
-        hash: sha256:77df6f858218d32816d2818ab20fd0239a1f7edde7dab603f9e664299df7406e
-        struct_hash: sha256:26df9a50ad93f61961c6de68af5465b79386fdc376ecc0fa015d43304feb3b2f
-        doc_struct_hash: sha256:05c1554918f397171a9b5938ddcd91318222b844aaa380bef3a5973ae6a6c2ae
-        lines: [493, 895]
+        hash: sha256:2af10ebc35ed0c6e7111fb47ecd07038c82e7d967a818b7f5999ae97664e78c4
+        struct_hash: sha256:b9a96f16c1c5966fffe01d7c9e4adf768862a3d7d1eb513939cfff2cdec42b8c
+        doc_struct_hash: sha256:6eef6aae054a2ae7e46fa11700ebf2b2a2b7bc705363d1ecb1670f0c7b589732
+        lines: [495, 898]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -677,10 +678,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.repairDegenerateTurn
-        hash: sha256:7a08be18d267c220c87f0d5f5867ca824f492716846fb09a62c41e2bf9baa537
-        struct_hash: sha256:2052009ee0e4758391ccd1448fa6a934b4f0acd00925dd157c323f8780bacad2
-        doc_struct_hash: sha256:2052009ee0e4758391ccd1448fa6a934b4f0acd00925dd157c323f8780bacad2
-        lines: [920, 963]
+        hash: sha256:8cd9c09423e9d8d8425a4ab4147d44caebefd24339cb1007abacad709fbb5b3a
+        struct_hash: sha256:8d1498eb073a715f6fc4b76788bfe9ae05ed1574a49627e0f453c5cc9f8d2059
+        doc_struct_hash: sha256:8d1498eb073a715f6fc4b76788bfe9ae05ed1574a49627e0f453c5cc9f8d2059
+        lines: [1069, 1113]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
       lineage:
@@ -1508,10 +1509,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.skillsForTurn
-        hash: sha256:04bfbf6161043bd984c6af258e8088afae39df525863d2f441f6ddf3346be3b7
-        struct_hash: sha256:960bdccd5ddfa9f8d007d5e1bed4523999b5e701101aca663280c40b01d3d279
-        doc_struct_hash: sha256:75fe1ff7241bfa89e49b2c99f16fbef4042c0817e06b1e4ebc60612fb8ccb889
-        lines: [2970, 3012]
+        hash: sha256:079c4f15e03e51f4eb6b55e4abf7888aef96e67fe3213c7394b1da0f9ea22d81
+        struct_hash: sha256:1dd2f3b36a6a406753f28453829398479017fb2b637c351589486cf002ab8d59
+        doc_struct_hash: sha256:d34bd7b153d671d8ee16321145e6763b5539fa7ec4a8133b83e6d006dc16d77c
+        lines: [2976, 2994]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat.go#Orchestrator.turnRetrievalContext
@@ -1519,10 +1520,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.turnRetrievalContext
-        hash: sha256:ddd24927df4014e8ab82fe6302f04b61d8beeee4481795ac19348d69c7ecd49e
-        struct_hash: sha256:8ab9c6ad5c46f397df851b72f3c9cdb9606a477083eaf615da554221e9c551e2
-        doc_struct_hash: sha256:8ab9c6ad5c46f397df851b72f3c9cdb9606a477083eaf615da554221e9c551e2
-        lines: [2931, 2960]
+        hash: sha256:ea5be63d4857f614ced4aa1691250579a4b75762629c368b26276df945267e94
+        struct_hash: sha256:8866cf7942a5426340d03fbfdc6befdf594aef63225fb13ceb800d5e0ac1db36
+        doc_struct_hash: sha256:8866cf7942a5426340d03fbfdc6befdf594aef63225fb13ceb800d5e0ac1db36
+        lines: [2996, 3025]
       status: fresh
       since: 2026-08-05T08:03:58.881229Z
     - id: chat/chat.go#conversationAssetUsages
@@ -1530,10 +1531,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: conversationAssetUsages
-        hash: sha256:2b7c9c782c8f88a660432e7a120fbb24edffe3cc6315c431c206911cffcf2b64
-        struct_hash: sha256:97d4bc71f13a826a3678fb983d91c85a5ff055dad71e558f538f80bd2ce13d80
-        doc_struct_hash: sha256:97d4bc71f13a826a3678fb983d91c85a5ff055dad71e558f538f80bd2ce13d80
-        lines: [2289, 2328]
+        hash: sha256:406e7a9ab989510d68a4a5bf3a01be1768d3b3aa06212301cf256b5795167a16
+        struct_hash: sha256:394e271932ae24ea3fd9faf109cf8b116521329c6c1c2ecdb6d44e8cf341724e
+        doc_struct_hash: sha256:394e271932ae24ea3fd9faf109cf8b116521329c6c1c2ecdb6d44e8cf341724e
+        lines: [3027, 3058]
       status: fresh
       since: 2026-08-20T06:37:28.564906Z
     - id: chat/chat.go#validConversationAssetOutcome
@@ -1552,10 +1553,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: skillKnowledgeID
-        hash: sha256:15673c0080670b720b5cb64437f3978a731e6602da0987e665580f1bd1b3945c
-        struct_hash: sha256:f22a8bdb2fd833333ae1dc123f18bba1a10e2c80f2006fc6261bd365bf1eba72
-        doc_struct_hash: sha256:f22a8bdb2fd833333ae1dc123f18bba1a10e2c80f2006fc6261bd365bf1eba72
-        lines: [2335, 2342]
+        hash: sha256:2f395dad06265a6223f82b1e2fe66f1ad3485a5bc5eec2d27525c25cd3e61449
+        struct_hash: sha256:19d872d590a6bcaec50c63ca431cc58c42bec42b3334f1dfdc0d75391897941c
+        doc_struct_hash: sha256:19d872d590a6bcaec50c63ca431cc58c42bec42b3334f1dfdc0d75391897941c
+        lines: [3065, 3069]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: chat/chat.go#filterApplicableSkills
@@ -1684,12 +1685,26 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: channelStyle
-        hash: sha256:60b88809cfb218406003989f4f51d36bd67cb257c351174959dfe5ed71b5fd87
-        struct_hash: sha256:b91abeb3ca317f7e016567d3c9f64633b3206cdcd4b179f27309e7fbc0b7d532
-        doc_struct_hash: sha256:0621b2cc11a640c3d67008eea612b7ef0020e02efe8040d3a67d36019cd299e9
-        lines: [2601, 2611]
-      status: undigested
+        hash: sha256:17fecde0bf1520938208c206dd4d0adacca5032a4eb80f4d3241e7df96f46c22
+        struct_hash: sha256:5942b6e635d68386bea780d6f2c4a04b4f22ecfb1dad0baf0c8c38434db2865a
+        doc_struct_hash: sha256:abc8248a89c2e45700d31dc6573ed3b709e30d7a4bb5d1dc04d657cf6e20269e
+        lines: [3316, 3327]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_0d8df07f
+          kind: pitfall
+          text: Web 助手必须以 tools.WebChatChannel 精确命中 Markdown。未知渠道默认回退 API 纯文本；只在 ihtmlTurnSystem 追加报表格式会与该默认指令冲突。Telegram 派生渠道继续用 HTML 子集。
+          confidence: verified
+          at: 2026-12-29T15:27:01.246225Z
+          confirmed_at: 2026-12-29T15:27:10.380929Z
+          author: codex
+      keywords:
+        - stylefor
+        - webchatchannel
+        - ihtml-view
+        - 报表格式
+        - markdown
     - id: chat/chat.go#styleFor
       level: function
       anchor:
@@ -1706,10 +1721,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.systemPrompt
-        hash: sha256:ea85225ea7527d6e13b4c7dc3617dc8d0b11fa1ab7f8784d766d653d0ea350ed
-        struct_hash: sha256:ec0ba745801abafde5fb10cb15de8ae36c505ac48dce8c2bdbb3c8b7a7920e83
-        doc_struct_hash: sha256:65260cc0fc458d819e2767d1d46bb411d16ad5d94ce61769644caf10bfe8ade4
-        lines: [3372, 3449]
+        hash: sha256:9815ee70eda3226500cf0f280a8f7ae972302e9264b5aa2c628a8985859c5f0d
+        struct_hash: sha256:88bb60f701c349b6b06414347ddfb5c4f8da314b7b2e93b1690ca9d188ff12c2
+        doc_struct_hash: sha256:1dbe22f990b121de9948a1909afdf6be842b05784050a26b609df8674a7fa4f3
+        lines: [3340, 3417]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -1754,18 +1769,19 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.recordMessageWorkEvidence
-        hash: sha256:39eed14baefbd1b9f3c8fba968da4cf42fd64d229d33056513ab0b07f20b5967
-        struct_hash: sha256:7c1c52887cb6d096ec78279d83e2f3d084ee418ff18ca0988c128dd6ebb38b23
-        doc_struct_hash: sha256:7c1c52887cb6d096ec78279d83e2f3d084ee418ff18ca0988c128dd6ebb38b23
-        lines: [431, 481]
+        hash: sha256:5d3adaf98159f597dd27400f6acb2242f116d1c1063a235da5d3e734bba5b2ce
+        struct_hash: sha256:94a9aaf367f0d95eed011f24694a6c4acee5db9d54438ca860523297f8e86821
+        doc_struct_hash: sha256:94a9aaf367f0d95eed011f24694a6c4acee5db9d54438ca860523297f8e86821
+        lines: [433, 483]
       status: fresh
       since: 2026-08-21T09:42:55.587582Z
       entries:
         - id: e_8fae466e
           kind: contract
           text: 群消息使用外部 chat/message ref 作为稳定来源键并保留源事件时间；只有入口已解析到 ActorUserID 时才归属该员工，未知群成员绝不能回退成 transcript owner。CreatedBy 可记录采集责任人但不等同发言人。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-21T09:52:58.538378Z
+          confirmed_at: 2026-12-29T15:24:54.432336Z
           author: codex-mcp-client
       keywords:
         - 群消息工作事实

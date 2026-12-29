@@ -1,0 +1,47 @@
+schema: 1
+nodes:
+    - id: store/task_dispatch.go
+      level: file
+      anchor:
+        file: store/task_dispatch.go
+        hash: sha256:0c5a7aa6b6ed3549430409ec36506b0523bc7e11fbbf924bdaab3e4b6de93c05
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T15:14:53.099905Z
+    - id: store/task_dispatch.go#Store.ControlTaskDispatch
+      level: function
+      anchor:
+        file: store/task_dispatch.go
+        symbol: Store.ControlTaskDispatch
+        hash: sha256:18d0996cb2423e625373f702d14cf7da2e6dd69a775908d39bda30437e062932
+        struct_hash: sha256:1cc30043e08de3e78a709dc8c498335b0c789bffd7f28157ffbea7559bcf7871
+        doc_struct_hash: sha256:14aadf7565cf3f1f1477201429b44e9f3cd1b8ea6f692fe396929dd07d6a0f4d
+        lines: [50, 111]
+      status: fresh
+      since: 2026-12-29T15:14:53.100566Z
+      entries:
+        - id: e_a9fd32ff
+          kind: contract
+          text: 派发控制只影响未领取的关联 Agent 执行。任务先于执行行加锁，两次领取查询都检查暂停位。控制版本含任务版本、执行号、尝试次数与微秒级更新时间；提前一次重试不得清空失败数。修改要求时新执行须继承同一事务内刚取消的暂停位。
+          confidence: verified
+          at: 2026-12-29T15:18:35.450107Z
+          confirmed_at: 2026-12-29T15:19:47.699949Z
+          author: codex
+      keywords:
+        - 暂停派发
+        - 恢复派发
+        - 重试
+        - workeractivities
+        - worker_retrying
+        - 队列调度
+    - id: store/task_dispatch.go#WorkerRun.Dispatch
+      level: function
+      anchor:
+        file: store/task_dispatch.go
+        symbol: WorkerRun.Dispatch
+        hash: sha256:868d4ddb1ef48f60b23c7d663f51739f34a6cc9a87fa35420b25b450a3e00b18
+        struct_hash: sha256:5715cb47cab8959944c7e76860e5827667ddd3816c6433bfc7fb2d181b9e256e
+        doc_struct_hash: sha256:944e18dd4d7eeb331f980d1863d04bd04e781c2b504c7d6bdced7cc6055052df
+        lines: [32, 48]
+      status: fresh
+      since: 2026-12-29T15:14:53.101162Z

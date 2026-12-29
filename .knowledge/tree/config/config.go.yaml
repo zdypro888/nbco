@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: AIConfig
-        hash: sha256:806c785e77f30495e281e438682eaecdc7d04a20a4e4d92dca4a99b724b2a7ce
-        struct_hash: sha256:284a4b9860631f961f23546da98bc878ca58d405b317a8583eae1962c4216e4e
-        doc_struct_hash: sha256:7666155e70301e16d0bca3517944f77f5af585b78cf5c544eb84232df3fe8fc9
-        lines: [44, 88]
+        hash: sha256:b89567171687fcc2812b2dbe5e59a6b021258edeb7c39b398b6f7ab93b73cc8e
+        struct_hash: sha256:9726202e5af27a0f06f230287ca8b2cfc87fc6d308618a5247492fdd7f8d88b6
+        doc_struct_hash: sha256:b41f656cdd0340c59f7c9e28ffa06e0d38fbadb98b108d9d907954892b72ec36
+        lines: [46, 90]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#MCPServer
@@ -167,9 +167,9 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config.validate
-        hash: sha256:6f79f0bb46091bd54a1335e287488f264de63182eccc6f5c20a1355a3046f427
-        struct_hash: sha256:c456f959c3000b8d782f770b720c1d51cd47f3d7f54b8fa15f10e4ba6726cd87
-        doc_struct_hash: sha256:c456f959c3000b8d782f770b720c1d51cd47f3d7f54b8fa15f10e4ba6726cd87
+        hash: sha256:12ef53cdfe2c58a5cfc26c956687775af2801a9e8ba2721fa00f8ebf250c6774
+        struct_hash: sha256:8d630750d5208a4f1debe60dffcbbd16cef113e07469538bed35a33dec209e6e
+        doc_struct_hash: sha256:8d630750d5208a4f1debe60dffcbbd16cef113e07469538bed35a33dec209e6e
         lines: [333, 529]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

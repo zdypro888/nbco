@@ -47,7 +47,7 @@ const (
 type AIConfig struct {
 	Engine    string `json:"engine"`               // 仅支持 eino；CLI 自动执行走 nbco-worker 交互式 PTY
 	Provider  string `json:"provider"`             // eino: claude | openai
-	OpenAIAPI string `json:"openai_api,omitempty"` // empty/chat_completions | responses
+	OpenAIAPI string `json:"openai_api,omitempty"` // empty/auto | chat_completions | responses
 	APIKey    string `json:"api_key"`              // eino 引擎用
 	BaseURL   string `json:"base_url"`             // 可选，自建网关
 	Model     string `json:"model"`                // 模型名，必填（eino）
@@ -470,7 +470,7 @@ func (c *Config) validate() error {
 		}
 		c.AI.OpenAIAPI = strings.ToLower(strings.TrimSpace(c.AI.OpenAIAPI))
 		switch c.AI.OpenAIAPI {
-		case "", "chat_completions", "responses":
+		case "", "auto", "chat_completions", "responses":
 		default:
 			errs = append(errs, fmt.Errorf("ai.openai_api 不支持: %q", c.AI.OpenAIAPI))
 		}

@@ -320,3 +320,97 @@ test('only the original chat mounts pending previews, never a new user or a work
     assert.equal(opts.initialMessages?.[0].id,expected ? 'q' : undefined);
   }
 });
+
+test('chat jobs navigate to the current task and dispatch only for the captured user', async () => {
+  const { context, state, calls } = fixture('chat');
+  const { sendDispatch } = await import('./task-board.js');
+  const requests = [], navigation = [];
+  Object.assign(context, {
+    sendDispatch,
+    api(path, opts) { requests.push([path, opts]); return Promise.resolve({items: []}); },
+    loadRoute(route, opts) { navigation.push([route, opts.taskID]); },
+  });
+  vm.runInContext('mountIHTMLWorkspace(3)', context);
+  const { tasks } = calls[0].opts;
+  assert.equal(requests.length, 0, 'closed panel must not poll');
+  const { signal } = new AbortController();
+  await tasks.list({ cursor:'20', signal });
+  assert.equal(requests[0][0], '/api/task-board?view=jobs&limit=10&offset=20');
+  assert.equal(requests[0][1].signal, signal);
+  assert.equal(requests[0][1].quiet, true);
+  await tasks.open({ id:'9', version:'77', intent:'review', signal });
+  assert.deepEqual(navigation, [['tasks', 9]]);
+  assert.equal(requests.length, 1);
+  context.ihtmlWorkspace.chat.busy = true;
+  assert.throws(() => tasks.open({ id:'9', signal }), /暂时/);
+  assert.equal(navigation.length, 1);
+  context.ihtmlWorkspace.chat.busy = false;
+  await tasks.control({ id:'9', action:'pause', version:'77', signal });
+  assert.equal(requests[1][0], '/api/tasks/9/dispatch');
+  assert.equal(requests[1][1].signal, signal);
+  assert.deepEqual(JSON.parse(requests[1][1].body), { action:'pause', version:'77' });
+  state.me.id = 99;
+  assert.throws(() => tasks.control({ id:'9', version:'78', action:'resume', signal }), /切换/);
+  assert.equal(requests.length, 2);
+  const workspace = fixture('workspace');
+  vm.runInContext('mountIHTMLWorkspace(3)', workspace.context);
+  assert.equal(workspace.calls[0].opts.tasks, undefined);
+});
+
+test('a lost dispatch receipt rereads once, preserving edits and never resending', async () => {
+  const task = {id: 9, revision: 2, execution: {id: 8, dispatch_version: 'v', dispatch_actions: ['pause']}};
+  const page = {tasks: [task]};
+  const board = {page, version: 1};
+  const draft = {values: {reason: '验收意见尚未完成'}};
+  const state = {board, selected: {kind: 'task', id: '9'}, controller: new AbortController(), taskDrafts: new Map([[9, draft]])};
+  const feedback = {append() {}};
+  const zone = {isConnected: true, querySelectorAll: () => [button], innerHTML: ''};
+  const button = {dataset: {id: '9', version: 'v', control: 'pause'}, closest: () => zone};
+  let reads = 0, sends = 0, nextPage = page;
+  const context = vm.createContext({
+    state, api() {}, dispatchHTML: t => t.execution.dispatch_actions[0], esc: String,
+    document: {querySelector: () => feedback, createElement: () => ({dataset: {}})},
+    sendDispatch: async () => { sends++; throw new Error('回执丢失'); },
+    loadBoardPage: async fresh => { reads++; fresh.page = nextPage; },
+    renderLiveBoard() {},
+    newTaskBoard: () => ({}), syncWorkerQueue() {},
+    refreshTaskDetail: (_, after) => { zone.innerHTML = after.execution.dispatch_actions[0]; },
+  });
+  vm.runInContext(functionSource('visibleTask') + '\n' +
+    source.slice(source.indexOf('async function adjustDispatch('), source.indexOf('async function runTaskAction(')), context);
+  await context.adjustDispatch(button);
+  assert.equal(zone.innerHTML, 'pause'); // explicitly re-enabled after confirmed read
+  assert.equal(feedback.textContent, '回执丢失');
+  button.disabled = false;
+  zone.innerHTML = '';
+  nextPage = null;
+  await context.adjustDispatch(button);
+  assert.equal(zone.innerHTML, '');
+  assert.equal(button.disabled, true);
+  assert.match(feedback.textContent, /暂时无法确认/);
+  assert.equal(state.board.page, page);
+  // A related task need not be on the board under the current filter.
+  state.relatedTask = task;
+  state.board.page = {tasks: []};
+  button.disabled = false;
+  nextPage = {tasks: [{...task, execution: {id: 8, dispatch_version: 'v2', dispatch_actions: ['resume']}}]};
+  await context.adjustDispatch(button);
+  assert.equal(zone.innerHTML, 'resume');
+  assert.equal(state.board.page.tasks.length, 0);
+  assert.equal(state.relatedTask.execution.dispatch_version, 'v2');
+  assert.equal(state.taskDrafts.get(9), draft);
+  assert.deepEqual([reads, sends], [3, 3]);
+});
+
+test('resume clears omitted pause flags in both queue and inspector without overwriting newer data', () => {
+  const held = {id: 12, status: 'queued', dispatch_paused: true, updated_at: '2026-12-28T01:00:00Z'};
+  const fresh = {id: 12, status: 'queued', updated_at: '2026-12-28T01:01:00Z'};
+  const state = {workerRuns: [held]};
+  const badge = {};
+  const context = vm.createContext({state, fmtAge: String, esc: String, statusPill: String,
+    document: {querySelector: () => ({querySelector: () => badge})}});
+  vm.runInContext(functionSource('syncWorkerQueue'), context);
+  context.syncWorkerQueue([{execution: fresh}, {execution: held}]);
+  assert.equal(state.workerRuns[0].dispatch_paused, undefined);
+  assert.match(badge.innerHTML, /^queued/);
+});

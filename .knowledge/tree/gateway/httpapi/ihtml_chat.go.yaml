@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_chat.go
-        hash: sha256:e91e3cee2a650304d1c187945d804b10d4b03d93d8474abeeab1d766dc1bc1af
+        hash: sha256:8ce15b6844eaf69a13d339aff7a7d40cb4e1510065b8b8eca82bd4619f1c8ca2
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -57,18 +57,19 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlChatBackend.NewSession
-        hash: sha256:ff148d8bef5276884d0ddbb19dc041d8148ac1c8772a51026e4f4f93f6675c7c
-        struct_hash: sha256:62ea125738833a88cd83f3dbe1b44449cbe84b8278d31da998dc9de1eeacc05f
-        doc_struct_hash: sha256:62ea125738833a88cd83f3dbe1b44449cbe84b8278d31da998dc9de1eeacc05f
-        lines: [73, 95]
+        hash: sha256:fa0db450d1c069a2b9b50ae8dc1bc3cfb27bebd152d7bb4eb9176ace10d1c182
+        struct_hash: sha256:d2ba3017b624849304f11e51303e95ca4ed02c72b8fafbeb30686132996465fa
+        doc_struct_hash: sha256:d2ba3017b624849304f11e51303e95ca4ed02c72b8fafbeb30686132996465fa
+        lines: [74, 96]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_8272e931
           kind: contract
           text: 网页 mountChat 按需建连。带 nbco_preview=1 的连接先通过 GET /api/assistant/history 显示无执行权限的预览，用户点击后用原操作 ID 核对。该标记只去掉重复推送。授权依然由当前用户、渠道、待决记录和实时签名卡共同决定。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T19:05:11.529176Z
+          confirmed_at: 2026-12-29T15:24:54.82967Z
           author: nbco-local
       keywords:
         - 恢复确认
@@ -91,10 +92,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlSharedSession.HandleEvent
-        hash: sha256:0137fb5c2a491ae17dc815d7a0758d86f41c49a8282c3824cc8f53f969e9eaba
-        struct_hash: sha256:9c1f14e41f676fec5e9a9857cb6a1fc9ef6ddd6c01ede3269e32e98cce464c04
-        doc_struct_hash: sha256:9c1f14e41f676fec5e9a9857cb6a1fc9ef6ddd6c01ede3269e32e98cce464c04
-        lines: [112, 137]
+        hash: sha256:53b38cb10376ea16ccb9ccb01ba1458cc70edaaf6323f1aa949c51a4fe715227
+        struct_hash: sha256:51a102d21d4cd3a05d97ce3351bb15c5765b65c4abdcb558042fd30b28203fcd
+        doc_struct_hash: sha256:51a102d21d4cd3a05d97ce3351bb15c5765b65c4abdcb558042fd30b28203fcd
+        lines: [115, 140]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -108,8 +109,9 @@ nodes:
         - id: e_8120cbf5
           kind: contract
           text: ihtml 助手所有消息、确认和拒绝共用 nbco Orchestrator；确认卡按数据库持久化 consent_key 签名，绑定可信 user、channel、原始 turn 和精确卡片参数。客户端不能指定 checkpoint/session；重连恢复 pending 卡，turn_paused 仅终止传输段而非业务成功。审批决策和原轮次领取由数据库原子化防重放。
-          confidence: inferred
+          confidence: verified
           at: 2026-10-12T10:40:05.584709Z
+          confirmed_at: 2026-12-29T15:24:55.216554Z
           author: codex-mcp-client
       keywords:
         - ihtml
@@ -202,10 +204,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlTurnSystem
-        hash: sha256:5aa1aec8f134f06383d1e6fd503a6fd78caf803895987fd857655c4ab9e3e504
-        struct_hash: sha256:6003307eb24628adfdc54fec49bb0b19d6725a32cb84ce63388bfa4d41f19d05
-        doc_struct_hash: sha256:6003307eb24628adfdc54fec49bb0b19d6725a32cb84ce63388bfa4d41f19d05
-        lines: [299, 319]
+        hash: sha256:52fcc44b1c81b27c678ef12144e3ddfaaf6b3adbe2965d904fbb9b9a7983cb8e
+        struct_hash: sha256:5092e35a867ce52d6d239f3b0fd5ad07b52fc077c0e8ec862732f35eddf2c755
+        doc_struct_hash: sha256:5092e35a867ce52d6d239f3b0fd5ad07b52fc077c0e8ec862732f35eddf2c755
+        lines: [548, 569]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_chat.go#ihtmlEventEmitter
