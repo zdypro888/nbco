@@ -511,10 +511,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.runInboundUpdates
-        hash: sha256:26a6c053e100cce1ef88bba75a16db1cc163f154515fd36903dfd582fc5bbfd8
-        struct_hash: sha256:b1426bd64c3f24b40569a584a46c2185ebb51c33ae3f0326af987741b65dcd7f
-        doc_struct_hash: sha256:b1426bd64c3f24b40569a584a46c2185ebb51c33ae3f0326af987741b65dcd7f
-        lines: [611, 629]
+        hash: sha256:5a35837c19de320909e1ea4b2e9e9b3bcfd78113c4ac840f586b8b735c562bd3
+        struct_hash: sha256:1685c26bb62943f3bffc9393619e2f784634bf970b929b6b09ea2014fbff55e1
+        doc_struct_hash: sha256:1685c26bb62943f3bffc9393619e2f784634bf970b929b6b09ea2014fbff55e1
+        lines: [636, 654]
       status: fresh
       since: 2026-08-20T12:56:16.103363Z
     - id: gateway/telegram/telegram.go#Gateway.runDomainOutbox
@@ -555,10 +555,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.drainDomainOutbox
-        hash: sha256:800f3290fe230fca98383dc5ac1c2a5132d1f83156cc6ebc18642043e7d33bbb
-        struct_hash: sha256:ce231d169262602f094038431171e48c5babc7f7653d1983fee9ca4b5a1232da
-        doc_struct_hash: sha256:ce231d169262602f094038431171e48c5babc7f7653d1983fee9ca4b5a1232da
-        lines: [685, 699]
+        hash: sha256:cddf368c92a0d2bcf6024a3172833687a621f76d584653c84dfb64540d0125f4
+        struct_hash: sha256:af68a9f0cc8a336d26cd092b107c9e3d02546b647b55d0655f4887c73dc6f3b2
+        doc_struct_hash: sha256:af68a9f0cc8a336d26cd092b107c9e3d02546b647b55d0655f4887c73dc6f3b2
+        lines: [690, 706]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#Gateway.deliverDomainOutboxEvent
@@ -599,10 +599,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.drainInboundUpdates
-        hash: sha256:7eb339bb01432678d32f2d9e16f8cbaadfd81aeeed6e77a8ad06818253ff65c5
-        struct_hash: sha256:357220586c77ba50bfa8c23a2e99ac8bfd47fa789d0d6f05985ab89655482ca7
-        doc_struct_hash: sha256:357220586c77ba50bfa8c23a2e99ac8bfd47fa789d0d6f05985ab89655482ca7
-        lines: [768, 787]
+        hash: sha256:d06f71a3bb498bf8047ad0a4a0354a0e33e476c6160255c00f1cd965d3fbb2d4
+        struct_hash: sha256:01258608f088b4d1dbfbcfbc3ceb29d8dd25b45a8bfe5b5907eb87bce9db7cdf
+        doc_struct_hash: sha256:01258608f088b4d1dbfbcfbc3ceb29d8dd25b45a8bfe5b5907eb87bce9db7cdf
+        lines: [775, 796]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#Gateway.addInboundClaim
@@ -643,10 +643,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.processInboundUpdate
-        hash: sha256:8476dde5646bb6383c7212a561bb7642eb031b4bd9d17276c292a36effa630af
-        struct_hash: sha256:dfaa47bcf62354ae42ca96103dec313ba9ad104cbb2b7aeb1749037d3d6997bf
-        doc_struct_hash: sha256:dfaa47bcf62354ae42ca96103dec313ba9ad104cbb2b7aeb1749037d3d6997bf
-        lines: [832, 885]
+        hash: sha256:17e30c0cec755f6cd95def88d1334ec18cd64231e4259ac6986d100b5b14cf02
+        struct_hash: sha256:89e52c24637fca0057bdbef228d26def55767f3c7180c145b9a4dd9eb1eea567
+        doc_struct_hash: sha256:89e52c24637fca0057bdbef228d26def55767f3c7180c145b9a4dd9eb1eea567
+        lines: [843, 898]
       status: fresh
       since: 2026-08-20T12:56:16.121142Z
       entries:
@@ -2694,3 +2694,14 @@ nodes:
         lines: [2057, 2063]
       status: fresh
       since: 2026-12-29T08:12:48.022637Z
+    - id: gateway/telegram/telegram.go#shutdownCanceled
+      level: function
+      anchor:
+        file: gateway/telegram/telegram.go
+        symbol: shutdownCanceled
+        hash: sha256:1db5c1e1ac98123457ca60d6763cc14efd28ecbdef4e56f48a844675dfc8ae17
+        struct_hash: sha256:5e3cddafc079d13dd1205c8c0627d388f617499015a103d1edaccfc33c410f58
+        doc_struct_hash: sha256:a08a2f8cc1d44208081994f4463a61a701bfb57d65a364439bedbf5392476974
+        lines: [629, 634]
+      status: fresh
+      since: 2026-12-29T16:33:05.456062Z

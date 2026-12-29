@@ -626,6 +626,13 @@ func (g *Gateway) enqueueInboundUpdate(ctx context.Context, update *models.Updat
 	return nil
 }
 
+// A poll can already be in PostgreSQL when the service receives SIGTERM.
+// Only cancellation by the parent is expected. Keep timeouts, independent
+// cancellations and database failures visible even during shutdown.
+func shutdownCanceled(ctx context.Context, err error) bool {
+	return ctx.Err() == context.Canceled && errors.Is(err, context.Canceled)
+}
+
 func (g *Gateway) runInboundUpdates(ctx context.Context) {
 	ticker := time.NewTicker(telegramInboundPollInterval)
 	defer ticker.Stop()
@@ -639,7 +646,7 @@ func (g *Gateway) runInboundUpdates(ctx context.Context) {
 		case <-g.inboundWake:
 		case <-ticker.C:
 		case <-heartbeat.C:
-			if err := g.store.HeartbeatTelegramInboundClaims(ctx, g.monitorInstanceID, g.activeInboundClaimIDs()); err != nil {
+			if err := g.store.HeartbeatTelegramInboundClaims(ctx, g.monitorInstanceID, g.activeInboundClaimIDs()); err != nil && !shutdownCanceled(ctx, err) {
 				slog.Warn("续租 Telegram 入站 update 失败", "err", err)
 			}
 		}
@@ -686,7 +693,9 @@ func (g *Gateway) drainDomainOutbox(ctx context.Context) {
 		events, err := g.store.ClaimDomainOutboxEvents(ctx, owner,
 			[]string{store.DomainTopicTelegramBotMembershipActivated}, 1)
 		if err != nil {
-			slog.Warn("认领领域 outbox 事件失败", "err", err)
+			if !shutdownCanceled(ctx, err) {
+				slog.Warn("认领领域 outbox 事件失败", "err", err)
+			}
 			return
 		}
 		if len(events) == 0 {
@@ -771,7 +780,9 @@ func (g *Gateway) drainInboundUpdates(ctx context.Context) {
 		}
 		updates, err := g.store.ClaimTelegramInboundUpdates(ctx, g.monitorInstanceID, min(available, 32))
 		if err != nil {
-			slog.Warn("认领 Telegram 入站 update 失败", "err", err)
+			if !shutdownCanceled(ctx, err) {
+				slog.Warn("认领 Telegram 入站 update 失败", "err", err)
+			}
 			return
 		}
 		if len(updates) == 0 {
@@ -865,7 +876,9 @@ func (g *Gateway) processInboundUpdate(ctx context.Context, persisted *store.Tel
 		}
 	}()
 	if err := g.observePrivateUpdate(ctx, &update); err != nil {
-		slog.Warn("保存 Telegram 私聊接收状态失败", "update", persisted.UpdateID, "err", err)
+		if !shutdownCanceled(ctx, err) {
+			slog.Warn("保存 Telegram 私聊接收状态失败", "update", persisted.UpdateID, "err", err)
+		}
 		return // release the claim for retry before running any side effects
 	}
 	routeCtx := withTelegramDeliveryKey(ctx, fmt.Sprintf("telegram:update:%d", persisted.UpdateID))

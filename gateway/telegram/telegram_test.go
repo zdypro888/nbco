@@ -22,6 +22,22 @@ import (
 	"github.com/zdypro888/nbco/store"
 )
 
+func TestShutdownCancellation(t *testing.T) {
+	running := t.Context()
+	stopping, cancel := context.WithCancel(running)
+	cancel()
+	deadline, release := context.WithDeadline(running, time.Now().Add(-time.Second))
+	defer release()
+	wrapped := fmt.Errorf("query: %w", context.Canceled)
+	if !shutdownCanceled(stopping, wrapped) {
+		t.Fatal("an interrupted poll on shutdown should exit quietly")
+	}
+	if shutdownCanceled(running, wrapped) || shutdownCanceled(deadline, wrapped) ||
+		shutdownCanceled(stopping, context.DeadlineExceeded) || shutdownCanceled(stopping, errors.New("database error")) {
+		t.Fatal("polling errors unrelated to shutdown must remain visible")
+	}
+}
+
 func TestInboundClaimBookkeepingIsSetBased(t *testing.T) {
 	g := &Gateway{inboundClaims: map[int64]struct{}{}}
 	g.addInboundClaim(7)

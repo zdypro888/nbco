@@ -580,3 +580,14 @@ nodes:
         lines: [91, 128]
       status: fresh
       since: 2026-12-28T17:38:27.515845Z
+    - id: gateway/telegram/telegram_test.go#TestShutdownCancellation
+      level: function
+      anchor:
+        file: gateway/telegram/telegram_test.go
+        symbol: TestShutdownCancellation
+        hash: sha256:1f067d92e00729b625c273639c1a48dcf30912b03182f25dc33c3c7158194f68
+        struct_hash: sha256:1448a73611540c56e7441351d5e033fb4be0eeecba2781fd6d0589a48821ce73
+        doc_struct_hash: sha256:1448a73611540c56e7441351d5e033fb4be0eeecba2781fd6d0589a48821ce73
+        lines: [25, 39]
+      status: fresh
+      since: 2026-12-29T16:33:05.459838Z
