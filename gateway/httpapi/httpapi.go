@@ -1366,6 +1366,7 @@ func (s *Server) handleAssigned(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSchedules(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return
@@ -1397,8 +1398,9 @@ func (s *Server) handleSchedules(w http.ResponseWriter, r *http.Request) {
 	if more {
 		items = items[:limit]
 	}
+	personal := !u.IsWorker && strings.TrimSpace(r.Header.Get("X-Ihtml-User")) == ""
 	writeJSON(w, http.StatusOK, map[string]any{
-		"schedules": schedulesJSON(items), "has_more": more, "limit": limit, "offset": offset, "timezone": tz.String(),
+		"schedules": schedulesJSON(items, personal), "has_more": more, "limit": limit, "offset": offset, "timezone": tz.String(),
 		"server_time": time.Now().UTC(),
 	})
 }
@@ -1646,6 +1648,7 @@ type scheduleJSON struct {
 	ID              int64      `json:"id"`
 	Generation      int64      `json:"occurrence_generation"`
 	LastDelivery    string     `json:"last_delivery,omitempty"`
+	DeliveryIssue   string     `json:"last_delivery_issue,omitempty"`
 	UserID          int64      `json:"user_id"`
 	ReceiverName    string     `json:"receiver_name"`
 	CreatedBy       int64      `json:"created_by"`
@@ -1669,11 +1672,15 @@ type scheduleJSON struct {
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
-func schedulesJSON(items []store.ScheduleView) []scheduleJSON {
+func schedulesJSON(items []store.ScheduleView, personal bool) []scheduleJSON {
 	out := make([]scheduleJSON, 0, len(items))
 	for _, sc := range items {
+		var issue string
+		if personal && sc.LastDelivery == "failed" {
+			issue = sc.DeliveryIssue
+		}
 		out = append(out, scheduleJSON{
-			Generation: sc.OccurrenceGeneration, LastDelivery: sc.LastDelivery,
+			Generation: sc.OccurrenceGeneration, LastDelivery: sc.LastDelivery, DeliveryIssue: issue,
 			ID: sc.ID, UserID: sc.UserID, ReceiverName: sc.ReceiverName,
 			CreatedBy: sc.CreatedBy, CreatorName: sc.CreatorName, Target: sc.Target,
 			TargetsViewer: sc.TargetsViewer, DeliveryEnabled: sc.DeliveryEnabled, RecipientPolicy: sc.RecipientPolicy,

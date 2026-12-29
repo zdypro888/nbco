@@ -233,10 +233,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: ScheduleView
-        hash: sha256:760388b83d23ada9c899af71d9687dc1e93bdf72a5a1e98c205fd38b5e9a8ac3
-        struct_hash: sha256:3aa927218bb60598799e963090cd9f837e892526c806b52c864625ca7876e5ad
-        doc_struct_hash: sha256:3aa927218bb60598799e963090cd9f837e892526c806b52c864625ca7876e5ad
-        lines: [85, 92]
+        hash: sha256:58d945721982f6a08a113f33353152913cccbfe4fbee3885dc0e804eba0271e1
+        struct_hash: sha256:923bdb08ce6ef9c583eb357d5e8d9d0429fe603229792a40dbd933945010092d
+        doc_struct_hash: sha256:923bdb08ce6ef9c583eb357d5e8d9d0429fe603229792a40dbd933945010092d
+        lines: [85, 93]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#ScheduleDelivery
@@ -651,12 +651,27 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.SchedulePage
-        hash: sha256:7e713b80d6543ae4bec9282b4d2b933a66ab488830a14af410d2835e699d8f33
-        struct_hash: sha256:69ef9a0aab59f1d8ad807764f83e184a47b054229e1034c98eae6514603d09d0
-        doc_struct_hash: sha256:985aa00ae29d245af117f4468c5e6c26d81dfa81745bb7eea0ca30378ff9c925
-        lines: [260, 341]
+        hash: sha256:e832253b4e1f4077647f6c19feea3e247e0fa7009969aacffe6749c4d7455aa6
+        struct_hash: sha256:c73d167a155750ad2b4b763447c8804dadf48d8ff05f27887ce47a7c6ac3dd99
+        doc_struct_hash: sha256:17a9a087067273de49c15364f12b800d8d1138ef061904e221b05730aa0e58fd
+        lines: [288, 382]
       status: fresh
       since: 2026-12-28T17:23:44.648415Z
+      entries:
+        - id: e_45b93017
+          kind: contract
+          text: 共享日程的完成与投递成功不同。最近一次投递仅按查看者 ID 及 occurrence_generation 取，具体屏蔽原因还需以 schedule-delivery:<投递 ID> 和同一 user_id 核对 notification_deliveries。即使创建者也不应看到别人的提醒收取情况。
+          confidence: verified
+          at: 2026-12-29T10:49:32.733573Z
+          confirmed_at: 2026-12-29T10:49:44.834532Z
+          author: codex
+      keywords:
+        - 调度消息投递失败
+        - schedule_deliveries last_error
+        - bot was blocked by the user
+        - 屏蔽机器人
+        - 最近一次给我的投递
+        - last_delivery_issue
     - id: store/schedules.go#Store.ScheduleDeliveryCurrent
       level: function
       anchor:

@@ -4,11 +4,67 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/zdypro888/nbco/store"
 )
+
+func TestScheduleTelegramFailureIsPersonal(t *testing.T) {
+	db, boss, member := openAdminAPIFixture(t)
+	admin, user := newTeamClient(t, db, boss), newTeamClient(t, db, member)
+	ctx := t.Context()
+	sc, err := db.CreateSchedule(ctx, &store.Schedule{
+		Kind: store.ScheduleOnce, UserID: member.ID, Target: fmt.Sprint(member.ID),
+		CreatedBy: boss.ID, Message: "共享提醒", FireAt: time.Now().Add(time.Hour),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const blocked = "Forbidden: bot was blocked by the user"
+	insert := func(generation, receiptUser int64, status, cause string) {
+		t.Helper()
+		_, err := db.Pool().Exec(ctx, `
+			WITH d AS (
+			 INSERT INTO schedule_deliveries(schedule_id,user_id,occurrence_at,occurrence_generation,mode,message,status)
+			 VALUES ($1,$2,now(),$3,'message','demo',$4) RETURNING id
+			)
+			INSERT INTO notification_deliveries(delivery_key,user_id,content_hash,status,last_error)
+			SELECT 'schedule-delivery:' || d.id, $5, 'hash', $4, $6 FROM d`,
+			sc.ID, member.ID, generation, status, receiptUser, cause)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(c teamClient, status, issue string) {
+		t.Helper()
+		body := c.request("GET", fmt.Sprintf("/api/schedules?q=%%23%d", sc.ID), "", "", 200)
+		var page struct {
+			Rows []struct {
+				Status string `json:"last_delivery"`
+				Issue  string `json:"last_delivery_issue"`
+			} `json:"schedules"`
+		}
+		if json.Unmarshal([]byte(body), &page) != nil || len(page.Rows) != 1 ||
+			page.Rows[0].Status != status || page.Rows[0].Issue != issue || strings.Contains(body, "Forbidden") {
+			t.Fatalf("unexpected receipt %s", body)
+		}
+	}
+	insert(1, boss.ID, "failed", blocked)
+	check(user, "failed", "")
+	insert(2, member.ID, "failed", "Forbidden: insufficient permissions")
+	check(user, "failed", "")
+	insert(3, member.ID, "failed", blocked)
+	check(user, "failed", "telegram_blocked")
+	check(admin, "", "")
+	rows, err := db.SchedulePage(ctx, member.ID, false, "active", fmt.Sprintf("#%d", sc.ID), 1, 0)
+	if err != nil || len(rows) != 1 || schedulesJSON(rows, false)[0].DeliveryIssue != "" {
+		t.Fatalf("private issue exposed in delegated view: %v", err)
+	}
+	insert(4, member.ID, "delivered", "")
+	check(user, "delivered", "")
+}
 
 func TestWebScheduleLifecycle(t *testing.T) {
 	db, boss, member := openAdminAPIFixture(t)

@@ -114,7 +114,9 @@ export function frequency(s, zone) {
 export function scheduleActions(s, user, esc) {
   const owner = s.created_by === user.id || user.is_superadmin;
   const optional = s.targets_viewer && s.recipient_policy === "optional";
-  const receipt = receipts[s.last_delivery];
+  const receipt = s.last_delivery === "failed" && s.last_delivery_issue === "telegram_blocked"
+    ? "投递失败。当时 Telegram 机器人被屏蔽，如需接收后续提醒，可在私聊中解除屏蔽。"
+    : receipts[s.last_delivery];
   return `${receipt ? `<p class="form-hint">最近一次给我的投递 · ${receipt}</p>` : ""}
     ${s.status === "active" ? `<div class="form schedule-controls">
       ${optional && !s.delivery_enabled ? '<p class="form-hint">你已关闭这条提醒，恢复接收后会从下次触发开始投递。</p>' : ""}

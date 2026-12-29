@@ -89,6 +89,7 @@ type ScheduleView struct {
 	TargetsViewer   bool
 	DeliveryEnabled bool
 	LastDelivery    string
+	DeliveryIssue   string `json:"-"`
 }
 
 // ScheduleDelivery 是一次日程触发对一个接收人的独立投递。日程本身只负责
@@ -286,6 +287,8 @@ func (s *Store) SchedulesVisible(ctx context.Context, userID int64, superadmin b
 
 // SchedulePage resolves #id within the same scope as browsing. LastDelivery
 // describes only the viewer's own last receipt, even for a broadcast creator.
+// Match the transport record to that exact receipt and recipient. Provider
+// error text never leaves the database through this view.
 func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool, status, search string, limit, offset int) ([]ScheduleView, error) {
 	if limit <= 0 || limit > 500 {
 		limit = 200
@@ -329,9 +332,15 @@ func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool,
 		          (SELECT p.enabled FROM schedule_delivery_preferences p
 		            WHERE p.user_id = $2 AND p.schedule_id = 0),
 		          true) END,
-		        coalesce((SELECT d.status FROM schedule_deliveries d
-		                  WHERE d.schedule_id=s.id AND d.user_id=$2
-		                  ORDER BY d.occurrence_generation DESC LIMIT 1), '')
+		        coalesce((
+		          SELECT CASE WHEN d.status='failed' AND (
+		            SELECT n.status='failed' AND n.last_error ILIKE '%Forbidden: bot was blocked by the user%'
+		            FROM notification_deliveries n
+		            WHERE n.delivery_key='schedule-delivery:' || d.id::text AND n.user_id=$2
+		          ) THEN 'telegram_blocked' ELSE d.status END
+		          FROM schedule_deliveries d WHERE d.schedule_id=s.id AND d.user_id=$2
+		          ORDER BY d.occurrence_generation DESC LIMIT 1
+		        ), '')
 		   FROM schedules s
 		   LEFT JOIN users u ON u.id = s.user_id
 		   LEFT JOIN users cu ON cu.id = s.created_by
@@ -357,6 +366,11 @@ func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool,
 			&v.OccurrenceGeneration,
 			&v.ReceiverName, &v.CreatorName, &v.TargetsViewer, &v.DeliveryEnabled, &v.LastDelivery); err != nil {
 			return nil, wrapErr(err)
+		}
+		// Preserve the public delivery states. The reason describes this
+		// occurrence only, not the user's current contact preferences.
+		if v.LastDelivery == "telegram_blocked" {
+			v.DeliveryIssue, v.LastDelivery = v.LastDelivery, "failed"
 		}
 		if sourceMessageID.Valid {
 			id := sourceMessageID.Int64

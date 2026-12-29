@@ -3,6 +3,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
+test("only an explicit block on the latest failed receipt explains how to unblock Telegram", async () => {
+  const { scheduleActions } = await import("./schedules.js");
+  const render = (last_delivery, last_delivery_issue) => scheduleActions(
+    {id:1, status:"done", last_delivery, last_delivery_issue}, {id:2}, String);
+  assert.match(render("failed", "telegram_blocked"), /投递失败.*Telegram.*解除屏蔽/);
+  assert.doesNotMatch(render("delivered", "telegram_blocked"), /解除屏蔽/);
+  assert.doesNotMatch(render("failed", "unknown"), /解除屏蔽|unknown/);
+});
+
 test("one-off reminders send a UTC instant and weekly reminders preserve organization wall time", async () => {
   const { scheduleInput, frequency } = await import("./schedules.js");
   const values = new FormData();

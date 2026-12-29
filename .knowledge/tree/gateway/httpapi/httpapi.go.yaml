@@ -519,10 +519,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleSchedules
-        hash: sha256:58a39bcd8206ee71ff4eb87096c1ef8d9ed7a42b80bd534616786e2579611e66
-        struct_hash: sha256:91361e543a82e9d2fc29c74ce9b5db767b2d112de8724205c330c2caaa8a8a7b
-        doc_struct_hash: sha256:91361e543a82e9d2fc29c74ce9b5db767b2d112de8724205c330c2caaa8a8a7b
-        lines: [1331, 1367]
+        hash: sha256:d59dc6b4c011f6fe06c34cd47c8abfc3ed1b2df2246f63eac1dac0ddd8752657
+        struct_hash: sha256:9c75f1acbac8ac3e648512d3eddfddfcb41f6c2ec2d68257535fa6317262d4e1
+        doc_struct_hash: sha256:9c75f1acbac8ac3e648512d3eddfddfcb41f6c2ec2d68257535fa6317262d4e1
+        lines: [1368, 1406]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.taskList
@@ -596,10 +596,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: scheduleJSON
-        hash: sha256:dbdc3209e7687bf7c3c2211bdb06e445333615c95d99f003f858daf391b6bfe5
-        struct_hash: sha256:f216f134f3299c2efd05b0bd367dc4561112054da95bb68f2057f0af98c945e9
-        doc_struct_hash: sha256:f216f134f3299c2efd05b0bd367dc4561112054da95bb68f2057f0af98c945e9
-        lines: [1582, 1607]
+        hash: sha256:b2ae33b80ce9f90025b5faf062f7917281e0c3eef7e34f57e45011e5fe58f566
+        struct_hash: sha256:8b43f440b1392febf19d82f2a269e82d6f90cebfddac45f328ea2584d1f8bd4e
+        doc_struct_hash: sha256:8b43f440b1392febf19d82f2a269e82d6f90cebfddac45f328ea2584d1f8bd4e
+        lines: [1647, 1673]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#schedulesJSON
@@ -607,10 +607,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: schedulesJSON
-        hash: sha256:3f660bfa00e861f4205f9e81dfdfe1a5ea889b91e844c9d0b15e306827d16b84
-        struct_hash: sha256:2f0196412219ea53fd231c50eb1ff8b300cb14a3e0e96d034ceabc4a170a977a
-        doc_struct_hash: sha256:2f0196412219ea53fd231c50eb1ff8b300cb14a3e0e96d034ceabc4a170a977a
-        lines: [1609, 1624]
+        hash: sha256:0af2c3a8d84cab241f9f401799034bc4725dae91a3a4ecbed6dc35e9d753ba61
+        struct_hash: sha256:e0f6420a3841a850663fdfe0b2e15d2fee8df60700e3a3c8d1a5b5f870f22326
+        doc_struct_hash: sha256:e0f6420a3841a850663fdfe0b2e15d2fee8df60700e3a3c8d1a5b5f870f22326
+        lines: [1675, 1694]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.userNames
