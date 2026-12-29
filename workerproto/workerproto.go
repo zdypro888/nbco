@@ -16,7 +16,7 @@ const (
 // Do not infer tool support from a model prefix or reasoning settings.
 func RequiresResponsesTools(model string) bool {
 	switch strings.TrimSpace(model) {
-	case "gpt-6.1-sol", "gpt-6-astra":
+	case "gpt-6.1-sol", "gpt-6-astra", "gpt-6.3-astra":
 		return true
 	default:
 		return false

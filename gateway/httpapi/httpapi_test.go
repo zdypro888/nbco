@@ -633,7 +633,7 @@ func TestWorkerChatResponsesOnlyTools(t *testing.T) {
 	}))
 	defer upstream.Close()
 	s := &Server{llm: LLMConfig{BaseURL: upstream.URL}}
-	for _, model := range []string{"gpt-6.1-sol", "gpt-6-astra"} {
+	for _, model := range []string{"gpt-6.1-sol", "gpt-6-astra", "gpt-6.3-astra"} {
 		for _, raw := range []string{
 			`{"tools":[{"type":"function"}]}`,
 			`{"messages":[{"role":"tool","content":"done"}]}`,
@@ -646,7 +646,7 @@ func TestWorkerChatResponsesOnlyTools(t *testing.T) {
 			}
 			status, out, err := s.callWorkerLLMOpenAI(context.Background(), model, body)
 			if err != nil || status != http.StatusBadRequest || !strings.Contains(string(out), "responses_required") || calls != 0 {
-				t.Fatalf("Chat tools not rejected locally: status=%d out=%s err=%v calls=%d", status, out, err, calls)
+				t.Fatalf("%s Chat tools not rejected locally: status=%d out=%s err=%v calls=%d", model, status, out, err, calls)
 			}
 		}
 	}

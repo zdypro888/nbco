@@ -190,11 +190,28 @@ nodes:
       anchor:
         file: workerproto/workerproto.go
         symbol: RequiresResponsesTools
-        hash: sha256:68f4eb1be289a021e87e794f4d0eac486526283c983b92b950d588d0b837d859
-        struct_hash: sha256:3c62ce691a5f3cfb7a77256abd615624292bcfb3fd8b1c96cc28d57a9270ffd9
-        doc_struct_hash: sha256:da09b9c96ca5a5b695b0775f414ec233e0ec9f018a8d5e08dd33d1be94168716
+        hash: sha256:1235b430c51a0105e8039e26dae00ff48be6342163046ddde0051a83c86b1287
+        struct_hash: sha256:72b4ffccc1fb3ccd145214d402372c2960e958a6543a508d4a045c2573aa3d14
+        doc_struct_hash: sha256:f59e94bdcb40e91f122164819c5d8c66c12181c3af12c0cafe1b3665bdc654b1
         lines: [15, 24]
       status: fresh
       since: 2026-12-29T11:22:10.587909Z
+      entries:
+        - id: e_ea49d252
+          kind: contract
+          text: 这里只登记实测 Chat 函数工具不兼容的精确模型名，不能复用推理强度兼容表。6.3 Astra 的 Chat 在默认、medium、low 均拒绝函数工具，原生 Responses 可用。这个判断同时控制旧客户端租约和各 CLI 的独立验收，不只是模型路由。
+          confidence: verified
+          at: 2026-12-29T12:12:48.792797Z
+          confirmed_at: 2026-12-29T12:12:58.269387Z
+          author: codex
+      keywords:
+        - worker
+        - gpt-6.3-astra
+        - requires_responses
+        - chat tools
+        - 旧版工作机
+        - 接单
+        - responses
+        - 工具兼容
       lineage:
         - gateway/httpapi/httpapi.go#workerModelRequiresResponsesTools

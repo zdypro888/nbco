@@ -70,13 +70,13 @@ func TestWorkerRoutesFollowRuntimeModel(t *testing.T) {
 	check(builtin, "default", "chat_completions", "/api/worker/llm")
 	check(builtin+"&responses=v1", "default", "responses", workerproto.ManagedResponsesPath)
 	check(codex, "default", "responses", workerOpenAIProxyBasePath)
-	for _, model := range []string{"gpt-6.1-sol", "gpt-6-astra"} {
+	for _, model := range []string{"gpt-6.1-sol", "gpt-6-astra", "gpt-6.3-astra"} {
 		if err := db.SetKV(ctx, store.KVAIModel, model); err != nil {
 			t.Fatal(err)
 		}
 		if got := routes(); !got["builtin"].Configured || !got["codex"].Configured || !got["builtin"].RequiresResponses ||
 			got["builtin"].Model != model || got["codex"].Model != model {
-			t.Fatal("runtime switch was ignored")
+			t.Fatalf("runtime switch to %s was ignored", model)
 		}
 		if raw := client.request("GET", builtin, "", "", 503); !strings.Contains(raw, "更新 nbco-worker") {
 			t.Error("missing upgrade hint")
@@ -85,8 +85,14 @@ func TestWorkerRoutesFollowRuntimeModel(t *testing.T) {
 		check(codex, model, "responses", workerOpenAIProxyBasePath)
 	}
 	reset()
-	s.llm.Model = "gpt-6.3-astra"
+	s.llm.Model, s.llm.OpenAIAPI = "gpt-6.3-astra", "chat_completions"
 	check(builtin+"&responses=v1", s.llm.Model, "responses", workerproto.ManagedResponsesPath)
+	const next = "/api/worker/next?engine=builtin"
+	client.request("GET", next, "", "", http.StatusUpgradeRequired)
+	client.request("GET", next+"&responses=v1", "", "", http.StatusNoContent)
+	s.llm.Model = "gpt-6.3-astra-custom"
+	check(builtin, s.llm.Model, "chat_completions", "/api/worker/llm")
+	client.request("GET", next, "", "", http.StatusNoContent)
 	s.llm.Model, s.llm.OpenAIAPI = "default", "chat_completions"
 	check(builtin+"&responses=v1", "default", "chat_completions", "/api/worker/llm")
 	s.llm.Provider = "claude"

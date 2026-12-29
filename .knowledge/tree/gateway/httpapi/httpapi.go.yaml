@@ -1039,7 +1039,7 @@ nodes:
         hash: sha256:1ea7ceff1c8b2bb8af0362244d23ea20767132e4e68678c62a2d04c8061ce1e2
         struct_hash: sha256:781fe6ce59eb5e6c1b9902708bf6d840771a185f102a34d5e7739309cb0ee016
         doc_struct_hash: sha256:9d9049a38f17190f60183f60f2489ffc9e19b0f417e2961da83e8470f86bbed4
-        lines: [2779, 3078]
+        lines: [2769, 3068]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -1441,7 +1441,7 @@ nodes:
         hash: sha256:f10bfb750b1311b21a976bfe91ea433d082ebf13e1938e1390d00c15040ca05f
         struct_hash: sha256:9c32ae382150f9c65f7b7130e5cdb57b6659f1ade64b45534ff2edfd1acf1440
         doc_struct_hash: sha256:9c32ae382150f9c65f7b7130e5cdb57b6659f1ade64b45534ff2edfd1acf1440
-        lines: [1858, 1878]
+        lines: [1877, 1897]
       status: fresh
       since: 2026-12-28T18:13:01.637057Z
       entries:
@@ -1533,7 +1533,7 @@ nodes:
         hash: sha256:97eeaa42b07b1fd60d446428759d45ca55ea2d6d4b586e4c667bdccc9193c068
         struct_hash: sha256:b2a9b4abd8581d2e10e81191ec4e756382df8ac416c29b55a6690804a05a60cf
         doc_struct_hash: sha256:b2a9b4abd8581d2e10e81191ec4e756382df8ac416c29b55a6690804a05a60cf
-        lines: [1853, 1856]
+        lines: [1872, 1875]
       status: fresh
       since: 2026-12-29T11:15:11.880287Z
     - id: gateway/httpapi/httpapi.go#validWorkerResponsesBody

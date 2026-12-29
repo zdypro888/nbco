@@ -244,9 +244,9 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi_test.go
         symbol: TestWorkerChatResponsesOnlyTools
-        hash: sha256:3dddd36245f67fb4e1306b077fd1d39803e1835e41cf33ac5191a449a0f21128
-        struct_hash: sha256:300fcc52b26a7711927b828efe7c2e801cf1a3a14fbcdb2174a4f6ae40d2b3e1
-        doc_struct_hash: sha256:300fcc52b26a7711927b828efe7c2e801cf1a3a14fbcdb2174a4f6ae40d2b3e1
-        lines: [619, 659]
+        hash: sha256:32e7e0e47a999dfd8842c37044f15856c27ff5aa353775ff2cc83461037a30b4
+        struct_hash: sha256:77af113fda208d31578a5203bda2779bf11aad29c01f91139f2053195b76b049
+        doc_struct_hash: sha256:77af113fda208d31578a5203bda2779bf11aad29c01f91139f2053195b76b049
+        lines: [618, 658]
       status: fresh
       since: 2026-10-12T06:49:46.744232Z
