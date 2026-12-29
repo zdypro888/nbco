@@ -34,6 +34,21 @@ test("one-off reminders send a UTC instant and weekly reminders preserve organiz
   assert.equal(frequency({...args,kind:"daily"},"Asia/Shanghai"),"周一至周五 08:20（Asia/Shanghai）");
 });
 
+test("incomplete recurring schedules do not invent a time or show raw JS values", async () => {
+  const { frequency } = await import("./schedules.js");
+  for (const daily_at of [undefined, "", "24:00", "09:62"]) {
+    assert.equal(frequency({kind:"daily", daily_at}, "Asia/Shanghai"), "提醒时间待核对");
+  }
+  for (const interval_s of [undefined, 0, -60, 1.5]) {
+    assert.equal(frequency({kind:"repeat", interval_s}), "提醒间隔待核对");
+  }
+  assert.equal(frequency({kind:"repeat", interval_s:3600}), "每 1 小时");
+  assert.equal(frequency({kind:"daily", daily_at:"00:00"}, "UTC"), "每天 00:00（UTC）");
+  assert.equal(frequency({kind:"daily", daily_at:"19:05", weekdays:"6,7"}), "每周六、日 19:05");
+  assert.equal(frequency({kind:"daily", daily_at:"19:05", weekdays:"1,8"}), "提醒日期待核对");
+  assert.equal(frequency({kind:"unknown"}), "提醒规则待核对");
+});
+
 test("timing edits target the displayed generation and do not change recipients or instructions",async () => {
   const { scheduleInput, scheduleActions, scheduleFilter, schedulePath } = await import("./schedules.js");
   const s = {id:23,kind:"daily",status:"active",targets_viewer:true,created_by:4,recipient_policy:"optional",delivery_enabled:true,occurrence_generation:2};

@@ -103,12 +103,16 @@ export function frequency(s, zone) {
   if (s.kind === "once") return "单次";
   if (s.kind === "repeat") {
     const seconds = Number(s.interval_s);
+    if (!Number.isSafeInteger(seconds) || seconds <= 0) return "提醒间隔待核对";
     return seconds % 3600 === 0 ? `每 ${seconds / 3600} 小时` :
       seconds % 60 === 0 ? `每 ${seconds / 60} 分钟` : `每 ${seconds} 秒`;
   }
+  if (s.kind !== "daily") return "提醒规则待核对";
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.daily_at)) return "提醒时间待核对";
+  if (s.weekdays && !/^[1-7](,[1-7])*$/.test(s.weekdays)) return "提醒日期待核对";
   const days = !s.weekdays ? "每天" : s.weekdays === "1,2,3,4,5" ? "周一至周五" :
-    "每周" + s.weekdays.split(",").map(d => weekdays[Number(d)-1]).filter(Boolean).join("、");
-  return `${days} ${s.daily_at}（${zone}）`;
+    "每周" + s.weekdays.split(",").map(d => weekdays[Number(d)-1]).join("、");
+  return `${days} ${s.daily_at}` + (zone ? `（${zone}）` : "");
 }
 
 export function scheduleActions(s, user, esc) {
@@ -196,8 +200,8 @@ export function editSchedule(action, s, { invoke, signal, onSaved, esc, zone, la
           <button type="button" class="btn" data-delay="60">1 小时后</button>
           <button type="button" class="btn" data-delay="morning">明早 9 点</button></div>
       </div>
-      <label class="field" data-part="interval">间隔秒数<input type="number" class="input" name="interval" min="60" required value="${s?.interval_s || 3600}"></label>
-      <div data-part="daily"><label class="field">提醒时刻（公司时区 ${esc(zone)}）<input class="input" type="time" name="daily_at" required value="${esc(s?.daily_at || "09:00")}"></label>
+      <label class="field" data-part="interval">间隔秒数<input type="number" class="input" name="interval" min="60" required value="${esc(s ? s.interval_s || "" : 3600)}"></label>
+      <div data-part="daily"><label class="field">提醒时刻（公司时区 ${esc(zone)}）<input class="input" type="time" name="daily_at" required value="${esc(s ? s.daily_at || "" : "09:00")}"></label>
         <div class="toolbar time-shortcuts"><button type="button" class="btn" data-days="7">每天</button>
           <button type="button" class="btn" data-days="5">周一至周五</button></div>
         <div class="week-selection" role="group" aria-label="选择星期">${weekdays.map((day, i) =>
