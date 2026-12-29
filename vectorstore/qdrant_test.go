@@ -1,6 +1,7 @@
 package vectorstore
 
 import (
+	"crypto/x509"
 	"math"
 	"testing"
 )
@@ -27,6 +28,14 @@ func TestNewQdrantValidatesURLWithoutConnecting(t *testing.T) {
 			_ = client.Close()
 			t.Fatalf("应拒绝 Qdrant URL %q", raw)
 		}
+	}
+}
+
+func TestQdrantTLSRequiresHTTPS(t *testing.T) {
+	client, err := NewQdrant(QdrantConfig{URL: "http://127.0.0.1:6334", TLSRoots: x509.NewCertPool()})
+	if err == nil {
+		_ = client.Close()
+		t.Fatal("HTTP endpoint silently ignored TLS trust")
 	}
 }
 

@@ -414,3 +414,43 @@ test('resume clears omitted pause flags in both queue and inspector without over
   assert.equal(state.workerRuns[0].dispatch_paused, undefined);
   assert.match(badge.innerHTML, /^queued/);
 });
+
+test('worker badges warn on outages, incompatible clients or waiting work, and count only enabled accounts', async () => {
+  const { workerSummary } = await import('./model-check.js');
+  const state = { workers: [
+    { status:'disabled', online:true }, { last_seen:null }, { online:true },
+    { recently_active:true, last_seen:'2020-02-03' }, { recently_active:false, last_seen:'2020-02-03' }
+  ] };
+  const ctx = vm.createContext({ state, workerSummary });
+  vm.runInContext(['workerCount','workerStatus'].map(functionSource).join('\n'), ctx);
+  assert.equal(ctx.workerCount(), 'AI 员工 —');
+  state.workersLoaded = true;
+  assert.equal(ctx.workerCount(), 'AI 员工 2/4');
+  const badges = state.workers.map(ctx.workerStatus);
+  assert.match(badges[0], /class="pill">已停用/);
+  assert.match(badges[1], /class="pill">待接入/);
+  assert.match(badges[2], /green">在线/);
+  assert.match(badges[3], /green">最近活跃/);
+  assert.match(badges[4], /amber">离线/);
+  assert.match(ctx.workerStatus({ online:true, requires_upgrade:true }), /amber/);
+  for (const key of ['queued','retrying','claimed']) {
+    assert.match(ctx.workerStatus({ activity:{ [key]:1 } }), /amber">待接入/);
+  }
+  assert.doesNotMatch(ctx.workerStatus({activity:{paused:2, awaiting_input:1}}), /amber/);
+});
+
+test('operations show failed layers separately and explain shared deliveries without counting skips as incidents', () => {
+  const health = { delivery_failures_24h:4, notification_failures_24h:4, telegram_delivery_failures_24h:4,
+    telegram_blocked_recipients_24h:2, telegram_blocked_notifications_24h:4, telegram_skipped_reminders_24h:1 };
+  const ctx = vm.createContext({ state:{ops:{product_health:health}}, esc:String });
+  vm.runInContext(['productExceptionRows','deliveryHealthNote','renderProductExceptions'].map(functionSource).join('\n'), ctx);
+  const rows = ctx.productExceptionRows();
+  assert.equal(rows.length, 3);
+  const html = ctx.renderProductExceptions(rows);
+  assert.match(html, /4 次通知.*屏蔽.*2 位接收人.*跳过 1 次.*不能将三项相加/);
+  assert.equal((html.match(/pill red/g) || []).length, 3);
+  assert.equal(ctx.deliveryHealthNote({notification_failures_24h:1}), '');
+  ctx.state.ops.product_health = { telegram_skipped_reminders_24h:4 };
+  assert.equal(ctx.productExceptionRows().length, 0);
+  assert.equal(ctx.deliveryHealthNote(), '');
+});

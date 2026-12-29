@@ -651,10 +651,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.SchedulePage
-        hash: sha256:e832253b4e1f4077647f6c19feea3e247e0fa7009969aacffe6749c4d7455aa6
-        struct_hash: sha256:c73d167a155750ad2b4b763447c8804dadf48d8ff05f27887ce47a7c6ac3dd99
-        doc_struct_hash: sha256:17a9a087067273de49c15364f12b800d8d1138ef061904e221b05730aa0e58fd
-        lines: [288, 382]
+        hash: sha256:98093a44bb619c88bfb9900622a434c90ea5b0045c54c713888c0e50a97edcfe
+        struct_hash: sha256:6d426a0e0a5b07379a533ef0930d7978abccdc47f5a37f3291775cbecae7b353
+        doc_struct_hash: sha256:baf5ed303f4b696854cd50dcdcf76f19422d9854b155f2804be4c52c594e4c91
+        lines: [288, 389]
       status: fresh
       since: 2026-12-28T17:23:44.648415Z
       entries:

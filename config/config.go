@@ -5,6 +5,7 @@ package config
 
 import (
 	"bytes"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -102,10 +103,13 @@ type MCPServer struct {
 // QdrantConfig 配置可重建的语义索引。业务事实仍在 PostgreSQL；URL 为空时
 // 不启用 Qdrant，并保留原有 PostgreSQL 向量/词法兼容路径。
 type QdrantConfig struct {
-	// URL 是 Qdrant gRPC 地址，默认端口为 6334，例如 http://127.0.0.1:6334。
+	// URL 是 Qdrant gRPC 地址，默认端口为 6334，例如 https://127.0.0.1:6334。
 	URL string `json:"url"`
 	// APIKey 可为空（仅限回环网络）；远程或共享网络必须配置。
 	APIKey string `json:"api_key"`
+	// TLSCAFile 只影响 Qdrant。未提供时 HTTPS 使用系统根证书。
+	TLSCAFile string         `json:"tls_ca_file,omitempty"`
+	TLSRoots  *x509.CertPool `json:"-"`
 	// CollectionPrefix 是物理 collection 前缀；模型和维度哈希会自动追加。
 	CollectionPrefix string `json:"collection_prefix"`
 	// SyncIntervalSeconds 是结构化数据与删除记录的周期对账间隔。
@@ -208,7 +212,32 @@ func load(path string, credentials func() ([]byte, error)) (*Config, error) {
 	if err := cfg.validate(); err != nil {
 		return nil, fmt.Errorf("配置 %s: %w", path, err)
 	}
+	if err := cfg.Qdrant.loadTLS(); err != nil {
+		return nil, fmt.Errorf("配置 %s: %w", path, err)
+	}
 	return &cfg, nil
+}
+
+// Resolve trust once during config loading, including offline -check-config.
+// A private issuer must never become trusted by the other HTTP clients.
+func (q *QdrantConfig) loadTLS() error {
+	q.TLSCAFile = strings.TrimSpace(q.TLSCAFile)
+	if q.TLSCAFile == "" {
+		return nil
+	}
+	if !strings.HasPrefix(strings.ToLower(q.URL), "https://") {
+		return errors.New("qdrant.tls_ca_file 需要 HTTPS 格式的 qdrant.url")
+	}
+	data, err := os.ReadFile(q.TLSCAFile)
+	if err != nil {
+		return fmt.Errorf("无法读取 qdrant.tls_ca_file: %w", err)
+	}
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(data) {
+		return errors.New("qdrant.tls_ca_file 未包含有效的 PEM 证书")
+	}
+	q.TLSRoots = roots
+	return nil
 }
 
 func (c *Config) applyDefaults() {

@@ -19,3 +19,14 @@ nodes:
         lines: [13, 107]
       status: fresh
       since: 2026-12-28T17:23:44.739583Z
+    - id: gateway/httpapi/schedule_test.go#TestScheduleTelegramFailureIsPersonal
+      level: function
+      anchor:
+        file: gateway/httpapi/schedule_test.go
+        symbol: TestScheduleTelegramFailureIsPersonal
+        hash: sha256:8d1aa188a72b1abc775fc9c855a429b4eb36c3bc472edeec3abcb6203d83c3ef
+        struct_hash: sha256:deaaf28c56181f54bf8a17c52f71b8ade7321f55535e84990a19c22f6b3cb9ce
+        doc_struct_hash: sha256:deaaf28c56181f54bf8a17c52f71b8ade7321f55535e84990a19c22f6b3cb9ce
+        lines: [14, 71]
+      status: fresh
+      since: 2026-12-29T16:28:08.534862Z

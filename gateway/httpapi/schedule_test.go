@@ -64,6 +64,10 @@ func TestScheduleTelegramFailureIsPersonal(t *testing.T) {
 	}
 	insert(4, member.ID, "delivered", "")
 	check(user, "delivered", "")
+	personal := []store.ScheduleView{{LastDelivery: "suppressed", DeliveryIssue: "telegram_blocked"}}
+	if schedulesJSON(personal, true)[0].DeliveryIssue != "telegram_blocked" || schedulesJSON(personal, false)[0].DeliveryIssue != "" {
+		t.Fatal("only the recipient can see why a reminder was skipped")
+	}
 }
 
 func TestWebScheduleLifecycle(t *testing.T) {

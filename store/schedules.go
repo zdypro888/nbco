@@ -320,6 +320,8 @@ func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool,
 		args = append(args, status)
 		where = append(where, fmt.Sprintf("s.status = $%d", len(args)))
 	}
+	args = append(args, telegramBlockedReason)
+	blockedReasonParam := fmt.Sprintf("$%d", len(args))
 	rows, err := s.pool.Query(ctx,
 		`SELECT `+scheduleColsWithAlias("s")+`, coalesce(u.name, ''), coalesce(cu.name, ''),
 		        (s.user_id = $2 OR s.target = $2::text OR
@@ -337,7 +339,9 @@ func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool,
 		            SELECT n.status='failed' AND n.last_error ILIKE '%Forbidden: bot was blocked by the user%'
 		            FROM notification_deliveries n
 		            WHERE n.delivery_key='schedule-delivery:' || d.id::text AND n.user_id=$2
-		          ) THEN 'telegram_blocked' ELSE d.status END
+		          ) THEN 'telegram_blocked'
+		            WHEN d.status='suppressed' AND d.result_text=`+blockedReasonParam+`
+		            THEN 'telegram_blocked_suppressed' ELSE d.status END
 		          FROM schedule_deliveries d WHERE d.schedule_id=s.id AND d.user_id=$2
 		          ORDER BY d.occurrence_generation DESC LIMIT 1
 		        ), '')
@@ -369,8 +373,11 @@ func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool,
 		}
 		// Preserve the public delivery states. The reason describes this
 		// occurrence only, not the user's current contact preferences.
-		if v.LastDelivery == "telegram_blocked" {
-			v.DeliveryIssue, v.LastDelivery = v.LastDelivery, "failed"
+		switch v.LastDelivery {
+		case "telegram_blocked":
+			v.DeliveryIssue, v.LastDelivery = "telegram_blocked", "failed"
+		case "telegram_blocked_suppressed":
+			v.DeliveryIssue, v.LastDelivery = "telegram_blocked", "suppressed"
 		}
 		if sourceMessageID.Valid {
 			id := sourceMessageID.Int64

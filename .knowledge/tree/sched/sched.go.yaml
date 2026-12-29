@@ -233,10 +233,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler
-        hash: sha256:39e4432560c7e287806e8257900cf18c48da805c655a2bf56fbdab9970084763
-        struct_hash: sha256:d922ef33c4b777e4a071be8c2f34dcc63f007226b90c0e5fe1a6b440911c83ea
-        doc_struct_hash: sha256:0002800c5cbd0bd46ecb426a7e83b87ec8ee70f776e22a249b21b0ae47df592a
-        lines: [61, 78]
+        hash: sha256:a2d6a6fa65de1c59a27f8faf7d33c569f828b298469dba2e6eeca554c62c84ef
+        struct_hash: sha256:779f74a249fb22589a4471a14c904fda2d26e47310746231b7c91a4755675a77
+        doc_struct_hash: sha256:85d5f21bf404b4831c3afa62ecb1dad766f415007892d0a26614683e824f5ee7
+        lines: [60, 74]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#New
@@ -558,10 +558,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.deliverScheduleRecipient
-        hash: sha256:abfc1d7a17f42ea11f892ef855ff4cdc74982a94ad4da137f0d74f26cb88f2ee
-        struct_hash: sha256:6b361be29409977e039003c9d6f2ccb93e5f68b62cd3fd8c166b30e36cea4785
-        doc_struct_hash: sha256:6b361be29409977e039003c9d6f2ccb93e5f68b62cd3fd8c166b30e36cea4785
-        lines: [525, 610]
+        hash: sha256:3cac1926c386ff70cdace39c4aea0693751c9c4dafb585b95957af11461143de
+        struct_hash: sha256:684e4c89f30b5860111bd926d51bc40808f3b694da4a1c2094efaf922e9e486c
+        doc_struct_hash: sha256:684e4c89f30b5860111bd926d51bc40808f3b694da4a1c2094efaf922e9e486c
+        lines: [556, 651]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.recordScheduleWorkEvidence
@@ -1136,3 +1136,14 @@ nodes:
         lines: [430, 448]
       status: fresh
       since: 2026-12-28T17:34:00.723915Z
+    - id: sched/sched.go#Scheduler.SetReminderFilter
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.SetReminderFilter
+        hash: sha256:80733d611620cd7d8411b5c54d581ece4b5b42acaabdc60a81a5dfe96bf62de0
+        struct_hash: sha256:b8d6b3162400ce08d23466c1fb474445be88c6f088ec281bc84c179abb751524
+        doc_struct_hash: sha256:8718c7ef69fba4e014d92f28181ed10b14df56f89a2f52c8a5d36fadc1ce0f8d
+        lines: [87, 91]
+      status: fresh
+      since: 2026-12-29T16:28:08.506337Z

@@ -338,7 +338,7 @@ function renderApp() {
           <div class="status-meta">
             <span class="status-item" data-model-status><span class="dot ${indicator.color}"></span>${indicator.label}</span>
             <span class="status-item">${tg ? "Telegram" : "Web"}</span>
-            <span class="status-item" data-worker-count title="实时在线或最近活跃 / AI 员工总数">${workerCount()}</span>
+            <span class="status-item" data-worker-count title="实时在线或最近活跃 / 已启用的 AI 员工">${workerCount()}</span>
             ${state.me.is_superadmin ? `<button type="button" data-route="model" class="status-item status-model" title="模型管理 · ${esc(currentModel)}"><span>模型</span><span class="status-model-name">${esc(shortModel(currentModel))}</span></button>` : ""}
           </div>
           <div class="status-actions">
@@ -457,16 +457,8 @@ function renderCommandRoute() {
   const approvals = state.approvals || [];
   const riskCount = state.me?.is_superadmin ? approvals.length : 0;
   const decisions = state.decisions;
-	const health = state.ops?.product_health || {};
-	const exceptionCount = [health.delivery_failures_24h, health.notification_failures_24h,
-		health.notification_uncertain, health.external_action_failures_24h, health.external_action_uncertain,
-		health.domain_outbox_failures_24h, health.domain_outbox_backlog,
-		health.telegram_inbound_failures_24h, health.telegram_inbound_backlog,
-		health.telegram_delivery_failures_24h, health.telegram_delivery_uncertain,
-		health.worker_llm_failures_24h, health.worker_llm_uncertain, health.tool_failures_24h,
-		health.action_failures_24h, health.conversation_failures_24h, health.worker_needs_input,
-		health.worker_retrying, health.learning_conflicts, state.ops?.evals?.failing_cases]
-		.filter(value => Number(value || 0) > 0).length;
+  const exceptions = productExceptionRows();
+  const exceptionCount = exceptions.length;
   const materialActions = canStartWorkflow() && visibleMaterials(state).some(item => ownMaterial(item, state.me.id))
     ? `<button class="btn" data-action="batch-select-files">${icon("checks")}选中本页我的材料</button>${analysisActions()}`
     : `<button class="btn" data-route="files">文件中心 ${icon("arrow-right")}</button>`;
@@ -493,7 +485,7 @@ function renderCommandRoute() {
           <span class="task-caption">#${item.RefID}</span>${icon("chevron-right")}</button>` :
         `<div class="result">${esc(item.Title)} · ${esc(item.Detail)}</div>`).join("")}
     </details>` : ""}
-    ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(),
+    ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(exceptions),
       `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
     ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
     ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
@@ -525,33 +517,47 @@ function queueSection(title, count, rows, actions) {
     </section>`;
 }
 
-function renderProductExceptions() {
-	const health = state.ops?.product_health || {};
-	const evals = state.ops?.evals || {};
-	const rows = [
-		["对话执行失败", health.conversation_failures_24h, "近24小时", "conversation"],
-		["动作工具失败", health.action_failures_24h, "近24小时", "action"],
-		["底层工具错误", health.tool_failures_24h, "近24小时", "tool"],
-		["定时投递失败", health.delivery_failures_24h, "近24小时", "schedule"],
-		["外部通知失败", health.notification_failures_24h, "近24小时", "notification"],
-		["外部通知结果不确定", health.notification_uncertain, "当前", "notification"],
-		["渠道直达动作失败", health.external_action_failures_24h, "近24小时", "transport"],
-		["渠道直达动作中断", health.external_action_uncertain, "当前", "transport"],
-		["领域事件投递失败", health.domain_outbox_failures_24h, "近24小时", "outbox"],
-		["领域事件投递积压", health.domain_outbox_backlog, "当前", "outbox"],
-		["Telegram 入站失败", health.telegram_inbound_failures_24h, "近24小时", "telegram"],
-		["Telegram 入站积压", health.telegram_inbound_backlog, "当前", "telegram"],
-		["Telegram 分片失败", health.telegram_delivery_failures_24h, "近24小时", "telegram"],
-		["Telegram 分片不确定", health.telegram_delivery_uncertain, "当前", "telegram"],
-		["Worker 模型调用失败", health.worker_llm_failures_24h, "近24小时", "worker"],
-		["Worker 模型调用不确定", health.worker_llm_uncertain, "当前", "worker"],
-		["Worker 待补充", health.worker_needs_input, "当前", "worker"],
-		["Worker 等待重试", health.worker_retrying, "当前", "worker"],
-		["学习候选冲突", health.learning_conflicts, "当前", "learning"],
-		["模型评测未通过", evals.failing_cases, "最近一次", "eval"],
-	].filter(row => Number(row[1] || 0) > 0);
-	if (!rows.length) return `<div class="empty">当前没有已知运营异常。</div>`;
-  return rows.map(([name, count, window, source]) => `<div class="directory-row">
+function productExceptionRows() {
+  const health = state.ops?.product_health || {};
+  const evals = state.ops?.evals || {};
+  return [
+    ["对话执行失败", health.conversation_failures_24h, "近24小时", "conversation"],
+    ["动作工具失败", health.action_failures_24h, "近24小时", "action"],
+    ["底层工具错误", health.tool_failures_24h, "近24小时", "tool"],
+    ["定时投递失败", health.delivery_failures_24h, "近24小时", "schedule"],
+    ["外部通知失败", health.notification_failures_24h, "近24小时", "notification"],
+    ["外部通知结果不确定", health.notification_uncertain, "当前", "notification"],
+    ["渠道直达动作失败", health.external_action_failures_24h, "近24小时", "transport"],
+    ["渠道直达动作中断", health.external_action_uncertain, "当前", "transport"],
+    ["领域事件投递失败", health.domain_outbox_failures_24h, "近24小时", "outbox"],
+    ["领域事件投递积压", health.domain_outbox_backlog, "当前", "outbox"],
+    ["Telegram 入站失败", health.telegram_inbound_failures_24h, "近24小时", "telegram"],
+    ["Telegram 入站积压", health.telegram_inbound_backlog, "当前", "telegram"],
+    ["Telegram 分片失败", health.telegram_delivery_failures_24h, "近24小时", "telegram"],
+    ["Telegram 分片不确定", health.telegram_delivery_uncertain, "当前", "telegram"],
+    ["Worker 模型调用失败", health.worker_llm_failures_24h, "近24小时", "worker"],
+    ["Worker 模型调用不确定", health.worker_llm_uncertain, "当前", "worker"],
+    ["Worker 待补充", health.worker_needs_input, "当前", "worker"],
+    ["Worker 等待重试", health.worker_retrying, "当前", "worker"],
+    ["学习候选冲突", health.learning_conflicts, "当前", "learning"],
+    ["模型评测未通过", evals.failing_cases, "最近一次", "eval"],
+  ].filter(row => Number(row[1] || 0) > 0);
+}
+
+function deliveryHealthNote(health = {}) {
+  const blocked = Number(health.telegram_blocked_notifications_24h || 0);
+  const recipients = Number(health.telegram_blocked_recipients_24h || 0);
+  const skipped = Number(health.telegram_skipped_reminders_24h || 0);
+  const notes = [];
+  if (blocked > 0) notes.push(`近 24 小时有 ${blocked} 次通知因 Telegram 机器人被屏蔽而失败，涉及 ${recipients} 位接收人。`);
+  if (skipped > 0) notes.push(`近 24 小时已跳过 ${skipped} 次被屏蔽的可选周期提醒。解除屏蔽后只恢复后续提醒。`);
+  if ([health.delivery_failures_24h, health.notification_failures_24h, health.telegram_delivery_failures_24h]
+    .filter(n => n > 0).length > 1) notes.push("同一次投递可能同时计入定时提醒、外部通知和 Telegram 分片，不能将三项相加。");
+  return notes.length ? `<p class="form-hint">${esc(notes.join(""))}</p>` : "";
+}
+
+function renderProductExceptions(rows) {
+  return deliveryHealthNote(state.ops?.product_health) + rows.map(([name, count, window, source]) => `<div class="directory-row">
     <div class="directory-main"><strong>${esc(name)}</strong><span class="task-caption">${esc(window)} · ${esc(source)}</span></div>
     <span class="pill red">${Number(count)}</span></div>`).join("");
 }
@@ -782,13 +788,14 @@ function renderTasksRoute() {
 
 function workerCount() {
   if (!state.workersLoaded) return "AI 员工 —";
-  return `AI 员工 ${state.workers.filter(w => workerSummary(w).active).length}/${state.workers.length}`;
+  const enabled = state.workers.filter(w => w.status !== "disabled");
+  return `AI 员工 ${enabled.filter(w => workerSummary(w).active).length}/${enabled.length}`;
 }
 
 function workerStatus(worker) {
-  if (worker.status === "disabled") return statusPill(worker.status);
-  const { active, connection } = workerSummary(worker);
-  return `<span class="pill ${active ? "green" : "amber"}">${connection}</span>`;
+  const { active, connection, needsAttention } = workerSummary(worker);
+  const color = needsAttention ? " amber" : active ? " green" : "";
+  return `<span class="pill${color}">${connection}</span>`;
 }
 
 function renderWorkersRoute() {
@@ -823,7 +830,7 @@ function workerList() {
   return `<section class="surface section">
       <div class="section-head"><h2>AI 员工</h2><span class="count">${state.workers.length}</span>
         <span class="spacer"></span><span class="task-caption">${active} 台活跃</span>
-        ${updates ? `<span class="pill amber">${updates} 台需更新</span>` : ""}</div>
+        ${updates ? `<span class="pill amber">${updates} 台上报需更新</span>` : ""}</div>
       ${state.workers.map((w, i) => queueRow("worker", w.id, w.name, summaries[i].caption,
         workerStatus(w), w.last_seen ? fmtTime(w.last_seen) : "")).join("")}
     </section>`;
@@ -915,15 +922,16 @@ function modelOptions(ai, selected, query = "") {
 
 function renderOpsRoute() {
   if (!state.me?.is_superadmin) return `<div class="surface"><div class="empty">需要超级管理员权限。</div></div>`;
-	const health = state.ops?.product_health || {};
+  const exceptions = productExceptionRows();
 	const evals = state.ops?.evals || {};
 	return `
 		<div class="metrics">
 			${metric("message-circle", "群聊工作证据", Number(state.ops?.work_evidence?.observed_messages || 0), "近7天")}
 			${metric("folder-up", "待处理材料", Number(state.ops?.materials?.stats?.received || 0) + Number(state.ops?.materials?.stats?.queued || 0) + Number(state.ops?.materials?.stats?.processing || 0) + Number(state.ops?.materials?.stats?.needs_input || 0), `${Number(state.ops?.materials?.stats?.needs_input || 0)} 需补充`)}
-			${metric("alert-triangle", "异常类别", [health.tool_failures_24h, health.action_failures_24h, health.conversation_failures_24h, health.delivery_failures_24h, health.notification_failures_24h, health.notification_uncertain, health.external_action_failures_24h, health.external_action_uncertain, health.domain_outbox_failures_24h, health.domain_outbox_backlog, health.telegram_inbound_failures_24h, health.telegram_inbound_backlog, health.telegram_delivery_failures_24h, health.telegram_delivery_uncertain, health.worker_llm_failures_24h, health.worker_llm_uncertain].filter(value => Number(value || 0) > 0).length, "执行 / 投递 / 渠道")}
+      ${metric("alert-triangle", "异常类别", exceptions.length, "当前及近 24 小时")}
 			${metric("test-pipe", "评测健康", Number(evals.passing_cases || 0), `${Number(evals.failing_cases || 0)} 未通过`)}
 		</div>
+    ${exceptions.length ? queueSection("运营异常", exceptions.length, renderProductExceptions(exceptions), "") : deliveryHealthNote(state.ops?.product_health)}
     <div class="two-col">
       <section class="surface section">
         <div class="section-head"><h2>生产升级</h2><span class="pill red">高风险</span></div>
@@ -1200,7 +1208,7 @@ function renderInspector() {
 	}
 	if (state.route === "ops") {
 		const health = state.ops?.product_health || {};
-		el.innerHTML = inspectorFrame("当前异常", "activity", `<dl class="kv"><dt>对话失败</dt><dd>${Number(health.conversation_failures_24h || 0)}</dd><dt>Agent 动作失败</dt><dd>${Number(health.action_failures_24h || 0)}</dd><dt>定时投递失败</dt><dd>${Number(health.delivery_failures_24h || 0)}</dd><dt>外部通知失败 / 不确定</dt><dd>${Number(health.notification_failures_24h || 0)} / ${Number(health.notification_uncertain || 0)}</dd><dt>渠道动作失败 / 中断</dt><dd>${Number(health.external_action_failures_24h || 0)} / ${Number(health.external_action_uncertain || 0)}</dd><dt>领域事件失败 / 积压</dt><dd>${Number(health.domain_outbox_failures_24h || 0)} / ${Number(health.domain_outbox_backlog || 0)}</dd><dt>Telegram 入站失败 / 积压</dt><dd>${Number(health.telegram_inbound_failures_24h || 0)} / ${Number(health.telegram_inbound_backlog || 0)}</dd><dt>Telegram 分片失败 / 不确定</dt><dd>${Number(health.telegram_delivery_failures_24h || 0)} / ${Number(health.telegram_delivery_uncertain || 0)}</dd><dt>Worker 模型失败 / 不确定</dt><dd>${Number(health.worker_llm_failures_24h || 0)} / ${Number(health.worker_llm_uncertain || 0)}</dd><dt>Worker 待输入</dt><dd>${Number(health.worker_needs_input || 0)}</dd></dl>`);
+		el.innerHTML = inspectorFrame("运行概况", "activity", `<p class="form-hint">失败按近 24 小时统计，积压和待处理为当前值。</p><dl class="kv"><dt>对话失败</dt><dd>${Number(health.conversation_failures_24h || 0)}</dd><dt>Agent 动作失败</dt><dd>${Number(health.action_failures_24h || 0)}</dd><dt>定时投递失败</dt><dd>${Number(health.delivery_failures_24h || 0)}</dd><dt>外部通知失败 / 不确定</dt><dd>${Number(health.notification_failures_24h || 0)} / ${Number(health.notification_uncertain || 0)}</dd><dt>渠道动作失败 / 中断</dt><dd>${Number(health.external_action_failures_24h || 0)} / ${Number(health.external_action_uncertain || 0)}</dd><dt>领域事件失败 / 积压</dt><dd>${Number(health.domain_outbox_failures_24h || 0)} / ${Number(health.domain_outbox_backlog || 0)}</dd><dt>Telegram 入站失败 / 积压</dt><dd>${Number(health.telegram_inbound_failures_24h || 0)} / ${Number(health.telegram_inbound_backlog || 0)}</dd><dt>Telegram 分片失败 / 不确定</dt><dd>${Number(health.telegram_delivery_failures_24h || 0)} / ${Number(health.telegram_delivery_uncertain || 0)}</dd><dt>Worker 模型失败 / 不确定</dt><dd>${Number(health.worker_llm_failures_24h || 0)} / ${Number(health.worker_llm_uncertain || 0)}</dd><dt>Worker 待输入</dt><dd>${Number(health.worker_needs_input || 0)}</dd></dl>`);
 		return;
 	}
   const selected = selectedItem();
@@ -1414,7 +1422,7 @@ function workerInspector(worker) {
     <dl class="kv">
       <dt>AI 员工</dt><dd>#${worker.id} ${esc(worker.name)}</dd>
       <dt>状态</dt><dd>${workerStatus(worker)}</dd>
-      <dt>最后联系</dt><dd>${fmtTime(worker.last_seen) || "尚未连接"}</dd>
+      <dt>最后联系</dt><dd>${fmtTime(worker.last_seen) || "尚未收到心跳"}</dd>
       <dt>权限</dt><dd>${worker.admin ? "管理员" : "普通员工"}</dd>
     </dl>
     ${workerDiagnostics(worker, state.workerRoutes, { esc, fmtTime })}

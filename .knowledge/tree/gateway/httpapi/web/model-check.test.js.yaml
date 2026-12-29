@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/model-check.test.js
-        hash: sha256:0d836b41bc230e39a392ce8783ebb6e4fb104e43fbdc747f4d3569a6c4fe912a
+        hash: sha256:a70bee5709ae01768231e55624ae5d47ec74f52c36c69fe1a60154b25576fc1c
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T16:43:30.382908Z

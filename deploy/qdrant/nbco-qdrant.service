@@ -7,8 +7,11 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=/root/nbco/qdrant
+Environment=RUN_MODE=production
+ExecStartPre=/usr/bin/test -s config/config.yaml
+ExecStartPre=/usr/bin/test -s config/production.yaml
 StandardInput=file:/root/.config/credentials
-ExecStart=/usr/bin/python3 -I /usr/local/libexec/nbco/service_credentials.py qdrant --config-path /root/nbco/qdrant/qdrant.yaml --disable-telemetry
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/nbco/service_credentials.py qdrant --disable-telemetry
 Restart=always
 RestartSec=3
 LimitNOFILE=1048576

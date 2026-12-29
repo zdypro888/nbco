@@ -1,7 +1,11 @@
 package config
 
 import (
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
+	"fmt"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -149,6 +153,49 @@ func TestLoadQdrantConfig(t *testing.T) {
 	if cfg.Qdrant.URL != "http://127.0.0.1:6334" || cfg.Qdrant.CollectionPrefix != "nbco_semantic" ||
 		cfg.Qdrant.SyncIntervalSeconds != 120 || cfg.Qdrant.SyncTimeoutSeconds != 3600 {
 		t.Fatalf("Qdrant 默认配置异常: %+v", cfg.Qdrant)
+	}
+}
+
+func TestQdrantTLSConfig(t *testing.T) {
+	srv := httptest.NewTLSServer(nil)
+	defer srv.Close()
+	path := filepath.Join(t.TempDir(), "qdrant.pem")
+	loadConfig := func(url, file string) (*Config, error) {
+		return Load(writeConfig(t, fmt.Sprintf(`{
+			"postgres_dsn":"postgres://x",
+			"qdrant":{"url":%q,"tls_ca_file":%q},
+			"ai":{"provider":"openai","api_key":"fixture","model":"m","base_url":"https://model.invalid/v1","embed_model":"e"}
+		}`, url, file)))
+	}
+	wantErr := func(url string) {
+		t.Helper()
+		if _, err := loadConfig(url, path); err == nil || !strings.Contains(err.Error(), "qdrant.tls_ca_file") {
+			t.Fatalf("unexpected validation for %s: %v", url, err)
+		}
+	}
+	wantErr(srv.URL)
+	if err := os.WriteFile(path, []byte("not a certificate"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	wantErr(srv.URL)
+	cert := srv.Certificate()
+	if err := os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw}), 0600); err != nil {
+		t.Fatal(err)
+	}
+	wantErr("")
+	wantErr("http://127.0.0.1:6334")
+	cfg, err := loadConfig(srv.URL, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cert.Verify(x509.VerifyOptions{Roots: cfg.Qdrant.TLSRoots, DNSName: "127.0.0.1"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cert.Verify(x509.VerifyOptions{Roots: cfg.Qdrant.TLSRoots, DNSName: "unexpected.invalid"}); err == nil {
+		t.Fatal("a different host must not be trusted")
+	}
+	if other, err := loadConfig(srv.URL, ""); err != nil || other.Qdrant.TLSRoots != nil {
+		t.Fatalf("default HTTPS trust changed: %v", err)
 	}
 }
 

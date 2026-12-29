@@ -68,9 +68,9 @@ type Scheduler struct {
 	tz        *time.Location
 	dailyHour int // -1 关闭每日/每周汇总
 
-	aiPool   *pool // AI 轮次限并发（护后端网关）：催办/周报/画像/定时 AI 推送
-	sendPool *pool // 模板推送/逐人查询限并发（廉价）：每日汇总扇出
-
+	aiPool           *pool // AI 轮次限并发（护后端网关）：催办/周报/画像/定时 AI 推送
+	sendPool         *pool // 模板推送/逐人查询限并发（廉价）：每日汇总扇出
+	suppressReminder func(context.Context, *store.ScheduleDelivery) (bool, error)
 }
 
 // New 创建调度器。aiConcurrency 是同时进行的 AI 轮次上限（<=0 取默认 4）。
@@ -82,6 +82,12 @@ func New(s *store.Store, n notify.Notifier, orch *chat.Orchestrator, bus *events
 		store: s, notifier: n, orch: orch, bus: bus, channel: channel, tz: tz, dailyHour: dailyHour,
 		aiPool: newPool(aiConcurrency), sendPool: newPool(sendConcurrency),
 	}
+}
+
+// SetReminderFilter installs a channel-specific check before Run. Returning
+// true means the filter has already settled this recipient's occurrence.
+func (s *Scheduler) SetReminderFilter(filter func(context.Context, *store.ScheduleDelivery) (bool, error)) {
+	s.suppressReminder = filter
 }
 
 // aiTurnTimeout 单个系统 AI 轮次的墙钟上限（与事件总线一致）。没有它，引擎
@@ -618,6 +624,16 @@ func (s *Scheduler) deliverScheduleRecipient(ctx context.Context, d *store.Sched
 	if !allowed {
 		s.suppressScheduleRecipient(ctx, d, "接收人在投递前关闭了此类定时通知。")
 		return
+	}
+	if s.suppressReminder != nil && d.Mode == store.ScheduleModeMessage {
+		suppressed, err := s.suppressReminder(ctx, d)
+		if err != nil {
+			s.retryScheduleRecipient(ctx, d, "复核提醒接收状态失败: "+err.Error())
+			return
+		}
+		if suppressed {
+			return
+		}
 	}
 	delivery := s.send(ctx, fmt.Sprintf("schedule-delivery:%d", d.ID), u.ID, message)
 	if !delivery.Settled() {

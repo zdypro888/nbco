@@ -141,6 +141,7 @@ func run(configPath string, checkConfig bool) error {
 		qdrantStore, err := vectorstore.NewQdrant(vectorstore.QdrantConfig{
 			URL: cfg.Qdrant.URL, APIKey: cfg.Qdrant.APIKey,
 			CollectionPrefix: cfg.Qdrant.CollectionPrefix,
+			TLSRoots:         cfg.Qdrant.TLSRoots,
 		})
 		if err != nil {
 			return err
@@ -324,6 +325,9 @@ func run(configPath string, checkConfig bool) error {
 		slog.Info("未配置 telegram_token，网页成员使用站内通知")
 	}
 	scheduler := sched.New(st, hub, orch, bus, systemChannel, tz, *cfg.DailySummaryHour, cfg.SchedAIConcurrency)
+	if tg != nil {
+		scheduler.SetReminderFilter(tg.SuppressBlockedReminder)
+	}
 
 	scheme := "http"
 	if strings.TrimSpace(cfg.TLSCertFile) != "" {

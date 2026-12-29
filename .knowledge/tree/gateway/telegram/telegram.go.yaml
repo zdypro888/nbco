@@ -643,10 +643,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.processInboundUpdate
-        hash: sha256:bf48a910f9b65444227eea87c0c91a449c13612359094c33f61425d842039632
-        struct_hash: sha256:0837816126ee690c9a34601dfc6b0d54e1ecc62b766e1604cd7bdb36c5fb00d3
-        doc_struct_hash: sha256:0837816126ee690c9a34601dfc6b0d54e1ecc62b766e1604cd7bdb36c5fb00d3
-        lines: [829, 878]
+        hash: sha256:8476dde5646bb6383c7212a561bb7642eb031b4bd9d17276c292a36effa630af
+        struct_hash: sha256:dfaa47bcf62354ae42ca96103dec313ba9ad104cbb2b7aeb1749037d3d6997bf
+        doc_struct_hash: sha256:dfaa47bcf62354ae42ca96103dec313ba9ad104cbb2b7aeb1749037d3d6997bf
+        lines: [832, 885]
       status: fresh
       since: 2026-08-20T12:56:16.121142Z
       entries:
@@ -2564,10 +2564,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.sendOneMessageWithActions
-        hash: sha256:8aa3b4c6513ec4866fa733d4c43543cea48bc2fab8795dc5749120614a2b9f5d
-        struct_hash: sha256:164b36d9aa82aa9d514d28117c6171970fba2169d8ed34aa9852fec76af45e52
-        doc_struct_hash: sha256:164b36d9aa82aa9d514d28117c6171970fba2169d8ed34aa9852fec76af45e52
-        lines: [3225, 3252]
+        hash: sha256:b808121e8026f9d8b098270b83444de6df1679b64140e21db23df2d469f56b66
+        struct_hash: sha256:5e2a029f70a0d1d5d76f29db2c54d3cb0a4efe695d80a01a3fda2e04cc84da4a
+        doc_struct_hash: sha256:5e2a029f70a0d1d5d76f29db2c54d3cb0a4efe695d80a01a3fda2e04cc84da4a
+        lines: [3444, 3479]
       status: fresh
       since: 2026-08-23T01:14:58.669321Z
     - id: gateway/telegram/telegram.go#telegramReplyMarkup

@@ -9,6 +9,8 @@ test("only an explicit block on the latest failed receipt explains how to unbloc
     {id:1, status:"done", last_delivery, last_delivery_issue}, {id:2}, String);
   assert.match(render("failed", "telegram_blocked"), /投递失败.*Telegram.*解除屏蔽/);
   assert.doesNotMatch(render("delivered", "telegram_blocked"), /解除屏蔽/);
+  assert.match(render("suppressed", "telegram_blocked"), /已跳过.*解除屏蔽.*\/start.*不会补发/);
+  assert.doesNotMatch(render("suppressed", ""), /解除屏蔽/);
   assert.doesNotMatch(render("failed", "unknown"), /解除屏蔽|unknown/);
 });
 

@@ -864,6 +864,10 @@ func (g *Gateway) processInboundUpdate(ctx context.Context, persisted *store.Tel
 			slog.Warn("释放 Telegram update 重试失败", "update", persisted.UpdateID, "err", err)
 		}
 	}()
+	if err := g.observePrivateUpdate(ctx, &update); err != nil {
+		slog.Warn("保存 Telegram 私聊接收状态失败", "update", persisted.UpdateID, "err", err)
+		return // release the claim for retry before running any side effects
+	}
 	routeCtx := withTelegramDeliveryKey(ctx, fmt.Sprintf("telegram:update:%d", persisted.UpdateID))
 	async := g.routeUpdate(routeCtx, &update)
 	if async {
@@ -3437,7 +3441,15 @@ func (g *Gateway) sendOneMessage(ctx context.Context, chatID int64, chunk string
 	return g.sendOneMessageWithActions(ctx, chatID, chunk, disableNotification, nil)
 }
 
-func (g *Gateway) sendOneMessageWithActions(ctx context.Context, chatID int64, chunk string, disableNotification bool, actions []interaction.Action) (int, error) {
+func (g *Gateway) sendOneMessageWithActions(ctx context.Context, chatID int64, chunk string, disableNotification bool, actions []interaction.Action) (messageID int, err error) {
+	if chatID > 0 {
+		started := time.Now().UTC()
+		defer func() {
+			if messageID > 0 || err != nil {
+				g.observePrivateSend(ctx, chatID, started, err)
+			}
+		}()
+	}
 	replyMarkup := telegramReplyMarkup(chatID, actions)
 	message, err := g.bot.SendMessage(ctx, &bot.SendMessageParams{
 		ChatID: chatID, Text: chunk, ParseMode: models.ParseModeHTML, DisableNotification: disableNotification,

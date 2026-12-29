@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: QdrantConfig
-        hash: sha256:6be3d0d8ee4915883367bbb20d7ab6ac63f3887570c1a77b1eb0d9ee9c70f710
-        struct_hash: sha256:82a5af0e4bb5cce804f620c9e0fe9bc329fd6a6e443ceb63ec094f854f2147b7
-        doc_struct_hash: sha256:f90fc2b1f73edb4ecc254ffefb7e391487bb1f7b0bb66eb00ab95ce2527b5c1b
-        lines: [89, 103]
+        hash: sha256:fc3cb73cdaf781cde5f7447f92d40d4a805448b7051207b2fe3c48034b9b2867
+        struct_hash: sha256:4fa28b8e4ce5ba6e7d26b6cfbc2352f4670f7f966e606bead483a5c165a3b193
+        doc_struct_hash: sha256:d541030d9e3e5db5f20a57543673f79b6d342d855d07db441139f2e6bfe80f7f
+        lines: [103, 120]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#QdrantConfig.Enabled
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: load
-        hash: sha256:2803043ad88bc750a05b2eec424f49c53a184d09b8d2e67b8b04f72cddab4f37
-        struct_hash: sha256:ad292cbe8008fc01ebefbb54fa4edd73c4b8b59808df68febfeef3931f0116d5
-        doc_struct_hash: sha256:ad292cbe8008fc01ebefbb54fa4edd73c4b8b59808df68febfeef3931f0116d5
-        lines: [180, 212]
+        hash: sha256:a0307694c59abb4b1a5a11e1ae3adbd6b020bf0a6306516e08f32e374a245db3
+        struct_hash: sha256:52496b71915903568d326263ec7e2337c2001fb6adb490a9e9c99dbb19bbfce0
+        doc_struct_hash: sha256:52496b71915903568d326263ec7e2337c2001fb6adb490a9e9c99dbb19bbfce0
+        lines: [184, 219]
       status: fresh
       since: 2026-12-28T14:53:43.524388Z
       entries:
@@ -220,3 +220,27 @@ nodes:
         - -check-config
         - 凭据引用
         - config.load
+    - id: config/config.go#QdrantConfig.loadTLS
+      level: function
+      anchor:
+        file: config/config.go
+        symbol: QdrantConfig.loadTLS
+        hash: sha256:9e45af3677daeed157e7e54e73fdc6d0e490639d64114637aa96d2aa45f7be1d
+        struct_hash: sha256:e71d539c902d205750b6abb92c6d476e5014fc308107b6f7cc0b2d69f6107c17
+        doc_struct_hash: sha256:70940a90362a43b0f1f648bd4de209e824032181c131b8badb3eab911a9579f8
+        lines: [221, 241]
+      status: fresh
+      since: 2026-12-29T16:16:28.778619Z
+      entries:
+        - id: e_9cbfe313
+          kind: contract
+          text: TLS 信任池仅用于单个 Qdrant gRPC 客户端，必须从配置加载路径完成离线校验；模型服务、Telegram 和其他 HTTPS 客户端使用各自原本的信任设置。
+          confidence: verified
+          at: 2026-12-29T16:30:15.61707Z
+          confirmed_at: 2026-12-29T16:30:45.868998Z
+          author: codex
+      keywords:
+        - tls_ca_file
+        - qdrant tls
+        - 回环证书
+        - 私有证书

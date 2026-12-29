@@ -63,8 +63,10 @@ test('worker status distinguishes a polling heartbeat, live socket and first con
   const now = Date.parse('2026-09-23T00:01:01Z');
   const worker = { status: 'active', last_seen: '2026-09-23T00:01:00Z' };
   assert.equal(workerConnection(worker, now), '最近活跃');
-  assert.equal(workerConnection(worker, now + 60000), '离线');
-  assert.equal(workerConnection({ last_seen: null }, now), '尚未连接');
+  assert.equal(workerConnection(worker, now + 64000), '最近活跃');
+  assert.equal(workerConnection(worker, now + 88999), '最近活跃');
+  assert.equal(workerConnection(worker, now + 89000), '离线');
+  assert.equal(workerConnection({ last_seen: null }, now), '待接入');
   assert.equal(workerConnection({ online: true }, now), '在线');
   assert.equal(workerConnection({ online: true, status: 'disabled' }, now), '已停用');
 });
@@ -119,7 +121,12 @@ test('worker diagnostics keep local execution, central review and past usage dis
   assert.doesNotMatch(html + workerRoutes(routes, display.esc), /<saved>|<observed>|<build>/);
   assert.match(workerDiagnostics({ activity: {} }, routes, display), /近 30 天无用量记录.*暂无待处理执行/);
   assert.doesNotMatch(workerDiagnostics({}, null, display), /调用|验收|队列/);
-  assert.match(workerDiagnostics({ requires_upgrade: true }, null, display), /保留原绑定.*普通命令.*nbco-worker doctor/);
+  assert.match(workerDiagnostics({ online:true, requires_upgrade: true }, null, display), /保留原绑定.*普通命令.*nbco-worker doctor/);
+  const offline = workerDiagnostics({ requires_upgrade:true, last_seen:'2025-06-01' }, null, display);
+  assert.match(offline, /离线.*上次上报.*重新连接.*nbco-worker doctor/);
+  assert.doesNotMatch(offline, /仍可领取/);
+  assert.match(workerDiagnostics({ binding_expires_at:'2027-01-01' }, null, display), /首次绑定/);
+  assert.match(workerDiagnostics({ activity:{queued:1} }, null, display), /有任务等待.*尚未收到首次心跳/);
 });
 
 test('manually held runs remain distinct from an active retry', async () => {

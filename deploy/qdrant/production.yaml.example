@@ -1,0 +1,7 @@
+# RUN_MODE=production merges this file with config/config.yaml.
+service:
+  enable_tls: true
+
+tls:
+  cert: ./tls/server.pem
+  key: ./tls/server.key

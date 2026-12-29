@@ -1,0 +1,24 @@
+schema: 1
+nodes:
+    - id: store/telegram_private.go
+      level: file
+      anchor:
+        file: store/telegram_private.go
+        hash: sha256:65d613befb564d7208e3d0bc6e6e51a41aeaabdb7a19fb82d5dd2fe57373f6f8
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T16:28:08.490448Z
+      entries:
+        - id: e_e0cad6c9
+          kind: contract
+          text: 屏蔽状态按机器人和私聊隔离。跳过仅限没有任何外部通知账本、仍持有认领的可选周期文字提醒；既有账本先由 SendOnce 结算。个人订阅和收件渠道不随屏蔽状态变化。
+          confidence: verified
+          at: 2026-12-29T16:30:15.343851Z
+          confirmed_at: 2026-12-29T16:30:45.472577Z
+          author: codex
+      keywords:
+        - telegram_blocked
+        - 私聊屏蔽
+        - telegram 403
+        - 解除屏蔽
+        - 跳过周期提醒

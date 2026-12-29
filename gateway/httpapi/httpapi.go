@@ -1706,7 +1706,7 @@ func schedulesJSON(items []store.ScheduleView, personal bool) []scheduleJSON {
 	out := make([]scheduleJSON, 0, len(items))
 	for _, sc := range items {
 		var issue string
-		if personal && sc.LastDelivery == "failed" {
+		if personal && (sc.LastDelivery == "failed" || sc.LastDelivery == "suppressed") {
 			issue = sc.DeliveryIssue
 		}
 		out = append(out, scheduleJSON{

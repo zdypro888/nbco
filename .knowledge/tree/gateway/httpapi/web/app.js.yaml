@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:4bcc4fdde85adb1ad26e64347fe50214750ef8a96dd1ed9840ada3b9361c8045
+        hash: sha256:96f8bd82a7d6a94b2adf1b5977e1a017405364f293f1fa99c359814cc2525c32
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -123,8 +123,8 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderApp
-        hash: sha256:fbcef589f7fe74e51f9800a26f245bf6d69860ee9e552f4c4e9176d145ef54e9
-        struct_hash: sha256:d598ea2ad21e8f2acf37984826e8588541147a1ba96b4cfb5be5b6996d134c73
+        hash: sha256:7358bbe984bbb9316541da341bdbe513e8fae2079bf3a664d10c40b0666d2337
+        struct_hash: sha256:7d3e17cd50471ffa126d17880812858263ea7a1db5c16a276cb0f120976cdea2
         lines: [289, 367]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -132,8 +132,9 @@ nodes:
         - id: e_8f2e1beb
           kind: contract
           text: renderApp 会重建根节点且销毁旧 ihtml 工作台。未读数、模型诊断或进度等异步状态应在会话有效时局部刷新，避免覆盖在填表单、文件选择与对话。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T16:42:31.851085Z
+          confirmed_at: 2026-12-29T16:28:52.743261Z
           author: nbco-local
       keywords:
         - 未读

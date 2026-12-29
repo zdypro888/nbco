@@ -300,15 +300,16 @@ configs:
     content: '{"nbco":{"ai":{"api_key":"offline-fixture"}}}'
 """ % (model, json.dumps(str(path)))
 
+        # Bind consumes stdin for the one-time code. Keep the same service
+        # graph on every invocation, including the local model during bind.
+        overlay = Path(work) / "compose.yml"
+        overlay.write_text(override, encoding="utf-8")
+
         def compose(*args, capture=False, stdin=None):
             command = ["docker", "compose", "-p", project, "-f", "docker-compose.local.yml"]
             if options.workers:
                 command.extend(["-f", "docker-compose.workers.yml", "-f", "docker-compose.sandbox.yml"])
-            # Only the Worker bind command needs stdin. It mounts no hub configuration.
-            if stdin is None:
-                command.extend(["-f", "-"])
-                stdin = override
-            command.extend(args)
+            command.extend(["-f", str(overlay), *args])
             result = subprocess.run(command, cwd=ROOT, input=stdin, text=True, check=True,
                                     stdout=subprocess.PIPE if capture else None)
             if capture:

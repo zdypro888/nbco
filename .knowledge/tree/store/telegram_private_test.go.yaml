@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/telegram_private_test.go
+      level: file
+      anchor:
+        file: store/telegram_private_test.go
+        hash: sha256:fde20a6725454ea7e94a3d9bbaf8922752ff8f6ea3fbae9dcb20b6793258a561
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T16:28:08.490863Z

@@ -3,6 +3,8 @@ package vectorstore
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -28,6 +30,7 @@ const (
 type QdrantConfig struct {
 	URL              string
 	APIKey           string
+	TLSRoots         *x509.CertPool
 	CollectionPrefix string
 }
 
@@ -64,11 +67,20 @@ func NewQdrant(cfg QdrantConfig) (*Qdrant, error) {
 			return nil, fmt.Errorf("qdrant collection_prefix 只能包含字母、数字、下划线和连字符")
 		}
 	}
+	var transport *tls.Config
+	if cfg.TLSRoots != nil {
+		if parsed.Scheme != "https" {
+			return nil, fmt.Errorf("Qdrant 自定义证书仅用于 HTTPS 地址")
+		}
+		// Keep the SDK's default minimum TLS version and server name checks.
+		transport = &tls.Config{RootCAs: cfg.TLSRoots, MinVersion: tls.VersionTLS13}
+	}
 	client, err := qdrant.NewClient(&qdrant.Config{
 		Host:                   parsed.Hostname(),
 		Port:                   port,
 		APIKey:                 strings.TrimSpace(cfg.APIKey),
 		UseTLS:                 parsed.Scheme == "https",
+		TLSConfig:              transport,
 		PoolSize:               1,
 		SkipCompatibilityCheck: true, // Keep construction offline. Ping and reconciliation own the network timeout.
 		RetryConfig:            &qdrant.RetryConfig{MaxRetries: 2},

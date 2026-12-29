@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: sched/telegram_reminder_test.go
+      level: file
+      anchor:
+        file: sched/telegram_reminder_test.go
+        hash: sha256:f61bf248ab80d1679ffa5120284ff4d6f16f0865eea44c83220826c1f96ec9af
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T16:28:08.513272Z

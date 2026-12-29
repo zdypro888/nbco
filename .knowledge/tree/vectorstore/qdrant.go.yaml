@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: vectorstore/qdrant.go
         symbol: QdrantConfig
-        hash: sha256:b6e9c5a9a4f9f1dd0cec7766b787f4607adc0274917488eb0895dec1079444e7
-        struct_hash: sha256:7913587271f0edbfab0c9351bc710067fd7604321ede30c9489c9d7d5b1e9ce9
-        doc_struct_hash: sha256:ed61b3a35312cb9e53a9362a4afbd3f6eebe606eff58c0c46a943e6fcabb8a06
-        lines: [26, 32]
+        hash: sha256:a358575293362002420fe667f247efef4efd4c72189d33b49a719f24b0765acb
+        struct_hash: sha256:eda99bc04470600f23964280dc21eed62d5d8eeae104fe98e30d38faa5cd67e4
+        doc_struct_hash: sha256:d813c21b45fdc17a55dcfd3510ac410262c3a41b74862a7e7b6e15d604675551
+        lines: [28, 35]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: vectorstore/qdrant.go#Qdrant
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: vectorstore/qdrant.go
         symbol: NewQdrant
-        hash: sha256:f641f58fc523f198d5c72bf1faa35ed7303b9fa34d676cadd81b1498cff32344
-        struct_hash: sha256:d21e4f01cc88af167fe78eadceccaf15b4ce59239f1ee681417da979be05dc27
-        doc_struct_hash: sha256:d21e4f01cc88af167fe78eadceccaf15b4ce59239f1ee681417da979be05dc27
-        lines: [45, 80]
+        hash: sha256:f06ab12b963ef9533dcdb8324dc31d67799f7dbb9dce9134a6c718584d927976
+        struct_hash: sha256:3b95e2a5f144f78003896658b6ca691e57826fb59219b54cbeb643c60c539fee
+        doc_struct_hash: sha256:3b95e2a5f144f78003896658b6ca691e57826fb59219b54cbeb643c60c539fee
+        lines: [48, 92]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: vectorstore/qdrant.go#Qdrant.Close

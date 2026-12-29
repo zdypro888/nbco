@@ -98,7 +98,7 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 			needsResponses := d.WorkerRequiresResponses != nil && d.WorkerRequiresResponses(ctx)
 			now := time.Now()
 			for _, w := range ws {
-				status := "尚未连接"
+				status := "待接入（尚未收到心跳）"
 				if w.WorkerLastSeen != nil {
 					status = "离线，最后联系 " + fmtTime(*w.WorkerLastSeen, d.TZ)
 					if w.WorkerRecentlyActive(now) {

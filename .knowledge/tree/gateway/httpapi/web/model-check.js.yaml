@@ -4,7 +4,20 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/model-check.js
-        hash: sha256:53af52dd1a4f41b27e144ee847587031510ff9f693f8f06eb5c4673bd63a845b
+        hash: sha256:99797f939e7138aeef5698a6c1a31cd2b10290c4e0c92649753a88980f9a206a
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T16:43:30.382814Z
+      entries:
+        - id: e_3af286bb
+          kind: contract
+          text: 工作机最近活跃优先使用中枢判断；只有旧接口缺字段才按 WorkerRecentlyActive 的 90 秒回退。doctor 自检不能改变在线状态，离线时能力及版本只是上次上报。
+          confidence: verified
+          at: 2026-12-29T16:30:15.871998Z
+          confirmed_at: 2026-12-29T16:30:46.269567Z
+          author: codex
+      keywords:
+        - 工作机离线
+        - 待接入
+        - 心跳阈值
+        - workerconnection

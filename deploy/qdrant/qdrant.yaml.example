@@ -10,7 +10,7 @@ service:
   http_port: 6333
   grpc_port: 6334
   enable_cors: false
-  enable_tls: false
+  enable_static_content: false
 
 cluster:
   enabled: false

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/telegram/private_delivery.go
+      level: file
+      anchor:
+        file: gateway/telegram/private_delivery.go
+        hash: sha256:e6fdf78b6e51af566ead345780ddea9f5f8554db989782a629a0635d7cd9a419
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T16:28:08.489787Z

@@ -693,26 +693,29 @@ func (s *Store) ListAssetEffectivenessSince(ctx context.Context, since time.Time
 }
 
 type ProductHealthStats struct {
-	LearningPending           int64 `json:"learning_pending"`
-	LearningConflicts         int64 `json:"learning_conflicts"`
-	DeliveryFailures24H       int64 `json:"delivery_failures_24h"`
-	NotificationFailures24H   int64 `json:"notification_failures_24h"`
-	NotificationUncertain     int64 `json:"notification_uncertain"`
-	ExternalActionFailures    int64 `json:"external_action_failures_24h"`
-	ExternalActionUncertain   int64 `json:"external_action_uncertain"`
-	DomainOutboxFailures      int64 `json:"domain_outbox_failures_24h"`
-	DomainOutboxBacklog       int64 `json:"domain_outbox_backlog"`
-	TelegramInboundFailures   int64 `json:"telegram_inbound_failures_24h"`
-	TelegramInboundBacklog    int64 `json:"telegram_inbound_backlog"`
-	TelegramDeliveryFailures  int64 `json:"telegram_delivery_failures_24h"`
-	TelegramDeliveryUncertain int64 `json:"telegram_delivery_uncertain"`
-	WorkerLLMFailures         int64 `json:"worker_llm_failures_24h"`
-	WorkerLLMUncertain        int64 `json:"worker_llm_uncertain"`
-	ToolFailures24H           int64 `json:"tool_failures_24h"`
-	ActionFailures24H         int64 `json:"action_failures_24h"`
-	ConversationFailures24H   int64 `json:"conversation_failures_24h"`
-	WorkerNeedsInput          int64 `json:"worker_needs_input"`
-	WorkerRetrying            int64 `json:"worker_retrying"`
+	LearningPending                 int64 `json:"learning_pending"`
+	LearningConflicts               int64 `json:"learning_conflicts"`
+	DeliveryFailures24H             int64 `json:"delivery_failures_24h"`
+	NotificationFailures24H         int64 `json:"notification_failures_24h"`
+	TelegramBlockedNotifications24H int64 `json:"telegram_blocked_notifications_24h"`
+	TelegramBlockedRecipients24H    int64 `json:"telegram_blocked_recipients_24h"`
+	TelegramSkippedReminders24H     int64 `json:"telegram_skipped_reminders_24h"`
+	NotificationUncertain           int64 `json:"notification_uncertain"`
+	ExternalActionFailures          int64 `json:"external_action_failures_24h"`
+	ExternalActionUncertain         int64 `json:"external_action_uncertain"`
+	DomainOutboxFailures            int64 `json:"domain_outbox_failures_24h"`
+	DomainOutboxBacklog             int64 `json:"domain_outbox_backlog"`
+	TelegramInboundFailures         int64 `json:"telegram_inbound_failures_24h"`
+	TelegramInboundBacklog          int64 `json:"telegram_inbound_backlog"`
+	TelegramDeliveryFailures        int64 `json:"telegram_delivery_failures_24h"`
+	TelegramDeliveryUncertain       int64 `json:"telegram_delivery_uncertain"`
+	WorkerLLMFailures               int64 `json:"worker_llm_failures_24h"`
+	WorkerLLMUncertain              int64 `json:"worker_llm_uncertain"`
+	ToolFailures24H                 int64 `json:"tool_failures_24h"`
+	ActionFailures24H               int64 `json:"action_failures_24h"`
+	ConversationFailures24H         int64 `json:"conversation_failures_24h"`
+	WorkerNeedsInput                int64 `json:"worker_needs_input"`
+	WorkerRetrying                  int64 `json:"worker_retrying"`
 }
 
 func (s *Store) ProductHealthStats(ctx context.Context, since time.Time) (*ProductHealthStats, error) {
@@ -722,7 +725,8 @@ func (s *Store) ProductHealthStats(ctx context.Context, since time.Time) (*Produ
 		   (SELECT count(*) FROM learning_candidates WHERE status = 'pending'),
 		   (SELECT count(*) FROM learning_candidates WHERE status = 'pending' AND conflict_with IS NOT NULL),
 		   (SELECT count(*) FROM schedule_deliveries WHERE status = 'failed' AND updated_at >= $1),
-		   (SELECT count(*) FROM notification_deliveries WHERE status = 'failed' AND updated_at >= $1),
+		   n.failed, n.blocked, n.recipients,
+		   (SELECT count(*) FROM schedule_deliveries WHERE status='suppressed' AND result_text=$2 AND updated_at >= $1),
 		   (SELECT count(*) FROM notification_deliveries WHERE status = 'started' AND updated_at < now() - interval '2 minutes'),
 		   (SELECT count(*) FROM external_action_receipts WHERE status = 'failed' AND updated_at >= $1),
 		   (SELECT count(*) FROM external_action_receipts WHERE status = 'started' AND updated_at < now() - interval '2 minutes'),
@@ -742,9 +746,14 @@ func (s *Store) ProductHealthStats(ctx context.Context, since time.Time) (*Produ
 		   (SELECT count(*) FROM action_turns WHERE outcome = 'tool_handler_error' AND created_at >= $1),
 		   (SELECT count(*) FROM conversation_turns WHERE status = 'failed' AND updated_at >= $1),
 		   (SELECT count(*) FROM worker_runs WHERE status = 'awaiting_input'),
-		   (SELECT count(*) FROM worker_runs WHERE status = 'retry_wait' AND dispatch_paused_at IS NULL)`, since).
+		   (SELECT count(*) FROM worker_runs WHERE status = 'retry_wait' AND dispatch_paused_at IS NULL)
+		 FROM (SELECT count(*) AS failed,
+		              count(*) FILTER (WHERE last_error ILIKE '%Forbidden: bot was blocked by the user%') AS blocked,
+		              count(DISTINCT user_id) FILTER (WHERE last_error ILIKE '%Forbidden: bot was blocked by the user%') AS recipients
+		       FROM notification_deliveries WHERE status='failed' AND updated_at >= $1) n`, since, telegramBlockedReason).
 		Scan(&stats.LearningPending, &stats.LearningConflicts, &stats.DeliveryFailures24H,
-			&stats.NotificationFailures24H, &stats.NotificationUncertain,
+			&stats.NotificationFailures24H, &stats.TelegramBlockedNotifications24H,
+			&stats.TelegramBlockedRecipients24H, &stats.TelegramSkippedReminders24H, &stats.NotificationUncertain,
 			&stats.ExternalActionFailures, &stats.ExternalActionUncertain,
 			&stats.DomainOutboxFailures, &stats.DomainOutboxBacklog,
 			&stats.TelegramInboundFailures, &stats.TelegramInboundBacklog,

@@ -607,10 +607,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: schedulesJSON
-        hash: sha256:0af2c3a8d84cab241f9f401799034bc4725dae91a3a4ecbed6dc35e9d753ba61
-        struct_hash: sha256:e0f6420a3841a850663fdfe0b2e15d2fee8df60700e3a3c8d1a5b5f870f22326
-        doc_struct_hash: sha256:e0f6420a3841a850663fdfe0b2e15d2fee8df60700e3a3c8d1a5b5f870f22326
-        lines: [1675, 1694]
+        hash: sha256:67e9b28a6b4bbe615c1f6cb6b091909f6000a0111cc44f6b35f8a59dffd650fc
+        struct_hash: sha256:cb225a0896dbbf50e2bcec5293f8600e8878aea0fe498f3c442c592407f3e810
+        doc_struct_hash: sha256:cb225a0896dbbf50e2bcec5293f8600e8878aea0fe498f3c442c592407f3e810
+        lines: [1705, 1724]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.userNames

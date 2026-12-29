@@ -94,8 +94,9 @@ curl -fsS http://127.0.0.1:8900/readyz
 | `telegram_webhook_url` | 可选的完整 HTTPS webhook 地址；通常留空，由 `public_base_url` 自动生成 `/api/telegram/webhook` |
 | `superadmins` | 启用 Telegram 且填写正整数用户 ID 后，首次设置仅由指定账号私聊机器人发送 `/start` 完成。名单为空时，首次 Web 创建或私聊 `/superadmin` 可开通首位管理员 |
 | `postgres_dsn` | PostgreSQL 连接串（首次启动自动建表） |
-| `qdrant.url` | Qdrant gRPC 地址，例如 `http://127.0.0.1:6334`；空值禁用并回退 PostgreSQL 旧向量/词法路径 |
+| `qdrant.url` | Qdrant gRPC 地址，例如 `https://127.0.0.1:6334`；空值禁用并回退 PostgreSQL 旧向量/词法路径 |
 | `qdrant.api_key` | 自托管 Qdrant API Key；仅回环网络可留空 |
+| `qdrant.tls_ca_file` | 可选的 PEM 信任文件，仅用于 Qdrant HTTPS。留空使用系统信任库。[本机 systemd 配置与换证](deploy/qdrant/README.md) |
 | `qdrant.collection_prefix` | collection 前缀，默认 `nbco_semantic`；模型、维度与实际输出指纹的哈希自动追加 |
 | `qdrant.sync_interval_seconds` | 项目、任务、文件元数据、画像等结构化数据与 Qdrant 增量同步间隔，默认 120 秒；完整删除对账每 6 小时执行 |
 | `qdrant.sync_timeout_seconds` | 单轮完整对账最长时间，默认 3600 秒；慢速本地 embedding 或大数据集可调高 |

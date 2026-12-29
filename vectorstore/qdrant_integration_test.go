@@ -2,6 +2,7 @@ package vectorstore
 
 import (
 	"context"
+	"crypto/x509"
 	"fmt"
 	"os"
 	"testing"
@@ -15,8 +16,17 @@ func TestQdrantIntegration(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
+	var roots *x509.CertPool
+	if certPath := os.Getenv("NBCO_TEST_QDRANT_CA_FILE"); certPath != "" {
+		data, err := os.ReadFile(certPath)
+		roots = x509.NewCertPool()
+		if err != nil || !roots.AppendCertsFromPEM(data) {
+			t.Fatalf("invalid NBCO_TEST_QDRANT_CA_FILE: %v", err)
+		}
+	}
 	client, err := NewQdrant(QdrantConfig{
-		URL: url, APIKey: os.Getenv("NBCO_TEST_QDRANT_KEY"),
+		TLSRoots: roots,
+		URL:      url, APIKey: os.Getenv("NBCO_TEST_QDRANT_KEY"),
 		CollectionPrefix: fmt.Sprintf("nbco_test_%d", time.Now().UnixNano()),
 	})
 	if err != nil {

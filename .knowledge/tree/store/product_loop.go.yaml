@@ -603,10 +603,10 @@ nodes:
       anchor:
         file: store/product_loop.go
         symbol: ProductHealthStats
-        hash: sha256:2fe4346111bc4a5580a597bc81d0346be5d5a7eea394682e024a4713edcc848c
-        struct_hash: sha256:52d5580ad73569f8ab676c9cf8d713120d532045c1b23d1bf96075831dced0a8
-        doc_struct_hash: sha256:52d5580ad73569f8ab676c9cf8d713120d532045c1b23d1bf96075831dced0a8
-        lines: [593, 614]
+        hash: sha256:86f7cbfd00abc9018516382213921edd4927ed7b2cc688b35d4564f94eab1f95
+        struct_hash: sha256:52908e9e094c367c16885fc1977769d26adc234bbb0637f3aaba9314facba020
+        doc_struct_hash: sha256:52908e9e094c367c16885fc1977769d26adc234bbb0637f3aaba9314facba020
+        lines: [695, 719]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: store/product_loop.go#Store.ProductHealthStats
@@ -614,10 +614,10 @@ nodes:
       anchor:
         file: store/product_loop.go
         symbol: Store.ProductHealthStats
-        hash: sha256:fa8465575c8ff438ef74649c0218c833822a3828c39cc6ed8c786b8debe0ac2a
-        struct_hash: sha256:aebd0abbc27aaf79d81ea4d76df007325641fdf25247d99c28f24457ae24a307
-        doc_struct_hash: sha256:aebd0abbc27aaf79d81ea4d76df007325641fdf25247d99c28f24457ae24a307
-        lines: [718, 756]
+        hash: sha256:c99c960a4c826ec3824473401c35ff93f0b33f2b300dd612f733fe2471ec50d1
+        struct_hash: sha256:970bb38dc15e5d55f8648e1d711df1c97a267d694763ba98eb40b93fc6862ca6
+        doc_struct_hash: sha256:970bb38dc15e5d55f8648e1d711df1c97a267d694763ba98eb40b93fc6862ca6
+        lines: [721, 765]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: store/product_loop.go#Store.RecentStructuredWorkEvidence

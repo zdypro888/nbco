@@ -29,6 +29,7 @@
   "qdrant": {
     "url": "http://127.0.0.1:6334",
     "api_key": "credential:/nbco/qdrant/api_key",
+    "tls_ca_file": "",
     "collection_prefix": "nbco_semantic",
     "sync_interval_seconds": 120,
     "sync_timeout_seconds": 3600
