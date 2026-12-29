@@ -233,9 +233,9 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi_test.go
         symbol: TestWorkerReasoningEffortCompatibility
-        hash: sha256:6c08a5db80039eda949d87e5b73ff2803f3b49b09115a04c57bd31ce276a96a3
-        struct_hash: sha256:2def433607bbcda1eac4e6244275b1b8f4ba4f5a7b35b657ddfaf8135116d94f
-        doc_struct_hash: sha256:2def433607bbcda1eac4e6244275b1b8f4ba4f5a7b35b657ddfaf8135116d94f
+        hash: sha256:e952fecdb678c6967ad4a979eccb544ad481607eb3d419cb390415da8152fa96
+        struct_hash: sha256:8ab6997e0ac246de5a2794e39f4159966de499467013cddb37313c703d1360cd
+        doc_struct_hash: sha256:8ab6997e0ac246de5a2794e39f4159966de499467013cddb37313c703d1360cd
         lines: [592, 616]
       status: fresh
       since: 2026-10-12T06:49:46.741586Z

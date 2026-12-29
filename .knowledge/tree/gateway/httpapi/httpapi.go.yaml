@@ -827,10 +827,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.callWorkerLLMOpenAI
-        hash: sha256:62cf81c8dfa825f5ebb725618a726b534a5f4b2247ebcce12fa582430635fb52
-        struct_hash: sha256:b23ab37c967b3bb713ea917aaddac07d3931a287fd354c04b0b37e6227280036
-        doc_struct_hash: sha256:b23ab37c967b3bb713ea917aaddac07d3931a287fd354c04b0b37e6227280036
-        lines: [2286, 2309]
+        hash: sha256:b97416a17ef015db70530f737931851cb8b2680913a0a27657328d1c302abe6c
+        struct_hash: sha256:04baa94db31be1a2b5525372d471eeb01a5e497390fe7c99f9cc48c1af729c28
+        doc_struct_hash: sha256:04baa94db31be1a2b5525372d471eeb01a5e497390fe7c99f9cc48c1af729c28
+        lines: [2307, 2330]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.callWorkerLLMClaude
@@ -1405,23 +1405,12 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.applyWorkerResponsesBudget
-        hash: sha256:43535c0355dfb0267e6d711ddaaff0fc9fb8d89918ae484f54dd6b6ce8c73ed2
-        struct_hash: sha256:bea179f85cde1109b6d0b7f2d300aa73d0aa814d443a63c1931bb067bbe26f03
-        doc_struct_hash: sha256:bea179f85cde1109b6d0b7f2d300aa73d0aa814d443a63c1931bb067bbe26f03
-        lines: [2451, 2468]
+        hash: sha256:f8850ea1b77075f35872f442466493425a29b051fb7784630fbb5a6d5beb476d
+        struct_hash: sha256:3ea08671f47afa07d10d9392619e58b1cec0882794426cf26d19a7f099e2d2aa
+        doc_struct_hash: sha256:3ea08671f47afa07d10d9392619e58b1cec0882794426cf26d19a7f099e2d2aa
+        lines: [2453, 2470]
       status: fresh
       since: 2026-10-12T06:49:46.696227Z
-    - id: gateway/httpapi/httpapi.go#workerReasoningEffort
-      level: function
-      anchor:
-        file: gateway/httpapi/httpapi.go
-        symbol: workerReasoningEffort
-        hash: sha256:33fe6ea5827249740eb73d230fa3c4f2b468ed0ea1a0fab2459a025081f06a75
-        struct_hash: sha256:ba2d926bf77e48e3ebf9a040a66aa39f90bf7adfbacc747ef6343524041b3fdd
-        doc_struct_hash: sha256:ba2d926bf77e48e3ebf9a040a66aa39f90bf7adfbacc747ef6343524041b3fdd
-        lines: [2441, 2449]
-      status: fresh
-      since: 2026-10-12T06:49:46.708938Z
     - id: gateway/httpapi/httpapi.go#httpToolResponse
       level: function
       anchor:

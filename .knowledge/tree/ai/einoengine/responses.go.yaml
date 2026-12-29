@@ -1,0 +1,47 @@
+schema: 1
+nodes:
+    - id: ai/einoengine/responses.go
+      level: file
+      anchor:
+        file: ai/einoengine/responses.go
+        hash: sha256:5b41018036421ef3038810351f60c241c9e35894948921af9778ca9e2de58404
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T12:05:48.686191Z
+    - id: ai/einoengine/responses.go#responsesClient
+      level: function
+      anchor:
+        file: ai/einoengine/responses.go
+        symbol: responsesClient
+        hash: sha256:4d1f4f80900e42548781dc48c13cf92f6ba694621cfa3a18ebd5298707bbe871
+        struct_hash: sha256:8f0049ddb4df4de7ee9b2abd9faf76bb36a68a5699ad981daf2f743611a9a105
+        doc_struct_hash: sha256:8f0049ddb4df4de7ee9b2abd9faf76bb36a68a5699ad981daf2f743611a9a105
+        lines: [15, 28]
+      status: fresh
+      since: 2026-12-29T12:05:48.686094Z
+    - id: ai/einoengine/responses.go#responsesTransport.RoundTrip
+      level: function
+      anchor:
+        file: ai/einoengine/responses.go
+        symbol: responsesTransport.RoundTrip
+        hash: sha256:278b1ab2f4e8e6f48f85b9eb2ed4c026fe814b7ba1c90511d3074a2f109983e9
+        struct_hash: sha256:6a8bbeb72a2e5447400bb395d80e4c17e3e0c5336cef710e439d778bbf99155b
+        doc_struct_hash: sha256:6a8bbeb72a2e5447400bb395d80e4c17e3e0c5336cef710e439d778bbf99155b
+        lines: [35, 61]
+      status: fresh
+      since: 2026-12-29T12:05:48.686556Z
+      entries:
+        - id: e_bccebbc3
+          kind: contract
+          text: 共享 Eino 会在模型选择、请求选项和内部摘要阶段独立设置推理强度。只在业务层修改 ReasoningDisabled 无法覆盖内部摘要。按已序列化请求的有效模型匹配 config.OpenAIReasoningEffort，在发出前只调整不兼容的 none，不能改写 input、工具和主对话预算或对非 Responses 端点生效。
+          confidence: verified
+          at: 2026-12-29T12:06:08.5748Z
+          confirmed_at: 2026-12-29T12:06:21.365693Z
+          author: codex
+      keywords:
+        - openai responses 6.3
+        - gpt-6.3-astra 400
+        - reasoning.effort none
+        - 短请求 连接测试
+        - eino 摘要压缩
+        - reasoningdisabled

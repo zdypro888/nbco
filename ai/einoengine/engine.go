@@ -26,7 +26,8 @@ func New(ctx context.Context, cfg config.AIConfig, opts ...Option) (*Engine, err
 	runtime, err := shared.New(ctx, shared.Config{
 		AgentName: "nbco", AgentDescription: "nbco 公司运营中枢",
 		Provider: cfg.Provider, OpenAIAPI: cfg.OpenAIAPI, APIKey: cfg.APIKey,
-		BaseURL: cfg.BaseURL, Model: cfg.Model, MaxTokens: cfg.MaxTokens,
+		HTTPClient: responsesClient(cfg),
+		BaseURL:    cfg.BaseURL, Model: cfg.Model, MaxTokens: cfg.MaxTokens,
 		MaxCompletionTokens: cfg.MaxCompletionTokens, ReasoningEffort: cfg.ReasoningEffort,
 		Temperature: cfg.Temperature, TimeoutMS: cfg.TimeoutMS, MaxTurns: cfg.MaxTurns,
 		SummarizeAfterTokens: cfg.SummarizeAfterTokens, SummarizeAfterMessages: cfg.SummarizeAfterMessages,

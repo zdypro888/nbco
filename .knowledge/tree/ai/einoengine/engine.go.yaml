@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: ai/einoengine/engine.go
         symbol: New
-        hash: sha256:167485e428b6c6cd0e0f1c1943f05f226b8b91898625bccd5aa4a6cfed6fd270
-        struct_hash: sha256:839582c1287a3908ef32a66463ce149ab3be82429b8db680a51aaf876b72ea4e
-        doc_struct_hash: sha256:839582c1287a3908ef32a66463ce149ab3be82429b8db680a51aaf876b72ea4e
-        lines: [25, 39]
+        hash: sha256:8bb9a879667fb2d425b628ff62436c3acd97868baf9f6286a01dffaf3e02d409
+        struct_hash: sha256:83d3e53e31ec754925cd44434e3803ee44d6a94b9a18f805744e68bf195540ec
+        doc_struct_hash: sha256:83d3e53e31ec754925cd44434e3803ee44d6a94b9a18f805744e68bf195540ec
+        lines: [25, 40]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: ai/einoengine/engine.go#newChatModel

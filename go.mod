@@ -3,6 +3,7 @@ module github.com/zdypro888/nbco
 go 1.27.5
 
 require (
+	github.com/buger/jsonparser v1.6.1
 	github.com/cloudwego/eino v0.10.0-alpha.29.0.20261112064244-269a188d3782
 	github.com/cloudwego/eino-ext/components/embedding/openai v0.0.0-20261130133737-03db0f5c5bdf
 	github.com/coder/websocket v1.8.17
@@ -47,7 +48,6 @@ require (
 	github.com/aws/smithy-go v1.28.13 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
-	github.com/buger/jsonparser v1.6.1 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
 	github.com/bytedance/sonic v1.15.5 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect

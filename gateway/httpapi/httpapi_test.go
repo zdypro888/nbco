@@ -594,10 +594,10 @@ func TestWorkerReasoningEffortCompatibility(t *testing.T) {
 		"gpt-6.1-sol": "low", "gpt-6-astra": "low", "gpt-6.2-astra": "low", "gpt-6.2-sol": "low", "gpt-6.3-astra": "low",
 		"gpt-5.6": "none", "gpt-6-sol": "none", "gpt-6.1-sol-custom": "none", "gpt-6.3-astra-custom": "none",
 	} {
-		if got := workerReasoningEffort(model, "none"); got != want {
+		if got := config.OpenAIReasoningEffort(model, "none"); got != want {
 			t.Fatalf("%s: got %q, want %q", model, got, want)
 		}
-		if got := workerReasoningEffort(model, "medium"); got != "medium" {
+		if got := config.OpenAIReasoningEffort(model, "medium"); got != "medium" {
 			t.Fatalf("%s: medium changed to %q", model, got)
 		}
 		s := &Server{}

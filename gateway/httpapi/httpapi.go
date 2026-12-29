@@ -2324,7 +2324,7 @@ func (s *Server) callWorkerLLMOpenAI(ctx context.Context, model string, body map
 		}
 	}
 	if effort, ok := body["reasoning_effort"].(string); ok {
-		body["reasoning_effort"] = workerReasoningEffort(model, effort)
+		body["reasoning_effort"] = config.OpenAIReasoningEffort(model, effort)
 	}
 	return s.postWorkerOpenAI(ctx, "/chat/completions", body)
 }
@@ -2450,16 +2450,6 @@ func (s *Server) applyWorkerLLMBudget(body map[string]any) {
 	}
 }
 
-func workerReasoningEffort(model, effort string) string {
-	switch strings.TrimSpace(model) {
-	case "gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra":
-		if strings.EqualFold(strings.TrimSpace(effort), "none") {
-			return "low"
-		}
-	}
-	return effort
-}
-
 func (s *Server) applyWorkerResponsesBudget(body map[string]any, model string) {
 	if s.llm.MaxCompletionTokens > 0 || s.llm.MaxTokens > 0 {
 		budget, _ := s.llmOutputBudget()
@@ -2474,7 +2464,7 @@ func (s *Server) applyWorkerResponsesBudget(body map[string]any, model string) {
 		if reasoning == nil {
 			reasoning = map[string]any{}
 		}
-		reasoning["effort"] = workerReasoningEffort(model, effort)
+		reasoning["effort"] = config.OpenAIReasoningEffort(model, effort)
 		body["reasoning"] = reasoning
 	}
 }

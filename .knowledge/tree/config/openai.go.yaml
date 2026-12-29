@@ -1,0 +1,23 @@
+schema: 1
+nodes:
+    - id: config/openai.go
+      level: file
+      anchor:
+        file: config/openai.go
+        hash: sha256:c07c7d429997d8f969ffe966490e4e69796905c49dcb364315d3c007dd898dd5
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T12:05:48.687855Z
+    - id: config/openai.go#OpenAIReasoningEffort
+      level: function
+      anchor:
+        file: config/openai.go
+        symbol: OpenAIReasoningEffort
+        hash: sha256:b31d4e15b145966911fdd257ff24ef598e72e6d715399c1066605d950a90ff6e
+        struct_hash: sha256:2fb1990f6d3d21c6248c69798fdbcbd6cf2556e0e13c1977ba9d6f19ba550699
+        doc_struct_hash: sha256:d759cd9b24d46501075be0bd505f9265a6b844074a6a9394984ed2a95ab84da7
+        lines: [5, 15]
+      status: fresh
+      since: 2026-12-29T12:05:48.687837Z
+      lineage:
+        - gateway/httpapi/httpapi.go#workerReasoningEffort
