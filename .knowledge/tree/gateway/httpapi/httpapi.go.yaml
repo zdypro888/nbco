@@ -112,10 +112,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.Handler
-        hash: sha256:7ff3bc67a5647809060fb9ba7adb056602c1ac01cdd7444daca5a34faa7ca36c
-        struct_hash: sha256:2f845f34b5832d4145e5b1c0b208ef6e92a7c105c57d62a079e0355ec378dd6c
-        doc_struct_hash: sha256:93bde60637e5e817412b3632176b2662c56c4a03c9df6a1819f38561fd34ee25
-        lines: [154, 275]
+        hash: sha256:9647809610d72bed41e79bd3ffd14df4c6416e4b56694a7d84b9080db0d9c484
+        struct_hash: sha256:e56d18b34e912cefdc04ce24baf7ec9c6b14095fc058c01367d75eadf8ab1417
+        doc_struct_hash: sha256:ee61b024aa40f95e365246b8ebbf664e503be588a51db4719dbafca1fd9a0642
+        lines: [154, 276]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleReady
@@ -299,10 +299,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleAdminWorkers
-        hash: sha256:fb0735eab3f9289a862b2770bf7241675bc98514adb8cf2658e7247929d7c56e
-        struct_hash: sha256:fbc41e783a661cff8cfe690ef2e78bbb9716ea6ac1db240cf9e6a8c67fc9d729
-        doc_struct_hash: sha256:fbc41e783a661cff8cfe690ef2e78bbb9716ea6ac1db240cf9e6a8c67fc9d729
-        lines: [662, 718]
+        hash: sha256:b96c0f15d598a38d2716dad6be27757e446ed7720529ad4220b3c11068f81869
+        struct_hash: sha256:15eb38ebd6d4d3c278442547a1808ad7dacc48a65071d21c13da79ffaa2d928a
+        doc_struct_hash: sha256:15eb38ebd6d4d3c278442547a1808ad7dacc48a65071d21c13da79ffaa2d928a
+        lines: [670, 744]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#dOnline
@@ -805,10 +805,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerLLM
-        hash: sha256:00a5392ca9782e106395b92f4f8b3071270f3e016082d2a7ede70224dc1852d5
-        struct_hash: sha256:3a4dacbec86fbdc7910d48424c9ab9c66825be737a771fe994076999e8c3552d
-        doc_struct_hash: sha256:cd66597d61a7ce4c9e54afd02b2b29ca4aa15b835f9b6a0d33cb6d8b1b980ced
-        lines: [2015, 2152]
+        hash: sha256:5a3546a96cd7aea1360ab0e7a4ead55df733f47011abd581f340bf8f8d5f5275
+        struct_hash: sha256:f59f0000458053ed4061e5f1753a039fb764e9db74a6a0fc128f6f0cbc4bc75f
+        doc_struct_hash: sha256:9bb18ffd29d3988c73614d5a4d651e38aeef20790b299fcaa8858d16810e75c4
+        lines: [2063, 2235]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#recordWorkerLLMUsageAsync
@@ -827,10 +827,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.callWorkerLLMOpenAI
-        hash: sha256:b9ccc80c7414474a3247e3a1a19a09c60ff961b3e502482667a9a56301892904
-        struct_hash: sha256:5736baeb2f81a33dc640a855c4c261c5eb53ad714deb6c5fa043c7fb2a3ad056
-        doc_struct_hash: sha256:5736baeb2f81a33dc640a855c4c261c5eb53ad714deb6c5fa043c7fb2a3ad056
-        lines: [2018, 2065]
+        hash: sha256:62cf81c8dfa825f5ebb725618a726b534a5f4b2247ebcce12fa582430635fb52
+        struct_hash: sha256:b23ab37c967b3bb713ea917aaddac07d3931a287fd354c04b0b37e6227280036
+        doc_struct_hash: sha256:b23ab37c967b3bb713ea917aaddac07d3931a287fd354c04b0b37e6227280036
+        lines: [2286, 2309]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.callWorkerLLMClaude
@@ -1036,18 +1036,19 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerNext
-        hash: sha256:a8eea6c07aaa2208eb9c611b4cfe15be72af86e5230b97500b7ea485cfb49051
-        struct_hash: sha256:5937ee22a134af2da2048d825cc7f153f12e959f0dd9b2d7a3ac30dab89e11c7
-        doc_struct_hash: sha256:3605328793b00db55380424420028669d98f3e98cdbbd54dd651583cfdff9e9d
-        lines: [2642, 2924]
+        hash: sha256:4723532a859685548a1ed775d6170a66cd7adf39c4f893025ea4d5833e35d0c6
+        struct_hash: sha256:f1be4a586c9955fbafcd1ea181f32246b40f1f1a36f823b40ca51726d2e53c06
+        doc_struct_hash: sha256:d0f48f7fbcf32d3581e9e07eb168988cd955d10c2af6133f85277b8423ca2de5
+        lines: [2758, 3056]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_08c55110
           kind: contract
           text: 新工作机请求 feedback=separate 时从 run.review_feedback 获取完整退回意见，不挤占普通日志预算。旧工作机需在 history 保留最后一个位置。独立 run 只读本次进度，不能从同项目其他任务或主题推断当前验收意见。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T18:35:42.791091Z
+          confirmed_at: 2026-12-29T11:38:53.881239Z
           author: nbco-local
       keywords:
         - 返工
@@ -1092,10 +1093,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerHeartbeat
-        hash: sha256:f0543dd6ef4b74e0f372d88f1539cfd18ba291f6c9e49422cf0aa14d8f54d714
-        struct_hash: sha256:2f0ddf19af3851df6237ec0d0597989ab3e8cabbec1d72432e1b863131e0c3cc
-        doc_struct_hash: sha256:2f0ddf19af3851df6237ec0d0597989ab3e8cabbec1d72432e1b863131e0c3cc
-        lines: [2157, 2185]
+        hash: sha256:7059c94ce99c60f165baa9533ddc2282b44af388892d25aadd370b8c75d62fad
+        struct_hash: sha256:2290b02b2e7f1cb0d0cea7d6682dc3510fc082dd7c516e96533ec9745314b4d9
+        doc_struct_hash: sha256:2290b02b2e7f1cb0d0cea7d6682dc3510fc082dd7c516e96533ec9745314b4d9
+        lines: [3123, 3154]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: gateway/httpapi/httpapi.go#Server.handleWorkerProgress
@@ -1345,10 +1346,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerRuntime
-        hash: sha256:b8d4226389bffacb986beb1ea1e547f2faa04cd5a2523838cb5867477e95a883
-        struct_hash: sha256:d8870345051c261d34532443a93cfc8884c55c253022b26c9a5cbcf07615d1cc
-        doc_struct_hash: sha256:b06d98a7965e3ad6895194d73fe66d9585af4bcd2cf591d6d5d9578659235050
-        lines: [1813, 1841]
+        hash: sha256:0ec09b43113e5ad4e9bc6e83a10e33c61ef1b454d39b6211bd5ee637a08db79f
+        struct_hash: sha256:6e1516687eb07c2d5b631cb8a549a2354981df0b6276665d1ea19ad88ca358c0
+        doc_struct_hash: sha256:e634edf82c835633c27231e8d0face2578e5378f88ce04e9813d415292d84bad
+        lines: [1880, 1919]
       status: fresh
       since: 2026-08-21T10:12:32.789058Z
     - id: gateway/httpapi/httpapi.go#Server.proxyWorkerOpenAIResponses
@@ -1369,6 +1370,14 @@ nodes:
           confidence: inferred
           at: 2026-10-12T06:49:47.245703Z
           author: codex-mcp-client
+          superseded_by: e_abd66c2a
+        - id: e_abd66c2a
+          kind: contract
+          text: Codex PTY 独用原生 Responses/compact 流式透传，compact 不注入预算。内置与所有引擎的独立监督使用租约和幂等回执，协议协商后走 /api/worker/llm/responses 或旧 /api/worker/llm，不从旧 Chat 重建原生历史。模型和上游凭据始终由中枢管理。
+          confidence: verified
+          at: 2026-12-29T11:15:32.699667Z
+          confirmed_at: 2026-12-29T11:38:52.483481Z
+          author: codex
     - id: gateway/httpapi/httpapi.go#Server.handleAdminMaintenance
       level: function
       anchor:
@@ -1396,10 +1405,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.applyWorkerResponsesBudget
-        hash: sha256:f36e6d3d0773e4fdc7a850f48ab6d82913cd0ed506b45c1bbdc0ed055a155391
-        struct_hash: sha256:416259876a8943e9b6d13b3eb028286b6fd0e2b8f017a6e2517a76f7816b2dcb
-        doc_struct_hash: sha256:416259876a8943e9b6d13b3eb028286b6fd0e2b8f017a6e2517a76f7816b2dcb
-        lines: [2168, 2185]
+        hash: sha256:43535c0355dfb0267e6d711ddaaff0fc9fb8d89918ae484f54dd6b6ce8c73ed2
+        struct_hash: sha256:bea179f85cde1109b6d0b7f2d300aa73d0aa814d443a63c1931bb067bbe26f03
+        doc_struct_hash: sha256:bea179f85cde1109b6d0b7f2d300aa73d0aa814d443a63c1931bb067bbe26f03
+        lines: [2451, 2468]
       status: fresh
       since: 2026-10-12T06:49:46.696227Z
     - id: gateway/httpapi/httpapi.go#workerReasoningEffort
@@ -1407,23 +1416,12 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: workerReasoningEffort
-        hash: sha256:cfb336b93dd0c7990fd07b29fed462d0a140629dc0a67099d93593d2481ed048
-        struct_hash: sha256:44e5323e98039582b483193c031a715148224698f62589cd4a8411fd6afabae1
-        doc_struct_hash: sha256:44e5323e98039582b483193c031a715148224698f62589cd4a8411fd6afabae1
-        lines: [2161, 2166]
+        hash: sha256:33fe6ea5827249740eb73d230fa3c4f2b468ed0ea1a0fab2459a025081f06a75
+        struct_hash: sha256:ba2d926bf77e48e3ebf9a040a66aa39f90bf7adfbacc747ef6343524041b3fdd
+        doc_struct_hash: sha256:ba2d926bf77e48e3ebf9a040a66aa39f90bf7adfbacc747ef6343524041b3fdd
+        lines: [2441, 2449]
       status: fresh
       since: 2026-10-12T06:49:46.708938Z
-    - id: gateway/httpapi/httpapi.go#workerModelRequiresResponsesTools
-      level: function
-      anchor:
-        file: gateway/httpapi/httpapi.go
-        symbol: workerModelRequiresResponsesTools
-        hash: sha256:26d61376d958daf4f52eae965b2c2d43372adf7019cb590722e66a6c4c1add19
-        struct_hash: sha256:0920242e013a95f232aadcf760263d62ee5acfcf8a85affa7f6d0efed2f5a5a5
-        doc_struct_hash: sha256:0920242e013a95f232aadcf760263d62ee5acfcf8a85affa7f6d0efed2f5a5a5
-        lines: [2152, 2159]
-      status: fresh
-      since: 2026-10-12T06:49:46.72288Z
     - id: gateway/httpapi/httpapi.go#httpToolResponse
       level: function
       anchor:
@@ -1440,10 +1438,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: workerModelRoute
-        hash: sha256:cb5ff375ed44e964035e74e67f0521e26dd4335c8932535ef2d458a1ee010572
-        struct_hash: sha256:c1cbfec8a4830262f12ba799abe94b37c9c431b022efcb250f19708587e7bc4d
-        doc_struct_hash: sha256:182cb06300968f938799e1c49496febb9ea04c3e50acb9acc9e87ebc66154f95
-        lines: [1783, 1788]
+        hash: sha256:d68a08d7c9a71c9699b0b1f406228efc0a61731fb6bb1791ccc4a71fb9cd7d2a
+        struct_hash: sha256:079d2e0d9c4dff9b708072a5b3c94c33508281071d766bd1a4f54d63ff218ec0
+        doc_struct_hash: sha256:dca59c56e54eeb2a88176510909c6d85cf034dcf7726ca3813fbea9622068489
+        lines: [1841, 1849]
       status: fresh
       since: 2026-12-28T18:13:01.626222Z
     - id: gateway/httpapi/httpapi.go#Server.workerRoute
@@ -1451,10 +1449,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.workerRoute
-        hash: sha256:9422f7d48d14ff957752260da8ca6936f4004760f410f0394d0c90022b472055
-        struct_hash: sha256:8cab4e612d7e8fef03df21b13c75f5db0b6d188e324bd2ff6bd74bb625392ece
-        doc_struct_hash: sha256:8cab4e612d7e8fef03df21b13c75f5db0b6d188e324bd2ff6bd74bb625392ece
-        lines: [1804, 1825]
+        hash: sha256:f10bfb750b1311b21a976bfe91ea433d082ebf13e1938e1390d00c15040ca05f
+        struct_hash: sha256:9c32ae382150f9c65f7b7130e5cdb57b6659f1ade64b45534ff2edfd1acf1440
+        doc_struct_hash: sha256:9c32ae382150f9c65f7b7130e5cdb57b6659f1ade64b45534ff2edfd1acf1440
+        lines: [1858, 1878]
       status: fresh
       since: 2026-12-28T18:13:01.637057Z
       entries:
@@ -1464,12 +1462,23 @@ nodes:
           confidence: inferred
           at: 2026-12-28T18:13:14.069041Z
           author: nbco-local
+          superseded_by: e_88c717ed
+        - id: e_88c717ed
+          kind: contract
+          text: ai.base_url 为空会关闭 Worker 模型通道。新客户端在 runtime 和 next 声明 responses=v1，内置和各 CLI 独立验收在中枢配置 Responses 或已知模型要求时走原生接口，否则用原 Chat 管道（Claude 由中枢适配）。旧版声明缺失不应当作支持。已配置不代表实际调用成功。
+          confidence: verified
+          at: 2026-12-29T11:15:32.363375Z
+          confirmed_at: 2026-12-29T11:38:52.017848Z
+          author: codex
       keywords:
         - worker
         - 模型通道
         - doctor
         - builtin
         - ai.base_url
+        - gpt-6.3-astra
+        - gpt-6.1-sol
+        - responses
     - id: gateway/httpapi/httpapi.go#optionalNumber
       level: function
       anchor:
@@ -1516,3 +1525,36 @@ nodes:
       since: 2026-12-29T04:41:01.215256Z
       lineage:
         - gateway/httpapi/httpapi.go#workerSkillSummary
+    - id: gateway/httpapi/httpapi.go#Server.postWorkerOpenAI
+      level: function
+      anchor:
+        file: gateway/httpapi/httpapi.go
+        symbol: Server.postWorkerOpenAI
+        hash: sha256:458ca97532371bfb2d02d52367f9f53d106d1c215a360af42140b23e2aefa14e
+        struct_hash: sha256:3cadae872f1800ed0378868165571ace48d35c74130a2197bd4702be9fbe4bf4
+        doc_struct_hash: sha256:3cadae872f1800ed0378868165571ace48d35c74130a2197bd4702be9fbe4bf4
+        lines: [2311, 2345]
+      status: fresh
+      since: 2026-12-29T11:15:11.867644Z
+    - id: gateway/httpapi/httpapi.go#Server.workerUsesResponses
+      level: function
+      anchor:
+        file: gateway/httpapi/httpapi.go
+        symbol: Server.workerUsesResponses
+        hash: sha256:97eeaa42b07b1fd60d446428759d45ca55ea2d6d4b586e4c667bdccc9193c068
+        struct_hash: sha256:b2a9b4abd8581d2e10e81191ec4e756382df8ac416c29b55a6690804a05a60cf
+        doc_struct_hash: sha256:b2a9b4abd8581d2e10e81191ec4e756382df8ac416c29b55a6690804a05a60cf
+        lines: [1853, 1856]
+      status: fresh
+      since: 2026-12-29T11:15:11.880287Z
+    - id: gateway/httpapi/httpapi.go#validWorkerResponsesBody
+      level: function
+      anchor:
+        file: gateway/httpapi/httpapi.go
+        symbol: validWorkerResponsesBody
+        hash: sha256:ca82227f87c75139ad3d17ac781f95a2cb71d65f929560aff694bbdf8b4c18d3
+        struct_hash: sha256:431f03540c00770b0402daea3d5e4f0bfbccc7e5177bb8048b5d6957cc57645a
+        doc_struct_hash: sha256:447cddb0cbcd4956f17be98b4ff9bd02894a996754943dfd36c0f034ec54e5ef
+        lines: [2259, 2284]
+      status: fresh
+      since: 2026-12-29T11:15:11.893163Z

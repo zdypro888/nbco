@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco-worker/runtime_check_test.go
-        hash: sha256:ab1c5cfc80ca07728d7e7c16dae93eaf89f1e88fc431eb37b4c8b431836fc4f6
+        hash: sha256:892693a7096ee3720443817853854e78ad7cc501453ac04e0ea63cc0cdc1e68c
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T18:13:01.590875Z
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/runtime_check_test.go
         symbol: TestDoctorVerifiesWorkerModelRoute
-        hash: sha256:d72939a0c1debbec77211d835a9132997fb730e0aee7ac553627bb7c3f77823d
-        struct_hash: sha256:e989978b952c7069243dcbcb092ff4f3c13f740c23290481cc0423211ecba1e2
-        doc_struct_hash: sha256:e989978b952c7069243dcbcb092ff4f3c13f740c23290481cc0423211ecba1e2
-        lines: [29, 65]
+        hash: sha256:48f4300e7661734055bccd2cdaad9eb2f2a8936b1ac65adb2c7930a62bd7565f
+        struct_hash: sha256:cbaac79fa97d2b2c46e8f7800f2d3cc23acea95a3b39affe3774d7eff860dfd9
+        doc_struct_hash: sha256:cbaac79fa97d2b2c46e8f7800f2d3cc23acea95a3b39affe3774d7eff860dfd9
+        lines: [56, 95]
       status: fresh
       since: 2026-12-28T18:13:01.591213Z
     - id: cmd/nbco-worker/runtime_check_test.go#TestReadWorkerBinding

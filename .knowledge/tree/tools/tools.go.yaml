@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: Deps
-        hash: sha256:9a05b9fdf55c7f701e3d98dcaed4f7c8888284ab05d5c3a88742681f87e8750f
-        struct_hash: sha256:7be95be588696e22da3699450fd015f88714fd7f68692e3fa683ff158fc0baa5
-        doc_struct_hash: sha256:3ece641de51ae50356eda30f8355ad271d9f937d05d0772976dd0cfe7389990c
-        lines: [31, 65]
+        hash: sha256:03c3340ff80cd933eb0b8d7b40bda23969656ee438492a5bcbcc5be1f27a02b0
+        struct_hash: sha256:0dfbc6b2e66edf4bbe5f6e976ef5f0abda196c5d8a0a6b1f56accd156697226b
+        doc_struct_hash: sha256:e1d02fe88349bd6062ca57592a1a9a835f83527428341b6453cea50f74cd7fea
+        lines: [31, 67]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#SubcallRequest

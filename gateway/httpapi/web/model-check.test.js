@@ -81,3 +81,43 @@ test('worker model settings separate configuration from real calls and collapse 
   assert.match(mixed, /内置智能体.*未就绪.*Codex.*已配置.*Responses/);
   assert.doesNotMatch(mixed, /已验证|最近成功/);
 });
+
+test('worker count, queue summary and connection share the hub heartbeat decision', async () => {
+  const { workerSummary } = await import('./model-check.js');
+  const worker = {
+    id: 12, recently_active: true, last_seen: '2000-01-01T00:00:00Z', requires_upgrade: true,
+    capability: { Engine: 'builtin', OS: 'linux', Arch: 'arm64', Metadata: { worker_version: 'v1' } },
+    activity: { queued: 2, claimed: 1, retrying: 0, awaiting_input: 3 },
+  };
+  const s = workerSummary(worker);
+  assert.equal(s.active, true);
+  assert.equal(s.connection, '最近活跃');
+  assert.equal(s.platform, 'linux / arm64');
+  assert.equal(s.version, 'v1');
+  assert.equal(s.queue, '已领取 1 · 排队 2 · 待补充 3');
+  assert.equal(s.source, '中枢');
+  assert.equal(s.upgrade, true);
+  const cold = workerSummary({ ...worker, recently_active: false, last_seen: new Date().toISOString() });
+  assert.equal(cold.active, false);
+  assert.equal(cold.connection, '离线');
+  const disabled = workerSummary({ ...worker, status: 'disabled', online: true });
+  assert.equal(disabled.active || disabled.upgrade, false);
+  assert.equal(workerSummary({ capability: { engine: 'constructor' } }).label, 'constructor');
+});
+
+test('worker diagnostics keep local execution, central review and past usage distinct', async () => {
+  const { workerDiagnostics, workerRoutes } = await import('./model-check.js');
+  const display = { esc: t => t.replaceAll('<', '&lt;'), fmtTime: t => t && '12:34' };
+  const routes = { builtin: { model: '<saved>', configured: true, detail: 'Responses' } };
+  const worker = {
+    online: true, capability: { engine: 'claude', metadata: { model_source: 'local', worker_version: '<build>' } },
+    activity: { last_model: '<observed>', last_usage_at: '2026-12-29T12:34:00Z', retrying: 1 },
+  };
+  const html = workerDiagnostics(worker, routes, display);
+  assert.match(html, /执行模型.*由工作机本地 CLI 选择.*独立验收.*&lt;saved>.*上次中枢调用.*&lt;observed> · 12:34/);
+  assert.match(html, /待重试 1.*&lt;build>/);
+  assert.doesNotMatch(html + workerRoutes(routes, display.esc), /<saved>|<observed>|<build>/);
+  assert.match(workerDiagnostics({ activity: {} }, routes, display), /近 30 天无用量记录.*暂无待处理执行/);
+  assert.doesNotMatch(workerDiagnostics({}, null, display), /调用|验收|队列/);
+  assert.match(workerDiagnostics({ requires_upgrade: true }, null, display), /保留原绑定.*普通命令.*nbco-worker doctor/);
+});

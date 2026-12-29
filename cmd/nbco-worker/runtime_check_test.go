@@ -60,7 +60,9 @@ func TestDoctorVerifiesWorkerModelRoute(t *testing.T) {
 	}{
 		{"builtin", engineBuiltin, "central", "chat_completions", false},
 		{"codex", "codex", "central", "responses", false},
-		{"wrong wire", engineBuiltin, "central", "responses", true},
+		{"builtin native", engineBuiltin, "central", "responses", false},
+		{"wrong wire", engineBuiltin, "central", "unknown", true},
+		{"wrong Codex wire", "codex", "central", "chat_completions", true},
 		{"missing source", "codex", "", "responses", true},
 		{"wrong engine", "claude", "central", "chat_completions", true},
 	} {
@@ -71,7 +73,8 @@ func TestDoctorVerifiesWorkerModelRoute(t *testing.T) {
 				cfg.ModelSource = ""
 			}
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.Method != http.MethodGet || r.URL.Path != "/api/worker/runtime" || r.URL.Query().Get("engine") != cfg.Engine {
+				if r.Method != http.MethodGet || r.URL.Path != "/api/worker/runtime" || r.URL.Query().Get("engine") != cfg.Engine ||
+					(cfg.Engine == engineBuiltin && r.URL.Query().Get("responses") != "v1") {
 					t.Error("doctor must only ask for the effective engine descriptor")
 				}
 				_ = json.NewEncoder(w).Encode(EngineRuntime{Engine: tc.engine, Source: tc.source, WireAPI: tc.wire, Model: "active", BaseURL: "/model"})
@@ -88,5 +91,63 @@ func TestDoctorVerifiesWorkerModelRoute(t *testing.T) {
 		if rt, err := checkWorkerRuntime(t.Context(), cfg); rt != nil || err != nil {
 			t.Fatal("local engines must skip the central model probe")
 		}
+	}
+}
+
+func TestWorkerDoctorChecksReviewForLocalAndCentralEngines(t *testing.T) {
+	for _, tc := range []struct {
+		engine, source       string
+		wantExec, failReview bool
+	}{
+		{engineBuiltin, modelSourceCentral, true, false},
+		{"codex", modelSourceCentral, true, false},
+		{"codex", modelSourceLocal, false, false},
+		{"claude", modelSourceLocal, false, false},
+		{"claude", modelSourceLocal, false, true},
+	} {
+		t.Run(tc.engine+"_"+tc.source, func(t *testing.T) {
+			var reviews int
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				engine := r.URL.Query().Get("engine")
+				if r.Method != "GET" || r.URL.Path != "/api/worker/runtime" {
+					t.Error("diagnosis must never claim work or call a model")
+				}
+				path := "/api/worker/openai/v1"
+				if engine == engineBuiltin {
+					reviews++
+					path = "/api/worker/llm/responses"
+					if tc.failReview {
+						http.Error(w, "missing service", 503)
+						return
+					}
+				} else if !tc.wantExec || engine != tc.engine {
+					t.Error("local execution should stay local")
+				}
+				_ = json.NewEncoder(w).Encode(EngineRuntime{Engine: engine, Source: "central", WireAPI: "responses", Model: "gpt-6.3-astra", BaseURL: path})
+			}))
+			defer srv.Close()
+			execution, review, err := checkWorkerModels(t.Context(), Config{Engine: tc.engine, ModelSource: tc.source, Token: "fixture", Server: srv.URL})
+			if (err != nil) != tc.failReview || (execution != nil) != tc.wantExec || reviews != 1 || !tc.failReview && (review == nil || review.Model != "gpt-6.3-astra" || review.Engine != engineBuiltin) {
+				t.Fatalf("execution=%+v review=%+v err=%v", execution, review, err)
+			}
+		})
+	}
+}
+
+func TestCheckBoundWorkerIdentity(t *testing.T) {
+	cfg := Config{WorkerID: 42}
+	for _, id := range []*Identity{nil, {ID: 42}, {ID: 0, IsWorker: true}, {ID: 51, IsWorker: true}} {
+		if err := checkBoundIdentity(cfg, id); err == nil {
+			t.Fatalf("invalid identity accepted: %+v", id)
+		}
+	}
+	for _, cfg := range []Config{cfg, {}} {
+		if err := checkBoundIdentity(cfg, &Identity{ID: 42, IsWorker: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	report := collectCapabilities(Config{Engine: engineBuiltin})
+	if report.Metadata["worker_version"] != workerVersion() || workerVersion() == "" || report.Metadata["model_source"] != "central" || report.CLIVersion != "" {
+		t.Fatal("incomplete built-in worker version or model source")
 	}
 }

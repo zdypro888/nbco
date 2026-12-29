@@ -1,0 +1,46 @@
+schema: 1
+nodes:
+    - id: store/worker_activity.go
+      level: file
+      anchor:
+        file: store/worker_activity.go
+        hash: sha256:86338e320d315a69d7bde943980827ca9489a8da08ffa0851cb39f6214571478
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T11:32:31.550299Z
+    - id: store/worker_activity.go#Store.WorkerActivities
+      level: function
+      anchor:
+        file: store/worker_activity.go
+        symbol: Store.WorkerActivities
+        hash: sha256:a72cc02275abad094a72d7a7b5a00afc0eace78eeca85c532adea497a53bacc6
+        struct_hash: sha256:dc1abe9822e1547e6a5d93fd5355d713859705856b704578060f8eac19ec10ba
+        doc_struct_hash: sha256:3caef6d34502d213c3f7a8a65d2fe520b9e0586e8bbff720f9bffa5a9369ed19
+        lines: [20, 59]
+      status: fresh
+      since: 2026-12-29T11:32:31.550236Z
+      entries:
+        - id: e_03f5d105
+          kind: contract
+          text: AI 员工页的「上次中枢调用」按 worker 用户 ID 限定近 30 天 kind=worker_llm 的用量，可包含独立验收，不能当作本地 CLI 的执行模型或当前配置。只有超级管理员显式查询 activity=1 时在可见 ID 内聚合，普通选择器只读能力与兼容提示。
+          confidence: verified
+          at: 2026-12-29T11:39:26.279332Z
+          confirmed_at: 2026-12-29T11:39:38.506649Z
+          author: codex
+      keywords:
+        - 工作机用量
+        - ai 员工队列
+        - 上次中枢调用
+        - worker activity
+        - 模型诊断
+    - id: store/worker_activity.go#WorkerActivity
+      level: decl
+      anchor:
+        file: store/worker_activity.go
+        symbol: WorkerActivity
+        hash: sha256:31f1c0446e1919fec9f0982cb872351a7c9a1e796de16146f64be09e89c76b2e
+        struct_hash: sha256:3060a037fffa61f8998d7da8c193295a247cadead81c8c4a0527cb888d8fe8d3
+        doc_struct_hash: sha256:3a5f7984adf23af93a6e013b7ec02896d4900ea60fb8cd504613d16e1f5fe511
+        lines: [8, 18]
+      status: fresh
+      since: 2026-12-29T11:32:31.55053Z

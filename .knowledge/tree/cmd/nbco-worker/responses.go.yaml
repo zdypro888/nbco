@@ -1,0 +1,68 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/responses.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/responses.go
+        hash: sha256:26a1c527f636829e6a8d1a3a3ee4ab4de0de47d0c6599f206bf05f371c8df1c9
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T11:15:11.902106Z
+    - id: cmd/nbco-worker/responses.go#encodeResponsesRequest
+      level: function
+      anchor:
+        file: cmd/nbco-worker/responses.go
+        symbol: encodeResponsesRequest
+        hash: sha256:c86d0afcca8a35f2fa9ef41fa96f036ff80f605b2df32f2bbc013c83259731f9
+        struct_hash: sha256:7b23fbb2db04196682c07d80afd7fe952e631325cbaef398daa52d6e33588bcd
+        doc_struct_hash: sha256:6c2c30966cb0d9715aaa2f66e980ad58c82c3a88840ecafa21e9446053e03922
+        lines: [51, 89]
+      status: fresh
+      since: 2026-12-29T11:15:11.902081Z
+    - id: cmd/nbco-worker/responses.go#decodeResponsesReply
+      level: function
+      anchor:
+        file: cmd/nbco-worker/responses.go
+        symbol: decodeResponsesReply
+        hash: sha256:9759bcbc8ed1325c681315eab86b52e03ff1e9b7b488987b1dcf6874600bae72
+        struct_hash: sha256:919988c892fca8692494f9e540798dba62e5bcaa8fcaabaa670f41e5617c9d9a
+        doc_struct_hash: sha256:919988c892fca8692494f9e540798dba62e5bcaa8fcaabaa670f41e5617c9d9a
+        lines: [100, 169]
+      status: fresh
+      since: 2026-12-29T11:15:11.902679Z
+      entries:
+        - id: e_ff1ab50f
+          kind: contract
+          text: 按原始顺序保留 Responses 输出项供无状态续接；工具结果必须对应 call_id 而非 item.id，且仅完整单工具回合能交给执行器。原生项通过 chatMessage 的非导出字段传给下轮，不能进入监督证据或进度。
+          confidence: verified
+          at: 2026-12-29T11:15:33.013515Z
+          confirmed_at: 2026-12-29T11:38:52.967065Z
+          author: codex
+      keywords:
+        - responses
+        - function_call_output
+        - encrypted_content
+        - 原生工具
+        - decoderesponsesreply
+    - id: cmd/nbco-worker/responses.go#permanentModelError
+      level: function
+      anchor:
+        file: cmd/nbco-worker/responses.go
+        symbol: permanentModelError
+        hash: sha256:2fabbc58175da536f158f3c4c82c44c090f271f39d00cd6d226aa2eeb0e2c0a6
+        struct_hash: sha256:a964369204ca7ad122a2fada52744757618d12bf431003de246fbc2711bb7434
+        doc_struct_hash: sha256:a964369204ca7ad122a2fada52744757618d12bf431003de246fbc2711bb7434
+        lines: [18, 23]
+      status: fresh
+      since: 2026-12-29T11:15:11.903243Z
+    - id: cmd/nbco-worker/responses.go#compactResponsesHistory
+      level: function
+      anchor:
+        file: cmd/nbco-worker/responses.go
+        symbol: compactResponsesHistory
+        hash: sha256:b452c01879dc9e0fdf9e708408f3210bb87910e61165840af88650ce3a02b5c4
+        struct_hash: sha256:ba1194be7279c66db243dca78a6dc7e21413141a85bee3095f9d48c58501ba0b
+        doc_struct_hash: sha256:39309152a51dda7dade02b926ad0e91725f56c5a8cbafe506dd4f74afd2f9550
+        lines: [25, 58]
+      status: fresh
+      since: 2026-12-29T11:15:11.903783Z

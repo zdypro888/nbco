@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/worker_dispatch.go
-        hash: sha256:97b092e4e5f760f0596e91e57d8a77490ffa05d448a001ed3ef18f124d656382
+        hash: sha256:01bbe4526ee1236b3dd5af2683299a5f472c44829b0faa4f0f5825655f94d780
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T14:18:56.170181Z
@@ -26,3 +26,95 @@ nodes:
         lines: [188, 260]
       status: fresh
       since: 2026-12-28T15:00:05.781564Z
+    - id: tools/worker_dispatch.go#dispatchPool.pick
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: dispatchPool.pick
+        hash: sha256:fb211248e07fb7663e501032b9af75f9f85777fc9f97e5eb50cf55cb2a4e1716
+        struct_hash: sha256:1110fe2e8ea34ab379e4ffaf78c7fffeea35bd30adff3326a3b3503d5516a061
+        doc_struct_hash: sha256:c2341f012f6c95bc752880bdc8c21eb55be368e553458273b00d8a4631c11056
+        lines: [107, 129]
+      status: fresh
+      since: 2026-12-29T11:22:10.511432Z
+      entries:
+        - id: e_af09d6ee
+          kind: contract
+          text: 调用者先筛权限与归属，再在同一请求的候选池里比较能否接单。实时连接和近期成功 HTTP 轮询/续租均可证明近期活跃，能力过旧时降序，显式指派与离线排队不受自动分数重写。
+          confidence: verified
+          at: 2026-12-29T11:22:26.888423Z
+          confirmed_at: 2026-12-29T11:38:53.40349Z
+          author: codex
+      keywords:
+        - 自动选择工作机
+        - 派单
+        - pickworkerassignee
+        - http 心跳
+        - 旧客户端
+        - 资料分析
+    - id: tools/worker_dispatch.go#newDispatchPool
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: newDispatchPool
+        hash: sha256:e935ce6a49695fe9a214efd3b159eaabbb914ea1bcf4c5fc56fc130331dc7652
+        struct_hash: sha256:38fb42579d5ee1054209bae0411388c4eb83fe8670c153281b160d9802ede577
+        doc_struct_hash: sha256:38fb42579d5ee1054209bae0411388c4eb83fe8670c153281b160d9802ede577
+        lines: [54, 81]
+      status: fresh
+      since: 2026-12-29T11:22:10.51259Z
+    - id: tools/worker_dispatch.go#loadDispatchPool
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: loadDispatchPool
+        hash: sha256:3c38caa9c02b1d830676be60d60b0baeaac34a97b4f3f8d7e75b1aa6f50539f8
+        struct_hash: sha256:fc14bbc29b60117e16e79eb6c7e3c9b022eb65d59f74ed9fc63cf4e05997ba29
+        doc_struct_hash: sha256:fb4dc98a5d4a590f3ff37467c9c0b3bba49c970064a1e051b84f4ac4f4e7ded9
+        lines: [83, 105]
+      status: fresh
+      since: 2026-12-29T11:22:10.513552Z
+    - id: tools/worker_dispatch.go#workerCandidate.availability
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: workerCandidate.availability
+        hash: sha256:11a1b56e7248648ade09eb304957fac98d44cccc8eb6a5a6037c2f7abd429d72
+        struct_hash: sha256:7c1ed3cda161b8f6c2f9509bb577d152d4be5c61460b543a5efc6fe778b6fe9b
+        doc_struct_hash: sha256:3fcf772f7d5047041fd211afa64eb8fd007daf60273d31ac71b114d47555ff89
+        lines: [174, 187]
+      status: fresh
+      since: 2026-12-29T11:22:10.514507Z
+    - id: tools/worker_dispatch.go#workerCandidate.note
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: workerCandidate.note
+        hash: sha256:5585b7c3c4df106fbb6d2b22b7050739b0e76549f89cfcd88ebbc31894fcfee6
+        struct_hash: sha256:ff7de2e5e792513d97bb786e7673ca545930917921a05504c63976460ee88166
+        doc_struct_hash: sha256:ff7de2e5e792513d97bb786e7673ca545930917921a05504c63976460ee88166
+        lines: [144, 172]
+      status: fresh
+      since: 2026-12-29T11:22:10.515425Z
+    - id: tools/worker_dispatch.go#workerCandidateLess
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: workerCandidateLess
+        hash: sha256:b5f20e1fc5ef20bab9d7a3a5b5e2bc5bda3b0058fd53ec8ca73c8910f120a786
+        struct_hash: sha256:eb0863571e5f4d24d93172c71df90ebd5be6a22172ca23e74b9d0e1477de47ce
+        doc_struct_hash: sha256:eb0863571e5f4d24d93172c71df90ebd5be6a22172ca23e74b9d0e1477de47ce
+        lines: [189, 206]
+      status: fresh
+      since: 2026-12-29T11:22:10.516365Z
+    - id: tools/worker_dispatch.go#workerDispatchRank
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: workerDispatchRank
+        hash: sha256:b64127372753043fa374ea199de4f72e707c8e30bb26ea3d930d64a5e576dc95
+        struct_hash: sha256:ec0627b5ba70e01f4b2108ba713df25f8ff1042d2279941bc341e95147538ddd
+        doc_struct_hash: sha256:ec0627b5ba70e01f4b2108ba713df25f8ff1042d2279941bc341e95147538ddd
+        lines: [208, 218]
+      status: fresh
+      since: 2026-12-29T11:22:10.517261Z

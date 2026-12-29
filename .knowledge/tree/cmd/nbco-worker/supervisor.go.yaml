@@ -167,11 +167,11 @@ nodes:
       anchor:
         file: cmd/nbco-worker/supervisor.go
         symbol: agentSupervisor
-        hash: sha256:64c23b5fc3a08e6755a10b047bddae94264f1bae85e7b8384751dbbb5d3e2a71
-        struct_hash: sha256:426fb36ae4414b0f88d81d28ca3bccce213c2da4fed41a5181f9b6d5a680092f
-        doc_struct_hash: sha256:426fb36ae4414b0f88d81d28ca3bccce213c2da4fed41a5181f9b6d5a680092f
+        hash: sha256:70a2093df053e624757d065b6079a8477dcd0806e104b6719797292df3d80a05
+        struct_hash: sha256:6cf8a972c9082667eaac6fbfb6f6ff52743a63cfc4ed1bb1135c24b3c29bc95b
+        doc_struct_hash: sha256:6cf8a972c9082667eaac6fbfb6f6ff52743a63cfc4ed1bb1135c24b3c29bc95b
         lines: [70, 82]
-      status: suspect
+      status: fresh
       since: 2026-07-21T04:37:52.797958Z
     - id: cmd/nbco-worker/supervisor.go#newAgentSupervisor
       level: function
@@ -189,11 +189,11 @@ nodes:
       anchor:
         file: cmd/nbco-worker/supervisor.go
         symbol: agentSupervisor.assessTurn
-        hash: sha256:e137c6fa3093c0650944756516eebc0ac8e91bed4cd299f49b598dee559979a0
-        struct_hash: sha256:72224f90a86845fc12f922582d94304c8ebe4945b76d4752452bec5ac922be59
-        doc_struct_hash: sha256:2d39b97b1d158db1b975d6c4789ee8e6ddfc1e9e06b4e7172467b38de6919ca5
+        hash: sha256:0ab52132fe90843f4a28dca03f2e2e3761cff51384b7d170a9417a03920ff7f3
+        struct_hash: sha256:22b96e666718dec8bf266e0afd1c1246343d2b96a42fbfe4a0f25c7aa3bd67a2
+        doc_struct_hash: sha256:8f7ab9a4e422b3cec0ad1639a27f57ad75b9fb37c3596710fda6bbeb5acf6a10
         lines: [92, 128]
-      status: suspect
+      status: fresh
       since: 2026-07-21T04:37:52.799481Z
     - id: cmd/nbco-worker/supervisor.go#agentSupervisor.reviewCompletion
       level: function
@@ -211,9 +211,9 @@ nodes:
       anchor:
         file: cmd/nbco-worker/supervisor.go
         symbol: agentSupervisor.assess
-        hash: sha256:56d792e520d1e807284c76ca301cc7002cec5fb5a4384d38ec6cb832389510bc
-        struct_hash: sha256:13e8bfd57ee8328f749dc72b322f36be734a7e84af3321564b0951036381abd0
-        doc_struct_hash: sha256:13e8bfd57ee8328f749dc72b322f36be734a7e84af3321564b0951036381abd0
+        hash: sha256:d5225285d22a71387ddecd07b85f4482015c54b8efd9550204ae3696c7d89f21
+        struct_hash: sha256:8405db83a072f98d6346de32a89a50105f8e69b7390ca7c3b31f2285b09ab2cf
+        doc_struct_hash: sha256:8405db83a072f98d6346de32a89a50105f8e69b7390ca7c3b31f2285b09ab2cf
         lines: [153, 209]
       status: fresh
       since: 2026-07-21T04:37:52.802176Z
@@ -224,6 +224,14 @@ nodes:
           confidence: inferred
           at: 2026-08-20T13:02:49.156036Z
           author: codex-mcp-client
+          superseded_by: e_7ba2095e
+        - id: e_7ba2095e
+          kind: contract
+          text: 监督模型重试分三类。传输超时或短时连接异常沿用同一 requestID 重取持久回执。收到并解码成功的消息若评估工具或内容语义不合要求，用新 requestID 发起另一次评估。原生协议不完整、拒绝、调用歧义和确定的请求错误由 permanentModelError 截止，不盲目重放。
+          confidence: verified
+          at: 2026-12-29T11:39:25.97053Z
+          confirmed_at: 2026-12-29T11:39:38.071621Z
+          author: codex
       keywords:
         - worker supervisor request id retry
         - semantic retry request id
@@ -300,11 +308,11 @@ nodes:
       anchor:
         file: cmd/nbco-worker/supervisor.go
         symbol: workspaceFingerprint
-        hash: sha256:30e95f27c42d44d6ffa318864bbdb3631104eea464202c47af699c4b119bf980
-        struct_hash: sha256:0b940a6f14929d29260bdc5069853b920e6a71cf8eecc94f7720e901a1f4837f
-        doc_struct_hash: sha256:0b940a6f14929d29260bdc5069853b920e6a71cf8eecc94f7720e901a1f4837f
-        lines: [278, 281]
-      status: suspect
+        hash: sha256:afc61b843392757e765f3f9ec4070c0aa8853067cea04f4d89f5ae9fed4bbaab
+        struct_hash: sha256:8bbc224fb0e90399590fa675c159316c33611ff5dfdafa045bea54d992eec5b1
+        doc_struct_hash: sha256:8bbc224fb0e90399590fa675c159316c33611ff5dfdafa045bea54d992eec5b1
+        lines: [282, 285]
+      status: fresh
       since: 2026-07-21T04:37:52.803455Z
     - id: cmd/nbco-worker/supervisor.go#workspaceFileStamp
       level: decl

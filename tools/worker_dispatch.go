@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/zdypro888/nbco/perm"
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/textfmt"
+	"github.com/zdypro888/nbco/workerproto"
 )
 
 type workerCandidate struct {
@@ -21,6 +23,8 @@ type workerCandidate struct {
 	reserved int64
 	accepted int64
 	online   bool
+	recent   bool
+	upgrade  bool
 	capScore int
 	cap      *store.WorkerCapability
 	kind     string
@@ -40,10 +44,11 @@ func dispatchError(err error) (string, error) {
 // A pool belongs to a single request. It never caches permissions, workload,
 // or model decisions across users or turns.
 type dispatchPool struct {
-	workers  []*store.User
-	caps     map[int64]*store.WorkerCapability
-	stats    map[int64]store.DispatchStats
-	reserved map[int64]int64
+	workers        []*store.User
+	caps           map[int64]*store.WorkerCapability
+	stats          map[int64]store.DispatchStats
+	reserved       map[int64]int64
+	needsResponses bool
 }
 
 func newDispatchPool(ctx context.Context, d Deps, u *store.User, exclude int64) (*dispatchPool, error) {
@@ -62,8 +67,7 @@ func newDispatchPool(ctx context.Context, d Deps, u *store.User, exclude int64) 
 	if err != nil {
 		return nil, err
 	}
-	pool := &dispatchPool{reserved: make(map[int64]int64)}
-	var ids []int64
+	var eligible []*store.User
 	for _, w := range workers {
 		if w.Status != store.UserActive || w.ID == exclude {
 			continue
@@ -71,12 +75,24 @@ func newDispatchPool(ctx context.Context, d Deps, u *store.User, exclude int64) 
 		if !u.IsSuperadmin && w.ID != u.ID && !perm.CheckActive(grants, perm.ActCreateProject, w.ID) {
 			continue
 		}
-		pool.workers = append(pool.workers, w)
-		ids = append(ids, w.ID)
+		eligible = append(eligible, w)
 	}
-	if len(ids) == 0 {
+	return loadDispatchPool(ctx, d, eligible)
+}
+
+// The caller supplies only authorized candidates. Material workflows and
+// task assignment deliberately have different ownership rules.
+func loadDispatchPool(ctx context.Context, d Deps, eligible []*store.User) (*dispatchPool, error) {
+	if len(eligible) == 0 {
 		return nil, errNoCandidate
 	}
+	ids := make([]int64, len(eligible))
+	for i, w := range eligible {
+		ids[i] = w.ID
+	}
+	pool := &dispatchPool{workers: eligible, reserved: make(map[int64]int64),
+		needsResponses: d.WorkerRequiresResponses != nil && d.WorkerRequiresResponses(ctx)}
+	var err error
 	pool.caps, err = d.Store.WorkerCapabilities(ctx, ids)
 	if err != nil {
 		return nil, err
@@ -92,14 +108,17 @@ func newDispatchPool(ctx context.Context, d Deps, u *store.User, exclude int64) 
 // previous reservations in this batch, is deterministic and linear in workers.
 func (pool *dispatchPool) pick(d Deps, plan workerDispatchPlan) workerCandidate {
 	var best workerCandidate
+	now := time.Now()
 	for _, w := range pool.workers {
 		stats := pool.stats[w.ID]
 		c := workerCandidate{
 			w: w, open: stats.Open, accepted: stats.Accepted,
 			online:   d.Workers != nil && d.Workers.Online(w.ID),
+			recent:   w.WorkerRecentlyActive(now),
 			reserved: pool.reserved[w.ID], cap: pool.caps[w.ID],
 			capScore: plan.Scores[w.ID], kind: plan.Kind, outcome: stats.Outcomes[plan.Kind],
 		}
+		c.upgrade = pool.needsResponses && c.cap != nil && !slices.Contains(c.cap.Capabilities, workerproto.ResponsesCapability)
 		c.rank = workerDispatchRank(c)
 		if best.w == nil || workerCandidateLess(c, best) {
 			best = c
@@ -133,8 +152,17 @@ func (best workerCandidate) note() string {
 	if best.capScore > 0 {
 		note += fmt.Sprintf("、能力匹配 %d", best.capScore)
 	}
-	if best.online {
+	switch {
+	case best.upgrade:
+		note += "、等待更新工作机客户端"
+	case best.online:
 		note += "、当前在线"
+	case best.recent:
+		note += "、最近活跃"
+	case best.w.WorkerLastSeen == nil:
+		note += "、等待首次连接"
+	default:
+		note += "、离线，等待重新连接"
 	}
 	if best.cap != nil && len(best.cap.Capabilities) > 0 {
 		note += "、" + textfmt.TruncateRunes(strings.Join(best.cap.Capabilities, "/"), 120)
@@ -143,7 +171,25 @@ func (best workerCandidate) note() string {
 	return note
 }
 
+// The queue remains usable while disconnected. Prefer a reachable worker
+// that can actually claim the job over fit scores for offline clients.
+func (c workerCandidate) availability() int {
+	switch {
+	case !c.online && c.w.WorkerLastSeen == nil:
+		return 0
+	case c.upgrade:
+		return 1
+	case !c.online && !c.recent:
+		return 2
+	default:
+		return 3
+	}
+}
+
 func workerCandidateLess(a, b workerCandidate) bool {
+	if a.availability() != b.availability() {
+		return a.availability() > b.availability()
+	}
 	if a.rank != b.rank {
 		return a.rank > b.rank
 	}
@@ -165,7 +211,7 @@ func workerDispatchRank(c workerCandidate) float64 {
 	total := c.outcome.Total()
 	rate := float64(c.outcome.Accepted+1) / float64(total+2)
 	rank := float64(c.capScore)*20 + rate*40 + min(float64(total), 10) - float64(c.open+c.reserved)*5
-	if c.online {
+	if c.online || c.recent {
 		rank += 5
 	}
 	return rank

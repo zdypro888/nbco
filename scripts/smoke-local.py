@@ -71,7 +71,7 @@ class Client:
         return result["file"]["id"]
 
 
-def exercise_sandbox(compose, admin, owner):
+def exercise_sandbox(compose, admin, owner, worker_api):
     service = "worker-xiaoma"
     services = json.loads(compose("--profile", "sandbox", "config", "--format", "json", capture=True))["services"]
     networks = set(services[service]["networks"])
@@ -92,7 +92,8 @@ def exercise_sandbox(compose, admin, owner):
     compose("run", "--rm", "--no-deps", "-T", "-e", "NBCO_SERVER=http://nbco:8900",
             service, "bind", stdin=code + "\n")
     result = compose("run", "--rm", "--no-deps", "-T", service, "doctor", capture=True)
-    require("model_runtime: central (smoke" in result and "doctor: ok" in result,
+    require(all(f"{role}_runtime: central (smoke via {worker_api})" in result for role in ("model", "review"))
+            and "doctor: ok" in result,
             "Worker cannot use the test model via the hub")
 
     def wait_online(expected):
@@ -144,6 +145,15 @@ def exercise_sandbox(compose, admin, owner):
             outputs = [row for row in activity["files"] if row["output"]]
             require(len(outputs) == 1 and admin.request(f"/api/files/{outputs[0]['id']}") == content,
                     "Worker delivered a different file")
+            snapshot = admin.request("/api/admin/workers?activity=1")
+            row = snapshot["workers"][0]
+            require(snapshot["model_routes"]["builtin"]["wire_api"] == worker_api
+                    and row["id"] == worker and row["recently_active"] and not row.get("requires_upgrade")
+                    and row["capability"]["Metadata"]["worker_version"]
+                    and row["activity"].get("last_model") == "smoke"
+                    and not row["activity"]["queued"] and not row["activity"]["claimed"],
+                    "Worker activity does not reflect the completed delivery")
+            print(f"工作机 {worker_api} 执行、独立验收、客户端版本与中枢用量核对通过", flush=True)
             admin.tool("accept_task", task_id=task, expected_revision=activity["revision"], comment="核对通过")
             require(any(row["id"] == reviews[0]["id"] and row.get("superseded") for row in review_messages()),
                     "Completed review is still actionable")
@@ -153,7 +163,7 @@ def exercise_sandbox(compose, admin, owner):
     raise RuntimeError("Timed out waiting for Worker delivery or the review notification")
 
 
-def exercise(compose, workers):
+def exercise(compose, worker_api):
     def endpoint():
         address = compose("port", "nbco", "8900", capture=True)
         require(address.startswith("127.0.0.1:"), "Expected a private Docker port")
@@ -168,14 +178,14 @@ def exercise(compose, workers):
     expected = {
         f"nbco-worker-{system}-{arch}" + (".exe" if system == "windows" else "")
         for system in ("darwin", "linux", "windows") for arch in ("amd64", "arm64")
-    } if workers else set()
+    } if worker_api else set()
     require(set(downloads) == expected, "Unexpected Worker downloads")
     for filename in downloads:
         url = "/downloads/worker/" + filename
         digest = hashlib.sha256(admin.request(url)).hexdigest()
         require(admin.request(url + ".sha256").decode().split() == [digest, filename],
                 f"Checksum mismatch for {filename}")
-    if workers:
+    if worker_api:
         print("六种工作机客户端实际下载和 SHA-256 校验通过", flush=True)
     invitation = admin.tool("invite_employee", name="成员", role="设计师")
     uid = member.register("成员", invitation["invite_code"])
@@ -213,8 +223,8 @@ def exercise(compose, workers):
         known = update["unread"]
         if any(message in row["text"] for row in member.request("/api/inbox")["messages"]):
             print("单次提醒送达站内通知，前台未读数同步更新", flush=True)
-            if workers:
-                exercise_sandbox(compose, admin, owner)
+            if worker_api:
+                exercise_sandbox(compose, admin, owner, worker_api)
             return
     raise RuntimeError("Timed out waiting for the scheduled reminder")
 
@@ -222,6 +232,8 @@ def exercise(compose, workers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", action="store_true", help="verify all Worker releases and a sandbox delivery")
+    parser.add_argument("--worker-api", choices=("responses", "chat_completions"), default="responses",
+                        help="model protocol to exercise with --workers (default: responses)")
     options = parser.parse_args()
     # No host credential file, existing instance, named user volume or fixed port.
     project = "nbco-smoke-" + secrets.token_hex(8)
@@ -229,6 +241,8 @@ def main():
         config = json.loads((ROOT / "nbco.local.json.example").read_text(encoding="utf-8"))
         model_url = "http://model:8000/v1" if options.workers else "http://127.0.0.1:1/v1"
         config["ai"].update(model="smoke", base_url=model_url, timeout_ms=3000)
+        if options.workers:
+            config["ai"]["openai_api"] = options.worker_api
         config["daily_summary_hour"] = -1
         path = Path(work) / "local.json"
         path.write_text(json.dumps(config), encoding="utf-8")
@@ -240,6 +254,8 @@ def main():
     pull_policy: never
     init: true
     entrypoint: ["python3", "/worker_model.py"]
+    environment:
+      WORKER_API: {options.worker_api}
     volumes:
       - ./scripts/testdata/worker_model.py:/worker_model.py:ro
   worker-xiaoma:
@@ -283,7 +299,7 @@ configs:
             compose("build", "nbco")
             compose("run", "--no-deps", "--rm", "nbco", "-config", "/etc/nbco/nbco.json", "-check-config")
             compose("up", "--no-build", "--wait", "--wait-timeout", "120", "-d")
-            exercise(compose, options.workers)
+            exercise(compose, options.worker_api if options.workers else None)
         finally:
             compose("--profile", "sandbox", "down", "--volumes", "--rmi", "local")
 

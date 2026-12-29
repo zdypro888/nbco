@@ -44,6 +44,8 @@ type Deps struct {
 	// Workers worker 实时通道（可为 nil）：派活时唤醒在线 worker 秒领任务、
 	// 删任务时取消执行、展示真实在线状态。任务队列仍以数据库为准。
 	Workers *workerhub.Hub
+	// Checked once per dispatch pool so live model switches also affect TG.
+	WorkerRequiresResponses func(context.Context) bool
 	// AIStreamReasoningDefault 是配置文件里的流式推理展示默认值；运行时 KV 设置优先。
 	AIStreamReasoningDefault bool
 	// PublicBaseURL 对外基地址（config.public_base_url）：worker 安装指引等

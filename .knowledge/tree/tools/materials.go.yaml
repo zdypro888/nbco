@@ -68,10 +68,10 @@ nodes:
       anchor:
         file: tools/materials.go
         symbol: pickMaterialWorker
-        hash: sha256:0acac592d19ae611f21f63e2933cfd64254f59fdcec128476260633f50a006e7
-        struct_hash: sha256:90c9c914eaab1717d1e1baf4b06eb6b42be0f2a20dc2e23f8f8f485186951b35
-        doc_struct_hash: sha256:90c9c914eaab1717d1e1baf4b06eb6b42be0f2a20dc2e23f8f8f485186951b35
-        lines: [99, 149]
+        hash: sha256:f753b6349f2e6d648a2af921939bc9b3dcf35f856d6ba26334f1e5b85861813e
+        struct_hash: sha256:8da77bd128c49fa9b896c7a31958cc2f01c8dfc4d7c80af068b53080267cdac4
+        doc_struct_hash: sha256:8da77bd128c49fa9b896c7a31958cc2f01c8dfc4d7c80af068b53080267cdac4
+        lines: [113, 150]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/materials.go#materialAnalysisPrompt

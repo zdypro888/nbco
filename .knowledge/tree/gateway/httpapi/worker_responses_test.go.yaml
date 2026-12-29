@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/worker_responses_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/worker_responses_test.go
+        hash: sha256:607d2b0c68021740cd358bb0a21eabb6c7b082f6404b3e2629b5c48a0b92f93b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T11:15:11.905691Z

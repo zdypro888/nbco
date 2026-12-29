@@ -7,7 +7,7 @@ import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
-import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes } from "./model-check.js";
+import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes, workerSummary, workerDiagnostics } from "./model-check.js";
 import { unreadLabel, watchInbox, openInbox } from "./inbox.js";
 import { learningTabs, practicePath, practicePanel, openPractice, candidateRows, openCandidate } from "./learning.js";
 import { inviteMember, openForm, showWorkerBinding, workerDownloads } from "./team.js";
@@ -292,7 +292,6 @@ function renderApp() {
     renderLogin();
     return;
   }
-  const activeWorkers = state.workers.filter(w => w.online).length;
   const currentModel = state.currentModel || "未设置";
   const indicator = modelIndicator(state);
   const pages = navItems();
@@ -339,7 +338,7 @@ function renderApp() {
           <div class="status-meta">
             <span class="status-item" data-model-status><span class="dot ${indicator.color}"></span>${indicator.label}</span>
             <span class="status-item">${tg ? "Telegram" : "Web"}</span>
-            <span class="status-item" title="实时连接数 / AI 员工总数">AI 员工 ${state.workersLoaded ? `${activeWorkers}/${state.workers.length}` : "—"}</span>
+            <span class="status-item" data-worker-count title="实时在线或最近活跃 / AI 员工总数">${workerCount()}</span>
             ${state.me.is_superadmin ? `<button type="button" data-route="model" class="status-item status-model" title="模型管理 · ${esc(currentModel)}"><span>模型</span><span class="status-model-name">${esc(shortModel(currentModel))}</span></button>` : ""}
           </div>
           <div class="status-actions">
@@ -761,21 +760,30 @@ function renderTasksRoute() {
       <div class="surface">${renderWorkerRunRows(state.workerRunHistory)}</div></details>` : ""}`;
 }
 
+function workerCount() {
+  if (!state.workersLoaded) return "AI 员工 —";
+  return `AI 员工 ${state.workers.filter(w => workerSummary(w).active).length}/${state.workers.length}`;
+}
+
 function workerStatus(worker) {
   if (worker.status === "disabled") return statusPill(worker.status);
-  return `<span class="pill ${worker.online ? "green" : "amber"}">${workerConnection(worker)}</span>`;
+  const { active, connection } = workerSummary(worker);
+  return `<span class="pill ${active ? "green" : "amber"}">${connection}</span>`;
 }
 
 function renderWorkersRoute() {
   if (!state.me?.is_superadmin && !canStartWorkflow()) return `<div class="surface"><div class="empty">需要 AI 员工管理权限。</div></div>`;
   const setup = canUseTool("create_worker") ? `<section class="surface setup-panel">
-    <h2>接入 AI 员工</h2>
-    ${workerRoutes(state.workerRoutes, esc)}
-    <p>在对话中给员工起名并确认创建。回到这里，点开对应的员工，选择「查看绑定码」。每台工作机请使用独立账号。</p>
+    <div class="inline-actions"><h2>接入与配置</h2>
+      ${state.me.is_superadmin ? '<button class="btn subtle" data-route="model">模型设置</button>' : ""}
+    </div>
+    <div data-worker-routes>${workerRoutes(state.workerRoutes, esc)}</div>
     <div class="inline-actions"><button class="btn primary" data-action="draft-worker">${icon("messages")}去对话创建</button>
-    <details><summary>下载客户端和绑定工作机</summary>
+    <details><summary>下载、绑定或更新工作机</summary>
       ${workerDownloads(state.workerFiles, state.me.is_superadmin)}
       <p>在工作机上核对来源和 SHA-256，将客户端改名为 <code>nbco-worker</code>，Windows 保留 <code>.exe</code>。macOS 和 Linux 需执行 <code>chmod +x nbco-worker</code>。</p>
+      <p>更新时等当前任务结束，停止旧客户端，保留配置和工作目录，替换程序后运行 <code>./nbco-worker --version</code> 和 <code>./nbco-worker doctor</code>，再按原方式启动。无需重新绑定。</p>
+      <p>首次接入时，在对话中给员工起名并确认创建。回到这里，点开对应的员工，选择「查看绑定码」。每台工作机请使用独立账号。</p>
       <p>在下载目录运行下方命令。把“服务地址”替换成工作机能访问的中枢地址，保留末尾的短横线。按提示输入绑定码，24 小时内有效，仅可使用一次。</p>
       <pre><code>./nbco-worker bootstrap -install-service=false 服务地址 -</code></pre>
       <p>绑定后先检查配置，通过后再运行工作机。</p>
@@ -784,12 +792,19 @@ function renderWorkersRoute() {
       <p>默认使用 Claude CLI，缺少 CLI 时会使用内置智能体。要用 Codex，可在 <code>bootstrap</code> 后加 <code>-engine codex</code>。请在独立的低权限账号或隔离环境中先试交一份测试文件。</p>
     </details></div>
   </section>` : "";
-  if (!state.workers.length) return setup || `<div class="surface"><div class="empty">暂无 AI 员工。</div></div>`;
-  return `${setup}
-    <section class="surface section">
-      <div class="section-head"><h2>AI 员工</h2><span class="count">${state.workers.length}</span></div>
-      ${state.workers.map(w => queueRow("worker", w.id, w.name,
-        [`#${w.id}`, w.binding_expires_at ? "可查看绑定码" : "", w.admin ? "管理员" : "普通", w.capability?.Engine || w.capability?.engine],
+  return `<div id="worker-list">${workerList()}</div>${setup}`;
+}
+
+function workerList() {
+  if (!state.workers.length) return canUseTool("create_worker") ? "" : `<div class="surface"><div class="empty">暂无 AI 员工。</div></div>`;
+  const summaries = state.workers.map(workerSummary);
+  const active = summaries.filter(w => w.active).length;
+  const updates = summaries.filter(w => w.upgrade).length;
+  return `<section class="surface section">
+      <div class="section-head"><h2>AI 员工</h2><span class="count">${state.workers.length}</span>
+        <span class="spacer"></span><span class="task-caption">${active} 台活跃</span>
+        ${updates ? `<span class="pill amber">${updates} 台需更新</span>` : ""}</div>
+      ${state.workers.map((w, i) => queueRow("worker", w.id, w.name, summaries[i].caption,
         workerStatus(w), w.last_seen ? fmtTime(w.last_seen) : "")).join("")}
     </section>`;
 }
@@ -1119,7 +1134,7 @@ function renderInspector() {
         <strong>审核后生效</strong><p>人工验收通过后，工作机总结和正式退回意见可以生成草稿。请先核对步骤，再发布到当前项目。</p>
         <strong>同项目、同主题、同类任务</strong><p>优先匹配更长的短语。长度相同时，参考当前版本被采纳后的首次验收结果。</p>
         <strong>跟踪首次验收</strong><p>通过率按首次通过数除以首次人工验收数计算。重试、自动完成和返工后的验收不重复计数。</p>
-        <p>请使用支持项目经验的新版工作机。旧客户端照常接单。</p>
+        <p>请使用支持项目经验的新版工作机。可在「AI 员工」查看客户端版本和更新提示。</p>
       </div>`);
     } else {
       el.innerHTML = inspectorFrame("学习与评测", "school", `<dl class="kv">
@@ -1177,7 +1192,7 @@ function renderInspector() {
     return;
   }
   if (selected.kind === "worker") {
-    el.innerHTML = inspectorFrame("Worker 详情", "robot", workerInspector(selected.item));
+    el.innerHTML = inspectorFrame("工作机详情", "robot", workerInspector(selected.item));
     return;
   }
   el.innerHTML = inspectorFrame("上下文检查器", "clipboard-list", `<div class="empty">暂无详情。</div>`);
@@ -1211,7 +1226,7 @@ function fileInspector(file) {
   const draft = state.materialDraft;
   const automatic = workers.some(w => w.owner_id === state.me.id);
   const selected = state.selectedFiles.has(file.id);
-  const workerChoices = workers.map(w => `<option value="${w.id}" ${String(w.id) === draft.worker ? "selected" : ""}>${esc(w.name)} · #${w.id} · ${workerConnection(w)}</option>`).join("");
+  const workerChoices = workers.map(w => `<option value="${w.id}" ${String(w.id) === draft.worker ? "selected" : ""}>${esc(w.name)} · #${w.id} · ${workerConnection(w)}${w.requires_upgrade ? " · 需更新" : ""}</option>`).join("");
   return `${details}
     <fieldset class="form material-form" ${state.workflowPending ? "disabled" : ""}>
       <legend>资料分析 · 已选 ${state.selectedFiles.size} 个文件</legend>
@@ -1220,7 +1235,7 @@ function fileInspector(file) {
       <label class="field">整理目标<textarea class="textarea" id="materialInstruction" data-material="instruction" placeholder="例如提取各方的交付日期、联系人和待确认问题">${esc(draft.instruction)}</textarea></label>
       <label class="field">AI 员工<select class="select" id="materialWorker" data-material="worker">
         <option value="">${automatic ? "自动选择我名下的员工" : "请选择 AI 员工"}</option>${workerChoices}</select></label>
-      ${workers.some(w => !w.online) ? '<span class="form-hint">离线的 AI 员工会在上线后领取任务。</span>' : ""}
+      ${workers.some(w => w.requires_upgrade || !workerSummary(w).active) ? '<span class="form-hint">自动选择优先派给活跃且兼容的工作机。离线或需更新时，任务会留在队列。</span>' : ""}
       <label class="field">任务标题<input class="input" id="materialTitle" data-material="title" value="${esc(draft.title)}"></label>
       <button class="btn primary" data-action="start-material" ${state.selectedFiles.size ? "" : "disabled"}>${icon("send")}派发分析任务</button>
       ${actionResult("只发送上方已选的文件。")}
@@ -1342,19 +1357,18 @@ function scheduleInspector(s) {
 
 function workerInspector(worker) {
   const c = worker.capability || {};
-  const engine = c.Engine || c.engine;
-  const source = engine === "builtin" ? "central" : (c.Metadata || c.metadata)?.model_source;
   return `
     <dl class="kv">
-      <dt>Worker</dt><dd>#${worker.id} ${esc(worker.name)}</dd>
+      <dt>AI 员工</dt><dd>#${worker.id} ${esc(worker.name)}</dd>
       <dt>状态</dt><dd>${workerStatus(worker)}</dd>
-      <dt>最后在线</dt><dd>${fmtTime(worker.last_seen) || "尚未连接"}</dd>
-      <dt>Admin</dt><dd>${worker.admin ? "是" : "否"}</dd>
-      <dt>引擎</dt><dd>${esc(engine || "尚未上报")}</dd>
-      ${source ? `<dt>模型来源</dt><dd>${source === "central" ? "中枢" : "工作机本地"}</dd>` : ""}
-      <dt>工作目录</dt><dd>${esc(c.Workdir || c.workdir || "")}</dd>
-      <dt>能力</dt><dd>${esc((c.Capabilities || c.capabilities || []).join(" / "))}</dd>
+      <dt>最后联系</dt><dd>${fmtTime(worker.last_seen) || "尚未连接"}</dd>
+      <dt>权限</dt><dd>${worker.admin ? "管理员" : "普通员工"}</dd>
     </dl>
+    ${workerDiagnostics(worker, state.workerRoutes, { esc, fmtTime })}
+    ${worker.capability ? `<details class="worker-capabilities"><summary>工作目录与能力</summary><dl class="kv">
+      <dt>工作目录</dt><dd>${esc(c.Workdir || c.workdir || "未上报")}</dd>
+      <dt>能力</dt><dd>${esc((c.Capabilities || c.capabilities || []).join(" / "))}</dd>
+    </dl></details>` : ""}
     ${worker.binding_expires_at ? `<div class="result">绑定码有效期至 ${fmtTime(worker.binding_expires_at)}</div>
       <button class="btn primary" data-action="view-worker-binding" data-id="${worker.id}">查看绑定码</button>` : ""}
     ${canUseTool("issue_worker_bind_code") ? `<button class="btn" data-action="draft-worker" data-id="${worker.id}">去对话补发绑定码</button>` : ""}`;
@@ -1412,7 +1426,7 @@ function actionResult(fallback = "等待操作。") {
 }
 
 function workerOptions(onlyAdmin) {
-  const workers = state.workers.filter(w => !onlyAdmin || w.admin);
+  const workers = state.workers.filter(w => w.status === "active" && (!onlyAdmin || w.admin));
   return `<option value="">自动选择</option>` + workers.map(w => `<option value="${w.id}">#${w.id} ${esc(w.name)} · ${workerConnection(w)}${w.admin ? " · 管理员" : ""}</option>`).join("");
 }
 
@@ -1673,7 +1687,10 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
     ]);
     else if (route === "schedules") await settleLoads("提醒与自动化", [loadSchedules()]);
     else if (route === "people") await settleLoads("成员目录", [loadDirectory(route), ...(!state.me.is_superadmin ? [loadAdminData(["capabilities"])] : [])]);
-    else if (route === "workers") await loadAdminData(["workers", "capabilities"]);
+    else if (route === "workers") {
+      await loadAdminData(["workers", "capabilities"]);
+      if (!controller.signal.aborted) watchWorkerPage(controller.signal);
+    }
     else if (route === "learning") await loadAdminData(["learning", "evals"]);
     else if (route === "model") await loadAdminData(["ai", "capabilities"]);
     else if (route === "ops") await loadAdminData(["ops", "workers", "capabilities"]);
@@ -1814,6 +1831,73 @@ async function loadActionLogs() {
   }
 }
 
+const workerPageURL = "/api/admin/workers?downloads=1&activity=1";
+
+function setWorkerData(data) {
+  state.workers = data.workers || [];
+  state.workerRoutes = data.model_routes || null;
+  if (data.downloads) state.workerFiles = data.downloads;
+  if (state.route === "workers" && state.workerRoutes?.builtin?.model) state.currentModel = state.workerRoutes.builtin.model;
+  state.workersLoaded = true;
+}
+
+// Refresh only the visible worker panel. Keep downloads, binding dialogs,
+// keyboard focus and any expanded capability details in place.
+function watchWorkerPage(signal) {
+  let timer, busy = false;
+  function schedule() {
+    clearTimeout(timer);
+    if (!signal.aborted && !document.hidden && !busy) timer = setTimeout(refresh, 30000);
+  }
+  async function refresh() {
+    clearTimeout(timer);
+    if (busy || signal.aborted || document.hidden) return;
+    busy = true;
+    try {
+      const data = await api(workerPageURL, { signal, quiet: true });
+      const list = document.querySelector("#worker-list");
+      if (signal.aborted || !list) return;
+      setWorkerData(data);
+      const focusID = list.contains(document.activeElement) && document.activeElement.dataset.id;
+      const previousSelection = state.selected?.id;
+      const heading = document.querySelector("[data-worker-count]");
+      if (heading) heading.textContent = workerCount();
+      const routes = document.querySelector("[data-worker-routes]");
+      if (routes) routes.innerHTML = workerRoutes(state.workerRoutes, esc);
+      updateModelDisplay();
+      ensureSelection();
+      list.innerHTML = workerList();
+      if (focusID) list.querySelector(`[data-id="${Number(focusID)}"]`)?.focus({ preventScroll: true });
+      const inspector = document.querySelector("#inspector .inspector-body");
+      const worker = selectedItem()?.item;
+      if (!worker || !inspector || state.selected.id !== previousSelection) renderInspector();
+      else {
+        const open = inspector.querySelector(".worker-capabilities")?.open;
+        const focus = inspector.contains(document.activeElement) ? document.activeElement : null;
+        inspector.innerHTML = workerInspector(worker);
+        if (open) inspector.querySelector(".worker-capabilities")?.setAttribute("open", "");
+        if (focus) {
+          const selector = focus.matches("summary") ? ".worker-capabilities summary" :
+            `[data-action="${CSS.escape(focus.dataset.action || "")}"]`;
+          const target = inspector.querySelector(selector) || document.querySelector("#inspector .inspector-close");
+          target?.focus({ preventScroll: true });
+        }
+      }
+    } catch {
+      if (!signal.aborted) {
+        const heading = document.querySelector("[data-worker-count]");
+        if (heading) heading.textContent = "AI 员工 · 待刷新";
+      }
+    } finally {
+      busy = false;
+      schedule();
+    }
+  }
+  signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+  document.addEventListener("visibilitychange", refresh, { signal });
+  schedule();
+}
+
 async function loadAdminData(parts) {
   const jobs = [];
   if (state.me?.is_superadmin && parts.includes("workerRuns")) {
@@ -1822,12 +1906,7 @@ async function loadAdminData(parts) {
   if (state.me?.is_superadmin && parts.includes("workerRunHistory")) {
     jobs.push(api("/api/admin/worker-runs?scope=history").then(d => { state.workerRunHistory = d.runs || []; }));
   }
-  if (parts.includes("workers")) jobs.push(api("/api/admin/workers" + (state.route === "workers" ? "?downloads=1" : "")).then(d => {
-    state.workers = d.workers || [];
-    state.workerRoutes = d.model_routes || null;
-    if (d.downloads) state.workerFiles = d.downloads;
-    state.workersLoaded = true;
-  }));
+  if (parts.includes("workers")) jobs.push(api(state.route === "workers" ? workerPageURL : "/api/admin/workers").then(setWorkerData));
   if (parts.includes("capabilities")) jobs.push(api("/api/admin/capabilities").then(d => { state.capabilities = d.capabilities || []; }));
   if (parts.includes("decisions")) jobs.push(api("/api/admin/decisions").then(d => { state.decisions = d.decisions || []; }));
   if (state.me?.is_superadmin && parts.includes("approvals")) jobs.push(api("/api/admin/approvals").then(d => { state.approvals = d.approvals || []; }));

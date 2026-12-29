@@ -45,6 +45,11 @@ type chatMessage struct {
 	Content    string     `json:"content,omitempty"`
 	ToolCalls  []toolCall `json:"tool_calls,omitempty"`
 	ToolCallID string     `json:"tool_call_id,omitempty"`
+	// Preserve native output order and encrypted reasoning only for the next
+	// Responses request. Never include it in review evidence or progress.
+	output []json.RawMessage
+	// Only the local compaction marker holds IDs from discarded tool results.
+	earlierCalls map[string]struct{}
 }
 
 type toolCall struct {
@@ -127,7 +132,11 @@ func (w *Worker) executeBuiltin(ctx, runCtx context.Context, task *Run, knowledg
 			return
 		}
 		compactTranscript(msgs)
+		msgs = compactResponsesHistory(msgs)
 		msg, err := w.llmWithRetry(runCtx, msgs)
+		if err == nil {
+			err = runCtx.Err()
+		}
 		if err != nil {
 			if w.killed() {
 				w.report(ctx, task.ID, task.ClaimID, "⛔ 任务被服务端取消，已终止执行。")
@@ -288,7 +297,7 @@ func (w *Worker) llmWithRetry(ctx context.Context, msgs []chatMessage) (chatMess
 			return msg, nil
 		}
 		lastErr = err
-		if attempt >= agentLLMRetries || ctx.Err() != nil || w.killed() {
+		if attempt >= agentLLMRetries || ctx.Err() != nil || w.killed() || permanentModelError(err) {
 			return chatMessage{}, lastErr
 		}
 		backoff := agentRetryBackoff[len(agentRetryBackoff)-1]

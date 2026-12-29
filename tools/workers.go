@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/store"
@@ -93,10 +95,15 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 				return "", err
 			}
 			var b strings.Builder
+			needsResponses := d.WorkerRequiresResponses != nil && d.WorkerRequiresResponses(ctx)
+			now := time.Now()
 			for _, w := range ws {
-				status := "离线"
+				status := "尚未连接"
 				if w.WorkerLastSeen != nil {
-					status = "最近在线 " + fmtTime(*w.WorkerLastSeen, d.TZ)
+					status = "离线，最后联系 " + fmtTime(*w.WorkerLastSeen, d.TZ)
+					if w.WorkerRecentlyActive(now) {
+						status = "最近活跃（HTTP 心跳）"
+					}
 				}
 				if d.Workers != nil && d.Workers.Online(w.ID) {
 					status = "🔗 在线（实时连接）"
@@ -110,6 +117,9 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 				}
 				capText := ""
 				if c := caps[w.ID]; c != nil {
+					if w.Status == store.UserActive && needsResponses && !slices.Contains(c.Capabilities, workerproto.ResponsesCapability) {
+						status += "，上次上报的客户端需更新后才能领取 AI 任务"
+					}
 					capText = fmt.Sprintf("；%s/%s %s，engine=%s，能力=%s，更新 %s",
 						c.OS, c.Arch, c.CLIName, c.Engine, strings.Join(c.Capabilities, "/"), fmtTime(c.UpdatedAt, d.TZ))
 				}

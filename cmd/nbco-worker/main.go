@@ -96,6 +96,8 @@ func main() {
 		usage()
 	}
 	switch os.Args[1] {
+	case "version", "--version":
+		fmt.Printf("nbco-worker %s\n", workerVersion())
 	case "bind":
 		bind(os.Args[2:])
 	case "bootstrap":
@@ -129,8 +131,9 @@ func usage() {
   nbco-worker bootstrap [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-install-service=true] [-name name] <server> <-|绑定码|token>
   nbco-worker run [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
   nbco-worker once [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
-  nbco-worker status [-config path]
-  nbco-worker doctor [-config path]
+  nbco-worker version
+  nbco-worker status [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
+  nbco-worker doctor [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
   nbco-worker workspace [-config path]
   nbco-worker logs [-config path] [-name name]
   nbco-worker install-service [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-name name]
@@ -409,20 +412,40 @@ func loadConfigForRun(cfgFile, engine, bin string) (Config, string) {
 	return cfg, path
 }
 
+func checkBoundIdentity(cfg Config, ident *Identity) error {
+	if ident == nil || !ident.IsWorker || ident.ID <= 0 {
+		return errors.New("当前凭据没有有效的 AI 员工身份，请核对工作机绑定")
+	}
+	if cfg.WorkerID > 0 && cfg.WorkerID != ident.ID {
+		return fmt.Errorf("本机绑定的是 AI 员工 #%d，中枢识别为 #%d，请核对服务地址和配置文件", cfg.WorkerID, ident.ID)
+	}
+	return nil
+}
+
 func status(args []string) {
-	fs := flag.NewFlagSet("status", flag.ExitOnError)
+	printWorkerStatus("status", args)
+}
+
+func printWorkerStatus(command string, args []string) Config {
+	fs := flag.NewFlagSet(command, flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
+	engine := fs.String("engine", "", "覆盖引擎，与 run 一致")
+	bin := fs.String("bin", "", "覆盖 CLI 路径，与 run 一致")
 	_ = fs.Parse(args)
-	cfg, path := loadConfigForRun(*cfgFile, "", "")
+	cfg, path := loadConfigForRun(*cfgFile, *engine, *bin)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	ident, err := newClient(cfg.Server, cfg.Token).Me(ctx)
 	cancel()
 	if err != nil {
 		log.Fatalf("服务端身份校验失败: %v", err)
 	}
+	if err := checkBoundIdentity(cfg, ident); err != nil {
+		log.Fatal(err)
+	}
 	report := collectCapabilities(cfg)
-	fmt.Printf("config=%s\nserver=%s\nworker=#%d %s\nengine=%s\nmodel_source=%s\nbin=%s\ncaps=%v\n",
-		path, cfg.Server, ident.ID, ident.Name, report.Engine, effectiveModelSource(cfg), report.CLIName, report.Capabilities)
+	fmt.Printf("config=%s\nserver=%s\nworker=#%d %s\nversion=%s\nengine=%s\nmodel_source=%s\nbin=%s\ncaps=%v\n",
+		path, cfg.Server, ident.ID, ident.Name, workerVersion(), report.Engine, effectiveModelSource(cfg), report.CLIName, report.Capabilities)
+	return cfg
 }
 
 func checkWorkerRuntime(ctx context.Context, cfg Config) (*EngineRuntime, error) {
@@ -433,40 +456,49 @@ func checkWorkerRuntime(ctx context.Context, cfg Config) (*EngineRuntime, error)
 	if err != nil {
 		return nil, err
 	}
-	wire := "responses"
-	if cfg.Engine == engineBuiltin {
-		wire = "chat_completions"
-	}
-	if !strings.EqualFold(rt.Engine, cfg.Engine) || !strings.EqualFold(rt.Source, modelSourceCentral) || !strings.EqualFold(rt.WireAPI, wire) {
+	validWire := strings.EqualFold(rt.WireAPI, "responses") ||
+		(cfg.Engine == engineBuiltin && strings.EqualFold(rt.WireAPI, "chat_completions"))
+	if !strings.EqualFold(rt.Engine, cfg.Engine) || !strings.EqualFold(rt.Source, modelSourceCentral) || !validWire {
 		return nil, errors.New("当前工作机引擎与中枢模型通道不匹配，请核对引擎与中枢版本")
 	}
 	return rt, nil
 }
 
-func doctor(args []string) {
-	fs := flag.NewFlagSet("doctor", flag.ExitOnError)
-	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
-	_ = fs.Parse(args)
-	cfg, path := loadConfigForRun(*cfgFile, "", "")
-	fmt.Printf("config: %s\n", path)
-	status([]string{"-config", path})
-	if cfg.Engine != engineBuiltin {
-		if _, err := exec.LookPath(cfg.Bin); err != nil {
-			fmt.Printf("cli: %s not found（会回退 builtin）\n", cfg.Bin)
-		} else {
-			fmt.Printf("cli: %s ok\n", cfg.Bin)
-		}
+func checkWorkerModels(ctx context.Context, cfg Config) (execution, review *EngineRuntime, err error) {
+	execution, err = checkWorkerRuntime(ctx, cfg)
+	if err != nil {
+		return nil, nil, fmt.Errorf("执行模型通道检查失败: %w", err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	runtime, err := checkWorkerRuntime(ctx, cfg)
+	if cfg.Engine == engineBuiltin {
+		return execution, execution, nil
+	}
+	// Local CLI logins do not supply the independent reviewer.
+	cfg.Engine = engineBuiltin
+	review, err = checkWorkerRuntime(ctx, cfg)
+	if err != nil {
+		return execution, nil, fmt.Errorf("独立验收通道检查失败，请检查中枢版本和模型配置: %w", err)
+	}
+	return execution, review, nil
+}
+
+func doctor(args []string) {
+	cfg := printWorkerStatus("doctor", args)
+	if cfg.Engine != engineBuiltin {
+		fmt.Printf("cli: %s ok\n", cfg.Bin)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	execution, review, err := checkWorkerModels(ctx, cfg)
 	cancel()
 	if err != nil {
-		log.Fatalf("中枢模型通道检查失败: %v", err)
+		log.Fatal(err)
 	}
-	if runtime != nil {
-		fmt.Printf("model_runtime: central (%s via %s)\n", runtime.Model, runtime.WireAPI)
-		fmt.Println("中枢通道配置已确认。未调用上游模型。")
+	if execution != nil {
+		fmt.Printf("model_runtime: central (%s via %s)\n", execution.Model, execution.WireAPI)
+	} else {
+		fmt.Println("model_runtime: local（执行模型由工作机 CLI 选择，未检查本地登录）")
 	}
+	fmt.Printf("review_runtime: central (%s via %s)\n", review.Model, review.WireAPI)
+	fmt.Println("已核对工作机身份和模型通道配置，未领取任务或调用上游模型。")
 	fmt.Println("doctor: ok")
 }
 
@@ -503,8 +535,8 @@ func waitForWorkerIdentity(ctx context.Context, cfg Config) *Identity {
 		ident, err := client.Me(ctxMe)
 		cancelMe()
 		if err == nil {
-			if !ident.IsWorker {
-				log.Fatalf("这个 access token 属于真人员工 #%d %s，不是 worker；请重新 bind Worker Access Token", ident.ID, ident.Name)
+			if err := checkBoundIdentity(cfg, ident); err != nil {
+				log.Fatal(err)
 			}
 			return ident
 		}

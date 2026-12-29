@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco/main.go
-        hash: sha256:1e95936b2e8011c3b61bde7b57265b4692e25790464dab3380dfb12c44516f0f
+        hash: sha256:82083150d029d9eee1ab3f5b71e322cc46df6a2e8d272d0c451b0e4bcadb9b4b
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -70,10 +70,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: run
-        hash: sha256:8ff2fe71a41a1e043855c08aa14d7960daf1a631b58891b9471ef9384290d525
-        struct_hash: sha256:3ff058833388ff43501cd5800b18d597defb6d6554c3aac962c666356884c3a6
-        doc_struct_hash: sha256:3ff058833388ff43501cd5800b18d597defb6d6554c3aac962c666356884c3a6
-        lines: [90, 343]
+        hash: sha256:741b628f11f23cf2a1c27d41b91f39d062bb118ae0816bd375ae484aeaaed2ec
+        struct_hash: sha256:8db41a523dfb8e5486e5acb96d0a0f475a3d78073f94fc96bacffa125aa7b5f7
+        doc_struct_hash: sha256:8db41a523dfb8e5486e5acb96d0a0f475a3d78073f94fc96bacffa125aa7b5f7
+        lines: [91, 350]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#buildEngine
@@ -136,18 +136,19 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: buildMaintenanceRunner
-        hash: sha256:50cf9cc98dc473bd1a4fcf5a8ccb10f13960e562343399fc16f0b13899542db5
-        struct_hash: sha256:0dce539fdc5a7e7f65e9b8059d5f461925d9fce10619f626ed32ff2258c7ac31
-        doc_struct_hash: sha256:0dce539fdc5a7e7f65e9b8059d5f461925d9fce10619f626ed32ff2258c7ac31
-        lines: [321, 391]
+        hash: sha256:5488d3ebaa687dca69f29a960969da768f132458b612e63de72b1935cadb8b90
+        struct_hash: sha256:1d75cdd4445a72fbcae053fae812293432314377b0611a08a496be8a58f79667
+        doc_struct_hash: sha256:1d75cdd4445a72fbcae053fae812293432314377b0611a08a496be8a58f79667
+        lines: [352, 422]
       status: fresh
       since: 2026-08-23T12:00:46.556896Z
       entries:
         - id: e_fe9388e5
           kind: summary
           text: 全进程生命周期任务只在 buildMaintenanceRunner 集中注册；scheduler、Telegram、HTTP 文件服务和文档索引不再各自持有清理 ticker，避免重启丢状态和多实例重复执行。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-23T12:01:16.023785Z
+          confirmed_at: 2026-12-29T11:38:54.381336Z
           author: codex-mcp-client
       keywords:
         - maintenance registry

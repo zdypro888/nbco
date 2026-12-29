@@ -220,6 +220,9 @@ func (c *Client) Me(ctx context.Context) (*Identity, error) {
 // observed without rewriting worker files or distributing the upstream key.
 func (c *Client) Runtime(ctx context.Context, engine string) (*EngineRuntime, error) {
 	u := c.base + "/api/worker/runtime?engine=" + url.QueryEscape(strings.TrimSpace(engine))
+	if engine == engineBuiltin {
+		u += "&responses=v1"
+	}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	c.auth(req)
 	resp, err := c.http.Do(req)
@@ -263,6 +266,7 @@ func (c *Client) RegisterCapabilities(ctx context.Context, report CapabilityRepo
 // work; direct commands have an independent execution lifecycle.
 type Run struct {
 	ID             int64                 `json:"id"`
+	ModelWireAPI   string                `json:"model_wire_api,omitempty"`
 	TaskID         *int64                `json:"task_id,omitempty"`
 	Executor       workerproto.Executor  `json:"executor"`
 	ClaimID        string                `json:"claim_id"`
@@ -311,7 +315,7 @@ type Attachment struct {
 // Next 认领下一个执行；无待执行项时返回全 nil。knowledge 是相关历史经验，
 // 新中枢单独提供验收意见，旧中枢仍通过 history 附带。
 func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []string, error) {
-	u := c.base + "/api/worker/next?feedback=separate&practice=v1"
+	u := c.base + "/api/worker/next?feedback=separate&practice=v1&responses=v1"
 	if strings.TrimSpace(engine) != "" {
 		u += "&engine=" + url.QueryEscape(strings.TrimSpace(engine))
 	}
@@ -346,8 +350,7 @@ func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []str
 // llmCallTimeout 单次模型调用的墙钟上限（走 files client，不受 30s 控制面超时限制）。
 const llmCallTimeout = 6 * time.Minute
 
-// LLM 经中枢管道调一次模型（OpenAI 兼容 function calling），返回首个候选消息。
-// model 由中枢钉死，worker 只发 messages + tools。
+// LLM 经中枢管道调一次模型。中枢指定模型，任务租约指定协议。
 func (c *Client) LLM(ctx context.Context, messages []chatMessage, tools []map[string]any) (chatMessage, error) {
 	requestID, err := newTransportRequestID()
 	if err != nil {
@@ -365,14 +368,29 @@ func (c *Client) LLMWithRequestID(ctx context.Context, requestID string, message
 	if requestID == "" {
 		return chatMessage{}, errors.New("模型请求 ID 不能为空")
 	}
-	buf, err := json.Marshal(map[string]any{"messages": messages, "tools": tools})
+	lease, leased := ctx.Value(modelLeaseKey{}).(modelLease)
+	path := "/api/worker/llm"
+	var buf []byte
+	var err error
+	switch lease.wire {
+	case "", "chat_completions": // Older hubs don't negotiate a wire API.
+		buf, err = json.Marshal(map[string]any{"messages": messages, "tools": tools})
+	case "responses":
+		path = workerproto.ManagedResponsesPath
+		buf, err = encodeResponsesRequest(messages, tools)
+	default:
+		return chatMessage{}, errors.New("无法识别中枢模型协议，请更新工作机")
+	}
 	if err != nil {
 		return chatMessage{}, err
 	}
-	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, c.base+"/api/worker/llm", bytes.NewReader(buf))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base+path, bytes.NewReader(buf))
+	if err != nil {
+		return chatMessage{}, err
+	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Idempotency-Key", requestID)
-	if lease, ok := ctx.Value(modelLeaseKey{}).(modelLease); ok {
+	if leased {
 		req.Header.Set("X-Nbco-Run-Id", fmt.Sprint(lease.runID))
 		req.Header.Set("X-Nbco-Claim-Id", lease.claimID)
 	}
@@ -384,6 +402,9 @@ func (c *Client) LLMWithRequestID(ctx context.Context, requestID string, message
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		return chatMessage{}, c.errStatus(resp)
+	}
+	if lease.wire == "responses" {
+		return decodeResponsesReply(resp.Body, messages)
 	}
 	var body struct {
 		Choices []struct {

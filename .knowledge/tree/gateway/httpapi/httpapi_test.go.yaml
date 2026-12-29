@@ -233,10 +233,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi_test.go
         symbol: TestWorkerReasoningEffortCompatibility
-        hash: sha256:3247880a016e2eb4d43343d10e7366a5ab3e2fd72e27aa2ed4d62ca810036014
-        struct_hash: sha256:f45659e3d74e3ad01c62869d3cf45476318fbefd0334b01fdafcab42582f82a4
-        doc_struct_hash: sha256:f45659e3d74e3ad01c62869d3cf45476318fbefd0334b01fdafcab42582f82a4
-        lines: [592, 617]
+        hash: sha256:6c08a5db80039eda949d87e5b73ff2803f3b49b09115a04c57bd31ce276a96a3
+        struct_hash: sha256:2def433607bbcda1eac4e6244275b1b8f4ba4f5a7b35b657ddfaf8135116d94f
+        doc_struct_hash: sha256:2def433607bbcda1eac4e6244275b1b8f4ba4f5a7b35b657ddfaf8135116d94f
+        lines: [592, 616]
       status: fresh
       since: 2026-10-12T06:49:46.741586Z
     - id: gateway/httpapi/httpapi_test.go#TestWorkerChatResponsesOnlyTools

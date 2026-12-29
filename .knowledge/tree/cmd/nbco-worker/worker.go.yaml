@@ -321,10 +321,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.execute
-        hash: sha256:ff1697424265b19341976a9a5e8e9e195060f0a00eb701415b0bc81c28108a90
-        struct_hash: sha256:f59b978cdeaa28de650f42ece4b7fcec76a4b4b445c66779be20c09248ed7bc7
-        doc_struct_hash: sha256:809acad3d5c5e3c3f692a7db3b9d63b5e2502302f648d5484958fa33e9069bcf
-        lines: [290, 504]
+        hash: sha256:d3ad0f0770c456ff1196151156f088bac9b2f6c6a8d226ecf4d0f49763165dd9
+        struct_hash: sha256:dca77a87ad2e17de1b7f6ab901a31aaafa08ebcb957762fccbcfba4e98820b24
+        doc_struct_hash: sha256:03b25bf8e9fcc93d55dd47266f83b11cda44d3e42ac02306e91b046fd29c03e7
+        lines: [291, 505]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#driveAgentTurns

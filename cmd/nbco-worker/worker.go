@@ -285,6 +285,7 @@ type modelLeaseKey struct{}
 type modelLease struct {
 	runID   int64
 	claimID string
+	wire    string
 }
 
 // execute 在 PTY 里驱动交互式 CLI 完成任务：warmup → 粘贴任务 → 等回复结束 →
@@ -303,7 +304,7 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 	runCtx, cancel := context.WithTimeout(ctx, taskTimeout)
 	defer cancel()
 	if task.ID > 0 && task.ClaimID != "" {
-		runCtx = context.WithValue(runCtx, modelLeaseKey{}, modelLease{task.ID, task.ClaimID})
+		runCtx = context.WithValue(runCtx, modelLeaseKey{}, modelLease{runID: task.ID, claimID: task.ClaimID, wire: task.ModelWireAPI})
 	}
 	w.registerRun(task.ID, cancel)
 	defer w.unregisterRun()

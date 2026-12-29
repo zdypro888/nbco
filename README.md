@@ -322,19 +322,21 @@ chmod +x nbco-worker
 ```
 
 `bind/bootstrap` 用绑定码兑换 Worker Access Token（也兼容直接传已有 token），校验其必须属于 worker，并把换来的 token 与 worker ID/名字写入 `~/.nbco-worker.json`；`run` 启动时也会打印当前上线身份。
-worker 上线和单次执行前会向中枢上报能力（OS/Arch、引擎、CLI 版本、可用能力如 code/go/python/pdf/xlsx/images），`list_workers`、Web AI员工页和自动派工都会使用这些信号。自动派工由受限 AI 子调用把任务语义与动态能力声明评分，同时写入结构化 `task.kind`；最终选择仍由代码统一结合权限、同类验收通过率、负载和在线状态排序，不再用中英文关键词表猜任务类型。
+工作机上线和执行前会上报系统、引擎、客户端版本与可用能力。自动派工和资料整理优先选择权限范围内能接单的活跃工作机，包括保持实时连接或最近 90 秒内联系过中枢的工作机。再结合任务匹配度、验收记录和负载选择。离线工作机可以排队，手动指定的员工不会被替换。
 
 ### 选择工作机引擎
 
 | 实际引擎 | 使用的模型 | 开始前的检查 |
 | --- | --- | --- |
-| `builtin` | 始终通过中枢 | OpenAI 兼容服务要支持 Chat Completions 工具调用。Claude 服务使用 Messages。仅支持 Responses 工具调用的模型请配合 Codex |
+| `builtin` | 始终通过中枢 | OpenAI 兼容服务须支持工具调用。设置 `ai.openai_api` 为 `responses` 时使用原生 Responses。默认使用 Chat Completions，已知必须使用 Responses 的型号自动切换协议。Claude 服务使用 Messages |
 | 标准 `codex` | 默认 `model_source=central` | 上游需支持 Responses。每次领取执行时读取中枢当前模型，模型切换后自动更换不兼容的原生会话 |
 | `claude`、自定义 CLI 参数或 `codex` 设置 `"model_source":"local"` | 工作机自己的 CLI 配置 | 确认对应命令能在运行服务的账户下执行 |
 
-中枢模式只把代理地址下发到工作机，上游 API Key 留在中枢。**使用中枢模式前要显式设置 `ai.base_url` 并重启中枢**。留空时，主对话可以使用服务商默认地址，工作机模型通道保持关闭。找不到本机 CLI 时会自动切换为 `builtin`，此时也需要开启这条通道。
+**所有智能任务都需要中枢模型做独立验收**，包括使用本地 CLI 执行的任务。请显式设置 `ai.base_url` 并重启中枢。留空时主对话可以使用服务商默认地址，工作机模型通道保持关闭。上游 API Key 留在中枢。普通命令不依赖模型。
 
-在工作机执行 `nbco-worker doctor` 核对身份、实际引擎和模型通道。这个命令不调用付费模型。管理员可在「AI 员工」页面查看中枢配置。建议先让工作机处理一份无敏感内容的测试资料，再检查交回的文件并验收。
+用运行服务的账号执行 `./nbco-worker --version` 和 `./nbco-worker doctor`，使用自定义配置时给 `doctor` 传入与 `run` 相同的 `-config`、`-engine` 和 `-bin` 参数。检查会核对绑定身份、实际引擎、执行及验收通道，不领取任务、不调用上游，也不验证本地 CLI 登录。建议试交一份无敏感内容的文件。
+
+管理员在「AI 员工」可以查看版本、连接、待处理执行和当前模型。上次中枢调用取自近 30 天的工作机用量，可能来自独立验收，不包含本地 CLI 调用。页面可见时每 30 秒刷新，切回页面立即刷新。出现「需更新客户端」时按[工作机升级步骤](docs/upgrade.md)更新原工作机，不必重新绑定。
 
 ### 沙箱化部署（推荐）
 
@@ -342,7 +344,7 @@ worker 上线和单次执行前会向中枢上报能力（OS/Arch、引擎、CLI
 
 ### 内置智能体（没有 claude/codex 也能干活）
 
-工作机上未安装 claude/codex 时，worker 启动自动回退 **内置智能体**（也可显式 `-engine builtin`）：中枢模型当大脑、本机 shell 当手脚——worker 通过中枢的 `/api/worker/llm` 透传管道调模型（model 由服务端钉死、API key 不出中枢），在主题 workspace 里以 `run_command` 小步执行并自我验证，完成后 `task_done` 提交。进度回传、产物上传、验收流与 CLI 模式完全一致。能力弱于 claude/codex，但运维/脚本/数据/构建类任务足够用；装好 CLI 重启即自动恢复 PTY 模式。
+未安装对应 CLI 时，工作机自动回退到内置智能体，也可显式指定 `-engine builtin`。工作机从中枢领取任务和调用协议，在主题工作目录中使用 `run_command` 执行工作，调用 `task_done` 提交结果。中枢指定模型。Responses 通道使用 `/api/worker/llm/responses`，Chat 兼容通道使用 `/api/worker/llm`。两者都支持进度回传、产物上传及独立验收。
 
 同一台机器跑多个 worker 时，每个 worker 用独立配置文件：
 

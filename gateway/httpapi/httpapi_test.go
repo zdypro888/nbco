@@ -590,11 +590,10 @@ func TestWorkerResponsesCompatibility(t *testing.T) {
 }
 
 func TestWorkerReasoningEffortCompatibility(t *testing.T) {
-	for _, model := range []string{"gpt-6.1-sol", "gpt-6-astra", "gpt-5.6", "gpt-6-sol", "gpt-6.1-sol-custom"} {
-		want := "none"
-		if model == "gpt-6.1-sol" || model == "gpt-6-astra" {
-			want = "low"
-		}
+	for model, want := range map[string]string{
+		"gpt-6.1-sol": "low", "gpt-6-astra": "low", "gpt-6.2-astra": "low", "gpt-6.2-sol": "low", "gpt-6.3-astra": "low",
+		"gpt-5.6": "none", "gpt-6-sol": "none", "gpt-6.1-sol-custom": "none", "gpt-6.3-astra-custom": "none",
+	} {
 		if got := workerReasoningEffort(model, "none"); got != want {
 			t.Fatalf("%s: got %q, want %q", model, got, want)
 		}

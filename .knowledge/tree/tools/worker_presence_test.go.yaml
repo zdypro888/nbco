@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/worker_presence_test.go
+      level: file
+      anchor:
+        file: tools/worker_presence_test.go
+        hash: sha256:b89e90ebd697eb2581c87c4c55e640029b46cfef538a0f94a208122fab351a7b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T11:22:10.589604Z

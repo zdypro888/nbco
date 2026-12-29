@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/zdypro888/nbco/store"
+	"github.com/zdypro888/nbco/workerproto"
 )
 
 func TestWorkerRoutesFollowRuntimeModel(t *testing.T) {
@@ -55,7 +56,7 @@ func TestWorkerRoutesFollowRuntimeModel(t *testing.T) {
 		}
 	}
 	s.llm.BaseURL = "https://upstream.invalid/v1"
-	if got := routes(); !got["builtin"].Configured || !got["codex"].Configured || !strings.Contains(got["builtin"].Detail, "Chat Completions") {
+	if got := routes(); !got["builtin"].Configured || !got["codex"].Configured || got["builtin"].WireAPI != "responses" || got["builtin"].RequiresResponses {
 		t.Fatal("missing capabilities")
 	}
 	check := func(path, model, wire, endpoint string) {
@@ -67,26 +68,34 @@ func TestWorkerRoutesFollowRuntimeModel(t *testing.T) {
 		}
 	}
 	check(builtin, "default", "chat_completions", "/api/worker/llm")
+	check(builtin+"&responses=v1", "default", "responses", workerproto.ManagedResponsesPath)
 	check(codex, "default", "responses", workerOpenAIProxyBasePath)
 	for _, model := range []string{"gpt-6.1-sol", "gpt-6-astra"} {
 		if err := db.SetKV(ctx, store.KVAIModel, model); err != nil {
 			t.Fatal(err)
 		}
-		if got := routes(); got["builtin"].Configured || !got["codex"].Configured {
+		if got := routes(); !got["builtin"].Configured || !got["codex"].Configured || !got["builtin"].RequiresResponses ||
+			got["builtin"].Model != model || got["codex"].Model != model {
 			t.Fatal("runtime switch was ignored")
 		}
-		if raw := client.request("GET", builtin, "", "", 503); !strings.Contains(raw, "Codex") {
-			t.Error("missing alternative engine hint")
+		if raw := client.request("GET", builtin, "", "", 503); !strings.Contains(raw, "更新 nbco-worker") {
+			t.Error("missing upgrade hint")
 		}
+		check(builtin+"&responses=v1", model, "responses", workerproto.ManagedResponsesPath)
 		check(codex, model, "responses", workerOpenAIProxyBasePath)
 	}
 	reset()
+	s.llm.Model = "gpt-6.3-astra"
+	check(builtin+"&responses=v1", s.llm.Model, "responses", workerproto.ManagedResponsesPath)
+	s.llm.Model, s.llm.OpenAIAPI = "default", "chat_completions"
+	check(builtin+"&responses=v1", "default", "chat_completions", "/api/worker/llm")
 	s.llm.Provider = "claude"
 	if got := routes(); !got["builtin"].Configured || got["codex"].Configured {
 		t.Fatal("incorrect Claude capabilities")
 	}
 	client.request("GET", codex, "", "", 503)
 	check(builtin, "default", "chat_completions", "/api/worker/llm")
+	check(builtin+"&responses=v1", "default", "chat_completions", "/api/worker/llm")
 }
 
 func TestWorkerClaudeEndpoint(t *testing.T) {

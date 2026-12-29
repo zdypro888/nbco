@@ -257,6 +257,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/worker/bind", s.handleWorkerBind)
 	mux.HandleFunc("POST /api/worker/capabilities", s.handleWorkerCapabilities)
 	mux.HandleFunc("POST /api/worker/llm", s.handleWorkerLLM)
+	mux.HandleFunc("POST "+workerproto.ManagedResponsesPath, s.handleWorkerLLM)
 	mux.HandleFunc("GET /api/worker/runtime", s.handleWorkerRuntime)
 	mux.HandleFunc("POST /api/worker/openai/v1/responses", s.handleWorkerOpenAIResponses)
 	mux.HandleFunc("POST /api/worker/openai/v1/responses/compact", s.handleWorkerOpenAIResponsesCompact)
@@ -689,6 +690,14 @@ func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取 worker 能力失败"})
 		return
 	}
+	var activity map[int64]store.WorkerActivity
+	if u.IsSuperadmin && r.URL.Query().Get("activity") == "1" {
+		activity, err = s.store.WorkerActivities(r.Context(), ids)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取工作机队列和模型记录失败"})
+			return
+		}
+	}
 	var bindings map[int64]time.Time
 	if r.URL.Query().Get("downloads") == "1" && len(ws) > 0 && !u.IsWorker && r.Header.Get("X-Ihtml-User") == "" {
 		bindings, err = s.store.WebWorkerBindings(r.Context(), u.ID)
@@ -697,13 +706,24 @@ func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	model := s.runtimeLLMModel(r.Context())
+	builtin := s.workerRoute("builtin", model)
+	now := time.Now()
 	out := make([]map[string]any, 0, len(ws))
 	for _, worker := range ws {
 		item := map[string]any{
 			"id": worker.ID, "name": worker.Name, "status": worker.Status,
 			"owner_id": worker.OwnerID, "admin": worker.IsSuperadmin,
 			"online": dOnline(s, worker.ID), "last_seen": worker.WorkerLastSeen,
-			"capability": caps[worker.ID],
+			"recently_active": worker.WorkerRecentlyActive(now),
+			"capability":      caps[worker.ID],
+		}
+		if cap := caps[worker.ID]; worker.Status == store.UserActive && builtin.RequiresResponses && cap != nil &&
+			!slices.Contains(cap.Capabilities, workerproto.ResponsesCapability) {
+			item["requires_upgrade"] = true
+		}
+		if a, ok := activity[worker.ID]; ok {
+			item["activity"] = a
 		}
 		if expires, ok := bindings[worker.ID]; ok {
 			item["binding_expires_at"] = expires
@@ -715,9 +735,8 @@ func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
 		result["downloads"] = s.workerDownloads()
 	}
 	if u.IsSuperadmin {
-		model := s.runtimeLLMModel(r.Context())
 		result["model_routes"] = map[string]workerModelRoute{
-			"builtin": s.workerRoute("builtin", model),
+			"builtin": builtin,
 			"codex":   s.workerRoute("codex", model),
 		}
 	}
@@ -1840,8 +1859,18 @@ func (s *Server) llmSemaphore() chan struct{} {
 // Worker routes describe configuration only. They never run a model or
 // reveal an upstream endpoint. Empty base_url keeps the existing opt-out.
 type workerModelRoute struct {
-	Configured bool   `json:"configured"`
-	Detail     string `json:"detail"`
+	Configured        bool   `json:"configured"`
+	Detail            string `json:"detail"`
+	Model             string `json:"model,omitempty"`
+	WireAPI           string `json:"wire_api,omitempty"`
+	RequiresResponses bool   `json:"requires_responses,omitempty"`
+}
+
+const workerUpgradeHint = "当前模型需要 Responses 工具调用。请更新 nbco-worker 并重启，Codex 和 Claude 工作机也需要新版客户端完成独立验收。"
+
+func (s *Server) workerUsesResponses(model string) bool {
+	return s.llmProvider() == config.ProviderOpenAI &&
+		(s.llm.OpenAIAPI == "responses" || workerproto.RequiresResponsesTools(model))
 }
 
 func (s *Server) workerRoute(engine, model string) workerModelRoute {
@@ -1853,17 +1882,16 @@ func (s *Server) workerRoute(engine, model string) workerModelRoute {
 	case engine == "codex" && s.llmProvider() != config.ProviderOpenAI:
 		return workerModelRoute{Detail: "中枢模式需要支持 Responses 的 OpenAI 兼容服务。也可在工作机上设置 model_source 为 local。"}
 	case engine == "codex":
-		return workerModelRoute{true, "服务商需支持 Responses。"}
+		return workerModelRoute{Configured: true, Model: model, WireAPI: "responses", Detail: "通过中枢使用 Responses。"}
 	case s.llmProvider() == config.ProviderClaude:
-		return workerModelRoute{true, "通过中枢使用 Claude Messages 接口。"}
+		return workerModelRoute{Configured: true, Model: model, WireAPI: "chat_completions", Detail: "通过中枢使用 Claude Messages 接口。"}
 	case s.llmProvider() != config.ProviderOpenAI:
 		return workerModelRoute{Detail: "内置智能体需要 OpenAI 兼容或 Claude 模型。"}
-	case workerModelRequiresResponsesTools(model):
-		return workerModelRoute{Detail: "当前模型的工具调用需要 Responses，请使用 Codex 引擎，或选择支持 Chat Completions 工具调用的模型。"}
-	case s.llm.OpenAIAPI == "responses":
-		return workerModelRoute{true, "主对话使用 Responses，内置智能体还需要服务商支持 Chat Completions 工具调用。"}
+	case s.workerUsesResponses(model):
+		return workerModelRoute{Configured: true, Model: model, WireAPI: "responses", Detail: "内置执行和独立验收使用 Responses。",
+			RequiresResponses: workerproto.RequiresResponsesTools(model)}
 	default:
-		return workerModelRoute{true, "通过中枢使用 Chat Completions 工具调用。"}
+		return workerModelRoute{Configured: true, Model: model, WireAPI: "chat_completions", Detail: "通过中枢使用 Chat Completions 工具调用。"}
 	}
 }
 
@@ -1881,11 +1909,22 @@ func (s *Server) handleWorkerRuntime(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	model := s.runtimeLLMModel(r.Context())
-	if route := s.workerRoute(engine, model); !route.Configured {
+	route := s.workerRoute(engine, model)
+	if !route.Configured {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": route.Detail})
 		return
 	}
 	if engine == "builtin" {
+		if route.WireAPI == "responses" && r.URL.Query().Get("responses") == "v1" {
+			writeJSON(w, http.StatusOK, workerEngineRuntimeJSON{
+				Engine: engine, Source: "central", Model: model, BaseURL: workerproto.ManagedResponsesPath, WireAPI: route.WireAPI,
+			})
+			return
+		}
+		if route.RequiresResponses {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": workerUpgradeHint})
+			return
+		}
 		writeJSON(w, http.StatusOK, workerEngineRuntimeJSON{
 			Engine: engine, Source: "central", Model: model, BaseURL: "/api/worker/llm", WireAPI: "chat_completions",
 		})
@@ -2039,9 +2078,8 @@ func copyResponseStream(dst http.ResponseWriter, src io.Reader) error {
 	}
 }
 
-// handleWorkerLLM 内置智能体的模型管道：worker 固定发送 OpenAI 风格的
-// messages/tools；中枢按配置转发到 OpenAI 兼容或 Claude/Anthropic 兼容端点，并把响应
-// 统一转回 worker 认识的 OpenAI 风格。API key 只留在中枢。
+// handleWorkerLLM gives the worker agent and reviewer the same claim, replay
+// and usage guarantees on both transports. Native Responses stays native.
 func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 	u := s.requireWorker(w, r)
 	if u == nil {
@@ -2058,6 +2096,11 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	provider := s.llmProvider()
+	native := r.URL.Path == workerproto.ManagedResponsesPath
+	if native && !s.workerUsesResponses(model) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "中枢当前未启用工作机 Responses 通道，请重新检查模型配置"})
+		return
+	}
 	if provider != config.ProviderClaude && provider != config.ProviderOpenAI {
 		writeJSON(w, http.StatusNotImplemented, map[string]string{"error": "中枢未配置可用模型 provider，内置智能体不可用"})
 		return
@@ -2079,6 +2122,10 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求体须是 JSON 对象"})
 		return
 	}
+	if native && !validWorkerResponsesBody(body) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "需要无状态的 Responses input 和本地函数工具"})
+		return
+	}
 	requestBody, err := json.Marshal(body)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求体无法规范化"})
@@ -2086,8 +2133,14 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 	}
 	var lease *store.WorkerModelLease
 	runHeader, claim := r.Header.Get("X-Nbco-Run-Id"), r.Header.Get("X-Nbco-Claim-Id")
-	if runHeader != "" || claim != "" {
-		runID, parseErr := strconv.ParseInt(runHeader, 10, 64)
+	var runID int64
+	if native {
+		// Keep the legacy hash stable and prevent cross-protocol replay.
+		requestBody = append([]byte("responses:v1\n"), requestBody...)
+	}
+	if native || runHeader != "" || claim != "" {
+		var parseErr error
+		runID, parseErr = strconv.ParseInt(runHeader, 10, 64)
 		if parseErr != nil || runID <= 0 || claim == "" {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "模型请求缺少有效的执行信息"})
 			return
@@ -2131,15 +2184,24 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 	}
 	body["model"] = model  // 服务端钉死，防 worker 指定任意模型
 	body["stream"] = false // 管道不透传流式
-	s.applyWorkerLLMBudget(body)
+	if native {
+		body["store"] = false
+		body["include"] = []string{"reasoning.encrypted_content"}
+		body["parallel_tool_calls"] = false
+		s.applyWorkerResponsesBudget(body, model)
+	} else {
+		s.applyWorkerLLMBudget(body)
+	}
 
 	var out []byte
 	var status int
 	err = nil
-	switch provider {
-	case config.ProviderClaude:
+	switch {
+	case native:
+		status, out, err = s.postWorkerOpenAI(r.Context(), "/responses", body)
+	case provider == config.ProviderClaude:
 		status, out, err = s.callWorkerLLMClaude(r.Context(), model, body)
-	case config.ProviderOpenAI:
+	case provider == config.ProviderOpenAI:
 		status, out, err = s.callWorkerLLMOpenAI(r.Context(), model, body)
 	}
 	if err != nil {
@@ -2174,6 +2236,18 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 		// 用量落库含两次目标归因查询，异步执行：不阻塞 worker 拿响应（热路径），
 		// 失败不阻断业务。用独立 context，响应已返回后仍能完成。
 		recordWorkerLLMUsageAsync(s.store, u.ID, model, bytes.Clone(out), lease)
+		// A model turn can outlast a cancellation or reassignment. Account for
+		// the completed call, but don't deliver a new command to a stale lease.
+		if lease != nil {
+			if _, err := s.store.ActiveWorkerModelLease(r.Context(), runID, u.ID, claim); err != nil {
+				if errors.Is(err, store.ErrNotFound) {
+					writeJSON(w, http.StatusConflict, map[string]string{"error": "执行已取消或重新分配"})
+				} else {
+					writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "暂时无法核对执行状态"})
+				}
+				return
+			}
+		}
 	}
 	writeWorkerLLMResponse(w, status, out)
 }
@@ -2200,8 +2274,35 @@ func recordWorkerLLMUsageAsync(st *store.Store, userID int64, model string, out 
 	}()
 }
 
+// Unlike Codex's general streaming proxy, managed calls carry a complete
+// local transcript. Hosted tools, remote conversation IDs, persistent storage
+// and overrides of central settings are outside this protocol.
+func validWorkerResponsesBody(body map[string]any) bool {
+	input, _ := body["input"].([]any)
+	tools, _ := body["tools"].([]any)
+	if len(body) != 2 || len(input) == 0 || len(tools) == 0 {
+		return false
+	}
+	for _, raw := range input {
+		item, _ := raw.(map[string]any)
+		switch item["type"] {
+		case "message", "reasoning", "function_call", "function_call_output":
+		default:
+			return false
+		}
+	}
+	for _, raw := range tools {
+		tool, _ := raw.(map[string]any)
+		name, _ := tool["name"].(string)
+		if tool["type"] != "function" || strings.TrimSpace(name) == "" {
+			return false
+		}
+	}
+	return true
+}
+
 func (s *Server) callWorkerLLMOpenAI(ctx context.Context, model string, body map[string]any) (int, []byte, error) {
-	if workerModelRequiresResponsesTools(model) {
+	if workerproto.RequiresResponsesTools(model) {
 		tools, _ := body["tools"].([]any)
 		functions, _ := body["functions"].([]any)
 		hasTools := len(tools) > 0 || len(functions) > 0
@@ -2213,7 +2314,7 @@ func (s *Server) callWorkerLLMOpenAI(ctx context.Context, model string, body map
 		}
 		if hasTools {
 			out, _ := json.Marshal(map[string]any{"error": map[string]string{
-				"message": "该中枢模型的工具调用必须使用原生 Responses API；请使用 Codex Worker Responses 管道",
+				"message": workerUpgradeHint,
 				"type":    "invalid_request_error", "code": "responses_required",
 			}})
 			return http.StatusBadRequest, out, nil
@@ -2222,6 +2323,10 @@ func (s *Server) callWorkerLLMOpenAI(ctx context.Context, model string, body map
 	if effort, ok := body["reasoning_effort"].(string); ok {
 		body["reasoning_effort"] = workerReasoningEffort(model, effort)
 	}
+	return s.postWorkerOpenAI(ctx, "/chat/completions", body)
+}
+
+func (s *Server) postWorkerOpenAI(ctx context.Context, endpoint string, body map[string]any) (int, []byte, error) {
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return 0, nil, fmt.Errorf("请求体无法序列化")
@@ -2229,7 +2334,7 @@ func (s *Server) callWorkerLLMOpenAI(ctx context.Context, model string, body map
 	ctx, cancel := context.WithTimeout(ctx, s.llmTimeout())
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		strings.TrimRight(s.llm.BaseURL, "/")+"/chat/completions", bytes.NewReader(buf))
+		strings.TrimRight(s.llm.BaseURL, "/")+endpoint, bytes.NewReader(buf))
 	if err != nil {
 		return 0, nil, fmt.Errorf("构造上游请求失败")
 	}
@@ -2237,11 +2342,19 @@ func (s *Server) callWorkerLLMOpenAI(ctx context.Context, model string, body map
 	if s.llm.APIKey != "" {
 		req.Header.Set("Authorization", "Bearer "+s.llm.APIKey)
 	}
-	resp, err := http.DefaultClient.Do(req)
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
 	if err != nil {
 		return 0, nil, fmt.Errorf("上游模型服务不可达")
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		return 0, nil, fmt.Errorf("中枢模型地址返回重定向，请核对 ai.base_url")
+	}
+	if endpoint == "/responses" && resp.StatusCode != http.StatusOK {
+		// Provider errors may echo credentials, request input or encrypted state.
+		return resp.StatusCode, fmt.Appendf(nil, `{"error":"Responses 请求失败 (HTTP %d)，请核对中枢模型和服务商配置"}`, resp.StatusCode), nil
+	}
 	out, err := io.ReadAll(io.LimitReader(resp.Body, llmProxyBodyLimit*2+1))
 	if err != nil {
 		return 0, nil, fmt.Errorf("读取上游响应失败")
@@ -2334,18 +2447,12 @@ func (s *Server) applyWorkerLLMBudget(body map[string]any) {
 	}
 }
 
-func workerModelRequiresResponsesTools(model string) bool {
-	switch strings.TrimSpace(model) {
-	case "gpt-6.1-sol", "gpt-6-astra":
-		return true
-	default:
-		return false
-	}
-}
-
 func workerReasoningEffort(model, effort string) string {
-	if workerModelRequiresResponsesTools(model) && strings.EqualFold(strings.TrimSpace(effort), "none") {
-		return "low"
+	switch strings.TrimSpace(model) {
+	case "gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra":
+		if strings.EqualFold(strings.TrimSpace(effort), "none") {
+			return "low"
+		}
 	}
 	return effort
 }
@@ -2678,8 +2785,21 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_ = s.store.WorkerHeartbeat(ctx, u.ID)
 
-	run, err := s.store.ClaimNextWorkerRun(ctx, u.ID)
+	// Every agent engine uses the built-in reviewer, even when its interactive
+	// CLI uses local credentials. Don't lease incompatible work to an old binary.
+	native := r.URL.Query().Get("responses") == "v1"
+	commandsOnly := !native && s.llmProvider() == config.ProviderOpenAI &&
+		workerproto.RequiresResponsesTools(s.runtimeLLMModel(ctx))
+	claimNext := s.store.ClaimNextWorkerRun
+	if commandsOnly {
+		claimNext = s.store.ClaimNextWorkerCommand
+	}
+	run, err := claimNext(ctx, u.ID)
 	if errors.Is(err, store.ErrNotFound) {
+		if commandsOnly {
+			writeJSON(w, http.StatusUpgradeRequired, map[string]string{"error": workerUpgradeHint})
+			return
+		}
 		w.WriteHeader(http.StatusNoContent) // 无活可干
 		return
 	}
@@ -2925,6 +3045,9 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 			EngineRuntimeFingerprint: ws.EngineRuntimeFingerprint, Summary: ws.Summary,
 		},
 	}
+	if native && run.Executor == workerproto.ExecutorAgent && s.workerUsesResponses(s.runtimeLLMModel(ctx)) {
+		payload["model_wire_api"] = "responses"
+	}
 	if task != nil {
 		payload["kind"] = task.Kind
 		if r.URL.Query().Get("practice") == "v1" && run.ProjectAgent(task) {
@@ -3042,6 +3165,9 @@ func (s *Server) handleWorkerHeartbeat(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "续租失败"})
 		return
 	}
+	// HTTP-only workers stop polling while busy. Record presence after the
+	// run transaction commits, avoiding a run -> users lock inversion.
+	_ = s.store.WorkerHeartbeat(r.Context(), u.ID)
 	writeJSON(w, http.StatusOK, map[string]string{"ok": "1"})
 }
 

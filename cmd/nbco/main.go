@@ -36,6 +36,7 @@ import (
 	"github.com/zdypro888/nbco/tools"
 	"github.com/zdypro888/nbco/vectorstore"
 	"github.com/zdypro888/nbco/workerhub"
+	"github.com/zdypro888/nbco/workerproto"
 )
 
 var version = "dev"
@@ -178,14 +179,23 @@ func run(configPath string, checkConfig bool) error {
 		slog.Info("文件正文后台索引已启用", "file_store_path", cfg.FileStorePath)
 	}
 
+	currentModel := func(ctx context.Context) string {
+		if model, err := st.GetKV(ctx, store.KVAIModel); err == nil && strings.TrimSpace(model) != "" {
+			return strings.TrimSpace(model)
+		}
+		return strings.TrimSpace(cfg.AI.Model)
+	}
 	deps := tools.Deps{
-		Store:                    st,
-		Notifier:                 hub,
-		TZ:                       tz,
-		BrandName:                cfg.BrandName,
-		Knowledge:                kb,
-		Semantic:                 semanticService,
-		Workers:                  workerhub.New(),
+		Store:     st,
+		Notifier:  hub,
+		TZ:        tz,
+		BrandName: cfg.BrandName,
+		Knowledge: kb,
+		Semantic:  semanticService,
+		Workers:   workerhub.New(),
+		WorkerRequiresResponses: func(ctx context.Context) bool {
+			return cfg.AI.Provider == config.ProviderOpenAI && workerproto.RequiresResponsesTools(currentModel(ctx))
+		},
 		AIStreamReasoningDefault: cfg.AI.StreamReasoning,
 		PublicBaseURL:            cfg.PublicBaseURL,
 		TelegramGroups:           tgGroups,
@@ -223,10 +233,7 @@ func run(configPath string, checkConfig bool) error {
 		}
 		model := strings.TrimSpace(call.Model)
 		if model == "" {
-			model = strings.TrimSpace(cfg.AI.Model)
-			if runtimeModel, err := st.GetKV(actx, store.KVAIModel); err == nil && strings.TrimSpace(runtimeModel) != "" {
-				model = strings.TrimSpace(runtimeModel)
-			}
+			model = currentModel(actx)
 		}
 		prompt := call.Prompt
 		if name != "" {

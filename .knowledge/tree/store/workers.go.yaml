@@ -184,3 +184,14 @@ nodes:
         lines: [105, 163]
       status: fresh
       since: 2026-12-28T19:30:50.992375Z
+    - id: store/workers.go#User.WorkerRecentlyActive
+      level: function
+      anchor:
+        file: store/workers.go
+        symbol: User.WorkerRecentlyActive
+        hash: sha256:b49a50b97073d7594da6ba4ef5fdcf08c1ba75545ec0c0d1bf2590b0994d76c4
+        struct_hash: sha256:1846e216d550c1b019fa454e3eac033c521d1e301d82031f0891fab4ec92f16c
+        doc_struct_hash: sha256:7d6bd38e433de293d288530fefaa1a17abbe4387173663d1eb7b2bb5d066a9d9
+        lines: [375, 379]
+      status: fresh
+      since: 2026-12-29T11:22:10.589226Z

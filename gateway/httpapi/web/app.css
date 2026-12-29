@@ -1068,6 +1068,12 @@ body:has(.inspector-dialog[open]) { overflow: hidden; }
   line-height: 1.65;
 }
 .worker-routes .pill { margin-right: 4px; }
+.worker-capabilities { margin: 10px 0 12px; }
+.worker-capabilities summary { color: var(--blue); cursor: pointer; padding-block: 9px; }
+.route-workers .inspector-body .form-hint { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.route-workers .inspector-body .result { line-height: 1.6; margin-block: 10px; overflow-wrap: anywhere; }
+.route-workers .inspector-body .btn { min-height: 38px; }
+.route-workers .inspector-body code { display: inline-block; margin-top: 4px; color: var(--text); }
 @container (max-width: 520px) {
   .setup-panel .worker-routes { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .worker-routes dd + dt { margin-top: 4px; }

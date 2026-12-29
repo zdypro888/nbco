@@ -195,7 +195,7 @@ func (s *agentSupervisor) assess(ctx context.Context, mode, evidence string) (ag
 			}
 		}
 		lastErr = err
-		if attempt == agentSupervisorRetries || ctx.Err() != nil {
+		if attempt == agentSupervisorRetries || ctx.Err() != nil || permanentModelError(err) {
 			break
 		}
 		backoff := time.Duration(attempt+1) * time.Second

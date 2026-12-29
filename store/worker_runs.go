@@ -506,6 +506,16 @@ func (s *Store) LatestWorkerRunsForTasks(ctx context.Context, taskIDs []int64) (
 // ClaimNextWorkerRun atomically leases one execution. Task dependencies gate
 // linked runs, but direct runs have no artificial task row or review state.
 func (s *Store) ClaimNextWorkerRun(ctx context.Context, workerID int64) (*WorkerRun, error) {
+	return s.claimNextWorkerRun(ctx, workerID, false)
+}
+
+// ClaimNextWorkerCommand lets a worker without a compatible agent runtime
+// continue processing commands without consuming any agent attempt.
+func (s *Store) ClaimNextWorkerCommand(ctx context.Context, workerID int64) (*WorkerRun, error) {
+	return s.claimNextWorkerRun(ctx, workerID, true)
+}
+
+func (s *Store) claimNextWorkerRun(ctx context.Context, workerID int64, commandsOnly bool) (*WorkerRun, error) {
 	staleBefore := time.Now().UTC().Add(-workerClaimTimeout)
 	undeliveredBefore := time.Now().UTC().Add(-workerClaimDeliveryTimeout)
 	claimID, err := randomHex(16)
@@ -596,6 +606,7 @@ func (s *Store) ClaimNextWorkerRun(ctx context.Context, workerID int64) (*Worker
 	candidate, err := scanWorkerRun(tx.QueryRow(ctx,
 		`SELECT `+workerRunCols+` FROM worker_runs r
 		 WHERE r.worker_id = $1
+		   AND (NOT $4::boolean OR r.executor = 'command')
 		   AND (
 		     (r.status IN ('queued','retry_wait') AND r.available_at <= now())
 		     OR (r.status = 'claimed' AND (
@@ -632,7 +643,7 @@ func (s *Store) ClaimNextWorkerRun(ctx context.Context, workerID int64) (*Worker
 		     )
 		   )
 		 ORDER BY (r.status = 'claimed') DESC, (r.priority = 'high') DESC, r.available_at, r.id
-		 LIMIT 1`, workerID, staleBefore, undeliveredBefore))
+		 LIMIT 1`, workerID, staleBefore, undeliveredBefore, commandsOnly))
 	if err != nil {
 		return nil, err
 	}
@@ -645,6 +656,7 @@ func (s *Store) ClaimNextWorkerRun(ctx context.Context, workerID int64) (*Worker
 	run, err := scanWorkerRun(tx.QueryRow(ctx,
 		`SELECT `+workerRunCols+` FROM worker_runs r
 		 WHERE r.id = $3 AND r.worker_id = $1
+		   AND (NOT $5::boolean OR r.executor = 'command')
 		   AND (
 		     (r.status IN ('queued','retry_wait') AND r.available_at <= now())
 		     OR (r.status = 'claimed' AND (
@@ -680,7 +692,7 @@ func (s *Store) ClaimNextWorkerRun(ctx context.Context, workerID int64) (*Worker
 		          )
 		     )
 		   )
-		 FOR UPDATE`, workerID, staleBefore, candidate.ID, undeliveredBefore))
+		 FOR UPDATE`, workerID, staleBefore, candidate.ID, undeliveredBefore, commandsOnly))
 	if err != nil {
 		return nil, err
 	}

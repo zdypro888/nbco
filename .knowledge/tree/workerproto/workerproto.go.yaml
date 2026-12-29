@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: workerproto/workerproto.go
-        hash: sha256:d0453958276391f14decefe408202d9b1cd9ccc780cef625ec28b5b0aedc3961
+        hash: sha256:152ab2df9a12c1a923edee93ef43d58933a30438af8725ac2a6527556e8522b2
         lines: [0, 0]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
@@ -185,3 +185,16 @@ nodes:
         lines: [65, 67]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
+    - id: workerproto/workerproto.go#RequiresResponsesTools
+      level: function
+      anchor:
+        file: workerproto/workerproto.go
+        symbol: RequiresResponsesTools
+        hash: sha256:68f4eb1be289a021e87e794f4d0eac486526283c983b92b950d588d0b837d859
+        struct_hash: sha256:3c62ce691a5f3cfb7a77256abd615624292bcfb3fd8b1c96cc28d57a9270ffd9
+        doc_struct_hash: sha256:da09b9c96ca5a5b695b0775f414ec233e0ec9f018a8d5e08dd33d1be94168716
+        lines: [15, 24]
+      status: fresh
+      since: 2026-12-29T11:22:10.587909Z
+      lineage:
+        - gateway/httpapi/httpapi.go#workerModelRequiresResponsesTools

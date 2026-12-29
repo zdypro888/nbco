@@ -376,10 +376,10 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: Store.ClaimNextWorkerRun
-        hash: sha256:1d5c89d0a6c4a6bc27bf685f07189143b0a90f68bb11a342046674949f77ffb1
-        struct_hash: sha256:67ec11d197f4c6be781f6cb49d2577cdda9dcc25479e33590de56c34c82583a4
-        doc_struct_hash: sha256:3b74ac2937412844b91a6a8f687ec9b07543459c6b3ed266f9e7d6400b4a571c
-        lines: [465, 689]
+        hash: sha256:237cd5a0dff984b51ef7ea2cc319ac689fe5526d6b20676407a80c29370bd68d
+        struct_hash: sha256:3a08b509b4e7bd6d0437d55514a391f78a58f305d86bc8d18988e985e58bca9c
+        doc_struct_hash: sha256:f6b372439c3762e4ffeb432c2098bfdd59db3c8957c32d7cd1b3c449a3eb3746
+        lines: [506, 510]
       status: fresh
       since: 2026-07-20T11:26:39.730689Z
       entries:
@@ -576,3 +576,25 @@ nodes:
         lines: [1045, 1181]
       status: fresh
       since: 2026-08-21T09:43:55.191629Z
+    - id: store/worker_runs.go#Store.ClaimNextWorkerCommand
+      level: function
+      anchor:
+        file: store/worker_runs.go
+        symbol: Store.ClaimNextWorkerCommand
+        hash: sha256:1c1d6d216230c930a25d76a574d7fb93a892d986a613c53b30bdc2d395840218
+        struct_hash: sha256:d57c108747c2676cf8dc72e42e37a6cc8dbcbebd0a466042f7448bde2f3cdde9
+        doc_struct_hash: sha256:f7d46335aa74c86890db0d0e4408c69a229c4fe60cb7267e8b951466903a5667
+        lines: [512, 516]
+      status: fresh
+      since: 2026-12-29T11:15:11.897307Z
+    - id: store/worker_runs.go#Store.claimNextWorkerRun
+      level: function
+      anchor:
+        file: store/worker_runs.go
+        symbol: Store.claimNextWorkerRun
+        hash: sha256:406abc0b54736d52910992b36ad0e0892f7f5eb831dadd03b859774a33109299
+        struct_hash: sha256:68642c7ec2bbc0ba9a302267d882dba3de3ab8261092715e11e1fcf016e38048
+        doc_struct_hash: sha256:68642c7ec2bbc0ba9a302267d882dba3de3ab8261092715e11e1fcf016e38048
+        lines: [518, 742]
+      status: fresh
+      since: 2026-12-29T11:15:11.901361Z

@@ -6,9 +6,34 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
+
+	"github.com/zdypro888/nbco/workerproto"
 )
+
+func workerVersion() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "dev"
+	}
+	var revision, suffix string
+	for _, setting := range info.Settings {
+		switch setting.Key {
+		case "vcs.revision":
+			revision = setting.Value[:min(12, len(setting.Value))]
+		case "vcs.modified":
+			if setting.Value == "true" {
+				suffix = "-dirty"
+			}
+		}
+	}
+	if revision == "" {
+		return "dev"
+	}
+	return revision + suffix
+}
 
 func collectCapabilities(cfg Config) CapabilityReport {
 	host, _ := os.Hostname()
@@ -18,7 +43,7 @@ func collectCapabilities(cfg Config) CapabilityReport {
 	if bin == "" {
 		bin = engine
 	}
-	caps := []string{"shell", "files", "text", "run-protocol-v2"}
+	caps := []string{"shell", "files", "text", "run-protocol-v2", workerproto.ResponsesCapability}
 	switch strings.ToLower(engine) {
 	case "claude", "codex":
 		caps = append(caps, "code", "repo", "long-context", "interactive-pty")
@@ -42,8 +67,12 @@ func collectCapabilities(cfg Config) CapabilityReport {
 	if commandExists("python3") {
 		caps = append(caps, "xlsx", "csv", "images")
 	}
+	var version string
+	if engine != engineBuiltin {
+		version = cliVersion(bin)
+	}
 	return CapabilityReport{
-		Engine: engine, CLIName: bin, CLIVersion: cliVersion(bin),
+		Engine: engine, CLIName: bin, CLIVersion: version,
 		OS: runtime.GOOS, Arch: runtime.GOARCH, Hostname: host, Workdir: home,
 		Capabilities: dedupeStrings(caps),
 		Metadata: map[string]any{
@@ -51,6 +80,7 @@ func collectCapabilities(cfg Config) CapabilityReport {
 			"busy_pattern":       cfg.BusyPattern,
 			"args_count":         len(cfg.Args),
 			"model_source":       effectiveModelSource(cfg),
+			"worker_version":     workerVersion(),
 		},
 	}
 }

@@ -5,6 +5,24 @@ package workerproto
 
 import "strings"
 
+// The built-in agent and independent reviewer share a leased, idempotent
+// transport. This is separate from the interactive Codex streaming endpoint.
+const (
+	ManagedResponsesPath = "/api/worker/llm/responses"
+	ResponsesCapability  = "worker-responses-v1"
+)
+
+// RequiresResponsesTools lists known Chat tool incompatibilities only.
+// Do not infer tool support from a model prefix or reasoning settings.
+func RequiresResponsesTools(model string) bool {
+	switch strings.TrimSpace(model) {
+	case "gpt-6.1-sol", "gpt-6-astra":
+		return true
+	default:
+		return false
+	}
+}
+
 type Executor string
 
 const (

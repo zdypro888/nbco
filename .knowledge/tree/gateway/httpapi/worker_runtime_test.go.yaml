@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/worker_runtime_test.go
         symbol: TestWorkerRoutesFollowRuntimeModel
-        hash: sha256:d86b5d3e7faa303776ef76c7fe1fc7dd937492eba30304b62fcdc461b84255dd
-        struct_hash: sha256:07f75cf7c23213bff7c48e3c55219ef5fef4282b422ce87107e69df382e537af
-        doc_struct_hash: sha256:07f75cf7c23213bff7c48e3c55219ef5fef4282b422ce87107e69df382e537af
-        lines: [14, 90]
+        hash: sha256:530f7f91f4751289564cdced7d62948af6fa9c0b850f850ed4833cb3ecea50ba
+        struct_hash: sha256:8b98246f951afcb9985e703ea066d2a5065bca6f4998f1562808c989a5651078
+        doc_struct_hash: sha256:8b98246f951afcb9985e703ea066d2a5065bca6f4998f1562808c989a5651078
+        lines: [15, 99]
       status: fresh
       since: 2026-12-28T18:13:01.704344Z
     - id: gateway/httpapi/worker_runtime_test.go#TestWorkerClaudeEndpoint

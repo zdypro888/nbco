@@ -372,7 +372,13 @@ func (s *Store) SetWorkerAdmin(ctx context.Context, actorID, workerID int64, adm
 	return tx.Commit(ctx)
 }
 
-// WorkerHeartbeat 刷新 worker 上线时间（每次拉任务时调）。
+// WorkerRecentlyActive also covers busy HTTP-only workers that renew every minute.
+// Presence is a dispatch hint, never proof that an execution lease is valid.
+func (u *User) WorkerRecentlyActive(now time.Time) bool {
+	return u.WorkerLastSeen != nil && now.Sub(*u.WorkerLastSeen).Abs() < 90*time.Second
+}
+
+// WorkerHeartbeat 刷新工作机的最后联系时间，包括轮询、成功续租和实时心跳。
 func (s *Store) WorkerHeartbeat(ctx context.Context, workerID int64) error {
 	_, err := s.pool.Exec(ctx, `UPDATE users SET worker_last_seen = now() WHERE id = $1`, workerID)
 	return err

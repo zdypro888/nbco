@@ -142,24 +142,11 @@ func pickMaterialWorker(ctx context.Context, d Deps, u *store.User, workerID int
 	if len(active) == 0 {
 		return nil, errors.New("你名下 worker 都已停用")
 	}
-	if d.Workers != nil {
-		for _, w := range active {
-			if w.IsSuperadmin && d.Workers.Online(w.ID) {
-				return w, nil
-			}
-		}
-		for _, w := range active {
-			if d.Workers.Online(w.ID) {
-				return w, nil
-			}
-		}
+	pool, err := loadDispatchPool(ctx, d, active)
+	if err != nil {
+		return nil, err
 	}
-	for _, w := range active {
-		if w.IsSuperadmin {
-			return w, nil
-		}
-	}
-	return active[0], nil
+	return pool.pick(d, workerDispatchPlan{Kind: store.TaskKindMaterials}).w, nil
 }
 
 func materialAnalysisPrompt(brandName, instruction string) string {
