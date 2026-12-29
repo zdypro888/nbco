@@ -2,6 +2,8 @@ package httpapi
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -10,6 +12,23 @@ import (
 	"github.com/zdypro888/nbco/tools"
 	"github.com/zdypro888/nbco/workerproto"
 )
+
+func TestWorkerLiveRoutesDisableHTTPStorage(t *testing.T) {
+	h := (&Server{}).Handler()
+	for _, endpoint := range []struct{ method, path string }{
+		{"GET", "/api/admin/workers?downloads=1&activity=1"},
+		{"GET", "/api/worker/runtime?engine=builtin&responses=v1"},
+		{"GET", "/api/worker/next?responses=v1"},
+		{"POST", "/api/worker/llm"},
+		{"POST", workerproto.ManagedResponsesPath},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(endpoint.method, endpoint.path, nil))
+		if w.Code != http.StatusUnauthorized || w.Result().Header.Get("Cache-Control") != "no-store" {
+			t.Errorf("%s: expected private response, got %d, %q", endpoint.path, w.Code, w.Header().Get("Cache-Control"))
+		}
+	}
+}
 
 func TestWorkerActivityIsScopedAndSeparatesLastUsage(t *testing.T) {
 	db, boss, member := openAdminAPIFixture(t)
@@ -67,7 +86,14 @@ func TestWorkerActivityIsScopedAndSeparatesLastUsage(t *testing.T) {
 	if raw := admin.request("GET", workers, "", "", 200); strings.Contains(raw, `"activity"`) {
 		t.Fatal("normal worker picker should stay lightweight")
 	}
-	raw := admin.request("GET", page, "", "", 200)
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest("GET", page, nil)
+	r.Header.Set("Authorization", "Bearer "+admin.token)
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusOK || w.Result().Header.Get("Cache-Control") != "no-store" {
+		t.Fatal("admin dashboard should always load a fresh snapshot")
+	}
+	raw := w.Body.String()
 	for _, private := range []string{"private-config", "fixture.invalid", "ignore-main", "too-old", "私有正文"} {
 		if strings.Contains(raw, private) {
 			t.Fatal("leaked task, config or wrong model")

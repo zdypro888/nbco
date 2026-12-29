@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/worker_activity_test.go
-        hash: sha256:17e12a60e62edb201af68dd1d7575ed7b64f61d85baf41531b7876a236080117
+        hash: sha256:371716af3d46e6ae7e815850b75f717084279bec91292e1a70ac2aadad47b47b
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T11:32:31.550849Z

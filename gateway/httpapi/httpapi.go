@@ -668,6 +668,7 @@ func (s *Server) requireSuper(w http.ResponseWriter, r *http.Request) *store.Use
 }
 
 func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return
@@ -1900,6 +1901,7 @@ func (s *Server) workerRoute(engine, model string) workerModelRoute {
 // rotates incompatible native sessions without copying the upstream API key to
 // each worker machine.
 func (s *Server) handleWorkerRuntime(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	if s.requireWorker(w, r) == nil {
 		return
 	}
@@ -2081,6 +2083,7 @@ func copyResponseStream(dst http.ResponseWriter, src io.Reader) error {
 // handleWorkerLLM gives the worker agent and reviewer the same claim, replay
 // and usage guarantees on both transports. Native Responses stays native.
 func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireWorker(w, r)
 	if u == nil {
 		return
@@ -2777,6 +2780,7 @@ func optionalNumber[T ~int | ~int64](key string, value *T) slog.Attr {
 // The response also carries the legacy "task" key during one rolling upgrade;
 // its id is the run id, so old workers still report against the correct lease.
 func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireWorker(w, r)
 	if u == nil {
 		return
