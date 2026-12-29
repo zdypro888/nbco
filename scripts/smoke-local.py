@@ -39,6 +39,8 @@ class Client:
             connection.request("GET" if data is None else "POST", path, data, headers)
             response = connection.getresponse()
             require(response.status == 200, f"{path} returned HTTP {response.status}")
+            if path.partition("?")[0] == "/api/task-board" or path.endswith("/dispatch"):
+                require(response.getheader("Cache-Control") == "no-store", "Task state must be re-read after dispatch")
             body = response.read()
             if response.getheader("Content-Type", "").startswith("application/json"):
                 return json.loads(body)

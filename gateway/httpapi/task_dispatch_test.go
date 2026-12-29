@@ -103,6 +103,9 @@ func TestTaskDispatchHTTP(t *testing.T) {
 		if rec.Code != want {
 			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body.String())
 		}
+		if rec.Result().Header.Get("Cache-Control") != "no-store" {
+			t.Fatalf("%s returned cacheable dispatch state (HTTP %d)", path, rec.Code)
+		}
 		return rec.Body.String()
 	}
 	const jobs = "/api/task-board?view=jobs&limit=1"

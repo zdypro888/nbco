@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T15:23:02.676529Z
+    - id: gateway/httpapi/task_dispatch_test.go#TestTaskDispatchHTTP
+      level: function
+      anchor:
+        file: gateway/httpapi/task_dispatch_test.go
+        symbol: TestTaskDispatchHTTP
+        hash: sha256:a8bc90f25a2e03e41a1d88ce47b677c8ed163fd01796256259b14178aeb2ecc7
+        struct_hash: sha256:fcd822471664736b80045b17fffe356bd3eb3d2729169f9f988ee6089a1cc7e7
+        doc_struct_hash: sha256:fcd822471664736b80045b17fffe356bd3eb3d2729169f9f988ee6089a1cc7e7
+        lines: [65, 153]
+      status: fresh
+      since: 2026-12-29T15:45:06.211038Z

@@ -68,10 +68,10 @@ nodes:
       anchor:
         file: scripts/smoke-local.py
         symbol: Client.request
-        hash: sha256:6ef33edc0268b729452ad6fb9151f4f9a656d0b7a42284f2c675b7bc1bed2503
-        struct_hash: sha256:1f582bda266efbf52c3742d609edf3c6b30ec3ed8d449b5009a6da5031e4517b
-        doc_struct_hash: sha256:1f582bda266efbf52c3742d609edf3c6b30ec3ed8d449b5009a6da5031e4517b
-        lines: [26, 45]
+        hash: sha256:01ebfeb62fb5ced734eafe375bc4d3c02386b2b0af814735aca2ffc391c2096b
+        struct_hash: sha256:de0b7c1202cd24508da101704ba0b698b2644b5d69a4e5f3acdacc9f89d7df98
+        doc_struct_hash: sha256:de0b7c1202cd24508da101704ba0b698b2644b5d69a4e5f3acdacc9f89d7df98
+        lines: [28, 49]
       status: fresh
       since: 2026-12-28T17:46:46.955949Z
     - id: scripts/smoke-local.py#Client.register

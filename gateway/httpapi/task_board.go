@@ -27,6 +27,7 @@ func (s *Server) handleTaskOptions(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleTaskBoard(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return

@@ -24,9 +24,9 @@ nodes:
       anchor:
         file: gateway/httpapi/task_dispatch.go
         symbol: Server.handleTaskDispatch
-        hash: sha256:445ee7b1c75fa43427e6f248e89e880ce23fc5c04a39096a3651ed41108b49af
-        struct_hash: sha256:6d8b22ca6ef0c7d5945f5c282a0b89f7bc8a5ab2e328f47fd2b31f48325da50d
-        doc_struct_hash: sha256:6d8b22ca6ef0c7d5945f5c282a0b89f7bc8a5ab2e328f47fd2b31f48325da50d
-        lines: [87, 114]
+        hash: sha256:bf9838afd1b7353f03a47e293cba3b285d1e931eb72129a69a374fbe7d75c68a
+        struct_hash: sha256:baabe06ec966165977a8f667f2b033b808ecbec346fabdbd80680416e3b43ae6
+        doc_struct_hash: sha256:baabe06ec966165977a8f667f2b033b808ecbec346fabdbd80680416e3b43ae6
+        lines: [87, 115]
       status: fresh
       since: 2026-12-29T15:23:02.676006Z

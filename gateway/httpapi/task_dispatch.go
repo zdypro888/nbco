@@ -85,6 +85,7 @@ func taskJobs(tasks []taskJSON, viewer *store.User, asOf time.Time) progress.Job
 }
 
 func (s *Server) handleTaskDispatch(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	actor := s.requireUser(w, r)
 	if actor == nil {
 		return
