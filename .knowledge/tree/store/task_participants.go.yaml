@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: store/task_participants.go
         symbol: Store.CreateOrMergeTask
-        hash: sha256:0591ae4d78fac482c62e5c37f75c1a9f761f13c641fac5eb67d9ee62ee07f8ed
-        struct_hash: sha256:19768c89dd8e697064dc76922af150b4abb941d940d103d724a2475fa6a4c349
-        doc_struct_hash: sha256:0e16b26b5da52fd69ae8de36c05652d929bb5507f1e9f5213884768eddc24614
-        lines: [51, 160]
+        hash: sha256:3e2d8acb574c113af76d2124fed6878b54fcb417341959339fe4bc8b54dbfb77
+        struct_hash: sha256:a791cb26ef4a18d4eaab2d5724f67a3b837b5cee8cf8f4dec9a6a0fe4cdc233e
+        doc_struct_hash: sha256:c1fb90b8808bc73ea35dac32f14fab491e5e2971a16bd283b13406652c98f072
+        lines: [51, 57]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/task_participants.go#mergeTaskConstraintsTx
@@ -272,3 +272,25 @@ nodes:
         lines: [488, 506]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/task_participants.go#Store.createOrMergeTask
+      level: function
+      anchor:
+        file: store/task_participants.go
+        symbol: Store.createOrMergeTask
+        hash: sha256:673552e2584aac756d069c180323ba9edd28e7815926142fb600cd26ad3e8b24
+        struct_hash: sha256:b1a80529de17b3c8ff3e5a7ac39ec67747c505c4bef7c02863b178f205973aa7
+        doc_struct_hash: sha256:b1a80529de17b3c8ff3e5a7ac39ec67747c505c4bef7c02863b178f205973aa7
+        lines: [67, 184]
+      status: fresh
+      since: 2026-12-29T08:09:39.866375Z
+    - id: store/task_participants.go#Store.CreateTaskFromFollowup
+      level: function
+      anchor:
+        file: store/task_participants.go
+        symbol: Store.CreateTaskFromFollowup
+        hash: sha256:b24773b243c4052f0d67fe46d151d9e41209a121282eae5a52595073ba20dcfa
+        struct_hash: sha256:850ae2fbe09e7c6d82e1444fa7a28424e227edc0036b194ee64b2601a958ebd0
+        doc_struct_hash: sha256:9cf63a153b21220388f8bb176fa3c14665887f9bf5b77f3466bb35d9756e75d5
+        lines: [59, 65]
+      status: fresh
+      since: 2026-12-29T08:09:39.868081Z

@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/telegram/followups.go
+      level: file
+      anchor:
+        file: gateway/telegram/followups.go
+        hash: sha256:60b375ed23e4a87e14977853e7ecda789e3ab6c66b401c1d0afbb3959e24c067
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T08:12:48.023338Z
+    - id: gateway/telegram/followups.go#Gateway.followupLink
+      level: function
+      anchor:
+        file: gateway/telegram/followups.go
+        symbol: Gateway.followupLink
+        hash: sha256:5f6fbd1a601b75dd21f93f5302e5cc4c45daf57b8f485b7f1109948714721d4d
+        struct_hash: sha256:401f38e621487daf366b75e1c6b7f413514faa405e46462c19c06041555e7c2a
+        doc_struct_hash: sha256:401f38e621487daf366b75e1c6b7f413514faa405e46462c19c06041555e7c2a
+        lines: [13, 18]
+      status: fresh
+      since: 2026-12-29T08:12:48.023286Z
+    - id: gateway/telegram/followups.go#Gateway.followupSummary
+      level: function
+      anchor:
+        file: gateway/telegram/followups.go
+        symbol: Gateway.followupSummary
+        hash: sha256:66b72f4423f2dc4c038262de9870a9a2b8e3c886e86c0fe8102dfcf5d7c73b34
+        struct_hash: sha256:37492762b40b574f0754777e8bdec8d7ba05b0bcba0c5dd6073d11081893d286
+        doc_struct_hash: sha256:c68f3a281a44a89de9235e6e0c94786b0567807797abf71e8ad5d45898446806
+        lines: [20, 54]
+      status: fresh
+      since: 2026-12-29T08:12:48.0237Z

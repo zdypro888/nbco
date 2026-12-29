@@ -78,7 +78,7 @@ func workerFinalization(id, claimID, kind string, payload any) store.WorkerRunFi
 var indexHTML []byte
 
 //go:embed web/app.css web/icons.svg web/app.js web/task-board.js web/login.js web/http-client.js web/team.js
-//go:embed web/task-compose.js web/task-detail.js web/uploads.js web/inbox.js web/model-check.js web/assistant.js web/library.js web/schedules.js web/learning.js
+//go:embed web/task-compose.js web/task-detail.js web/task-followups.js web/uploads.js web/inbox.js web/model-check.js web/assistant.js web/library.js web/schedules.js web/learning.js
 var webAssets embed.FS
 
 // LLMConfig worker 内置智能体的模型管道配置（/api/worker/llm 透传代理）。
@@ -215,6 +215,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/data/sources", s.handleDataSources)
 	mux.HandleFunc("GET /api/data/{source}", s.handleReadData)
 	mux.HandleFunc("GET /api/task-board", s.handleTaskBoard)
+	mux.HandleFunc("GET /api/task-followups", s.handleTaskFollowups)
+	mux.HandleFunc("POST /api/task-followups/{id}", s.handleTaskFollowupReview)
 	mux.HandleFunc("GET /api/task-options", s.handleTaskOptions)
 	mux.HandleFunc("GET /api/tasks/{id}/activity", s.handleTaskActivity)
 	mux.HandleFunc("GET /api/me/tasks", s.handleMyTasks)
@@ -1172,6 +1174,16 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "工具参数必须是 JSON 对象"})
 		return
 	}
+	var followupID int64
+	if raw, ok := object["followup_id"]; ok && name == "assign_task" {
+		if !allowFollowup(w, r, u) {
+			return
+		}
+		if json.Unmarshal(raw, &followupID) != nil || followupID < 1 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "无效的跟进编号"})
+			return
+		}
+	}
 	deps := s.deps
 	if deps.Store == nil {
 		deps.Store = s.store
@@ -1205,6 +1217,13 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 			actionKey = receipt.Key
 			resumingAction = !created
 			callCtx = ai.WithToolInvocationKey(callCtx, actionKey)
+		}
+		if followupID > 0 {
+			// Include the observation in the HTTP idempotency hash above,
+			// but never expose a confirmation argument to model tools.
+			delete(object, "followup_id")
+			args, _ = json.Marshal(object)
+			callCtx = tools.WithTaskFollowup(callCtx, followupID)
 		}
 		result, err := item.Handler(tools.WithResultData(callCtx), args)
 		if err != nil {

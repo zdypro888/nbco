@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_followups.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_followups.go
+        hash: sha256:1a4e5bf9c3ed624876b4cbe21b10ad385cbb3446909897e7f86856d8ff83010c
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T08:14:42.826886Z
+    - id: gateway/httpapi/task_followups.go#allowFollowup
+      level: function
+      anchor:
+        file: gateway/httpapi/task_followups.go
+        symbol: allowFollowup
+        hash: sha256:f1050a7145c1dc77bd6fbc91c7e56b977c99e6f0da41f4aa663a474f849c0c8a
+        struct_hash: sha256:250d257468aa79392f3803cf00f9290a1fd85c17d7ee3637ed4d0c590dae596a
+        doc_struct_hash: sha256:250d257468aa79392f3803cf00f9290a1fd85c17d7ee3637ed4d0c590dae596a
+        lines: [13, 23]
+      status: fresh
+      since: 2026-12-29T08:14:42.826812Z
+    - id: gateway/httpapi/task_followups.go#Server.handleTaskFollowups
+      level: function
+      anchor:
+        file: gateway/httpapi/task_followups.go
+        symbol: Server.handleTaskFollowups
+        hash: sha256:4c3e03cc9a60fdcf68f76daad419328e5e7df8040a328f5738946774b2c24677
+        struct_hash: sha256:ed41fcb58695b667da76476a76841add4794a411f05ba17803bb0b9f015ced62
+        doc_struct_hash: sha256:ed41fcb58695b667da76476a76841add4794a411f05ba17803bb0b9f015ced62
+        lines: [25, 55]
+      status: fresh
+      since: 2026-12-29T08:14:42.827257Z
+    - id: gateway/httpapi/task_followups.go#Server.handleTaskFollowupReview
+      level: function
+      anchor:
+        file: gateway/httpapi/task_followups.go
+        symbol: Server.handleTaskFollowupReview
+        hash: sha256:9e9b2c89ff9f0cd1c436b123afb092a36371d63f1ec4dd9a728867e3e2de0ff5
+        struct_hash: sha256:c5fedb6d2d92e4365ac13eb56c2474fa5a0dbe050c4def7ed0275466b10ec76e
+        doc_struct_hash: sha256:c5fedb6d2d92e4365ac13eb56c2474fa5a0dbe050c4def7ed0275466b10ec76e
+        lines: [57, 78]
+      status: fresh
+      since: 2026-12-29T08:14:42.82762Z

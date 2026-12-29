@@ -157,6 +157,8 @@ export function renderTaskBoard(board, compact, selected, ui) {
     <span class="board-asof">${page ? `${fmtTime(page.as_of)} 更新` : ""}</span>
     <div class="board-tools">
       ${compact ? `<button class="btn subtle" data-route="tasks">工作中心 ${icon("arrow-right")}</button>` : ""}
+      ${compact ? "" : `<button type="button" class="btn" data-action="followups" ${ui.followups == null ? "hidden" : ""}>
+        ${icon("messages")}群聊跟进 <span class="pill blue" ${ui.followups ? "" : "hidden"}>${esc(ui.followups)}</span></button>`}
       ${ui.canCreate ? `<button type="button" class="btn primary" data-action="compose-task">${icon("plus")}创建任务</button>` : ""}
     </div>
   </header>`;

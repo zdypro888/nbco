@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: groupMonitorSystem
-        hash: sha256:c28bc269562eb8b3bc702488f3a16df75231db601ebccb01322079e85d377b5c
-        struct_hash: sha256:7510ed06b6a17384e34f7479b466d78e4b6b2b17095766d51bb7983df0462a1d
-        doc_struct_hash: sha256:7510ed06b6a17384e34f7479b466d78e4b6b2b17095766d51bb7983df0462a1d
-        lines: [66, 76]
+        hash: sha256:d0d093fc08271f043c9045ad2132dac62cd7559eecc92a05ebbe0e189b8b20fc
+        struct_hash: sha256:b508cfb77422f8b26085d1b50afe3ec0991677723ade322cab5a811b3f9b7ce5
+        doc_struct_hash: sha256:b508cfb77422f8b26085d1b50afe3ec0991677723ade322cab5a811b3f9b7ce5
+        lines: [67, 79]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/telegram/telegram.go#groupMonitorIntentSystem
@@ -422,10 +422,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.setupCommands
-        hash: sha256:db2be817bf9236a7bc8e6b828faabc32290710576500ee8a9be9630385c02dcb
-        struct_hash: sha256:3e0d842b324b2b9fba742537c8775c3b632fd802a81379ec8c501d54a356c3ca
-        doc_struct_hash: sha256:e00ccbfc7a281ec55a9a0b1be25a04d463e2eae929ff134798d18f4f03f776a8
-        lines: [481, 504]
+        hash: sha256:a63bf91bde3f7c30e6927340105760daba54020706b043ca7fa0d3a6c358689b
+        struct_hash: sha256:1864534c9aa6e94b62528e856e70ad23f70e69e46badc09d2efd82191f352ef4
+        doc_struct_hash: sha256:0d13873766ef9e93a877532d56325ee6048a64576916c2ec48a9008beb895819
+        lines: [488, 512]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/telegram/telegram.go#Gateway.botUsername
@@ -1053,10 +1053,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.processGroupMessages
-        hash: sha256:0c550f38cfc4fbcf444d857a161ec10bee1771d419026005d2c387f077cebeaf
-        struct_hash: sha256:23e9490e2666f801990d3cece9f75001a5d58d26a6f53a7824fc062eb6da45a7
-        doc_struct_hash: sha256:23e9490e2666f801990d3cece9f75001a5d58d26a6f53a7824fc062eb6da45a7
-        lines: [1469, 1691]
+        hash: sha256:9a77c67a0d46d6bb1e19d4a11143bfad1914df4cfca9706984f24dd1557d2bbb
+        struct_hash: sha256:c698b2eb9e4b587a055b89eab082ae66b43c1f068656779b0eaab90efa565e94
+        doc_struct_hash: sha256:c698b2eb9e4b587a055b89eab082ae66b43c1f068656779b0eaab90efa565e94
+        lines: [1484, 1710]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#Gateway.groupTranscriptOwner
@@ -1258,10 +1258,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.evaluateGroupMonitor
-        hash: sha256:de59a0056d45fc2f7c077808a1cddc9ac223a9ef9ab4364b521ed2c5fb9a8c1b
-        struct_hash: sha256:6326f1ad909fba3010d3d277357f14a1d4daa92e0b823359ccc6ccf2a3d7e545
-        doc_struct_hash: sha256:6326f1ad909fba3010d3d277357f14a1d4daa92e0b823359ccc6ccf2a3d7e545
-        lines: [2113, 2246]
+        hash: sha256:9da3d9e7d5e7d7c0e20a393383e935aab8d92a7f63f9e7f83d0438f334b578f9
+        struct_hash: sha256:59d7d96b2ab0f55a023488c6316f174c623dd8381620cfb7b4866558d9e12c99
+        doc_struct_hash: sha256:59d7d96b2ab0f55a023488c6316f174c623dd8381620cfb7b4866558d9e12c99
+        lines: [2129, 2268]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -1419,10 +1419,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: isTelegramPrivateDirectCommand
-        hash: sha256:14081ce8f35eaeb185f7aee5bb00f86aef6d9d0c1657d2cade00f13061b1ec4b
-        struct_hash: sha256:d901817473f7c9f8360aaa5fbca9be8b9a7628d12bf7bc6b6caa67ad7cff049e
-        doc_struct_hash: sha256:d901817473f7c9f8360aaa5fbca9be8b9a7628d12bf7bc6b6caa67ad7cff049e
-        lines: [2419, 2426]
+        hash: sha256:12a3378b17ff6089a71617d085503acfbbd088ddebe763d5c49dd2681e75bbfd
+        struct_hash: sha256:1b76fd9fa9c689bcd57822cea196e098736d6305f39f8da8617ccbd047e7681f
+        doc_struct_hash: sha256:1b76fd9fa9c689bcd57822cea196e098736d6305f39f8da8617ccbd047e7681f
+        lines: [2573, 2580]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#displayName
@@ -1518,10 +1518,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.processMessages
-        hash: sha256:53981bd58708161bb0cddd08216ad541ba9a5daa75745ff345cac6b871ba1187
-        struct_hash: sha256:b8616f7e456c6e23bc69efaa8a0e8d1c88965b6633ea3467de15dc11d4205703
-        doc_struct_hash: sha256:b8616f7e456c6e23bc69efaa8a0e8d1c88965b6633ea3467de15dc11d4205703
-        lines: [2651, 2785]
+        hash: sha256:23c83a41203969f5a06bbbb2a5193b81e7f976e152cbec9149398f2a924acfe0
+        struct_hash: sha256:071787a2001a09beac09d969d3ce5e661fa19263f771f4c5273b6ad13e190858
+        doc_struct_hash: sha256:071787a2001a09beac09d969d3ce5e661fa19263f771f4c5273b6ad13e190858
+        lines: [2674, 2812]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#telegramTurnSourceKey
@@ -2432,10 +2432,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.fileCenterURL
-        hash: sha256:bc2c2ea3985aa905f6cf8052efa8e76c436dece327dee70ece293024e44ab18a
-        struct_hash: sha256:44644dc68575eb9a5339719fff85d60048804123c5c4ac55b3c025bccd02fc4f
-        doc_struct_hash: sha256:44644dc68575eb9a5339719fff85d60048804123c5c4ac55b3c025bccd02fc4f
-        lines: [4175, 4184]
+        hash: sha256:e58577a32c7272d3e5ccbc0a32b575cf2f07a9146b787e06cc6a21449966629e
+        struct_hash: sha256:6589bddb8185429b51e89e876cecdc8484551881f3b3bd7d2e3db4b7d6a06e83
+        doc_struct_hash: sha256:6589bddb8185429b51e89e876cecdc8484551881f3b3bd7d2e3db4b7d6a06e83
+        lines: [4320, 4322]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/telegram/telegram.go#safeTelegramFilename
@@ -2608,12 +2608,26 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.persistGroupMonitorFacts
-        hash: sha256:53f0160500e42ad06e8604b23c7184d2481b91ab403dbc838a957236578579e3
-        struct_hash: sha256:1e93e8dfc456848aa1c2395826b7f696fec7b785de478764b8c66b208a0afc89
-        doc_struct_hash: sha256:1e93e8dfc456848aa1c2395826b7f696fec7b785de478764b8c66b208a0afc89
-        lines: [2149, 2198]
+        hash: sha256:3d96642d2c6d377441a642523f94853421e0c24d6e41e6a5d2e89d57060c326d
+        struct_hash: sha256:51795b00af186f7f8bc815fba371d04ffa1764676f58b7d09b453cd5f38b5a1d
+        doc_struct_hash: sha256:51795b00af186f7f8bc815fba371d04ffa1764676f58b7d09b453cd5f38b5a1d
+        lines: [2270, 2320]
       status: fresh
       since: 2026-09-03T17:04:43.586468Z
+      entries:
+        - id: e_6707b16b
+          kind: pitfall
+          text: 群监控的结构化事实一律以 observed 写入，confidence 为固定值；kind=decision 仍代表来源发言中观察到的决定。来源键由群、事实内容及消息 ID 计算，只能去重相同观察，不能当作订单身份、业务批准、客户同意或执行回执。多来源原消息 ID 在 metadata，SourceMessageID 只含第一条。
+          confidence: verified
+          at: 2026-12-29T07:16:16.900133Z
+          confirmed_at: 2026-12-29T07:16:21.608891Z
+          author: codex
+      keywords:
+        - 群聊业务证据
+        - 跨渠道关联
+        - 群监控来源
+        - 置信度
+        - 业务承诺
     - id: gateway/telegram/telegram.go#sameGroupMonitorBatch
       level: function
       anchor:
@@ -2658,3 +2672,25 @@ nodes:
         lines: [3117, 3119]
       status: fresh
       since: 2026-12-28T17:38:27.485397Z
+    - id: gateway/telegram/telegram.go#Gateway.workspaceURL
+      level: function
+      anchor:
+        file: gateway/telegram/telegram.go
+        symbol: Gateway.workspaceURL
+        hash: sha256:29328fff1f15505fc8740dabf36fd6ffd4ce82c66f47a7273ce37096bbe2b854
+        struct_hash: sha256:578a992ce1426df6fc7a8c04821358f61bfa409c70f08e99b05dba64568b1a20
+        doc_struct_hash: sha256:578a992ce1426df6fc7a8c04821358f61bfa409c70f08e99b05dba64568b1a20
+        lines: [4324, 4330]
+      status: fresh
+      since: 2026-12-29T08:12:48.006236Z
+    - id: gateway/telegram/telegram.go#groupMonitorFact.requiresFollowup
+      level: function
+      anchor:
+        file: gateway/telegram/telegram.go
+        symbol: groupMonitorFact.requiresFollowup
+        hash: sha256:d555d82f5ed6b3ac238c8e91938cdee61efaf9441d7b3caaaaf19ded545e4910
+        struct_hash: sha256:6f728dbdea59c727ad36427ac89bb96f3517f487dcc9330577be08fa71cd7928
+        doc_struct_hash: sha256:6f728dbdea59c727ad36427ac89bb96f3517f487dcc9330577be08fa71cd7928
+        lines: [2057, 2063]
+      status: fresh
+      since: 2026-12-29T08:12:48.022637Z

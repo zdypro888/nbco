@@ -1,0 +1,91 @@
+schema: 1
+nodes:
+    - id: store/telegram_followups.go
+      level: file
+      anchor:
+        file: store/telegram_followups.go
+        hash: sha256:b8e89747a03d16d550a7b0b3d8fe9dcf0dffddbda085161d259140c518fb9ab7
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T08:09:39.860902Z
+    - id: store/telegram_followups.go#Store.TelegramFollowups
+      level: function
+      anchor:
+        file: store/telegram_followups.go
+        symbol: Store.TelegramFollowups
+        hash: sha256:f0696cd95dce3ba9539062678176013430b751cec1c2531cc8219bd18f095092
+        struct_hash: sha256:44f399191422149d6e373579a4683a555288d6a8ae058b6124e31c891e8f1766
+        doc_struct_hash: sha256:3973687eb9189bb358ba9660caa961dd4c4eaaee19b9e04d435fbf551c2198a8
+        lines: [108, 149]
+      status: fresh
+      since: 2026-12-29T08:09:39.860829Z
+      entries:
+        - id: e_a758a896
+          kind: contract
+          text: 查询、忽略、关联和撤销统一通过 followupScopeSQL。证据创建人和当前事件监控接收人必须同时匹配有效的群管理者及来源会话，即使超级管理员也不能读别人的清单。任务访问独立重算，关联不可把原文或证据授权给任务参与者。
+          confidence: verified
+          at: 2026-12-29T08:10:03.890035Z
+          confirmed_at: 2026-12-29T08:24:18.923496Z
+          author: codex
+      keywords:
+        - 群聊跟进
+        - telegram followups
+        - 私聊待办
+        - 监控处理
+        - 群聊风险
+        - tg跟进
+    - id: store/telegram_followups.go#Store.ReviewTelegramFollowup
+      level: function
+      anchor:
+        file: store/telegram_followups.go
+        symbol: Store.ReviewTelegramFollowup
+        hash: sha256:e7ba866943d5cd0d21289e1da9e25aabeec131b476f387e12b01b5b3aa0db3ae
+        struct_hash: sha256:f51a76bc9a6c65716be1b896fd9db185daa237638ce760377d75d6e76df933fe
+        doc_struct_hash: sha256:8a6422cf2655eebe5afd66550ff8f8aaede6d29d6c181b095cd7f1098cce31ab
+        lines: [183, 202]
+      status: fresh
+      since: 2026-12-29T08:09:39.86167Z
+    - id: store/telegram_followups.go#claimFollowup
+      level: function
+      anchor:
+        file: store/telegram_followups.go
+        symbol: claimFollowup
+        hash: sha256:9d1cf17ebc3f95c8337ca0933edf612a529f65dc1712189b24630677080ad959
+        struct_hash: sha256:a3b506f056c08be836bc2f1380c6cf8e5ba33b4c66ba5e6ca83f6d160fe95046
+        doc_struct_hash: sha256:1c3d1aa08af1bf8f54cc4579e6caf7f86c9c3abb2819a15874555117e144bd71
+        lines: [140, 162]
+      status: fresh
+      since: 2026-12-29T08:09:39.862338Z
+    - id: store/telegram_followups.go#telegramSourceURL
+      level: function
+      anchor:
+        file: store/telegram_followups.go
+        symbol: telegramSourceURL
+        hash: sha256:0177596aa4b10ad8e9fb5aa972f2c51eb9bac41749fb811042f6f61e02190082
+        struct_hash: sha256:640740e566f8957632ba0edbc354df958bb03250e01efb4cf444d41431778e65
+        doc_struct_hash: sha256:0d0db80800ce797e8ea88c34c8db4090fb66e57a38d5608c3eeb7d861ac871b1
+        lines: [125, 137]
+      status: fresh
+      since: 2026-12-29T08:09:39.862943Z
+    - id: store/telegram_followups.go#TelegramFollowupReview.Valid
+      level: function
+      anchor:
+        file: store/telegram_followups.go
+        symbol: TelegramFollowupReview.Valid
+        hash: sha256:363c05ab4ec74b97421e31a8f2afb8ced3e0f821e335f22c92af5689c5292851
+        struct_hash: sha256:f82ecad181f6e37fabb3b68c524a62d71b5dcbe91b951f9b53b2fef3f2b33db6
+        doc_struct_hash: sha256:f82ecad181f6e37fabb3b68c524a62d71b5dcbe91b951f9b53b2fef3f2b33db6
+        lines: [170, 181]
+      status: fresh
+      since: 2026-12-29T08:24:03.546431Z
+    - id: store/telegram_followups.go#followupHintSQL
+      level: decl
+      anchor:
+        file: store/telegram_followups.go
+        symbol: followupHintSQL
+        hash: sha256:69f993cb7fef82f055f6ec4183b1bff910c0c8767462b749a136f7dfdeb7b8aa
+        struct_hash: sha256:295e88e354770e500baad657801721491d73be3292127f07409b0529122aeca0
+        doc_struct_hash: sha256:70475b766030cebc6cab6a749666b97586dccb26ab42ffb9df9c648dfb6d928c
+        lines: [85, 106]
+      status: fresh
+      since: 2026-12-29T08:29:27.822623Z

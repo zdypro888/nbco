@@ -13,12 +13,18 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: taskTools
-        hash: sha256:93f0f6ad8596f48ef18bd44630447d0c2d9d0b2d200c23f41c9ea9eda4654c32
-        struct_hash: sha256:8da67d7ffbc3a0fe6bcd214a988d2d3a03eb0ae8ec1042bf4d30264989621afb
-        doc_struct_hash: sha256:48c03b75472edf618179e896c3f2dcf3d2b33bbcc669f3f6d4455f0fa8e83114
-        lines: [20, 1101]
+        hash: sha256:cfd1099f3da6eec1b23185417e8aec15250bf320c7ca52fe8c36797aae166693
+        struct_hash: sha256:01cdbdfd975362c531a0488a66d123f2b700f9e3fc3e2f29bdc3191642da9372
+        doc_struct_hash: sha256:ec7a5a07ff9f4adf1ed4ae6106aac916bf48d17b58608009a28ed1a503546beb
+        lines: [28, 1121]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      keywords:
+        - 任务派发
+        - post /api/tasks
+        - assign_task
+        - 任务工具
+        - 工具派发入口
     - id: tools/tasks.go#setProjectStatus
       level: function
       anchor:
@@ -360,3 +366,14 @@ nodes:
         - 通知
         - 工作机
         - 投递失败
+    - id: tools/tasks.go#WithTaskFollowup
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: WithTaskFollowup
+        hash: sha256:6e326001bd515d52a05ac0a4637c028e420433990c0e733ff2caf8941b5b7ac6
+        struct_hash: sha256:1e13e06315b45de40f45e803fcdafd1050af73ae66b7a84012be4b11e6e311b4
+        doc_struct_hash: sha256:3e140b846a424111695c9071b8d0c9f07607f1f5f09e4dc6b36109e1fa09f315
+        lines: [22, 26]
+      status: fresh
+      since: 2026-12-29T08:14:42.837068Z

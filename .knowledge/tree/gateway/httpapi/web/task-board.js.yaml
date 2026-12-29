@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/task-board.js
-        hash: sha256:5b0cff42b9c6e0f493444d2cfe15a8914dc83eb1f8baa7a219b6b510cd40742e
+        hash: sha256:002a980fb10a60aab06314044f402bf4aa0dc6a8a13e05a9b32214170c0b1cf2
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T14:40:38.800529Z
@@ -12,8 +12,9 @@ nodes:
         - id: e_8d412229
           kind: contract
           text: 站内消息只提示需要复查。更新当前页时结果必须仍属于同一路由、同一查询版本，未通过权限过滤与验收版本检查前不能根据消息猜状态，也不能让旧评语、取消原因互相代填。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T18:44:54.582308Z
+          confirmed_at: 2026-12-29T08:24:19.319858Z
           author: nbco-local
       keywords:
         - 看板自动更新

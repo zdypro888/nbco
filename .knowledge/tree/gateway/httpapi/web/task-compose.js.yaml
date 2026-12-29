@@ -4,7 +4,12 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/task-compose.js
-        hash: sha256:9351834be451a2d3f142e80bb88abe899a4b5c2bf85cbdd813284d44d2e798d9
+        hash: sha256:06ad44f5d1deffb637aa484ee133100e66bff4be4beefbc19db444fc04bc85d8
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T16:18:07.842687Z
+      keywords:
+        - 新建任务
+        - composetask
+        - submitassignment
+        - 群聊跟进

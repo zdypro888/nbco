@@ -930,7 +930,7 @@ nodes:
         hash: sha256:857f49afa8a54e17cc8e57d340c62a81460443b7e20a18a0f46f6639303dc28e
         struct_hash: sha256:89dd267bc6f84d22473ff9b569215150a61852947823234fe53af809904adbbc
         doc_struct_hash: sha256:def78152f30584b27843b52cdd63ed6cc4d10a228e38d178f928bf5c711e956b
-        lines: [760, 768]
+        lines: [779, 787]
       status: fresh
       since: 2026-12-28T14:13:29.116701Z
     - id: store/tasks.go#Store.reviewTask

@@ -53,6 +53,18 @@ type TaskCreateResult struct {
 // collaborator instead of creating a duplicate row. allowParallel is the
 // explicit escape hatch for genuinely independent deliverables.
 func (s *Store) CreateOrMergeTask(ctx context.Context, t *Task, participants []TaskParticipantInput, addedBy int64, allowParallel bool) (*TaskCreateResult, error) {
+	return s.createOrMergeTask(ctx, t, participants, addedBy, allowParallel, 0)
+}
+
+// CreateTaskFromFollowup shares the normal task/participant transaction.
+func (s *Store) CreateTaskFromFollowup(ctx context.Context, t *Task, participants []TaskParticipantInput, addedBy, evidenceID int64) (*TaskCreateResult, error) {
+	if t == nil || t.AssignerID != addedBy || t.ProjectID <= 0 || evidenceID <= 0 {
+		return nil, ErrFollowupUnavailable
+	}
+	return s.createOrMergeTask(ctx, t, participants, addedBy, false, evidenceID)
+}
+
+func (s *Store) createOrMergeTask(ctx context.Context, t *Task, participants []TaskParticipantInput, addedBy int64, allowParallel bool, followupID int64) (*TaskCreateResult, error) {
 	if t == nil {
 		return nil, ErrNotFound
 	}
@@ -76,6 +88,12 @@ func (s *Store) CreateOrMergeTask(ctx context.Context, t *Task, participants []T
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	if followupID != 0 {
+		if err := claimFollowup(ctx, tx, addedBy, followupID, t.ProjectID, TelegramFollowupReview{Action: "link"}); err != nil {
+			return nil, err
+		}
+	}
 
 	// A project may have been archived or a member disabled since the picker
 	// was opened. Hold both rows through creation or a duplicate merge.
@@ -135,6 +153,12 @@ func (s *Store) CreateOrMergeTask(ctx context.Context, t *Task, participants []T
 	changed, err := upsertTaskParticipantsTx(ctx, tx, task, participants, addedBy)
 	if err != nil {
 		return nil, err
+	}
+	if followupID != 0 {
+		if _, err := tx.Exec(ctx, `UPDATE telegram_followup_reviews SET task_id=$3
+			WHERE evidence_id=$1 AND user_id=$2`, followupID, addedBy, task.ID); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err

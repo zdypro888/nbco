@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:7530e6dab629e650bbc9a36de7a49e0e18edba2da1f26fa193453ffcf75c5943
+        hash: sha256:14e542e526263ee738e8a5a86fff94021548343a11e4612af3e61f7c51b4fed7
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -194,9 +194,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: syncBrowserLocation
-        hash: sha256:6e27789a7964474f8ab4c532a8acf2489fde19fce9eec6617ab288d7d120b963
-        struct_hash: sha256:4702d19a377d7bd596135c89f796227bdfc28d594ec5ae2e9bb1067750053f20
-        lines: [163, 174]
+        hash: sha256:f213bd0873fb839239f52b91062d1d8dc737881d23f65642d8cde2a096f08739
+        struct_hash: sha256:e356effb3d6eb894e5a42a156a75966afaf851abb7ace6dd5c2de5c7ec48e074
+        lines: [183, 203]
       status: fresh
       since: 2026-08-20T14:37:26.173044Z
     - id: gateway/httpapi/web/app.js#normalizeWorkspacePage
@@ -214,9 +214,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: createState
-        hash: sha256:8ee41f259d1891c4160fa91752e361c39669e964df3635e8a19a1c325d5fe739
-        struct_hash: sha256:e9b11666b6a78585c07433922d7cf30b87ca61d059fc9bc716837dcb7e27fc23
-        lines: [35, 80]
+        hash: sha256:e539a0b6eeb0373ef707cd0119faac44e58248f06bc1d8b4d331f313701dfbae
+        struct_hash: sha256:54de7c886ebae58eb5242696c0b82a68e4196bbd1891a5c4e44e35960e773bc8
+        lines: [45, 101]
       status: fresh
       since: 2026-12-28T15:50:59.482185Z
     - id: gateway/httpapi/web/app.js#leaveSession

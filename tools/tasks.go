@@ -17,6 +17,14 @@ import (
 	"github.com/zdypro888/nbco/textfmt"
 )
 
+type taskFollowupKey struct{}
+
+// WithTaskFollowup carries an explicit human confirmation from the task
+// composer. It is deliberately not part of the model's assign_task schema.
+func WithTaskFollowup(ctx context.Context, evidenceID int64) context.Context {
+	return context.WithValue(ctx, taskFollowupKey{}, evidenceID)
+}
+
 // taskTools 项目与任务（用户视角 + 管理视角）。
 func taskTools(d Deps, u *store.User) []ai.Tool {
 	return []ai.Tool{
@@ -926,6 +934,10 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				if strings.TrimSpace(args.Title) == "" {
 					return rejectedToolResult("invalid_arguments", "请填写任务标题。"), nil
 				}
+				followupID, followup := ctx.Value(taskFollowupKey{}).(int64)
+				if followup && (followupID <= 0 || args.AllowParallel || args.AssigneeID <= 0 || u.IsWorker) {
+					return rejectedToolResult("invalid_arguments", "群聊跟进需要明确选择一位负责人，不能并行派发。"), nil
+				}
 				pj, err := d.Store.ProjectByID(ctx, args.ProjectID)
 				if err != nil {
 					if !errors.Is(err, store.ErrNotFound) {
@@ -981,14 +993,22 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				if derr != nil {
 					return invalidToolArgumentsResult(derr), nil
 				}
-				created, err := d.Store.CreateOrMergeTask(ctx, &store.Task{
+				task := &store.Task{
 					ProjectID: pj.ID, AssignerID: u.ID, AssigneeID: args.AssigneeID,
 					Title: args.Title, Goal: args.Goal, Description: args.Description,
 					Acceptance: args.Acceptance, Kind: args.Kind, Priority: args.Priority, Deadline: deadline,
 					DependsOn: args.DependsOn,
-				}, participantInputs, u.ID, args.AllowParallel)
+				}
+				var created *store.TaskCreateResult
+				if followup {
+					created, err = d.Store.CreateTaskFromFollowup(ctx, task, participantInputs, u.ID, followupID)
+				} else {
+					created, err = d.Store.CreateOrMergeTask(ctx, task, participantInputs, u.ID, args.AllowParallel)
+				}
 				if err != nil {
 					switch {
+					case errors.Is(err, store.ErrFollowupUnavailable):
+						return rejectedToolResult("followup_unavailable", store.ErrFollowupUnavailable.Error()), nil
 					case errors.Is(err, store.ErrNotFound):
 						return rejectedToolResult("not_found", "项目、成员或前置任务已不可用，请刷新后核对。"), nil
 					case errors.Is(err, store.ErrWorkerTaskParticipant):

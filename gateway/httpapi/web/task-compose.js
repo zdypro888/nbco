@@ -40,8 +40,13 @@ export function assignmentInput(values) {
   return { args, projectName };
 }
 
-export async function submitAssignment(values, send, projectReady, signal) {
+export async function submitAssignment(values, send, projectReady, signal, followup) {
   const { args, projectName } = assignmentInput(values);
+  if (followup) {
+    args.followup_id = positiveID(followup.id, "跟进事项已失效，请重新打开。");
+    if (!args.assignee_id) throw new Error("请明确选择负责人。");
+    if (followup.project_id && followup.project_id !== args.project_id) throw new Error("请使用群聊对应的项目。");
+  }
   signal.throwIfAborted();
   if (projectName) {
     const project = await send("create_project", { name: projectName });
@@ -56,14 +61,18 @@ export async function submitAssignment(values, send, projectReady, signal) {
   };
 }
 
-function installPicker(form, options, userID) {
+function installPicker(form, options, userID, followup) {
   const { project, assignee, projectName } = form.elements;
   const projectSection = form.querySelector("[data-project-name]");
   const participants = form.querySelector("[data-participants]");
   const rows = participants.querySelector(".participant-list");
-  for (const p of options.projects) project.add(new Option(`${p.name} · #${p.id}`, p.id));
-  project.add(new Option("＋ 新建项目", "new"));
-  if (options.people.some(person => person.worker)) assignee.add(new Option("自动匹配 AI 员工", "auto"));
+  if (followup && !followup.project_id && options.projects.length > 1) project.add(new Option("请选择项目", ""));
+  for (const p of options.projects) {
+    if (!followup?.project_id || followup.project_id === p.id) project.add(new Option(`${p.name} · #${p.id}`, p.id));
+  }
+  if (!followup?.project_id) project.add(new Option("＋ 新建项目", "new"));
+  if (followup) assignee.add(new Option("请选择负责人", ""));
+  else if (options.people.some(person => person.worker)) assignee.add(new Option("自动匹配 AI 员工", "auto"));
   for (const person of options.people) {
     const me = person.id === userID;
     const label = `${person.name}${me ? "（我）" : person.worker ? "（AI）" : ""} · #${person.id}`;
@@ -104,8 +113,8 @@ function installPicker(form, options, userID) {
   };
 }
 
-export function composeTask({ api, invoke, signal, userID, onSuccess }) {
-  const dialog = openForm("创建任务", "", signal);
+export function composeTask({ api, invoke, signal, userID, onSuccess, followup }) {
+  const dialog = openForm(followup ? "将群聊跟进转为任务" : "创建任务", "", signal);
   dialog.classList.add("task-composer");
   const host = dialog.querySelector(".dialog-body");
   const send = formTool(invoke);
@@ -122,7 +131,12 @@ export function composeTask({ api, invoke, signal, userID, onSuccess }) {
       return;
     }
     if (!dialog.open) return;
+    if (followup?.project_id && !options.projects.some(p => p.id === followup.project_id)) {
+      host.innerHTML = '<p role="alert">群聊对应的项目已归档或你没有派发权限。可以返回跟进清单，关联你能查看的在办任务。</p>';
+      return;
+    }
     host.innerHTML = `<form><fieldset>
+      ${followup ? '<p class="form-hint">请核对 AI 整理的标题和说明。任务成员会看到提交的内容，系统不会附上群聊原文。</p>' : ""}
       <label class="field">任务标题<input class="input" name="title" maxlength="200" required placeholder="例如，整理本周客户反馈"></label>
       <div class="compose-pair">
         <label class="field">项目<select class="select" name="project" required></select></label>
@@ -149,7 +163,11 @@ export function composeTask({ api, invoke, signal, userID, onSuccess }) {
       </div>
     </fieldset></form>`;
     const form = host.querySelector("form");
-    const projectReady = installPicker(form, options, userID);
+    const projectReady = installPicker(form, options, userID, followup);
+    if (followup) {
+      form.elements.title.value = followup.title;
+      form.elements.description.value = followup.content;
+    }
     form.elements.title.focus();
     form.onsubmit = async event => {
       event.preventDefault();
@@ -162,7 +180,7 @@ export function composeTask({ api, invoke, signal, userID, onSuccess }) {
       formBusy(dialog, true);
       let task;
       try {
-        task = await submitAssignment(values, send, projectReady, signal);
+        task = await submitAssignment(values, send, projectReady, signal, followup);
       } catch (err) {
         if (!dialog.open) return;
         feedback.textContent = err.message;
@@ -178,4 +196,5 @@ export function composeTask({ api, invoke, signal, userID, onSuccess }) {
     };
   }
   void load();
+  return dialog;
 }

@@ -3,6 +3,7 @@ import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
+import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
@@ -55,6 +56,7 @@ function createState() {
     directory: { files: newDirectory(), people: newDirectory() },
     materialDraft: { instruction: "", title: "整理公司资料", worker: "" },
     board: newTaskBoard(),
+    followups: null,
     taskDrafts: new Map(),
     uploads: null,
     relatedTask: null,
@@ -181,6 +183,7 @@ function normalizeWorkspacePage(value) {
 function syncBrowserLocation() {
   const next = new URL(window.location.href);
   next.searchParams.set("view", state.route);
+  next.searchParams.delete("followups");
   if (state.route === "workspace" && state.workspacePage) {
     next.searchParams.set("workspace_page", state.workspacePage);
   } else {
@@ -661,7 +664,30 @@ function renderFailedFileIntakes() {
 }
 
 function boardUI() {
-  return { esc, fmtTime, icon, statusPill, canCreate: canUseTool("assign_task"), canInvite: canUseTool("invite_employee") };
+  return { esc, fmtTime, icon, statusPill, followups: state.followups,
+    canCreate: canUseTool("assign_task"), canInvite: canUseTool("invite_employee") };
+}
+
+function startTask(followup) {
+  const signal = state.controller.signal;
+  const dialog = composeTask({
+    api, invoke: invokeTool, signal, userID: state.me.id, followup,
+    onSuccess: task => {
+      const message = task.result || (task.created ? "任务已创建。" : "已合并到现有任务。");
+      setResult(message);
+      return loadRoute("tasks", { taskID: task.id, message });
+    },
+  });
+  if (followup) dialog.addEventListener("close", () => {
+    if (!signal.aborted) showFollowups();
+  }, { once: true });
+}
+
+function showFollowups() {
+  openFollowups({
+    owner: state, api, ui: boardUI(), startTask,
+    openTask: taskID => loadRoute("tasks", { taskID }),
+  });
 }
 
 function boardHTML() {
@@ -1602,10 +1628,10 @@ async function enter(token) {
   const params = new URLSearchParams(window.location.search);
   const id = Number(params.get("schedule"));
   if (owner.route === "schedules" && Number.isSafeInteger(id) && id > 0) owner.schedulePage = scheduleFilter(id);
-  await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params) });
+  await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params), followups: params.get("followups") === "1" });
 }
 
-async function loadRoute(route, { taskID, scope, message = "" } = {}) {
+async function loadRoute(route, { taskID, scope, message = "", followups = false } = {}) {
   state.controller.abort();
   const controller = state.controller = new AbortController();
   if (state.route !== route) {
@@ -1661,6 +1687,10 @@ async function loadRoute(route, { taskID, scope, message = "" } = {}) {
       state.loading = false;
       ensureSelection();
       renderApp();
+      if (route === "tasks" && !state.me.is_worker) {
+        watchFollowups(state, api, !followups);
+        if (followups) showFollowups();
+      }
       if (exact && state.selected?.kind === "task") revealInspector();
       if (route === "schedules" && state.selected && state.schedulePage.query === `#${state.selected.id}`) revealInspector();
     }
@@ -2484,15 +2514,10 @@ document.addEventListener("click", async event => {
   } else if (action === "draft-goal") {
     state.chatDraft = "我想实现的目标是「在这里填写目标」。请先帮我梳理交付物、负责人、前置条件和验收标准，有不清楚的地方先问我。";
     await loadRoute("chat");
+  } else if (action === "followups" && state.route === "tasks") {
+    showFollowups();
   } else if (action === "compose-task" && canUseTool("assign_task")) {
-    composeTask({
-      api, invoke: invokeTool, signal: state.controller.signal, userID: state.me.id,
-      onSuccess: task => {
-        const message = task.result || (task.created ? "任务已创建。" : "已合并到现有任务。");
-        setResult(message);
-        return loadRoute("tasks", { taskID: task.id, message });
-      },
-    });
+    startTask();
   } else if (action === "open-schedule") {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

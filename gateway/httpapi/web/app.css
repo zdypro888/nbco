@@ -743,7 +743,7 @@ button:disabled {
 
 .board-heading { flex-wrap: wrap; }
 .board-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.board-tools:empty { display: none; }
+.board-tools:empty, .board-tools [hidden] { display: none; }
 .board-start { padding: clamp(20px, 4cqw, 40px) 20px; border-top: 1px solid var(--line); }
 .board-start h3 { font-size: 19px; letter-spacing: 0; margin: 0; }
 .board-start p { line-height: 1.7; max-width: 36em; color: #526078; margin: 8px 0 18px; }
@@ -1112,6 +1112,46 @@ body:has(.inspector-dialog[open]) { overflow: hidden; }
 .action-dialog .form-error { color: var(--red); }
 .action-dialog .form-error:empty { display: none; }
 .task-composer { width: min(580px, calc(100% - 24px)); }
+.followup-dialog { width: min(650px, calc(100% - 24px)); overflow-wrap: anywhere; }
+.followup-dialog .dialog-body { padding: 0 20px 18px; }
+.followup-dialog fieldset { gap: 12px; }
+.followup-dialog .board-filters { display: flex; padding: 0; }
+.followup-dialog .board-filters button { padding: 13px 10px; font-size: 14px; }
+.followup-dialog [data-reload], .followup-actions .subtle { margin-left: auto; }
+.followup-dialog [role=status], .followup-meta, .followup-actions, .followup-option small {
+  color: #526078; font-size: 13px; line-height: 1.6;
+}
+.followup-dialog .dialog-body > [role=status], .followup-dialog [data-back] { margin-top: 12px; }
+.followup-dialog [data-back] { justify-self: start; }
+.followup-dialog article { border-top: 1px solid var(--line); padding: 17px 0; }
+.followup-dialog article:last-child { padding-bottom: 0; }
+.followup-dialog h3 { margin: 7px 0 0; font-size: 16px; line-height: 1.55; }
+.followup-dialog p { color: #43516a; line-height: 1.65; margin: 4px 0 0; white-space: pre-wrap; }
+.followup-hint { background: none; border: 0; color: #2058c8; font-size: 13px; text-align: left; padding: 6px 0 0; overflow-wrap: anywhere; }
+.followup-meta, .followup-actions, .followup-task, .followup-pager, .followup-option, .followup-dialog form {
+  display: flex; align-items: center; gap: 8px;
+}
+.followup-meta, .followup-actions { flex-wrap: wrap; }
+.followup-meta a, .followup-task { color: #2058c8; }
+.followup-meta a { margin-left: auto; text-underline-offset: 3px; }
+.followup-actions { margin-top: 11px; }
+.followup-actions [data-create], .followup-option button { color: #174fc0; background: var(--blue-soft); border-color: #dce7ff; }
+.followup-task { background: none; border: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }
+.followup-task:hover { text-decoration: underline; }
+.followup-pager, .followup-option { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.followup-option { padding-bottom: 12px; }
+.followup-option strong, .followup-option small { display: block; }
+.followup-option strong { color: var(--text); font-size: 14px; margin-bottom: 4px; }
+.followup-dialog form .input { min-width: 0; flex: 1; }
+@media (max-width: 540px) {
+  .followup-dialog .dialog-body { padding: 0 13px 14px; }
+  .followup-dialog .board-filters button { padding: 12px 5px; font-size: 13px; }
+  .followup-dialog .btn { padding-inline: 8px; }
+  .followup-actions, .followup-meta { gap: 6px; }
+}
+@media (max-width: 360px) {
+  .followup-actions .btn { padding-inline: 6px; font-size: 12px; }
+}
 .action-dialog [hidden], .btn[hidden], .task-composer p:empty { display: none; }
 .task-composer .textarea { min-height: 72px; }
 .task-composer details summary { color: #2058c8; cursor: pointer; padding: 5px 0; }
@@ -1130,6 +1170,7 @@ body:has(.inspector-dialog[open]) { overflow: hidden; }
   .task-composer fieldset { gap: 11px; }
   .compose-pair { grid-template-columns: minmax(0, 1fr); }
   .task-composer input[type=datetime-local] { appearance: none; }
+  .task-composer .select { height: 42px; }
   .task-actions .btn { min-height: 44px; }
 }
 .invite-ready { overflow-wrap: anywhere; }
