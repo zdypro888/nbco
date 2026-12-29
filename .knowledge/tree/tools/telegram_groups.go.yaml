@@ -50,8 +50,22 @@ nodes:
         struct_hash: sha256:dc656377950b163b2edcbd3d75c57131571d96640f6748e0302b66d5cc7608e7
         doc_struct_hash: sha256:8c5ac1c20768f8660a6a4cab0df1533f19ea7c36c82be40a3623807d761c3de9
         lines: [21, 661]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_6b296782
+          kind: pitfall
+          text: 检查已有提醒对象先用 get_telegram_group 或 list_telegram_groups。set_telegram_group_monitor 在开启时把 NotifyUserID 设为调用方，重复开启不等同于查询，可能把监控和后续跟进切给另一个人。
+          confidence: verified
+          at: 2026-12-29T08:56:26.927321Z
+          confirmed_at: 2026-12-29T08:58:03.856508Z
+          author: codex
+      keywords:
+        - set_telegram_group_monitor
+        - 查看群事件监控
+        - 提醒发给谁
+        - get_telegram_group
+        - list_telegram_groups
     - id: tools/telegram_groups.go#telegramGroupPermissionTarget
       level: function
       anchor:

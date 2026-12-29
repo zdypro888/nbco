@@ -34,8 +34,9 @@ nodes:
         - id: e_fea9fc84
           kind: pitfall
           text: 固定 Worker 地址按版本原地替换。CDN 可能缓存 .exe 而实时读取 .sha256，同目录原子更换也无法保障两次公网下载一致。响应必须在发送前设置 no-store，发布要经公网逐文件比对。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-29T08:44:47.921887Z
+          confirmed_at: 2026-12-29T08:58:02.915648Z
           author: codex
       keywords:
         - 工作机客户端下载

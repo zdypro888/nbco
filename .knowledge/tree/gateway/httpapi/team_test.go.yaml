@@ -8,3 +8,16 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:50:59.509178Z
+      entries:
+        - id: e_eabd98dd
+          kind: usage
+          text: newTeamClient 用测试库用户签发的 Token 驱动真实 Handler，teamClient.request 返回响应正文。需要验收实际发出响应头时直接走该 handler 并使用 httptest.ResponseRecorder.Result().Header。
+          confidence: verified
+          at: 2026-12-29T08:47:47.524977Z
+          confirmed_at: 2026-12-29T08:58:03.390975Z
+          author: codex
+      keywords:
+        - newteamclient
+        - teamclient
+        - 工作中心真实 http 夹具
+        - 测试用户 api
