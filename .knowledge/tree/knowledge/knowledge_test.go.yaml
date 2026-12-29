@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: knowledge/knowledge_test.go
         symbol: TestSemanticSearchRanks
-        hash: sha256:2328ba336f593d06ed79cca261e0fad024c22f05389be175971a5cf5f835b81b
-        struct_hash: sha256:c6bcbb17e389732193d27970de5a68187bfb8bb8e1d09d2e33ee485c21576c77
-        doc_struct_hash: sha256:c6bcbb17e389732193d27970de5a68187bfb8bb8e1d09d2e33ee485c21576c77
-        lines: [123, 164]
+        hash: sha256:e5d7b78f035a889b4dc362a3392cae24630a8027fd0d68713ed336641c9b5969
+        struct_hash: sha256:d1b40b1f77d95b0342bc6c190774c64533aa89ee9f369cbf3c2d2d6c853d6a51
+        doc_struct_hash: sha256:d1b40b1f77d95b0342bc6c190774c64533aa89ee9f369cbf3c2d2d6c853d6a51
+        lines: [179, 220]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: knowledge/knowledge_test.go#fixedEmbedder
@@ -398,10 +398,10 @@ nodes:
       anchor:
         file: knowledge/knowledge_test.go
         symbol: TestRulesSemanticSearch
-        hash: sha256:d3520f0d3e3d000b3942048bdf717a6c8d61620af18ca1fb125743802212cdce
-        struct_hash: sha256:6fec671799ec6085cb75e57ef8ee31dcb32df2a7140a200ebe32f451c5b70c9d
-        doc_struct_hash: sha256:6fec671799ec6085cb75e57ef8ee31dcb32df2a7140a200ebe32f451c5b70c9d
-        lines: [454, 511]
+        hash: sha256:a59a9f6e3df6fd665dc0a7e22b536827bf3b2be5a3ca3d038e1828901977cab1
+        struct_hash: sha256:5e89f3086ea89c0479cf3758a8fd02f2b50def110b56687ebf325df72a46e1b0
+        doc_struct_hash: sha256:5e89f3086ea89c0479cf3758a8fd02f2b50def110b56687ebf325df72a46e1b0
+        lines: [510, 569]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: knowledge/knowledge_test.go#TestNoEmbeddingModelUsesLexicalSearch
@@ -415,3 +415,27 @@ nodes:
         lines: [21, 52]
       status: fresh
       since: 2026-12-28T15:50:05.108561Z
+    - id: knowledge/knowledge_test.go#newRankingService
+      level: function
+      anchor:
+        file: knowledge/knowledge_test.go
+        symbol: newRankingService
+        hash: sha256:9a26177f89e7fa25d5facbee83e644a85318ce03811b03bead4bc683a71f2e5d
+        struct_hash: sha256:244db7ed8f4bbfb31b2cce4c035920b07c9ccdd371e1ecbfed63ef9336c04a1d
+        doc_struct_hash: sha256:244db7ed8f4bbfb31b2cce4c035920b07c9ccdd371e1ecbfed63ef9336c04a1d
+        lines: [158, 177]
+      status: fresh
+      since: 2026-12-29T17:49:23.37344Z
+      entries:
+        - id: e_ba43e4c8
+          kind: pitfall
+          text: Save 对知识、规则或技能触发后台写入，Backfill 返回仍可能有连接正在建立。涉及异步保存的测试必须先等本服务所有写入释放并发槽，再释放共用数据库锁和连接池。
+          confidence: verified
+          at: 2026-12-29T17:49:31.678988Z
+          confirmed_at: 2026-12-29T17:49:44.581429Z
+          author: codex
+      keywords:
+        - 异步向量写入
+        - broken pipe
+        - connection to client lost
+        - 排序测试清理

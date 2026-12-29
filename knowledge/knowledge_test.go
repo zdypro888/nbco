@@ -155,6 +155,27 @@ func (b bagEmbedder) Embed(_ context.Context, texts []string) ([][]float32, erro
 	return out, nil
 }
 
+func newRankingService(t *testing.T, s *store.Store, emb bagEmbedder) *Service {
+	t.Helper()
+	svc := New(s, emb)
+	t.Cleanup(func() {
+		// Backfill makes the rows searchable but does not join the writes
+		// started by Save. Acquire every slot before unlocking the fixture
+		// and closing its pool. No new saves can start after the test returns.
+		deadline := time.NewTimer(embedTimeout + time.Second)
+		defer deadline.Stop()
+		for range cap(svc.embedSem) {
+			select {
+			case svc.embedSem <- struct{}{}:
+			case <-deadline.C:
+				t.Error("timed out waiting for asynchronous knowledge writes")
+				return
+			}
+		}
+	})
+	return svc
+}
+
 func TestSemanticSearchRanks(t *testing.T) {
 	s, ctx := openKnowledgeTestStore(t)
 	u, err := s.CreateUser(ctx, "u", true, store.Identity{Provider: "test", ExternalID: "kb"})
@@ -163,7 +184,7 @@ func TestSemanticSearchRanks(t *testing.T) {
 	}
 
 	emb := bagEmbedder{vocab: []string{"数据库", "备份", "前端", "样式", "部署"}}
-	svc := New(s, emb)
+	svc := newRankingService(t, s, emb)
 	// 存三条（embed 现在异步 fire-and-forget）。
 	dbK, err := svc.Save(ctx, "数据库备份", "每天凌晨备份数据库到对象存储", nil, u.ID)
 	if err != nil {
@@ -175,7 +196,7 @@ func TestSemanticSearchRanks(t *testing.T) {
 	if _, err := svc.Save(ctx, "部署脚本", "一键部署到生产", nil, u.ID); err != nil {
 		t.Fatal(err)
 	}
-	// 用 Backfill（同步）确保三条都嵌入，消除异步竞态。
+	// 同步补齐尚未嵌入的行，确保三条都可以检索。
 	var cursor int64
 	for {
 		res, err := svc.Backfill(ctx, 10, cursor)
@@ -493,7 +514,7 @@ func TestRulesSemanticSearch(t *testing.T) {
 		t.Fatal(err)
 	}
 	emb := bagEmbedder{vocab: []string{"凭据", "泄露", "周报", "格式", "部署", "群", "邀请", "员工"}}
-	svc := New(s, emb)
+	svc := newRankingService(t, s, emb)
 
 	if _, err := svc.SaveRule(ctx, "凭据保密", "不得泄露凭据", []string{"scope:global"}, u.ID, true); err != nil {
 		t.Fatal(err)
