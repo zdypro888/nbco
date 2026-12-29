@@ -8,6 +8,8 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T17:46:46.493335Z
+      era_summary: 以 Python 标准库驱动临时 Compose 项目、随机回环端口与模拟凭据，覆盖 Web 登录、邀请、派发、上传和交付，实际重建后再核对附件字节、验收、归档与提醒。测试结束只清理自己的资源。否决「使用默认 Compose 项目名和宿主机凭据」，回归不应触碰现有应用、数据卷和模型账户。
+      era_until: 2026-12-28T17:46:47.188762Z
     - id: scripts/smoke-local.py#main
       level: function
       anchor:

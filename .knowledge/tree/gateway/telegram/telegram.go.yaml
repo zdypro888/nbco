@@ -368,11 +368,19 @@ nodes:
           at: 2026-08-20T12:58:28.777325Z
           confirmed_at: 2026-08-20T13:41:01.413232Z
           author: codex-mcp-client
+        - id: e_bb9316fe
+          kind: contract
+          text: 启用 Telegram 时 /readyz 同时要求数据库和网关就绪。Run 先 GetMe，再完成 webhook 或轮询配置，之后才消费 inbox 与 outbox。独立的 /healthz 不保证 Telegram 已可收取更新，发布检查应等待 /readyz。只有父上下文已取消且本次轮询也返回取消时才按停机处理，独立超时、租约失败和持久化失败仍应保留诊断。
+          confidence: verified
+          at: 2026-12-29T17:17:10.224939Z
+          confirmed_at: 2026-12-29T17:17:19.828737Z
+          author: codex
       keywords:
-        - telegram webhook polling durable inbox
-        - update transport
-        - runinboundupdates
-        - 持久化入站
+        - telegram readiness
+        - 停机轮询取消
+        - /readyz
+        - getme
+        - 入站消费顺序
     - id: gateway/telegram/telegram.go#Gateway.waitUntilReady
       level: function
       anchor:
