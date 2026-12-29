@@ -26,7 +26,7 @@ Environment overrides:
   NBCO_GO_JOBS=2                    # concurrent Go build/test package jobs
   NBCO_GO_MAX_PROCS=2               # CPU threads available to each Go command
   NBCO_LOCK_FILE=/var/lock/nbco-upgrade.lock
-  NBCO_UPGRADE_WORKER=auto             # auto|1|0; auto upgrades a detected local worker service
+  NBCO_UPGRADE_WORKER=auto             # auto keeps stopped services stopped; 1 also starts them; 0 skips
   NBCO_WORKER_SERVICE=nbco-worker
   NBCO_WORKER_BIN=/path/to/nbco-worker # optional; default: detected from worker service ExecStart
   NBCO_WORKER_RESTART_MARKER=/run/nbco-worker-restart-required
@@ -270,7 +270,13 @@ rollback_worker() {
 	log "worker upgrade failed: ${reason}"
 	if [[ -f "${backup_worker_bin}" ]]; then
 		log "rolling back worker binary: ${backup_worker_bin} -> ${current_worker_bin}"
-		install -m 0755 "${backup_worker_bin}" "${current_worker_bin}" || true
+		install -m 0755 "${backup_worker_bin}" "${current_worker_bin}" || die "could not restore previous worker binary"
+		if [[ "${upgrade_worker}" == auto ]]; then
+			case "$(systemctl show --property=ActiveState --value "${worker_service}")" in
+				active|failed) ;;
+				*) die "restored previous worker binary; leaving service state unchanged" ;;
+			esac
+		fi
 		systemctl restart "${worker_service}" || true
 		if systemctl is-active --quiet "${worker_service}"; then
 			log "worker rollback succeeded"
@@ -280,6 +286,45 @@ rollback_worker() {
 		fi
 	fi
 	exit 1
+}
+
+finish_worker_upgrade() {
+	local action=restart defer_status state
+	if [[ "${upgrade_worker}" == auto ]]; then
+		# A local installation may have been intentionally stopped. Respect a
+		# concurrent stop too, even between the state check and the restart.
+		state="$(systemctl show --property=ActiveState --value "${worker_service}")" || state=""
+		if [[ -z "${state}" ]]; then
+			install -m 0755 "${backup_worker_bin}" "${current_worker_bin}"
+			die "could not inspect ${worker_service}; restored previous worker binary"
+		fi
+		if [[ "${state}" != active ]]; then
+			log "worker binary updated; leaving ${worker_service} ${state}"
+			return
+		fi
+		action=try-restart
+	fi
+	if defer_worker_restart_if_self; then
+		log "worker restart deferred until this task result is submitted (${worker_restart_marker})"
+		return
+	else
+		defer_status=$?
+		if [[ "${defer_status}" == "2" ]]; then
+			install -m 0755 "${backup_worker_bin}" "${current_worker_bin}"
+			die "could not persist deferred worker restart marker; restored previous worker binary"
+		fi
+	fi
+	log "running systemctl ${action} ${worker_service}"
+	systemctl "${action}" "${worker_service}" || rollback_worker "systemctl ${action} ${worker_service} failed"
+	if ! systemctl is-active --quiet "${worker_service}"; then
+		if [[ "${action}" == try-restart && "$(systemctl show --property=ActiveState --value "${worker_service}")" == inactive ]]; then
+			log "worker was stopped during upgrade; leaving ${worker_service} inactive"
+			return
+		fi
+		rollback_worker "${worker_service} is not active after restart"
+	fi
+	log "worker upgrade succeeded: ${worker_service} is active"
+	journalctl -u "${worker_service}" --since '2 minutes ago' --no-pager | tail -n 40 || true
 }
 
 main() {
@@ -432,22 +477,7 @@ main() {
 		cp -p "${current_worker_bin}" "${backup_worker_bin}"
 		log "installing new worker binary"
 		install -m 0755 "${stage_worker_bin}" "${current_worker_bin}"
-		if defer_worker_restart_if_self; then
-			log "worker restart deferred until this task result is submitted (${worker_restart_marker})"
-		else
-			defer_status=$?
-			if [[ "${defer_status}" == "2" ]]; then
-				install -m 0755 "${backup_worker_bin}" "${current_worker_bin}" || true
-				die "could not persist deferred worker restart marker; restored previous worker binary"
-			fi
-			log "restarting ${worker_service}"
-			systemctl restart "${worker_service}" || rollback_worker "systemctl restart ${worker_service} failed"
-			if ! systemctl is-active --quiet "${worker_service}"; then
-				rollback_worker "${worker_service} is not active after restart"
-			fi
-			log "worker upgrade succeeded: ${worker_service} is active"
-			journalctl -u "${worker_service}" --since '2 minutes ago' --no-pager | tail -n 40 || true
-		fi
+		finish_worker_upgrade
 	fi
 
 	log "pruning old backups, keeping ${keep_backups}"

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: deploy/backup/test_upgrade_worker.py
+      level: file
+      anchor:
+        file: deploy/backup/test_upgrade_worker.py
+        hash: sha256:0cfb19780a9a958a7e46639d54b747f5b019924c58a0126ada05f546f69b9dc9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T17:36:36.30565Z

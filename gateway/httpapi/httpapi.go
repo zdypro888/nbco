@@ -100,7 +100,7 @@ type Server struct {
 	store                  *store.Store
 	orch                   *chat.Orchestrator
 	deps                   tools.Deps
-	bus                    *events.Bus // 系统事件总线（可为 nil）：worker 上线/任务提交等交 AI 分析
+	bus                    *events.Bus // 系统事件总线（可为 nil）：worker 绑定/任务提交等交 AI 分析
 	llm                    LLMConfig
 	testingModel           atomic.Bool
 	lastModelTest          atomic.Pointer[modelObservation]
@@ -700,9 +700,9 @@ func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	var bindings map[int64]time.Time
+	var bindings map[int64]store.WorkerBindingState
 	if r.URL.Query().Get("downloads") == "1" && len(ws) > 0 && !u.IsWorker && r.Header.Get("X-Ihtml-User") == "" {
-		bindings, err = s.store.WebWorkerBindings(r.Context(), u.ID)
+		bindings, err = s.store.WorkerBindingStates(r.Context(), u.ID)
 		if err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取工作机绑定状态失败"})
 			return
@@ -727,8 +727,11 @@ func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
 		if a, ok := activity[worker.ID]; ok {
 			item["activity"] = a
 		}
-		if expires, ok := bindings[worker.ID]; ok {
-			item["binding_expires_at"] = expires
+		if b, ok := bindings[worker.ID]; ok {
+			item["bound"] = b.Bound
+			if b.ExpiresAt != nil {
+				item["binding_expires_at"] = b.ExpiresAt
+			}
 		}
 		out = append(out, item)
 	}
@@ -1793,10 +1796,10 @@ func (s *Server) handleWorkerBind(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slog.Info("worker 绑定码兑换成功", "worker", u.ID)
-	// 上线事件交监护人的 AI 分析：要不要通知、要不要顺手派活，AI 说了算。
+	// Redemption can finish before the client starts. Only the connection and heartbeats establish presence.
 	if u.OwnerID != nil && s.bus != nil {
-		s.bus.EnqueueOnce(fmt.Sprintf("worker-bind:%d:%s", u.ID, payloadHash([]byte(token))), "AI员工上线", *u.OwnerID,
-			fmt.Sprintf("AI 员工「%s」刚在工作机完成绑定，已可领取任务。", u.Name), false)
+		s.bus.EnqueueOnce(fmt.Sprintf("worker-bind:%d:%s", u.ID, payloadHash([]byte(token))), "AI员工已绑定", *u.OwnerID,
+			fmt.Sprintf("AI 员工「%s」已完成绑定。请在「AI 员工」查看实时连接和心跳，确认工作机是否在线。", u.Name), false)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"token": token, "worker_id": u.ID, "worker_name": u.Name})
 }

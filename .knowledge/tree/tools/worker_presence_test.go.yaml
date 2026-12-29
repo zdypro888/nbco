@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T11:22:10.589604Z
+    - id: tools/worker_presence_test.go#TestListWorkersReportsBindingAndPresenceSeparately
+      level: function
+      anchor:
+        file: tools/worker_presence_test.go
+        symbol: TestListWorkersReportsBindingAndPresenceSeparately
+        hash: sha256:9a6ea51851cf9245a2647250b57d1c1f55b1c898b7b45fd25e5cc30228653ce9
+        struct_hash: sha256:0a80d0636b525fc089f40a10e125719e09d7e3108448940fde5e57dba332a82d
+        doc_struct_hash: sha256:0a80d0636b525fc089f40a10e125719e09d7e3108448940fde5e57dba332a82d
+        lines: [95, 136]
+      status: fresh
+      since: 2026-12-29T17:36:17.26707Z

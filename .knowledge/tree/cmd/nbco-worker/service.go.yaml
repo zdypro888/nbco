@@ -35,12 +35,14 @@ nodes:
       anchor:
         file: cmd/nbco-worker/service.go
         symbol: serviceStatus
-        hash: sha256:949f4b76763c12ad32ecb1f34bb9eb6cbe1f8b33a13d331fe4558e450f731953
-        struct_hash: sha256:4e864137d4d69edb0241f1b730da23b9fdc8dcda6ebe82a4a5c8addef340ec7f
-        doc_struct_hash: sha256:4e864137d4d69edb0241f1b730da23b9fdc8dcda6ebe82a4a5c8addef340ec7f
-        lines: [43, 54]
+        hash: sha256:501752929a6ed6157036566a3e4dd1ec579bd3f5bd8f40cb7ce2fff8a7cfc647
+        struct_hash: sha256:2b4940d1b71337cec8c68c3355b64fc92eed8efd221adedff136a6a0b7b3c491
+        doc_struct_hash: sha256:2b4940d1b71337cec8c68c3355b64fc92eed8efd221adedff136a6a0b7b3c491
+        lines: [43, 56]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      lineage:
+        - cmd/nbco-worker/main.go#logs
     - id: cmd/nbco-worker/service.go#installServiceForConfig
       level: function
       anchor:
@@ -294,3 +296,14 @@ nodes:
         lines: [411, 414]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: cmd/nbco-worker/service.go#serviceStatusError
+      level: function
+      anchor:
+        file: cmd/nbco-worker/service.go
+        symbol: serviceStatusError
+        hash: sha256:ea7923c9ae66d08a41be5f0134eaaa5513dde5b1afa3cc67123288c78e455685
+        struct_hash: sha256:28259ac70cc86c2ab6068975fd11c4d8e34cc33db5fd51c402ab87fb5acdbbb7
+        doc_struct_hash: sha256:a588757901d41e2dc8f8708aaec9a588c3680927e76b3b50b52c7873acf8c175
+        lines: [58, 70]
+      status: fresh
+      since: 2026-12-29T17:36:35.448579Z

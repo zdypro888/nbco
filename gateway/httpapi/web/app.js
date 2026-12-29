@@ -1430,9 +1430,9 @@ function workerInspector(worker) {
       <dt>工作目录</dt><dd>${esc(c.Workdir || c.workdir || "未上报")}</dd>
       <dt>能力</dt><dd>${esc((c.Capabilities || c.capabilities || []).join(" / "))}</dd>
     </dl></details>` : ""}
-    ${worker.binding_expires_at ? `<div class="result">绑定码有效期至 ${fmtTime(worker.binding_expires_at)}</div>
+    ${worker.status !== "disabled" && worker.binding_expires_at ? `<div class="result">绑定码有效期至 ${fmtTime(worker.binding_expires_at)}</div>
       <button class="btn primary" data-action="view-worker-binding" data-id="${worker.id}">查看绑定码</button>` : ""}
-    ${canUseTool("issue_worker_bind_code") ? `<button class="btn" data-action="draft-worker" data-id="${worker.id}">去对话补发绑定码</button>` : ""}`;
+    ${worker.status !== "disabled" && canUseTool("issue_worker_bind_code") ? `<button class="btn" data-action="draft-worker" data-id="${worker.id}">去对话补发绑定码</button>` : ""}`;
 }
 
 function upgradeForm() {

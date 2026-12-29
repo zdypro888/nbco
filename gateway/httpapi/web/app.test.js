@@ -454,3 +454,17 @@ test('operations show failed layers separately and explain shared deliveries wit
   assert.equal(ctx.productExceptionRows().length, 0);
   assert.equal(ctx.deliveryHealthNote(), '');
 });
+
+test('disabled Worker detail offers no binding actions and first contact is not counted as live', async () => {
+  const { workerSummary, workerDiagnostics } = await import('./model-check.js');
+  const pending = {id:1, status:'active', bound:false};
+  const bound = {id:2, status:'active', bound:true, binding_expires_at:'2027-01-01'};
+  const retired = {...bound, id:3, status:'disabled'};
+  const state = { workersLoaded:true, workers:[pending, bound, retired] };
+  const ctx = vm.createContext({state, workerSummary, workerDiagnostics, fmtTime:value => value || '', esc:String, canUseTool:() => true});
+  vm.runInContext(['workerCount','workerStatus','workerInspector'].map(functionSource).join('\n'), ctx);
+  assert.equal(ctx.workerCount(), 'AI 员工 0/2');
+  assert.match(ctx.workerInspector(pending), /待绑定.*去对话补发绑定码/s);
+  assert.match(ctx.workerInspector(bound), /待连接.*service-status.*查看绑定码/s);
+  assert.doesNotMatch(ctx.workerInspector(retired), /绑定码|draft-worker|service-status/);
+});

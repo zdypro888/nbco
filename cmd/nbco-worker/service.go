@@ -40,17 +40,33 @@ func uninstallService(args []string) {
 	fmt.Println("系统服务已卸载。")
 }
 
-func serviceStatus(args []string) {
-	fs := flag.NewFlagSet("service-status", flag.ExitOnError)
+func serviceStatus(command string, args []string) {
+	fs := flag.NewFlagSet(command, flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
 	name := fs.String("name", "", "服务名")
 	_ = fs.Parse(args)
 	path := configPath(*cfgFile)
 	out, err := platformServiceStatus(serviceName(path, *name))
-	if err != nil {
-		log.Fatalf("查询系统服务失败: %v\n%s", err, out)
-	}
 	fmt.Print(out)
+	if err != nil {
+		code, message := serviceStatusError(runtime.GOOS, err)
+		fmt.Fprintln(os.Stderr, message)
+		os.Exit(code)
+	}
+}
+
+// systemctl status uses non-zero exit codes for known service states. Keep
+// those codes for scripts and distinguish them from a failed status query.
+func serviceStatusError(platform string, err error) (int, string) {
+	if exit, ok := err.(*exec.ExitError); ok && platform == "linux" {
+		switch exit.ExitCode() {
+		case 3:
+			return 3, "工作机系统服务未处于运行状态。请查看上方的 Active 状态和最近日志。"
+		case 4:
+			return 4, "未找到工作机系统服务。请核对安装账户、配置路径和服务名。前台运行时无需安装服务。"
+		}
+	}
+	return 1, fmt.Sprintf("查询系统服务失败: %v", err)
 }
 
 func installServiceForConfig(path, engine, bin, nameOverride string) error {

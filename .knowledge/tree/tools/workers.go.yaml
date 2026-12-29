@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/workers.go
         symbol: workerTools
-        hash: sha256:e647dbc787a14cddd968e5ce208d0f6e0f143d13f7ec9db4ede3e796aa2a459b
-        struct_hash: sha256:f17dd7be9f446ba706b6fd5e6961d049baf83aa23a6c9a18b1654d99b2e8b702
-        doc_struct_hash: sha256:a9dcf11405ddafa246aac3c322ca48044bde5f229bad448836e99faaf5f9d54e
-        lines: [72, 485]
+        hash: sha256:191a1a568cb6e3e37f071aaeaac8af8ea706bf54369e3ea52a1e493e42171499
+        struct_hash: sha256:109f36dc025e71465ecdf2fbc3315f7a114623bee71a0b2dbe8d3c43d5fdfb71
+        doc_struct_hash: sha256:ce8f634caa120f14416494bfb1771c8a8366460b9867dcffdbcb5c5dc5d7c658
+        lines: [72, 499]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

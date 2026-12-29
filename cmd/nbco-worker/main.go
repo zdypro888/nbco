@@ -112,14 +112,12 @@ func main() {
 		doctor(os.Args[2:])
 	case "workspace":
 		workspace(os.Args[2:])
-	case "logs":
-		logs(os.Args[2:])
 	case "install-service":
 		installService(os.Args[2:])
 	case "uninstall-service":
 		uninstallService(os.Args[2:])
-	case "service-status":
-		serviceStatus(os.Args[2:])
+	case "service-status", "logs":
+		serviceStatus(os.Args[1], os.Args[2:])
 	default:
 		usage()
 	}
@@ -499,6 +497,7 @@ func doctor(args []string) {
 	}
 	fmt.Printf("review_runtime: central (%s via %s)\n", review.Model, review.WireAPI)
 	fmt.Println("已核对工作机身份和模型通道配置，未领取任务或调用上游模型。")
+	fmt.Println("本次自检不发送心跳。请在中枢查看在线状态，已安装系统服务的工作机还可用 nbco-worker service-status 检查进程。")
 	fmt.Println("doctor: ok")
 }
 
@@ -512,20 +511,6 @@ func workspace(args []string) {
 	for scope, dir := range cfg.SessionWorkspaces {
 		fmt.Printf("%s -> %s\n", scope, dir)
 	}
-}
-
-func logs(args []string) {
-	fs := flag.NewFlagSet("logs", flag.ExitOnError)
-	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
-	name := fs.String("name", "", "服务名")
-	_ = fs.Parse(args)
-	path := configPath(*cfgFile)
-	service := serviceName(path, *name)
-	out, err := platformServiceStatus(service)
-	if err != nil {
-		log.Fatalf("读取服务状态失败: %v\n%s", err, out)
-	}
-	fmt.Print(out)
 }
 
 func waitForWorkerIdentity(ctx context.Context, cfg Config) *Identity {

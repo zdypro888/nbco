@@ -52,3 +52,14 @@ nodes:
         lines: [66, 79]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: cmd/nbco-worker/config_test.go#TestServiceStatusKeepsSystemdStateCodes
+      level: function
+      anchor:
+        file: cmd/nbco-worker/config_test.go
+        symbol: TestServiceStatusKeepsSystemdStateCodes
+        hash: sha256:47b05a22f5ba5204f38af835d8eb6d090c0b5b8dd63e42b068622349ae298556
+        struct_hash: sha256:a7bf25183a51ef79cd0e405deb0a6f594eed7f8d5ef4915742636392d95f156e
+        doc_struct_hash: sha256:a7bf25183a51ef79cd0e405deb0a6f594eed7f8d5ef4915742636392d95f156e
+        lines: [83, 105]
+      status: fresh
+      since: 2026-12-29T17:36:35.448993Z

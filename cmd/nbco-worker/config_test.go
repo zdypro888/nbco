@@ -3,7 +3,9 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -75,5 +77,29 @@ func TestServiceNameDefaults(t *testing.T) {
 	}
 	if got := serviceName("/x/y.json", "Reviewer #1"); got != "reviewer-1" {
 		t.Fatalf("override service name = %q", got)
+	}
+}
+
+func TestServiceStatusKeepsSystemdStateCodes(t *testing.T) {
+	if os.PathSeparator == '\\' {
+		t.Skip("uses POSIX process statuses")
+	}
+	for _, tc := range []struct {
+		platform, command string
+		code              int
+		hint              string
+	}{
+		{"linux", "exit 3", 3, "未处于运行状态"},
+		{"linux", "exit 4", 4, "未找到工作机系统服务"},
+		{"linux", "exit 1", 1, "查询系统服务失败"},
+		{"darwin", "exit 3", 1, "查询系统服务失败"},
+	} {
+		err := exec.Command("/bin/sh", "-c", tc.command).Run()
+		if code, hint := serviceStatusError(tc.platform, err); code != tc.code || !strings.Contains(hint, tc.hint) {
+			t.Fatalf("%s %s: %d %s", tc.platform, tc.command, code, hint)
+		}
+	}
+	if code, hint := serviceStatusError("linux", os.ErrPermission); code != 1 || !strings.Contains(hint, os.ErrPermission.Error()) {
+		t.Fatal("a real query failure must keep its cause")
 	}
 }

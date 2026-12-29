@@ -91,3 +91,46 @@ func TestMaterialDispatchPreservesOwnershipAndExplicitChoice(t *testing.T) {
 		t.Fatal("member assigned a worker they do not own")
 	}
 }
+
+func TestListWorkersReportsBindingAndPresenceSeparately(t *testing.T) {
+	ctx := t.Context()
+	f := newPlanningFixture(t, true)
+	code, err := f.s.NewWorkerBindCode(ctx, f.a.ID, f.boss.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, token, err := f.s.RedeemWorkerBindCode(ctx, code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hub := workerhub.New()
+	d := Deps{Store: f.s, TZ: time.UTC, Workers: hub}
+	tools := ForUser(d, f.boss, nil)
+	list := func() string { return callToolByName(t, tools, "list_workers", map[string]any{}) }
+	got := list()
+	if !strings.Contains(got, "A（待连接") || !strings.Contains(got, "B（待绑定") || strings.Contains(got, token) || strings.Contains(got, code) {
+		t.Fatal("chat should distinguish first contact without giving out binding secrets")
+	}
+	if _, err = f.s.Pool().Exec(ctx, `UPDATE users SET worker_last_seen=now()-interval '1 hour' WHERE id=$1`, f.a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got = list(); !strings.Contains(got, "A（离线") || !strings.Contains(got, "原客户端") {
+		t.Fatal("offline worker should be directed to its existing client")
+	}
+	if err = f.s.WorkerHeartbeat(ctx, f.a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(list(), "A（最近活跃") {
+		t.Fatal("recent poll lost")
+	}
+	hub.Attach(f.a.ID, presenceConn{})
+	if !strings.Contains(list(), "A（🔗 在线") {
+		t.Fatal("realtime presence lost")
+	}
+	if _, err = f.s.RevokeWorker(ctx, f.a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(list(), "A（已停用") {
+		t.Fatal("disabled worker looked connected")
+	}
+}

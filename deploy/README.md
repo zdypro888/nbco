@@ -1,7 +1,7 @@
 # 部署辅助
 
 - [升级与验证](../docs/upgrade.md) 包含 0101 至 0109 的数据库迁移、Docker 附件卷、回退和验收步骤。
-- 使用 `scripts/upgrade-nbco.sh` 时，默认会检测并重启本机工作机。若工作机已停用或由其他流程管理，设置 `NBCO_UPGRADE_WORKER=0` 只升级中枢。可下载的客户端由 `scripts/build-worker-releases.sh` 单独构建。
+- 使用 `scripts/upgrade-nbco.sh` 时，默认更新已安装的本机工作机程序，仅重启正在运行的服务。已停止的服务保持停止。`NBCO_UPGRADE_WORKER=0` 只升级中枢，`NBCO_UPGRADE_WORKER=1` 会在升级后启动工作机，即使之前处于停止状态。可下载的客户端由 `scripts/build-worker-releases.sh` 单独构建。
 - [backup](backup/README.md) 提供 PostgreSQL 备份、systemd 和 launchd 模板。文件原件需要另外备份 `file_store_path`。
 - [qdrant](qdrant/README.md) 提供本机语义索引服务。索引可以从 PostgreSQL 记录重建。
 - [telegram-bot-api](telegram-bot-api/README.md) 提供可选的本地 Bot API 服务模板。

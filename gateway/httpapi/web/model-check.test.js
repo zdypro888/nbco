@@ -133,3 +133,27 @@ test('manually held runs remain distinct from an active retry', async () => {
   const { workerSummary } = await import('./model-check.js');
   assert.equal(workerSummary({activity:{paused:2,retrying:1}}).queue, '待重试 1 · 已暂停派发 2');
 });
+
+test('binding, a pending replacement and actual contact are independent', async () => {
+  const { workerConnection, workerDiagnostics, workerSummary } = await import('./model-check.js');
+  const view = w => workerDiagnostics(w, null, { esc:String, fmtTime:String });
+  const first = { status:'active', bound:false };
+  assert.equal(workerConnection(first), '待绑定');
+  assert.equal(workerSummary(first).needsAttention, false);
+  assert.equal(workerSummary({ ...first, activity:{queued:1} }).needsAttention, true);
+  assert.match(view(first), /未绑定.*申请补发/s);
+  assert.doesNotMatch(view(first), /doctor|service-status|保留原绑定/);
+  const issued = { ...first, binding_expires_at:'2027-01-01' };
+  assert.match(view(issued), /查看绑定码/);
+  const bound = { ...issued, bound:true };
+  assert.equal(workerConnection(bound), '待连接');
+  assert.match(view(bound), /已绑定.*首次心跳.*doctor.*service-status/s);
+  assert.doesNotMatch(view(bound), /首次绑定|申请补发/);
+  assert.equal(workerConnection({ ...bound, online:true }), '在线');
+  assert.equal(workerConnection({ ...bound, recently_active:true }), '最近活跃');
+  const offline = { ...bound, last_seen:'2024-01-01', recently_active:false };
+  assert.equal(workerConnection(offline), '离线');
+  assert.match(view(offline), /原工作机.*service-status/);
+  assert.doesNotMatch(view({ ...offline, bound:false, requires_upgrade:true }), /保留原绑定|doctor|service-status/);
+  assert.doesNotMatch(view({ ...offline, status:'disabled' }), /绑定状态|doctor|service-status/);
+});

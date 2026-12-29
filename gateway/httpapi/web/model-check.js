@@ -52,7 +52,12 @@ export function workerConnection(worker, now = Date.now()) {
   if (worker.status === "disabled") return "已停用";
   if (worker.online) return "在线";
   if (worker.recently_active === true) return "最近活跃";
-  if (!worker.last_seen) return "待接入";
+  // A code can be pending alongside a working binding. Only use explicit hub evidence.
+  if (!worker.last_seen) {
+    if (worker.bound === false) return "待绑定";
+    if (worker.bound === true) return "待连接";
+    return "待接入";
+  }
   // Older hubs omit recently_active. Match User.WorkerRecentlyActive's window.
   const seen = Date.parse(worker.last_seen);
   return (worker.recently_active ?? (Math.abs(now - seen) < 90000)) ? "最近活跃" : "离线";
@@ -87,7 +92,8 @@ export function workerDiagnostics(worker, routes, { esc, fmtTime }) {
   const a = worker.activity;
   const last = a?.last_model && fmtTime(a.last_usage_at);
   const rows = [
-    ["执行引擎", s.label || "尚未上报"],
+    ["绑定状态", worker.status === "disabled" || typeof worker.bound !== "boolean" ? "" : worker.bound ? "已绑定" : "未绑定"],
+    [!s.active && s.label ? "上次上报引擎" : "执行引擎", s.label || "尚未上报"],
     ["执行模型", s.source === "中枢" ? [s.source, model].filter(Boolean).join(" · ") :
       s.source === "本地" ? "由工作机本地 CLI 选择" : ""],
     ["独立验收", model ? `中枢 · ${model}` : ""],
@@ -97,22 +103,34 @@ export function workerDiagnostics(worker, routes, { esc, fmtTime }) {
     [s.active ? "客户端版本" : "上次上报版本", s.version || (s.label ? "未上报" : "")],
   ];
   let hint = s.waiting ? "有任务等待这台工作机，请检查派发情况或改派。" : "";
-  if (s.connection === "待接入") {
+  const unbound = worker.bound === false && !s.active;
+  const checkService = !unbound && (s.connection === "待连接" || s.connection === "离线");
+  if (unbound && worker.status !== "disabled") {
+    hint += worker.binding_expires_at ? "请点「查看绑定码」，在指定工作机上完成绑定并启动客户端。" :
+      "当前没有有效绑定。请在指定工作机上使用有效绑定码接入。若已过期或遗失，可在对话中申请补发。";
+  } else if (s.connection === "待连接") {
+    hint += "已绑定，尚未收到首次心跳。请检查客户端是否已启动、能否连接中枢。";
+  } else if (s.connection === "待接入") {
     hint += worker.binding_expires_at ? "请在工作机完成首次绑定，再运行客户端。" :
       "尚未收到首次心跳。请确认绑定情况，已绑定的工作机请检查客户端是否启动。";
   } else if (s.connection === "离线") {
-    hint += "工作机离线，请检查连接和服务状态。";
+    hint += worker.bound ? "工作机离线，已有绑定。请先在原工作机检查网络和客户端运行状态。" :
+      "工作机离线，请检查连接和服务状态。";
   }
   if (s.upgrade) {
-    hint += "上次上报的客户端不支持当前模型所需的 Responses。请保留原绑定，更新客户端并重启。";
+    hint += "上次上报的客户端不支持当前模型所需的 Responses。" +
+      (unbound ? "请使用新版客户端接入。" : "请保留原绑定，更新客户端并重启。");
     hint += s.active ? "普通命令仍可领取。" : "重新连接后才能确认新版本和能力。";
   } else if (s.active && routes?.builtin?.configured === false) {
     hint += "独立验收通道未就绪，请检查中枢模型配置。";
   }
+  const checks = [];
+  if (checkService || (s.upgrade && !unbound)) checks.push("检查配置 <code>nbco-worker doctor</code>");
+  if (checkService) checks.push("若已安装系统服务，检查运行状态 <code>nbco-worker service-status</code>");
   return `<dl class="kv">${rows.filter(([, value]) => value).map(([name, value]) =>
     `<dt>${name}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
     ${last ? '<p class="form-hint">中枢用量包含独立验收，不包含本地 CLI 的模型调用。</p>' : ""}
-    ${hint ? `<div class="result">${esc(hint)}${worker.status !== "disabled" && (worker.last_seen || s.upgrade) ? '<br><code>nbco-worker doctor</code>' : ""}</div>` : ""}`;
+    ${hint ? `<div class="result">${[esc(hint), ...checks].join("<br>")}</div>` : ""}`;
 }
 
 export function workerRoutes(routes, esc) {

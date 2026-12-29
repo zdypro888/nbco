@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/zdypro888/nbco/ai"
+	"github.com/zdypro888/nbco/events"
 	"github.com/zdypro888/nbco/perm"
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/tools"
@@ -78,7 +79,7 @@ func TestWebWorkerBindingHandoff(t *testing.T) {
 	path := fmt.Sprintf("/api/admin/workers/%d/binding-code", id)
 	const list = "/api/admin/workers?downloads=1"
 	view := owner.request("GET", list, "", "", 200)
-	if !strings.Contains(view, "binding_expires_at") || strings.Contains(view, store.WorkerBindCodePrefix) {
+	if !strings.Contains(view, `"bound":false`) || !strings.Contains(view, "binding_expires_at") || strings.Contains(view, store.WorkerBindCodePrefix) {
 		t.Fatal("worker list should show only availability")
 	}
 	if strings.Contains(admin.request("GET", list, "", "", 200), "binding_expires_at") {
@@ -116,16 +117,30 @@ func TestWebWorkerBindingHandoff(t *testing.T) {
 	}
 	must(db.RevokePerm(ctx, boss.ID, grant.Kind, member.ID, grant.Action, grant.Target))
 	owner.request("POST", path, "", "", 404)
-	if strings.Contains(owner.request("GET", list, "", "", 200), "binding_expires_at") {
+	if raw := owner.request("GET", list, "", "", 200); strings.Contains(raw, "binding_expires_at") || strings.Contains(raw, `"bound"`) {
 		t.Fatal("grant revocation was ignored")
 	}
 	must(db.GrantPerm(ctx, grant))
-	bound, _, err := db.RedeemWorkerBindCode(ctx, code)
+	bound, credential, err := db.RedeemWorkerBindCode(ctx, code)
 	must(err)
 	if bound.ID != id {
 		t.Fatal("wrong worker bound")
 	}
 	owner.request("POST", path, "", "", 404)
+	for _, viewer := range []teamClient{admin, owner} {
+		raw := viewer.request("GET", list, "", "", 200)
+		if !strings.Contains(raw, `"bound":true`) || strings.Contains(raw, credential) || strings.Contains(raw, "binding_expires_at") {
+			t.Fatal("bound state should be visible independently of the spent invitation")
+		}
+		if strings.Contains(viewer.request("GET", "/api/admin/workers", "", "", 200), `"bound"`) {
+			t.Fatal("worker picker requested binding metadata")
+		}
+	}
+	_, err = db.NewWorkerBindCodeForRequest(ctx, id, member.ID, store.WebWorkerBindingPrefix+"replacement")
+	must(err)
+	if raw := owner.request("GET", list, "", "", 200); !strings.Contains(raw, `"bound":true`) || !strings.Contains(raw, "binding_expires_at") {
+		t.Fatal("issuing a replacement should leave the original binding active")
+	}
 	if _, err = db.NewWorkerBindCodeForRequest(ctx, id, member.ID, "non-web-recovery"); err != nil {
 		t.Fatal(err)
 	}
@@ -164,5 +179,39 @@ func TestConcurrentWorkerCodeReplacements(t *testing.T) {
 	}
 	if _, _, err := db.WebWorkerBindCode(ctx, boss.ID, worker.ID); !errors.Is(err, store.ErrNotFound) {
 		t.Fatal("expired code remained visible")
+	}
+}
+
+func TestWorkerBindEventDoesNotClaimPresence(t *testing.T) {
+	db, boss, _ := openAdminAPIFixture(t)
+	ctx := t.Context()
+	worker, code, err := db.CreateWorker(ctx, "助手", boss.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &Server{store: db, bus: events.New(db, nil, nil, Channel, 1)}
+	h := server.Handler()
+	// Repeating a redeemed candidate represents a lost HTTP response.
+	input := fmt.Sprintf(`{"code":%q,"access_token":%q}`, code, strings.Repeat("ab", 24))
+	for range 2 {
+		r := httptest.NewRequest("POST", "/api/worker/bind", strings.NewReader(input))
+		rw := httptest.NewRecorder()
+		h.ServeHTTP(rw, r)
+		if rw.Code != 200 {
+			t.Fatalf("bind returned %d", rw.Code)
+		}
+	}
+	var count int
+	var kind, detail string
+	if err := db.Pool().QueryRow(ctx, `SELECT count(*),min(kind),min(detail) FROM events
+        WHERE decider_id=$1 AND source_key LIKE 'worker-bind:%'`, boss.ID).Scan(&count, &kind, &detail); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 || kind != "AI员工已绑定" || strings.Contains(detail, "已可领取") || strings.Contains(detail, "已上线") || !strings.Contains(detail, "心跳") {
+		t.Fatal("expected one binding event without a claim of liveness")
+	}
+	u, err := db.UserByID(ctx, worker.ID)
+	if err != nil || u.WorkerLastSeen != nil {
+		t.Fatalf("binding should not create a heartbeat: %v", err)
 	}
 }

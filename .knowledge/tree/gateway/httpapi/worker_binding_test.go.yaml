@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/worker_binding_test.go
         symbol: TestWebWorkerBindingHandoff
-        hash: sha256:8f964f4cb7e71d9457902c52b3f7d9dbddbfddf44aae9700f56879a57b64fbce
-        struct_hash: sha256:2ea56874fec0c7ae60d3c50d60692f8f897a7f7680645575354a4fd888cba0fa
-        doc_struct_hash: sha256:2ea56874fec0c7ae60d3c50d60692f8f897a7f7680645575354a4fd888cba0fa
-        lines: [19, 133]
+        hash: sha256:78a6598fc08544446f848577d220ab67bbf540b3b6b30364260ee1dbd9c1a321
+        struct_hash: sha256:260036ce3d3e684af6d47ad9d5054c92197fa044d269eba6712402f36184614e
+        doc_struct_hash: sha256:260036ce3d3e684af6d47ad9d5054c92197fa044d269eba6712402f36184614e
+        lines: [20, 148]
       status: fresh
       since: 2026-12-28T19:30:51.032035Z
     - id: gateway/httpapi/worker_binding_test.go#TestConcurrentWorkerCodeReplacements
@@ -30,3 +30,14 @@ nodes:
         lines: [135, 168]
       status: fresh
       since: 2026-12-28T19:30:51.032729Z
+    - id: gateway/httpapi/worker_binding_test.go#TestWorkerBindEventDoesNotClaimPresence
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_binding_test.go
+        symbol: TestWorkerBindEventDoesNotClaimPresence
+        hash: sha256:67a1d7ae4ac5e1aeecaf5a4e9cf10f1ed9069ff6754a1c75be1139bd6adc245a
+        struct_hash: sha256:b09023443b6d89ff84b8b5fd856d366b1fd9d78b33539af8e59a50a8f00ff3e7
+        doc_struct_hash: sha256:b09023443b6d89ff84b8b5fd856d366b1fd9d78b33539af8e59a50a8f00ff3e7
+        lines: [185, 217]
+      status: fresh
+      since: 2026-12-29T17:36:17.266135Z

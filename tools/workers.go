@@ -94,22 +94,36 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 			if err != nil {
 				return "", err
 			}
+			bindings, err := d.Store.WorkerBindingStates(ctx, u.ID)
+			if err != nil {
+				return "", err
+			}
 			var b strings.Builder
 			needsResponses := d.WorkerRequiresResponses != nil && d.WorkerRequiresResponses(ctx)
 			now := time.Now()
 			for _, w := range ws {
-				status := "待接入（尚未收到心跳）"
-				if w.WorkerLastSeen != nil {
-					status = "离线，最后联系 " + fmtTime(*w.WorkerLastSeen, d.TZ)
-					if w.WorkerRecentlyActive(now) {
-						status = "最近活跃（HTTP 心跳）"
-					}
-				}
-				if d.Workers != nil && d.Workers.Online(w.ID) {
-					status = "🔗 在线（实时连接）"
-				}
-				if w.Status != store.UserActive {
+				binding, known := bindings[w.ID]
+				var status string
+				switch {
+				case w.Status != store.UserActive:
 					status = "已停用"
+				case d.Workers != nil && d.Workers.Online(w.ID):
+					status = "🔗 在线（实时连接）"
+				case w.WorkerRecentlyActive(now):
+					status = "最近活跃（HTTP 心跳）"
+				case w.WorkerLastSeen != nil:
+					status = "离线，最后联系 " + fmtTime(*w.WorkerLastSeen, d.TZ)
+					if known && binding.Bound {
+						status += "，已绑定，请检查原客户端和服务状态"
+					} else if known {
+						status += "，当前无有效绑定"
+					}
+				case !known:
+					status = "待接入（尚未收到心跳）"
+				case binding.Bound:
+					status = "待连接（已绑定，尚未收到首次心跳）"
+				default:
+					status = "待绑定（尚无有效绑定）"
 				}
 				admin := ""
 				if w.IsSuperadmin {

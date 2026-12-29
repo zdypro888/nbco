@@ -8,25 +8,53 @@ nodes:
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T19:30:50.99292Z
-    - id: store/web_worker_binding.go#Store.WebWorkerBindings
-      level: function
-      anchor:
-        file: store/web_worker_binding.go
-        symbol: Store.WebWorkerBindings
-        hash: sha256:f830d6e675c7e522ffe5343bed09240c3a141d80cebf10f812475535c9a939dc
-        struct_hash: sha256:a017791213d63a868f65239a55ec9fc32f547984f7c307968f262cb4710c04f4
-        doc_struct_hash: sha256:08a56f6478cfc26b4da63f46aa990af9ec7f62412df1f7c16c8a4cff1ff416e3
-        lines: [26, 44]
-      status: fresh
-      since: 2026-12-28T19:30:50.992895Z
     - id: store/web_worker_binding.go#Store.WebWorkerBindCode
       level: function
       anchor:
         file: store/web_worker_binding.go
         symbol: Store.WebWorkerBindCode
-        hash: sha256:31e428df408cc2083d6ce2ed10b31e93f77c2b5239db0ace2c4a8c184d571c85
-        struct_hash: sha256:4c4a4fd1732419fee0ab5a1d2a348935794a76605a9b69a78014d1532d9c3dde
-        doc_struct_hash: sha256:4c4a4fd1732419fee0ab5a1d2a348935794a76605a9b69a78014d1532d9c3dde
-        lines: [46, 53]
+        hash: sha256:31353d557f0af86665298096cf9d8d2ae16035f7e923a3022c92a81afddd3a8e
+        struct_hash: sha256:7e14cf342db8919aafdee1d963b97b2602eb4674daebbf20d922494b1ca23a89
+        doc_struct_hash: sha256:7e14cf342db8919aafdee1d963b97b2602eb4674daebbf20d922494b1ca23a89
+        lines: [59, 68]
       status: fresh
       since: 2026-12-28T19:30:50.993216Z
+    - id: store/web_worker_binding.go#Store.WorkerBindingStates
+      level: function
+      anchor:
+        file: store/web_worker_binding.go
+        symbol: Store.WorkerBindingStates
+        hash: sha256:03ede01f8fe401b5fe6cae98bc85530798a1c48acd2a43d06fa7c55f0beef0d3
+        struct_hash: sha256:643194bab5f14333ae1864ecc193fe18e38caab0c8014bae3ed7877c58263b0e
+        doc_struct_hash: sha256:1ca50991e1bdc6da1c9a879aca36e952f7bc7f4d38d73fa47617d655e704145d
+        lines: [35, 57]
+      status: fresh
+      since: 2026-12-29T17:36:17.231858Z
+      entries:
+        - id: e_433a8eb8
+          kind: contract
+          text: 列表以当前凭证是否存在判断绑定，不读取凭证值。补发短期码不会立即替换旧凭证，只有兑换才轮换。结果中缺少某个账号表示当前查看者没有对应管理权限，不可推断为未绑定。是否在线单独看实时连接和心跳。
+          confidence: verified
+          at: 2026-12-29T17:36:36.894051Z
+          confirmed_at: 2026-12-29T17:36:45.398283Z
+          author: codex
+      keywords:
+        - 工作机待绑定
+        - 工作机待连接
+        - 工作机已绑定
+        - 首次心跳
+        - 补发绑定码
+        - worker bound
+      lineage:
+        - store/web_worker_binding.go#Store.WebWorkerBindings
+    - id: store/web_worker_binding.go#WorkerBindingState
+      level: decl
+      anchor:
+        file: store/web_worker_binding.go
+        symbol: WorkerBindingState
+        hash: sha256:9382f74852fda2a69d7619f2591ea1700cd293d521d2e9ec202ea344951fbe9c
+        struct_hash: sha256:ccdcb49ad48d044e33e7cb46150105d1344ed5d8e26e533dbcc9168cf202afe8
+        doc_struct_hash: sha256:2fdc6173d10ea2c5a4f8fe53e9093875e3fed6642d6a75972b945674863a29de
+        lines: [28, 33]
+      status: fresh
+      since: 2026-12-29T17:36:17.232259Z
