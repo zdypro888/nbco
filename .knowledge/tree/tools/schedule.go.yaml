@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: tools/schedule.go
         symbol: scheduleTools
-        hash: sha256:65e7fcbcaf705c7814b7aabf9a1152959f44f8e43075961ba36b9d53b73c77f9
-        struct_hash: sha256:1ffb5eb5601364fc22b73bf93f2cc71729f9ad4ddb7b6267e1c30e9ab4c777cf
-        doc_struct_hash: sha256:1decd10b168d1cba9bcadc69a7f8d2f79410911f0a8c31c2bb905be3106325ca
-        lines: [43, 441]
+        hash: sha256:55db4f4d608a873cdd258d670c2d10a16b4b63909ea23ed19bddf310463802a6
+        struct_hash: sha256:9591da46007b3710435d3b941a8b1b34e07449279473433c5a8acd4427e31be0
+        doc_struct_hash: sha256:05ced42f1c392ef255c5ebdd03a855578d818eeafa4b3ab21bfdbc76a16e0d01
+        lines: [56, 470]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/schedule.go#resolveIncomingSchedule
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: tools/schedule.go
         symbol: resolveIncomingSchedule
-        hash: sha256:6890453787f2200db1ea0692c3ffc9a4071ae7d5d990c36cb69169f8271789a8
-        struct_hash: sha256:845bfe511ae8c18bcc82f9f9ef46d7c359c586c4bd2482a2421b0889246d3877
-        doc_struct_hash: sha256:845bfe511ae8c18bcc82f9f9ef46d7c359c586c4bd2482a2421b0889246d3877
-        lines: [443, 482]
+        hash: sha256:4925f24ca07f0336ec9344cba07c66bec0b8b83e9cb13502f140ffc4e9c7dff4
+        struct_hash: sha256:69df6f6da91c41c2d72678de690b7b5252d35c12b600366d9132f6d4a2ce0fc2
+        doc_struct_hash: sha256:69df6f6da91c41c2d72678de690b7b5252d35c12b600366d9132f6d4a2ce0fc2
+        lines: [472, 506]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: tools/schedule.go#pushScheduleArgs
@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: tools/schedule.go
         symbol: scheduleOncePushTool
-        hash: sha256:32ca1839c8e0861d449bf108ef4e89995eb49e41d19c0c1fe7f04c5380d32b5d
-        struct_hash: sha256:de2c70b0c0aee70205468e0157461e9073a1818d6ed7b0876c4a2a3b3b7e2dfb
-        doc_struct_hash: sha256:de2c70b0c0aee70205468e0157461e9073a1818d6ed7b0876c4a2a3b3b7e2dfb
-        lines: [492, 537]
+        hash: sha256:70b766764b0a57463a2c5c2e03a576ff8a3ed43df334291d650fcdc7fd12925f
+        struct_hash: sha256:636a1fcea4641f1750e9c594ff6c1213e583cf044f9041a713dce2cfd8665362
+        doc_struct_hash: sha256:636a1fcea4641f1750e9c594ff6c1213e583cf044f9041a713dce2cfd8665362
+        lines: [516, 561]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/schedule.go#scheduleRecurringPushTool
@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: tools/schedule.go
         symbol: scheduleRecurringPushTool
-        hash: sha256:c43e4eba4844d3c595db3849a567562475ae2690fbaf3110aa2d400905bc0577
-        struct_hash: sha256:ada8d819a001b541eafb542f89f00b6a35ad59b92c3f80ca7e0b1e9b4ca08a79
-        doc_struct_hash: sha256:ada8d819a001b541eafb542f89f00b6a35ad59b92c3f80ca7e0b1e9b4ca08a79
-        lines: [539, 593]
+        hash: sha256:9fc1c1d9e89466aa3f28c89979e9f21e10faa2b09006613c93be11378c9b4ff6
+        struct_hash: sha256:03c93307f8e7acc379f650d0538a2b6a47ea89e49d3e9273a94735630868ff74
+        doc_struct_hash: sha256:03c93307f8e7acc379f650d0538a2b6a47ea89e49d3e9273a94735630868ff74
+        lines: [563, 617]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/schedule.go#preparePushSchedule
@@ -250,3 +250,25 @@ nodes:
         lines: [860, 879]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/schedule.go#scheduleResult
+      level: function
+      anchor:
+        file: tools/schedule.go
+        symbol: scheduleResult
+        hash: sha256:9167312615f783d7c9767e9e54b228994fa5f1c197a0e741afd43a674d64be1f
+        struct_hash: sha256:9a3989f73b8af9a2252a02ec6654e32592231f3e860baab8cf525ca6cd0f5a96
+        doc_struct_hash: sha256:9a3989f73b8af9a2252a02ec6654e32592231f3e860baab8cf525ca6cd0f5a96
+        lines: [37, 41]
+      status: fresh
+      since: 2026-12-28T17:23:44.682907Z
+    - id: tools/schedule.go#scheduleChanged
+      level: function
+      anchor:
+        file: tools/schedule.go
+        symbol: scheduleChanged
+        hash: sha256:d3a69ceb5462d3490eadfe29146e87f9f0df81fa5b7691e476c874d04ed3e35e
+        struct_hash: sha256:e2db4815418c98d5ea96505b78ae7167efc7c5925323438fc909b93ff64a0059
+        doc_struct_hash: sha256:e2db4815418c98d5ea96505b78ae7167efc7c5925323438fc909b93ff64a0059
+        lines: [43, 45]
+      status: fresh
+      since: 2026-12-28T17:23:44.687496Z

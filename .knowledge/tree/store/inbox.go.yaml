@@ -1,0 +1,142 @@
+schema: 1
+nodes:
+    - id: store/inbox.go
+      level: file
+      anchor:
+        file: store/inbox.go
+        hash: sha256:2af1d2ccd8ace653183eac702095dcf7b36e925a3133ef4ef5c0a39ce3cdb6c1
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:25:17.468572Z
+    - id: store/inbox.go#Store.DeliverInbox
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.DeliverInbox
+        hash: sha256:e08f4f4108c48a6e313297992c3e0bd1f8196dd7e822fa6e3f02caa4151b1070
+        struct_hash: sha256:c1822016a9f7490c33092a4e829419e09baf666766d1efa2a0bfb59546fbb15d
+        doc_struct_hash: sha256:e9e45343f9e4f3992bcfdf6b171f835ac8f04192b54af79a248175f84481887b
+        lines: [85, 131]
+      status: fresh
+      since: 2026-12-28T16:25:17.46855Z
+    - id: store/inbox.go#Store.InboxUnread
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.InboxUnread
+        hash: sha256:bdc5eb24b27c77a19a78ae5a563cdfd15d9d717e933627a2caf5a5803456cbd6
+        struct_hash: sha256:7693dc40a0b277c6ce02b77a8dc2e52cf118af836799f86fe8814ce21456f0b8
+        doc_struct_hash: sha256:7693dc40a0b277c6ce02b77a8dc2e52cf118af836799f86fe8814ce21456f0b8
+        lines: [80, 84]
+      status: fresh
+      since: 2026-12-28T16:25:17.469087Z
+    - id: store/inbox.go#Store.InboxPage
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.InboxPage
+        hash: sha256:c2e98d309e0f89c80774f606c7b65f16c934986aad2d273f5a4d6596f4fa2d06
+        struct_hash: sha256:74a9b2f3b2acb22a33e527295c85d49ebf409864a5a30a2dc7b06fc00bc9ac16
+        doc_struct_hash: sha256:74a9b2f3b2acb22a33e527295c85d49ebf409864a5a30a2dc7b06fc00bc9ac16
+        lines: [90, 122]
+      status: fresh
+      since: 2026-12-28T16:25:17.469597Z
+    - id: store/inbox.go#Store.MarkInboxRead
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.MarkInboxRead
+        hash: sha256:68d84356b9ff814150b991dc0082fa24d44c6f58f7727df3e81e049d3cf4838f
+        struct_hash: sha256:b12679b2190852326ca314c929796feeb6b1f8b3eec3729fed252f68d25e0716
+        doc_struct_hash: sha256:d36fb446750b52df63097883a3152a5bc643210adab8ea33f2972d86be5251a7
+        lines: [173, 182]
+      status: fresh
+      since: 2026-12-28T16:25:17.470085Z
+    - id: store/inbox.go#Store.InboxFileID
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.InboxFileID
+        hash: sha256:3099eedf8a814b203f6e8d76ab76022e0e2a1c4c9f5e54c90e05ef44203e2228
+        struct_hash: sha256:7f1c2b35c0316002901cf451fdcc04a55b2d87c3500a484fcc54722264b3f4f4
+        doc_struct_hash: sha256:7f1c2b35c0316002901cf451fdcc04a55b2d87c3500a484fcc54722264b3f4f4
+        lines: [125, 130]
+      status: fresh
+      since: 2026-12-28T16:25:17.470563Z
+    - id: store/inbox.go#InboxDelivery
+      level: decl
+      anchor:
+        file: store/inbox.go
+        symbol: InboxDelivery
+        hash: sha256:6cc918ba8aa117de94f565ef365fbd9385f810e453251d34bed10c8b88335451
+        struct_hash: sha256:109646244580e80b9c7266e935774799292b3fc6acca1afb7893531a71a5bd98
+        doc_struct_hash: sha256:9bfe88775d6c734489e28ccc64917caa9299522d6fba306919bc87240dc055da
+        lines: [11, 18]
+      status: fresh
+      since: 2026-12-28T16:57:37.245212Z
+    - id: store/inbox.go#InboxMessage
+      level: decl
+      anchor:
+        file: store/inbox.go
+        symbol: InboxMessage
+        hash: sha256:b1fe7eff100235c655317f89adb2d0faef091a155fc637899695beab4cb0f731
+        struct_hash: sha256:b3e631a72b1fde4fa682794cccb3672c2bc997186eb709ee36dcf6d08cd7848b
+        doc_struct_hash: sha256:b3e631a72b1fde4fa682794cccb3672c2bc997186eb709ee36dcf6d08cd7848b
+        lines: [20, 29]
+      status: fresh
+      since: 2026-12-28T16:57:37.24568Z
+    - id: store/inbox.go#inboxChanges
+      level: decl
+      anchor:
+        file: store/inbox.go
+        symbol: inboxChanges
+        hash: sha256:03f2f0240890ef664ace3572c3d072c16d840b0678c949a099ea7c1d283f69ca
+        struct_hash: sha256:c54e17054c2ba179a7047aa2432a055f583f68efff397d3b1ffe1cf3e80ede61
+        doc_struct_hash: sha256:9397c39b9ae4fca21061b7dd98f768223b95ecb65ff14d574ff24a6742a2f23a
+        lines: [12, 17]
+      status: fresh
+      since: 2026-12-28T17:50:02.566624Z
+    - id: store/inbox.go#inboxSignal
+      level: decl
+      anchor:
+        file: store/inbox.go
+        symbol: inboxSignal
+        hash: sha256:e59f2546c1fdc3834fb60815935152045a42a3c85f681894effc8f0e6c866588
+        struct_hash: sha256:1e0db0b1d41ca451099625e9e0a601e42893a98ede1e3a9718381de780e90524
+        doc_struct_hash: sha256:1e0db0b1d41ca451099625e9e0a601e42893a98ede1e3a9718381de780e90524
+        lines: [19, 22]
+      status: fresh
+      since: 2026-12-28T17:50:02.567381Z
+    - id: store/inbox.go#Store.WatchInbox
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.WatchInbox
+        hash: sha256:066882fa51be5c73a6d99ad3a15f2256d8681702e2367a5d7b2e017c08eb6caf
+        struct_hash: sha256:2fd447c6dba62dc0774ae2b4f5f6a10a833e4c29897aea4c0ca95f4565db21b3
+        doc_struct_hash: sha256:bdc11acc87c445dee8470b93645a8d7bd5d9933a086b96f8713a33528b76269d
+        lines: [24, 47]
+      status: fresh
+      since: 2026-12-28T17:50:02.568127Z
+      entries:
+        - id: e_c1ab7e47
+          kind: contract
+          text: 先监听再查未读数，Signal 只表示当前进程有完成提交的变化，所有内容以 PG 为准。超时后新请求重读数据库以覆盖其他实例写入。释放旧请求须核对当前 Signal 引用，避免移除新一轮监听。
+          confidence: inferred
+          at: 2026-12-28T17:50:03.249306Z
+          author: nbco-local
+      keywords:
+        - 实时未读
+        - watchinbox
+        - 站内通知刷新
+    - id: store/inbox.go#Store.inboxWritten
+      level: function
+      anchor:
+        file: store/inbox.go
+        symbol: Store.inboxWritten
+        hash: sha256:93ef17095939a065ba444ddde6b59a44639dfee9ea4e0dee4e15bd589a36ad4f
+        struct_hash: sha256:7e97c06543ec774bcfc481eeb6494308631eb4c563cab27f0cc08ebcfcfe6fc7
+        doc_struct_hash: sha256:7e97c06543ec774bcfc481eeb6494308631eb4c563cab27f0cc08ebcfcfe6fc7
+        lines: [49, 57]
+      status: fresh
+      since: 2026-12-28T17:50:02.568751Z

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/worker_dispatch_test.go
+      level: file
+      anchor:
+        file: tools/worker_dispatch_test.go
+        hash: sha256:c7fdd10ee48bd6c7b10c2b82d2eae8632057ea8673ca7a334e8523260a7efaee
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:00:05.78299Z

@@ -13,11 +13,11 @@ nodes:
       anchor:
         file: chat/action_plan.go
         symbol: actionAudit
-        hash: sha256:ff46ee4fdc9dc79ef581f413c0faedc6c7adda24e7d00d25af7282345990d78c
-        struct_hash: sha256:b7893ad0fe87d3833ba9a569a48702fcbe85bec122bb52372b2f8322485ed034
-        doc_struct_hash: sha256:b7893ad0fe87d3833ba9a569a48702fcbe85bec122bb52372b2f8322485ed034
+        hash: sha256:b060e5dcb51c35495cb05901bdf9f561987463c2e7a443f867935a5b5fcd7d6b
+        struct_hash: sha256:aaea56e47111bb4d43d64498bee8bfe0d4f99edfbc090f3f7bbd701291b7ba27
+        doc_struct_hash: sha256:aaea56e47111bb4d43d64498bee8bfe0d4f99edfbc090f3f7bbd701291b7ba27
         lines: [16, 20]
-      status: suspect
+      status: fresh
       since: 2026-07-21T10:55:06.370963Z
       lineage:
         - chat/action_plan.go#actionPlan
@@ -136,10 +136,10 @@ nodes:
       anchor:
         file: chat/action_plan.go
         symbol: turnDiagnostics
-        hash: sha256:fe6ac7fae674c431822d2a088c90a502a8d6ef7378b9716c483174b1c8dc4c99
-        struct_hash: sha256:f79ced7ec571536dd80a5a940186ac412c113567efaa412c3ae95b5aeaf9ea90
-        doc_struct_hash: sha256:f79ced7ec571536dd80a5a940186ac412c113567efaa412c3ae95b5aeaf9ea90
-        lines: [142, 155]
+        hash: sha256:e63034b282f3450130059ff4e3030a3fa4bad36629b766ae0a6edeb22182777e
+        struct_hash: sha256:bdb74af0b75ee306140b7591b3e1c1dec99698151b9edad2c68de184f0d69be5
+        doc_struct_hash: sha256:bdb74af0b75ee306140b7591b3e1c1dec99698151b9edad2c68de184f0d69be5
+        lines: [144, 158]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/action_plan.go#summarizeToolEvidence

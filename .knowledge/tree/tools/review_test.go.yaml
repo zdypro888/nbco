@@ -13,9 +13,20 @@ nodes:
       anchor:
         file: tools/review_test.go
         symbol: TestDelegateReviewCarriesExecutionScopeAndEvidence
-        hash: sha256:8bee7a57dc4f269d2b4e48ce31a93431315b0836c294d1a5e369c350b42e63e2
-        struct_hash: sha256:729593741c56467a45a389ca9821f68231101cd50d2901a9c0b7138148fe592a
-        doc_struct_hash: sha256:729593741c56467a45a389ca9821f68231101cd50d2901a9c0b7138148fe592a
-        lines: [13, 91]
+        hash: sha256:68fe028a48ec8e1e0127d5763949c9ae838b658bb882ed14a2b433961a8607fb
+        struct_hash: sha256:aff1fbc6a23aa424f547ec37ab182f8041e671724bdb128186d461174073d424
+        doc_struct_hash: sha256:aff1fbc6a23aa424f547ec37ab182f8041e671724bdb128186d461174073d424
+        lines: [13, 94]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
+    - id: tools/review_test.go#TestDelegateReviewIncludesLongFeedbackDespiteNewerLogs
+      level: function
+      anchor:
+        file: tools/review_test.go
+        symbol: TestDelegateReviewIncludesLongFeedbackDespiteNewerLogs
+        hash: sha256:3adcb593ca85df07a966bc5b83bac82481df66740403db812b0f87755aa70341
+        struct_hash: sha256:cda380e919ca2f4f085df3acd91679f64f75c08cca73ea03aa5ea9f55dd57349
+        doc_struct_hash: sha256:cda380e919ca2f4f085df3acd91679f64f75c08cca73ea03aa5ea9f55dd57349
+        lines: [93, 131]
+      status: fresh
+      since: 2026-12-28T18:35:31.604797Z

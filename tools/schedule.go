@@ -29,7 +29,20 @@ func hasActiveAll(ctx context.Context, d Deps, userID int64, action string) bool
 	return false
 }
 
-const minRepeatInterval = 60 // 秒
+const (
+	minRepeatInterval = 60 // 秒
+	maxRepeatInterval = int64((1<<63 - 1) / time.Second)
+)
+
+func scheduleResult(ctx context.Context, sc *store.Schedule, message string) string {
+	return completedToolResult(ctx, message, map[string]any{
+		"schedule_id": sc.ID, "occurrence_generation": sc.OccurrenceGeneration, "fire_at": sc.FireAt,
+	})
+}
+
+func scheduleChanged() string {
+	return rejectedToolResult("schedule_changed", "这条日程已修改、触发或结束，请刷新后再操作。")
+}
 
 func sourceMessageID(ctx context.Context) *int64 {
 	turn, ok := approvalTurnFromContext(ctx)
@@ -66,6 +79,9 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				if !at.After(time.Now()) {
 					return "触发时间必须在未来。", nil
 				}
+				if strings.TrimSpace(args.Message) == "" {
+					return rejectedToolResult("invalid_arguments", "提醒内容不能为空。"), nil
+				}
 				sc, err := d.Store.CreateSchedule(ctx, &store.Schedule{
 					UserID: u.ID, Kind: store.ScheduleOnce, Message: args.Message, FireAt: at.UTC(), CreatedBy: u.ID,
 					SourceMessageID: sourceMessageID(ctx),
@@ -73,7 +89,7 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("已设置提醒（%s）：%s 提醒你「%s」。", internalRef("提醒", sc.ID), fmtTime(sc.FireAt, d.TZ), args.Message), nil
+				return scheduleResult(ctx, sc, fmt.Sprintf("已设置提醒（%s）：%s 提醒你「%s」。", internalRef("提醒", sc.ID), fmtTime(sc.FireAt, d.TZ), args.Message)), nil
 			}),
 
 		tool("schedule_repeating", "设置只发给当前用户、按秒数间隔循环的原文提醒。最小间隔 60 秒。按每天/每周日历时间定向推送，或需要到时由 AI 结合实时状态生成内容时使用 schedule_recurring_push。",
@@ -91,15 +107,18 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
 				}
-				if args.IntervalSeconds < minRepeatInterval {
-					return fmt.Sprintf("间隔不能小于 %d 秒。", minRepeatInterval), nil
+				if args.IntervalSeconds < minRepeatInterval || args.IntervalSeconds > maxRepeatInterval {
+					return fmt.Sprintf("间隔必须在 %d 到 %d 秒之间。", minRepeatInterval, maxRepeatInterval), nil
 				}
 				at, err := parseDeadline(args.FirstAt, d.TZ)
 				if err != nil {
 					return err.Error(), nil
 				}
-				if at == nil {
-					return "必须提供首次触发时间。", nil
+				if at == nil || !at.After(time.Now()) {
+					return "首次触发时间必须在未来。", nil
+				}
+				if strings.TrimSpace(args.Message) == "" {
+					return rejectedToolResult("invalid_arguments", "提醒内容不能为空。"), nil
 				}
 				sc, err := d.Store.CreateSchedule(ctx, &store.Schedule{
 					UserID: u.ID, Kind: store.ScheduleRepeat, Message: args.Message,
@@ -109,7 +128,7 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("已设置循环提醒（%s）：从 %s 起每 %d 秒。", internalRef("提醒", sc.ID), fmtTime(sc.FireAt, d.TZ), sc.IntervalS), nil
+				return scheduleResult(ctx, sc, fmt.Sprintf("已设置循环提醒（%s）：从 %s 起每 %d 秒。", internalRef("提醒", sc.ID), fmtTime(sc.FireAt, d.TZ), sc.IntervalS)), nil
 			}),
 
 		scheduleOncePushTool(d, u),
@@ -117,25 +136,27 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 
 		tool("update_schedule", "原子修改自己创建的定时提醒、计划推送或持久自动化。它保留原日程ID、接收范围、模式、内容、来源绑定和执行历史；可修改时间规则或 recipient_policy。recipient_policy=mandatory 表示收件人不可退订，仅超管或拥有对应 manage_mandatory_schedule 权限者可设置；默认 optional。优先传 schedule_id；不知道编号时传 query，只有唯一活跃匹配才更新。不同种类支持的时间字段：once=at，repeat=first_at/interval_seconds，daily=daily_at/weekdays。",
 			obj(map[string]any{
-				"schedule_id":      p("integer", "日程ID（可选，优先）"),
-				"query":            p("string", "不知道 ID 时按标题、内容或来源检索（可选）"),
-				"at":               p("string", "once 的新触发时间 ISO8601"),
-				"first_at":         p("string", "repeat 的新下次触发时间 ISO8601（可选）"),
-				"interval_seconds": p("integer", "repeat 的新间隔秒数（可选，≥60）"),
-				"daily_at":         p("string", "daily 的新触发时刻 HH:MM（可选）"),
-				"weekdays":         p("string", "daily 的星期过滤；空字符串表示每天（可选）"),
-				"recipient_policy": enumP("接收策略（可选）", store.ScheduleRecipientOptional, store.ScheduleRecipientMandatory),
+				"expected_generation": p("integer", "日程当前的 occurrence_generation，用于拒绝过期操作（可选）"),
+				"schedule_id":         p("integer", "日程ID（可选，优先）"),
+				"query":               p("string", "不知道 ID 时按标题、内容或来源检索（可选）"),
+				"at":                  p("string", "once 的新触发时间 ISO8601"),
+				"first_at":            p("string", "repeat 的新下次触发时间 ISO8601（可选）"),
+				"interval_seconds":    p("integer", "repeat 的新间隔秒数（可选，≥60）"),
+				"daily_at":            p("string", "daily 的新触发时刻 HH:MM（可选）"),
+				"weekdays":            p("string", "daily 的星期过滤；空字符串表示每天（可选）"),
+				"recipient_policy":    enumP("接收策略（可选）", store.ScheduleRecipientOptional, store.ScheduleRecipientMandatory),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
-					ScheduleID      int64   `json:"schedule_id"`
-					Query           string  `json:"query"`
-					At              *string `json:"at"`
-					FirstAt         *string `json:"first_at"`
-					IntervalSeconds *int64  `json:"interval_seconds"`
-					DailyAt         *string `json:"daily_at"`
-					Weekdays        *string `json:"weekdays"`
-					RecipientPolicy *string `json:"recipient_policy"`
+					ExpectedGeneration int64   `json:"expected_generation"`
+					ScheduleID         int64   `json:"schedule_id"`
+					Query              string  `json:"query"`
+					At                 *string `json:"at"`
+					FirstAt            *string `json:"first_at"`
+					IntervalSeconds    *int64  `json:"interval_seconds"`
+					DailyAt            *string `json:"daily_at"`
+					Weekdays           *string `json:"weekdays"`
+					RecipientPolicy    *string `json:"recipient_policy"`
 				}
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
@@ -146,6 +167,9 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				}
 				if !u.IsSuperadmin && sc.CreatedBy != u.ID {
 					return "只能修改自己创建的日程；收件人如需关闭可选日程，请修改自己的接收设置。", nil
+				}
+				if args.ExpectedGeneration != 0 && args.ExpectedGeneration != sc.OccurrenceGeneration {
+					return scheduleChanged(), nil
 				}
 				var recipientPolicy *string
 				resultingPolicy := sc.RecipientPolicy
@@ -209,8 +233,8 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 						fireAt = next.UTC()
 					}
 					if args.IntervalSeconds != nil {
-						if *args.IntervalSeconds < minRepeatInterval {
-							return fmt.Sprintf("间隔不能小于 %d 秒。", minRepeatInterval), nil
+						if *args.IntervalSeconds < minRepeatInterval || *args.IntervalSeconds > maxRepeatInterval {
+							return fmt.Sprintf("间隔必须在 %d 到 %d 秒之间。", minRepeatInterval, maxRepeatInterval), nil
 						}
 						intervalS = *args.IntervalSeconds
 					}
@@ -235,28 +259,30 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				default:
 					return "该日程种类暂不支持修改时间规则。", nil
 				}
-				updated, err := d.Store.UpdateScheduleVisible(
-					ctx, sc.ID, u.ID, u.IsSuperadmin, fireAt, intervalS, dailyAt, weekdays, sourceMessageID(ctx), recipientPolicy,
+				updated, err := d.Store.UpdateScheduleAtGeneration(
+					ctx, sc.ID, u.ID, u.IsSuperadmin, fireAt, intervalS, dailyAt, weekdays, sourceMessageID(ctx), recipientPolicy, sc.OccurrenceGeneration,
 				)
 				if err != nil {
 					if errors.Is(err, store.ErrNotFound) {
-						return "日程不存在、已结束或不在你的可见范围。", nil
+						return scheduleChanged(), nil
 					}
 					return "", err
 				}
-				return fmt.Sprintf("已更新%s：%s；接收策略 %s；接收范围、内容、模式和来源绑定均保持不变。",
-					internalRef("日程", updated.ID), scheduleTimingDescription(updated, d.TZ), updated.RecipientPolicy), nil
+				return scheduleResult(ctx, updated, fmt.Sprintf("已更新%s：%s；接收策略 %s；接收范围、内容、模式和来源绑定均保持不变。",
+					internalRef("日程", updated.ID), scheduleTimingDescription(updated, d.TZ), updated.RecipientPolicy)), nil
 			}),
 
 		tool("cancel_schedule", "取消尚未执行的定时提醒、计划推送或持久自动化；它们属于日程，不是普通工作任务。只有用户明确要停止日程时才使用；修改时间、星期或间隔必须使用 update_schedule，不能取消后重建。优先传 schedule_id；不知道编号时传 query，工具会在当前可见的活跃日程中按标题、内容和来源查找，只有唯一匹配才取消。超级管理员可取消全局日程。",
 			obj(map[string]any{
-				"schedule_id": p("integer", "日程ID（可选，优先）"),
-				"query":       p("string", "不知道 ID 时按标题、内容或来源检索（可选）"),
+				"expected_generation": p("integer", "日程当前的 occurrence_generation，用于拒绝过期操作（可选）"),
+				"schedule_id":         p("integer", "日程ID（可选，优先）"),
+				"query":               p("string", "不知道 ID 时按标题、内容或来源检索（可选）"),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
-					ScheduleID int64  `json:"schedule_id"`
-					Query      string `json:"query"`
+					ExpectedGeneration int64  `json:"expected_generation"`
+					ScheduleID         int64  `json:"schedule_id"`
+					Query              string `json:"query"`
 				}
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
@@ -293,7 +319,7 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 						return "匹配到多条活跃日程，请根据稳定 ID 指定一条：\n" + renderScheduleCandidates(matches, d.TZ), nil
 					}
 				}
-				if err := d.Store.CancelScheduleVisible(ctx, args.ScheduleID, u.ID, u.IsSuperadmin); err != nil {
+				if err := d.Store.CancelScheduleAtGeneration(ctx, args.ScheduleID, u.ID, u.IsSuperadmin, args.ExpectedGeneration); err != nil {
 					if errors.Is(err, store.ErrNotFound) {
 						sc, findErr := d.Store.ScheduleByID(ctx, args.ScheduleID)
 						if findErr == nil && sc.Status == store.ScheduleActive && sc.CreatedBy != u.ID && !u.IsSuperadmin && scheduleTargetsUser(sc, u.ID) {
@@ -302,6 +328,9 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 							}
 							return "不能取消其他人创建的共享日程；请改用 set_schedule_subscription 调整自己的接收状态。", nil
 						}
+						if findErr == nil && sc.Status == store.ScheduleActive && (sc.CreatedBy == u.ID || u.IsSuperadmin) && args.ExpectedGeneration != 0 {
+							return scheduleChanged(), nil
+						}
 						if findErr == nil && scheduleVisibleTo(sc, u) && sc.Status != store.ScheduleActive {
 							return inactiveScheduleResult(*sc, d.TZ), nil
 						}
@@ -309,7 +338,7 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 					}
 					return "", err
 				}
-				return fmt.Sprintf("已取消%s。", internalRef("日程", args.ScheduleID)), nil
+				return completedToolResult(ctx, fmt.Sprintf("已取消%s。", internalRef("日程", args.ScheduleID)), map[string]any{"schedule_id": args.ScheduleID}), nil
 			}),
 
 		tool("list_schedules", "查看可见的定时提醒、计划推送和持久自动化；这些属于日程，不是普通工作任务。超级管理员查看全局队列。status 默认 active，也可查 done、cancelled 或 all。结果同时标明 optional/mandatory 接收策略；强制接收日程不能由收件人退订。返回稳定日程 ID、状态和触发时间；修改已有日程使用 update_schedule，停止才使用 cancel_schedule；逐次投递结果可用 query_data(source=deliveries) 深挖。",
@@ -389,7 +418,7 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				return b.String(), nil
 			}),
 
-		tool("set_schedule_subscription", "设置当前用户自己是否接收可选定时通知，不修改共享日程本身。scope=schedule 用于关闭或恢复一条 optional 日程；scope=all 用于关闭或恢复所有当前及未来的 optional 日程。mandatory 日程不受个人退订影响。查询收到哪些日程先用 list_schedules。别人创建的推送不能用 cancel_schedule 全局取消。",
+		tool("set_schedule_subscription", "设置当前用户自己是否接收可选定时通知，不修改共享日程本身。scope=schedule 用于关闭或恢复一条 optional 日程；scope=all 用于关闭或恢复当前及未来 optional 日程的默认接收状态，个别日程的设置优先。mandatory 日程不受个人退订影响。查询收到哪些日程先用 list_schedules。别人创建的推送不能用 cancel_schedule 全局取消。",
 			obj(map[string]any{
 				"scope":       enumP("作用范围", "schedule", "all"),
 				"schedule_id": p("integer", "scope=schedule 时的稳定日程ID；不知道时可改传 query"),
@@ -433,14 +462,18 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 					state = "已恢复接收"
 				}
 				if scheduleID == store.SchedulePreferenceAll {
-					return state + "所有可选定时通知；强制接收日程不受影响，且不会修改创建者的共享日程。", nil
+					return completedToolResult(ctx, state+"默认的可选定时通知。单独设置和强制接收的日程不受影响。此操作不会修改创建者的共享日程。", map[string]any{"enabled": args.Enabled}), nil
 				}
-				return fmt.Sprintf("%s%s；这不会修改创建者的共享日程。", state, internalRef("日程", scheduleID)), nil
+				return completedToolResult(ctx, fmt.Sprintf("%s%s。这不会修改创建者的共享日程。", state, internalRef("日程", scheduleID)), map[string]any{"schedule_id": scheduleID, "enabled": args.Enabled}), nil
 			}),
 	}
 }
 
 func resolveIncomingSchedule(ctx context.Context, d Deps, u *store.User, scheduleID int64, query string) (int64, string, error) {
+	// SetScheduleDeliveryPreference authorizes exact IDs transactionally.
+	if scheduleID > 0 {
+		return scheduleID, "", nil
+	}
 	items, err := d.Store.SchedulesVisible(ctx, u.ID, u.IsSuperadmin, store.ScheduleActive, 500)
 	if err != nil {
 		return 0, "", err
@@ -451,12 +484,6 @@ func resolveIncomingSchedule(ctx context.Context, d Deps, u *store.User, schedul
 		if !item.TargetsViewer {
 			continue
 		}
-		if scheduleID > 0 {
-			if item.ID == scheduleID {
-				return item.ID, "", nil
-			}
-			continue
-		}
 		if query == "" {
 			continue
 		}
@@ -464,9 +491,6 @@ func resolveIncomingSchedule(ctx context.Context, d Deps, u *store.User, schedul
 		if strings.Contains(haystack, query) {
 			matches = append(matches, item)
 		}
-	}
-	if scheduleID > 0 {
-		return 0, "日程不存在、已结束或并不发送给当前用户。", nil
 	}
 	if query == "" {
 		return 0, "scope=schedule 时请提供 schedule_id；不知道编号时提供 query。", nil
@@ -531,8 +555,8 @@ func scheduleOncePushTool(d Deps, u *store.User) ai.Tool {
 			if err != nil {
 				return "", err
 			}
-			return fmt.Sprintf("已设置一次性推送（%s）：%s，目标 %s，模式 %s。",
-				internalRef("提醒", created.ID), fmtTime(created.FireAt, d.TZ), created.Target, created.Mode), nil
+			return scheduleResult(ctx, created, fmt.Sprintf("已设置一次性推送（%s）：%s，目标 %s，模式 %s。",
+				internalRef("提醒", created.ID), fmtTime(created.FireAt, d.TZ), created.Target, created.Mode)), nil
 		})
 }
 
@@ -587,8 +611,8 @@ func scheduleRecurringPushTool(d Deps, u *store.User) ai.Tool {
 			if created.Weekdays != "" {
 				desc += "（周" + created.Weekdays + "）"
 			}
-			return fmt.Sprintf("已设置周期推送（%s）：%s，目标 %s，模式 %s。首次触发 %s。",
-				internalRef("提醒", created.ID), desc, created.Target, created.Mode, fmtTime(created.FireAt, d.TZ)), nil
+			return scheduleResult(ctx, created, fmt.Sprintf("已设置周期推送（%s）：%s，目标 %s，模式 %s。首次触发 %s。",
+				internalRef("提醒", created.ID), desc, created.Target, created.Mode, fmtTime(created.FireAt, d.TZ))), nil
 		})
 }
 

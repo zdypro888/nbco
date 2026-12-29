@@ -55,12 +55,18 @@ func scanKnowledge(row interface{ Scan(...any) error }) (*Knowledge, error) {
 
 // CreateKnowledge 存一条知识。
 func (s *Store) CreateKnowledge(ctx context.Context, title, content string, tags []string, authorID int64) (*Knowledge, error) {
+	return insertKnowledge(ctx, s.pool, KnowledgeKindFact, title, content, tags, authorID)
+}
+
+func insertKnowledge(ctx context.Context, q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, kind, title, content string, tags []string, authorID int64) (*Knowledge, error) {
 	if tags == nil {
 		tags = []string{}
 	}
-	return scanKnowledge(s.pool.QueryRow(ctx,
-		`INSERT INTO knowledge (title, content, tags, author_id) VALUES ($1, $2, $3, $4)
-		 RETURNING `+knowledgeCols, title, content, tags, authorID))
+	return scanKnowledge(q.QueryRow(ctx,
+		`INSERT INTO knowledge (title,content,tags,author_id,kind) VALUES ($1,$2,$3,$4,$5)
+		 RETURNING `+knowledgeCols, title, content, tags, authorID, kind))
 }
 
 // CreateRule 存一条行为规则（kind=policy）。pinned 规则每轮常驻系统提示。
@@ -73,17 +79,25 @@ func (s *Store) CreateRule(ctx context.Context, title, content string, tags []st
 // It serializes concurrent saves by identity, snapshots real updates, and
 // returns unchanged without touching timestamps or embeddings.
 func (s *Store) UpsertRule(ctx context.Context, title, content string, tags []string, authorID int64, pinned bool) (*Knowledge, RuleWriteStatus, error) {
-	if tags == nil {
-		tags = []string{}
-	}
-	title = strings.TrimSpace(title)
-	content = strings.TrimSpace(content)
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, "", err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
+	k, status, err := upsertRuleTx(ctx, tx, title, content, tags, authorID, pinned)
+	if err != nil {
+		return nil, "", err
+	}
+	return k, status, tx.Commit(ctx)
+}
+
+func upsertRuleTx(ctx context.Context, tx pgx.Tx, title, content string, tags []string, authorID int64, pinned bool) (*Knowledge, RuleWriteStatus, error) {
+	if tags == nil {
+		tags = []string{}
+	}
+	title = strings.TrimSpace(title)
+	content = strings.TrimSpace(content)
 	var identity string
 	if err := tx.QueryRow(ctx, `SELECT nbco_rule_identity($1, $2, $3)`, KnowledgeKindPolicy, title, tags).Scan(&identity); err != nil {
 		return nil, "", err
@@ -105,13 +119,13 @@ func (s *Store) UpsertRule(ctx context.Context, title, content string, tags []st
 		if insertErr != nil {
 			return nil, "", insertErr
 		}
-		return created, RuleCreated, tx.Commit(ctx)
+		return created, RuleCreated, nil
 	}
 	if err != nil {
 		return nil, "", err
 	}
 	if existing.Title == title && existing.Content == content && slices.Equal(existing.Tags, tags) && existing.Pinned == pinned {
-		return existing, RuleUnchanged, tx.Commit(ctx)
+		return existing, RuleUnchanged, nil
 	}
 
 	by := authorID
@@ -133,22 +147,17 @@ func (s *Store) UpsertRule(ctx context.Context, title, content string, tags []st
 	if err != nil {
 		return nil, "", err
 	}
-	return updated, RuleUpdated, tx.Commit(ctx)
+	return updated, RuleUpdated, nil
 }
 
 // CreateSkill stores one reusable procedure using the versioned SkillContent
 // contract. Presentation text never crosses this persistence boundary.
 func (s *Store) CreateSkill(ctx context.Context, title string, content SkillContent, tags []string, authorID int64) (*Knowledge, error) {
-	if tags == nil {
-		tags = []string{}
-	}
 	raw, err := EncodeSkillContent(content)
 	if err != nil {
 		return nil, err
 	}
-	return scanKnowledge(s.pool.QueryRow(ctx,
-		`INSERT INTO knowledge (title, content, tags, author_id, kind) VALUES ($1, $2, $3, $4, $5)
-		 RETURNING `+knowledgeCols, title, raw, tags, authorID, KnowledgeKindSkill))
+	return insertKnowledge(ctx, s.pool, KnowledgeKindSkill, title, raw, tags, authorID)
 }
 
 // PinnedRules 全部常驻规则（按创建序）。

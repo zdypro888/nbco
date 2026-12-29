@@ -85,3 +85,14 @@ nodes:
         lines: [58, 68]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/schedules_test.go#TestNextDailyFireRebuildsWallTimeAcrossDST
+      level: function
+      anchor:
+        file: store/schedules_test.go
+        symbol: TestNextDailyFireRebuildsWallTimeAcrossDST
+        hash: sha256:f88c220b6ffe322f7cb816aa5812d09651f05bbf11cf782845531b6e659fb94b
+        struct_hash: sha256:e63e57509a03951894365098aaf509d3d7167f4480f16ca19a18cff743f6208d
+        doc_struct_hash: sha256:e63e57509a03951894365098aaf509d3d7167f4480f16ca19a18cff743f6208d
+        lines: [70, 87]
+      status: fresh
+      since: 2026-12-28T17:23:44.671273Z

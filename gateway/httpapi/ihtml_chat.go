@@ -22,7 +22,7 @@ import (
 	"github.com/zdypro888/nbco/tools"
 )
 
-const ihtmlChatChannel = "web:ihtml"
+const ihtmlChatChannel = tools.WebChatChannel
 
 type ihtmlChatBackend struct {
 	orch      *chat.Orchestrator
@@ -85,7 +85,8 @@ func (b *ihtmlChatBackend) NewSession(ctx context.Context, sctx *ihtml.ChatSessi
 	sessionCtx, cancel := context.WithCancel(ctx)
 	s := &ihtmlSharedSession{
 		ctx: sessionCtx, cancel: cancel, backend: b, user: u,
-		svc: sctx.ScopedService, apis: append([]ihtml.APISpec(nil), sctx.APIs...),
+		hasPreview: sctx.Request != nil && sctx.Request.URL.Query().Get("nbco_preview") == "1",
+		svc:        sctx.ScopedService, apis: append([]ihtml.APISpec(nil), sctx.APIs...),
 		emitRaw: sctx.Emit, events: make(chan ihtml.ChatClientEvent, 16),
 	}
 	s.wg.Add(1)
@@ -94,15 +95,16 @@ func (b *ihtmlChatBackend) NewSession(ctx context.Context, sctx *ihtml.ChatSessi
 }
 
 type ihtmlSharedSession struct {
-	ctx     context.Context
-	cancel  context.CancelFunc
-	backend *ihtmlChatBackend
-	user    *store.User
-	svc     ihtml.ScopedService
-	apis    []ihtml.APISpec
-	emitRaw func(ihtml.ChatStreamEvent) error
-	events  chan ihtml.ChatClientEvent
-	wg      sync.WaitGroup
+	ctx        context.Context
+	cancel     context.CancelFunc
+	backend    *ihtmlChatBackend
+	hasPreview bool
+	user       *store.User
+	svc        ihtml.ScopedService
+	apis       []ihtml.APISpec
+	emitRaw    func(ihtml.ChatStreamEvent) error
+	events     chan ihtml.ChatClientEvent
+	wg         sync.WaitGroup
 
 	activeMu     sync.Mutex
 	activeCancel context.CancelFunc
@@ -149,14 +151,10 @@ func (s *ihtmlSharedSession) Close() {
 
 func (s *ihtmlSharedSession) loop() {
 	defer s.wg.Done()
-	if pending, err := s.backend.orch.PendingApprovals(s.ctx, s.user, ihtmlChatChannel); err == nil {
-		for index := range pending {
-			emit := newIHTMLEmitter(fmt.Sprintf("nbco_restore_%d", pending[index].ID), s.emitRaw)
-			_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnStart, RestoredApproval: true, ModelReady: true})
-			_ = emitIHTMLApproval(emit, &pending[index], s.user.ID)
-		}
-	} else {
-		_ = s.emitRaw(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnError, Error: "读取待确认操作失败。", ModelReady: true})
+	// A browser with an unsigned history preview opens the lazy socket when
+	// requesting its review. Do not also push a duplicate on that connection.
+	if !s.hasPreview {
+		s.restoreApprovals()
 	}
 	for {
 		select {
@@ -171,6 +169,18 @@ func (s *ihtmlSharedSession) loop() {
 					Error: "当前共享 Agent 不接受这个客户端事件。", ModelReady: true})
 			}
 		}
+	}
+}
+
+func (s *ihtmlSharedSession) restoreApprovals() {
+	if pending, err := s.backend.orch.PendingApprovals(s.ctx, s.user, ihtmlChatChannel); err == nil {
+		for index := range pending {
+			emit := newIHTMLEmitter(fmt.Sprintf("nbco_restore_%d", pending[index].ID), s.emitRaw)
+			_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnStart, RestoredApproval: true, ModelReady: true})
+			_ = emitIHTMLApproval(emit, &pending[index], s.user.ID)
+		}
+	} else {
+		_ = s.emitRaw(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnError, Error: "读取待确认操作失败。", ModelReady: true})
 	}
 }
 
@@ -269,23 +279,14 @@ func (s *ihtmlSharedSession) runTurn(event *ihtml.ChatClientEvent) {
 			if step.Kind != ai.StepToolCall || step.ApprovalPending {
 				return
 			}
-			status := ihtml.ChatToolSuccess
-			summary := compactIHTMLToolSummary(textfmt.RedactSecrets(step.Result))
-			if step.Err != "" {
-				status = ihtml.ChatToolError
-				summary = "工具执行失败。"
-			}
-			if step.ApprovalRejected {
-				status, summary = "cancelled", "用户已拒绝，没有执行。"
-			}
-			resultEvent := ihtml.ChatStreamEvent{Type: ihtml.ChatStreamToolResult, ToolName: step.ToolName,
-				ToolTitle: step.ToolName, ToolStatus: status, ToolSummary: summary, ModelReady: true}
-			if resumedApproval != nil && !step.ApprovalPending {
+			resultEvent := ihtmlToolEvent(step)
+			if resumedApproval != nil {
 				for _, tool := range resumedApproval.Tools {
 					if tool.ToolCallID != "" && tool.ToolCallID == step.ToolCallID && tool.ToolName == step.ToolName {
 						card, err := signedIHTMLApprovalCard(resumedApproval, tool, s.user.ID)
 						if err == nil {
 							resultEvent.ToolCall = &card
+							resultEvent.ToolID = card.ID
 						}
 						break
 					}
@@ -316,6 +317,21 @@ func (s *ihtmlSharedSession) runTurn(event *ihtml.ChatClientEvent) {
 		pending, pendingErr := s.backend.orch.PendingApprovals(turnCtx, s.user, ihtmlChatChannel)
 		if pendingErr != nil {
 			err = pendingErr
+		} else if refs := event.ClientContext.OperationIDs; len(refs) > 0 {
+			// The SDK's history review request is always read-only. Even a
+			// stale reference must never become an instruction to the model.
+			if selected := ihtmlReviewSelection(pending, refs); selected != nil {
+				// The decision stays open on the original card. This separate
+				// lookup has finished and must not leave a second paused turn.
+				if err := emitIHTMLApprovalCards(emit, selected, s.user.ID); err != nil {
+					_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnError, Error: "暂时无法恢复确认，请刷新后重试。", ModelReady: true})
+					return
+				}
+				_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamAssistantDone, Message: "已恢复上方的确认卡。此次核对未执行操作。", ModelReady: true})
+			} else {
+				_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamAssistantDone, Message: "选中的操作已处理、已过期或已不可用。请刷新对话查看当前记录。", ModelReady: true})
+			}
+			return
 		} else if len(pending) > 0 {
 			reply = chat.TurnReply{TurnID: pending[0].TurnID, PendingApproval: &pending[0]}
 		} else {
@@ -329,14 +345,22 @@ func (s *ihtmlSharedSession) runTurn(event *ihtml.ChatClientEvent) {
 			return
 		}
 		slog.Warn("ihtml 共享 Agent 轮次失败", "user", s.user.ID, "err", err)
-		_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnError,
-			Error: "这轮对话执行失败，请重试。", ModelReady: true})
+		message := "这轮对话执行失败，请重试。"
+		if confirmation && errors.Is(err, store.ErrConflict) {
+			message = "这张确认卡已经失效或发生了变化。请重新打开对话，核对最新状态。"
+		} else if errors.Is(err, chat.ErrEngine) {
+			message = "模型暂时无法响应，请稍后重试或联系管理员。"
+			if s.user.IsSuperadmin {
+				message = modelFailureHint(err) + " 可在模型管理中测试连接。"
+			}
+		}
+		_ = emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnError, Error: message, ModelReady: true})
 		return
 	}
 	if confirmation && event.Type == ihtml.ChatClientCancelTool {
 		ack := ihtml.ChatStreamEvent{Type: ihtml.ChatStreamToolResult, ToolID: event.ToolCall.ID,
-			ToolCall:          &ihtml.ProposedToolCall{ID: event.ToolCall.ID, Name: "approval"},
-			ConfirmationNonce: event.ToolCall.ConfirmationNonce, ToolStatus: "cancelled",
+			ToolCall:          &ihtml.ProposedToolCall{ID: event.ToolCall.ID, Name: event.ToolCall.Name, Title: ihtmlToolTitle(event.ToolCall.Name)},
+			ConfirmationNonce: event.ToolCall.ConfirmationNonce, ToolStatus: ihtml.ChatToolCancelled,
 			ToolSummary: "已拒绝，没有授权执行。", ModelReady: true}
 		ack.Type = ihtml.ChatStreamCancelToolResult
 		_ = emit(ack)
@@ -378,6 +402,33 @@ func ihtmlTurnSourceKey(userID int64, requestID, legacyRunID string) (string, er
 	return fmt.Sprintf("ihtml:%d:%s", userID, requestID), nil
 }
 
+func ihtmlApprovalID(id int64, interruptID string) string {
+	return fmt.Sprintf("nbco_approval:%d:%s", id, interruptID)
+}
+
+func ihtmlReviewSelection(pending []store.ConversationApproval, refs []string) *store.ConversationApproval {
+	if len(refs) == 0 || len(refs) > 32 {
+		return nil
+	}
+	wanted := make(map[string]bool, len(refs))
+	for _, ref := range refs {
+		wanted[ref] = true
+	}
+	for _, approval := range pending {
+		selected := approval
+		selected.Tools = nil
+		for _, tool := range approval.Tools {
+			if _, decided := approval.Decisions[tool.InterruptID]; !decided && wanted[ihtmlApprovalID(approval.ID, tool.InterruptID)] {
+				selected.Tools = append(selected.Tools, tool)
+			}
+		}
+		if len(selected.Tools) == len(refs) {
+			return &selected
+		}
+	}
+	return nil
+}
+
 func parseIHTMLApprovalCard(call *ihtml.ProposedToolCall) (int64, string, error) {
 	if call == nil {
 		return 0, "", store.ErrConflict
@@ -395,7 +446,7 @@ func parseIHTMLApprovalCard(call *ihtml.ProposedToolCall) (int64, string, error)
 	return id, parts[2], nil
 }
 
-func emitIHTMLApproval(emit func(ihtml.ChatStreamEvent) error, pending *store.ConversationApproval, userID int64) error {
+func emitIHTMLApprovalCards(emit func(ihtml.ChatStreamEvent) error, pending *store.ConversationApproval, userID int64) error {
 	for _, tool := range pending.Tools {
 		if _, decided := pending.Decisions[tool.InterruptID]; decided {
 			continue
@@ -408,6 +459,13 @@ func emitIHTMLApproval(emit func(ihtml.ChatStreamEvent) error, pending *store.Co
 			return err
 		}
 	}
+	return nil
+}
+
+func emitIHTMLApproval(emit func(ihtml.ChatStreamEvent) error, pending *store.ConversationApproval, userID int64) error {
+	if err := emitIHTMLApprovalCards(emit, pending, userID); err != nil {
+		return err
+	}
 	return emit(ihtml.ChatStreamEvent{Type: ihtml.ChatStreamTurnPaused, ModelReady: true,
 		Agent: &ihtml.ChatAgentStage{Mode: "deep", Agent: "root", TaskID: "root", Phase: "approval", Status: "paused", ApprovalResume: "checkpoint"}})
 }
@@ -416,9 +474,10 @@ func signedIHTMLApprovalCard(pending *store.ConversationApproval, tool store.Con
 	if len(pending.ConsentKey) != 32 {
 		return ihtml.ProposedToolCall{}, store.ErrConflict
 	}
-	id := fmt.Sprintf("nbco_approval:%d:%s", pending.ID, tool.InterruptID)
-	call := ihtml.ProposedToolCall{ID: id, Name: tool.ToolName, Title: tool.ToolName,
-		Risk: ihtml.ChatRiskHigh, RequiresConfirmation: true, Reason: "确认后恢复原轮次；拒绝则不执行此操作。",
+	id := ihtmlApprovalID(pending.ID, tool.InterruptID)
+	reason, view := ihtmlApprovalDetails(tool.ToolName, tool.Args)
+	call := ihtml.ProposedToolCall{ID: id, Name: tool.ToolName, Title: ihtmlToolTitle(tool.ToolName),
+		Risk: ihtml.ChatRiskHigh, RequiresConfirmation: true, Reason: reason, Presentation: view,
 		AgentMode: "deep", ApprovalResume: "checkpoint", ConfirmationNonce: id,
 		ConfirmationExpires: pending.ExpiresAt.Unix(), Body: textfmt.RedactSecrets(string(tool.Args))}
 	signer, err := confirmation.NewChecked(confirmation.Config{Secret: pending.ConsentKey})

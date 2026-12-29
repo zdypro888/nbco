@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/library_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/library_test.go
+        hash: sha256:2719283b55d1916b9f54ae2c5da91f1bfe6e795bc3cd21b2cd67d8db9768a1b7
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:04:29.64247Z
+    - id: gateway/httpapi/library_test.go#TestWebFileLibrary
+      level: function
+      anchor:
+        file: gateway/httpapi/library_test.go
+        symbol: TestWebFileLibrary
+        hash: sha256:c8fdcb15f18486e841e88f0c30dfa3c182df5f21c18c029baab7d927df228310
+        struct_hash: sha256:22cca79cedadd7a8e52b9e9a7dcf741def86d7fad54c8c4831fb8ec8ff3ffecf
+        doc_struct_hash: sha256:22cca79cedadd7a8e52b9e9a7dcf741def86d7fad54c8c4831fb8ec8ff3ffecf
+        lines: [13, 79]
+      status: fresh
+      since: 2026-12-28T17:04:29.642436Z

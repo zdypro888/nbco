@@ -21,10 +21,13 @@ import (
 	"net/url"
 	"path"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -74,13 +77,15 @@ func workerFinalization(id, claimID, kind string, payload any) store.WorkerRunFi
 //go:embed web/index.html
 var indexHTML []byte
 
-//go:embed web/app.css web/app.js
+//go:embed web/app.css web/icons.svg web/app.js web/task-board.js web/login.js web/http-client.js web/team.js
+//go:embed web/task-compose.js web/task-detail.js web/uploads.js web/inbox.js web/model-check.js web/assistant.js web/library.js web/schedules.js web/learning.js
 var webAssets embed.FS
 
 // LLMConfig worker 内置智能体的模型管道配置（/api/worker/llm 透传代理）。
 // 中枢只做管道：model 服务端钉死、API key 不出中枢、内容不解析。
 type LLMConfig struct {
 	Provider            string
+	OpenAIAPI           string
 	BaseURL             string // OpenAI 或 Claude/Anthropic 兼容网关地址；空 = 管道关闭
 	APIKey              string
 	Model               string
@@ -97,11 +102,15 @@ type Server struct {
 	deps                   tools.Deps
 	bus                    *events.Bus // 系统事件总线（可为 nil）：worker 上线/任务提交等交 AI 分析
 	llm                    LLMConfig
+	testingModel           atomic.Bool
+	lastModelTest          atomic.Pointer[modelObservation]
 	llmMu                  sync.Mutex
 	llmSem                 chan struct{} // llm 管道限并发（与 sched/events 同理：护住模型网关）
 	fileStorePath          string
 	downloadPath           string
 	telegramToken          string
+	telegramBootstrap      bool
+	stopInboxWatch         <-chan struct{}
 	telegramWebhookPath    string
 	telegramWebhookHandler http.Handler
 	ihtmlHandler           http.Handler
@@ -145,6 +154,8 @@ func (s *Server) SetTelegramWebhook(webhookPath string, handler http.Handler) er
 // Handler 组装路由。
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	assets := controlCenter()
+	index := bytes.ReplaceAll(indexHTML, []byte("{{ASSET_PREFIX}}"), []byte(assets.prefix))
 	if s.telegramWebhookHandler != nil {
 		mux.Handle("POST "+s.telegramWebhookPath, s.telegramWebhookHandler)
 	}
@@ -157,11 +168,11 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Security-Policy", contentSecurityPolicy(nonce))
-		page := bytes.ReplaceAll(indexHTML, []byte("{{CSP_NONCE}}"), []byte(nonce))
+		page := bytes.ReplaceAll(index, []byte("{{CSP_NONCE}}"), []byte(nonce))
 		page = bytes.ReplaceAll(page, []byte("{{BRAND_NAME}}"), []byte(html.EscapeString(s.brandName())))
 		_, _ = w.Write(page)
 	})
-	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(mustWebAssetFS()))))
+	mux.Handle("GET /assets/", assets)
 	if s.ihtmlHandler != nil {
 		workspaceRedirect := http.RedirectHandler("/?view=workspace", http.StatusTemporaryRedirect)
 		mux.Handle("GET /ui", workspaceRedirect)
@@ -189,13 +200,23 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /readyz", s.handleReady)
 	mux.HandleFunc("GET /version", s.handleVersion)
 	mux.HandleFunc("GET /downloads/worker/{name}", s.handleWorkerDownloadBinary)
+	mux.HandleFunc("GET /api/bootstrap", s.handleBootstrapStatus)
 	mux.HandleFunc("POST /api/bootstrap", s.handleBootstrap)
+	mux.HandleFunc("POST /api/join", s.handleJoin)
 	mux.HandleFunc("POST /api/chat", s.handleChat)
+	mux.HandleFunc("GET /api/assistant/history", s.handleAssistantHistory)
+	mux.HandleFunc("POST /api/assistant/new-topic", s.handleNewTopic)
 	mux.HandleFunc("GET /api/me", s.handleMe)
+	mux.HandleFunc("GET /api/inbox", s.handleInbox)
+	mux.HandleFunc("POST /api/inbox/read", s.handleReadInbox)
+	mux.HandleFunc("GET /api/inbox/{id}/file", s.handleInboxFile)
 	mux.HandleFunc("GET /api/users", s.handleUsers)
 	mux.HandleFunc("GET /api/search", s.handleSearch)
 	mux.HandleFunc("GET /api/data/sources", s.handleDataSources)
 	mux.HandleFunc("GET /api/data/{source}", s.handleReadData)
+	mux.HandleFunc("GET /api/task-board", s.handleTaskBoard)
+	mux.HandleFunc("GET /api/task-options", s.handleTaskOptions)
+	mux.HandleFunc("GET /api/tasks/{id}/activity", s.handleTaskActivity)
 	mux.HandleFunc("GET /api/me/tasks", s.handleMyTasks)
 	mux.HandleFunc("GET /api/me/review", s.handleReview)
 	mux.HandleFunc("GET /api/me/assigned", s.handleAssigned)
@@ -203,9 +224,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/tools/{name}", s.handleToolInvoke)
 	mux.HandleFunc("GET /api/overview", s.handleOverview)
 	mux.HandleFunc("GET /api/admin/workers", s.handleAdminWorkers)
+	mux.HandleFunc("POST /api/admin/workers/{id}/binding-code", s.handleWorkerBindingCode)
 	mux.HandleFunc("GET /api/admin/task-queue", s.handleAdminTaskQueue)
 	mux.HandleFunc("GET /api/admin/worker-runs", s.handleAdminWorkerRuns)
 	mux.HandleFunc("GET /api/admin/learning", s.handleAdminLearning)
+	mux.HandleFunc("GET /api/admin/practices", s.handleWorkerPractices)
+	mux.HandleFunc("GET /api/admin/practices/{id}", s.handleWorkerPractices)
+	mux.HandleFunc("POST /api/admin/practices/{id}", s.handleWorkerPractices)
+	mux.HandleFunc("POST /api/admin/practices/{id}/preview", s.handlePracticePreview)
+	mux.HandleFunc("POST /api/admin/practices/{id}/suggest", s.handlePracticeSuggestion)
 	mux.HandleFunc("GET /api/admin/evals", s.handleAdminEvals)
 	mux.HandleFunc("POST /api/admin/evals/run", s.handleAdminRunEvals)
 	mux.HandleFunc("GET /api/admin/decisions", s.handleAdminDecisions)
@@ -219,6 +246,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/workflows/start", s.handleAdminStartWorkflow)
 	mux.HandleFunc("GET /api/admin/ai-settings", s.handleAdminAISettings)
 	mux.HandleFunc("POST /api/admin/ai-settings", s.handleAdminSetAISettings)
+	mux.HandleFunc("POST /api/admin/ai-settings/test", s.handleTestAIModel)
 	mux.HandleFunc("GET /api/files", s.handleListFiles)
 	mux.HandleFunc("POST /api/files", s.handleUploadFile)
 	mux.HandleFunc("GET /api/files/{id}", s.handleDownloadFile)
@@ -513,10 +541,20 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	w.Header().Set("Cache-Control", "no-store")
+	data := map[string]any{
 		"id": u.ID, "name": u.Name, "is_superadmin": u.IsSuperadmin,
 		"is_worker": u.IsWorker, "owner_id": u.OwnerID,
-	})
+	}
+	if unread, err := s.store.InboxUnread(r.Context(), u.ID); err == nil {
+		data["unread_notifications"] = unread
+	}
+	if u.IsSuperadmin {
+		model := s.runtimeLLMModel(r.Context())
+		data["current_model"] = model
+		data["model_observation"] = s.modelObservation(model)
+	}
+	writeJSON(w, http.StatusOK, data)
 }
 
 func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) {
@@ -649,16 +687,39 @@ func (s *Server) handleAdminWorkers(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取 worker 能力失败"})
 		return
 	}
+	var bindings map[int64]time.Time
+	if r.URL.Query().Get("downloads") == "1" && len(ws) > 0 && !u.IsWorker && r.Header.Get("X-Ihtml-User") == "" {
+		bindings, err = s.store.WebWorkerBindings(r.Context(), u.ID)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取工作机绑定状态失败"})
+			return
+		}
+	}
 	out := make([]map[string]any, 0, len(ws))
 	for _, worker := range ws {
-		out = append(out, map[string]any{
+		item := map[string]any{
 			"id": worker.ID, "name": worker.Name, "status": worker.Status,
 			"owner_id": worker.OwnerID, "admin": worker.IsSuperadmin,
 			"online": dOnline(s, worker.ID), "last_seen": worker.WorkerLastSeen,
 			"capability": caps[worker.ID],
-		})
+		}
+		if expires, ok := bindings[worker.ID]; ok {
+			item["binding_expires_at"] = expires
+		}
+		out = append(out, item)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"workers": out})
+	result := map[string]any{"workers": out}
+	if r.URL.Query().Get("downloads") == "1" {
+		result["downloads"] = s.workerDownloads()
+	}
+	if u.IsSuperadmin {
+		model := s.runtimeLLMModel(r.Context())
+		result["model_routes"] = map[string]workerModelRoute{
+			"builtin": s.workerRoute("builtin", model),
+			"codex":   s.workerRoute("codex", model),
+		}
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func dOnline(s *Server, workerID int64) bool {
@@ -675,12 +736,7 @@ func (s *Server) handleAdminTaskQueue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务队列失败"})
 		return
 	}
-	names, err := s.userNames(r.Context())
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "查询失败"})
-		return
-	}
-	tasks, err := s.tasksJSON(r.Context(), ts, names)
+	tasks, err := s.tasksJSON(r.Context(), ts)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务参与者失败"})
 		return
@@ -699,7 +755,11 @@ func (s *Server) handleAdminWorkerRuns(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := make([]workerRunJSON, 0, len(runs))
-	names, err := s.userNames(r.Context())
+	ids := make([]int64, 0, 2*len(runs))
+	for _, run := range runs {
+		ids = append(ids, run.WorkerID, run.RequestedBy)
+	}
+	names, err := s.store.UserNamesByID(r.Context(), ids)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取执行参与者失败"})
 		return
@@ -722,7 +782,6 @@ func (s *Server) handleAdminLearning(w http.ResponseWriter, r *http.Request) {
 	if status == "" {
 		status = store.LearningStatusPending
 	}
-	_, _ = s.store.ScoreLearningCandidates(r.Context(), 200)
 	items, err := s.store.ListLearningCandidates(r.Context(), status, strings.TrimSpace(r.URL.Query().Get("kind")), 100)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取学习候选失败"})
@@ -837,7 +896,10 @@ func (s *Server) handleAdminDecisions(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	_, _ = s.store.BuildDecisionQueue(r.Context(), u.ID)
+	if _, err := s.store.BuildDecisionQueue(r.Context(), u.ID); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "刷新决策队列失败"})
+		return
+	}
 	items, err := s.store.ListDecisionItems(r.Context(), u.ID, "open", 50)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取决策队列失败"})
@@ -962,6 +1024,7 @@ func (s *Server) handleAdminOps(w http.ResponseWriter, r *http.Request) {
 			maintenanceStatus = status
 		}
 	}
+	model := s.runtimeLLMModel(r.Context())
 	writeJSON(w, http.StatusOK, map[string]any{
 		"version":    Version,
 		"go":         runtime.Version(),
@@ -969,18 +1032,20 @@ func (s *Server) handleAdminOps(w http.ResponseWriter, r *http.Request) {
 		"workers": map[string]any{
 			"hub_configured": s.deps.Workers != nil,
 		},
-		"engine":          s.engineHealth(),
-		"eino_runtime":    einoRuntime,
-		"semantic_index":  semanticStatus,
-		"file_index":      fileIndexStatus,
-		"message_index":   messageIndex,
-		"work_evidence":   workEvidence,
-		"recent_evidence": recentEvidence,
-		"materials":       map[string]any{"stats": materialStats, "active": materials},
-		"learning":        map[string]any{"asset_usage_30d": assetUsage},
-		"evals":           evalStats,
-		"product_health":  productHealth,
-		"maintenance":     maintenanceStatus,
+		"engine":            s.engineHealth(),
+		"current_model":     model,
+		"model_observation": s.modelObservation(model),
+		"eino_runtime":      einoRuntime,
+		"semantic_index":    semanticStatus,
+		"file_index":        fileIndexStatus,
+		"message_index":     messageIndex,
+		"work_evidence":     workEvidence,
+		"recent_evidence":   recentEvidence,
+		"materials":         map[string]any{"stats": materialStats, "active": materials},
+		"learning":          map[string]any{"asset_usage_30d": assetUsage},
+		"evals":             evalStats,
+		"product_health":    productHealth,
+		"maintenance":       maintenanceStatus,
 	})
 }
 
@@ -1091,6 +1156,7 @@ func (s *Server) handleAdminCapabilities(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return
@@ -1140,7 +1206,7 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 			resumingAction = !created
 			callCtx = ai.WithToolInvocationKey(callCtx, actionKey)
 		}
-		result, err := item.Handler(callCtx, args)
+		result, err := item.Handler(tools.WithResultData(callCtx), args)
 		if err != nil {
 			if actionKey != "" {
 				s.failHTTPAction(r.Context(), actionKey, err)
@@ -1149,12 +1215,7 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "工具执行失败"})
 			return
 		}
-		response := map[string]any{"result": result}
-		if parsed, ok := tools.ParseToolResult(result); ok {
-			response["result"] = parsed.Message
-			response["status"] = parsed.Status
-			response["completion"] = parsed.Completion
-		}
+		response := httpToolResponse(result)
 		if actionKey != "" {
 			var completeErr error
 			if resumingAction {
@@ -1172,6 +1233,22 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusNotFound, map[string]string{"error": "工具不存在或无权限"})
+}
+
+func httpToolResponse(result string) map[string]any {
+	response := map[string]any{"result": result}
+	if parsed, ok := tools.ParseToolResult(result); ok {
+		response["result"] = parsed.Message
+		response["status"] = parsed.Status
+		response["completion"] = parsed.Completion
+		if len(parsed.Data) > 0 {
+			response["data"] = parsed.Data
+		}
+		if parsed.ErrorType != "" {
+			response["error_type"] = parsed.ErrorType
+		}
+	}
+	return response
 }
 
 func (s *Server) handleAdminWorkflows(w http.ResponseWriter, r *http.Request) {
@@ -1222,19 +1299,14 @@ func (s *Server) handleAdminStartWorkflow(w http.ResponseWriter, r *http.Request
 		return
 	}
 	callCtx := ai.WithToolInvocationKey(r.Context(), receipt.Key)
-	out, err := tools.StartWorkflow(callCtx, deps, u, req.Name, req.Args)
+	out, err := tools.StartWorkflow(tools.WithResultData(callCtx), deps, u, req.Name, req.Args)
 	if err != nil {
 		s.failHTTPAction(r.Context(), receipt.Key, err)
 		slog.Error("启动工作流失败", "user", u.ID, "workflow", req.Name, "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "启动工作流失败"})
 		return
 	}
-	response := map[string]any{"result": out}
-	if result, ok := tools.ParseToolResult(out); ok {
-		response["result"] = result.Message
-		response["status"] = result.Status
-		response["completion"] = result.Completion
-	}
+	response := httpToolResponse(out)
 	if err := s.completeHTTPActionWithResult(r.Context(), receipt.Key, response); err != nil {
 		slog.Error("启动工作流完成状态保存失败", "user", u.ID, "workflow", req.Name, "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "工作流已受理，但结果状态无法确认；请刷新数据核对"})
@@ -1279,12 +1351,37 @@ func (s *Server) handleSchedules(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	items, err := s.store.SchedulesVisible(r.Context(), u.ID, u.IsSuperadmin, strings.TrimSpace(r.URL.Query().Get("status")), 200)
+	params := r.URL.Query()
+	status, search := strings.TrimSpace(params.Get("status")), strings.TrimSpace(params.Get("q"))
+	switch status {
+	case "", "all", store.ScheduleActive, store.ScheduleDone, store.ScheduleCancelled:
+	default:
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "无效的日程状态。"})
+		return
+	}
+	limit, limitErr := boundedQueryInt(params.Get("limit"), 200, 1, 200, "limit")
+	offset, offsetErr := boundedQueryInt(params.Get("offset"), 0, 0, 1<<31-1, "offset")
+	if limitErr != nil || offsetErr != nil || !utf8.ValidString(search) || utf8.RuneCountInString(search) > 120 || strings.ContainsRune(search, 0) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "每页 1 至 200 条，偏移量非负，搜索词最多 120 字。"})
+		return
+	}
+	items, err := s.store.SchedulePage(r.Context(), u.ID, u.IsSuperadmin, status, search, limit+1, offset)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取定时任务失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"schedules": schedulesJSON(items)})
+	tz := s.deps.TZ
+	if tz == nil {
+		tz = time.UTC
+	}
+	more := len(items) > limit
+	if more {
+		items = items[:limit]
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"schedules": schedulesJSON(items), "has_more": more, "limit": limit, "offset": offset, "timezone": tz.String(),
+		"server_time": time.Now().UTC(),
+	})
 }
 
 func (s *Server) taskList(w http.ResponseWriter, r *http.Request,
@@ -1299,12 +1396,7 @@ func (s *Server) taskList(w http.ResponseWriter, r *http.Request,
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "查询失败"})
 		return
 	}
-	names, err := s.userNames(r.Context())
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "查询失败"})
-		return
-	}
-	tasks, err := s.tasksJSON(r.Context(), ts, names)
+	tasks, err := s.tasksJSON(r.Context(), ts)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务参与者失败"})
 		return
@@ -1343,11 +1435,6 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "查询失败"})
 		return
 	}
-	names, err := s.userNames(ctx)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "查询失败"})
-		return
-	}
 	type projJSON struct {
 		ID       int64  `json:"id"`
 		Name     string `json:"name"`
@@ -1362,7 +1449,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 		pjs = append(pjs, projJSON{ID: p.ID, Name: p.Name, Status: p.Status,
 			Open: c.Open, Awaiting: c.Awaiting, Accepted: c.Accepted})
 	}
-	overdueJSON, err := s.tasksJSON(ctx, overdue, names)
+	overdueJSON, err := s.tasksJSON(ctx, overdue)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务参与者失败"})
 		return
@@ -1379,35 +1466,39 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 
 // taskJSON 任务的对外表示（带人名，前端免二次查询）。
 type taskJSON struct {
-	ID               int64                   `json:"id"`
-	ProjectID        int64                   `json:"project_id"`
-	ParentID         *int64                  `json:"parent_id,omitempty"`
-	Title            string                  `json:"title"`
-	Goal             string                  `json:"goal,omitempty"`
-	Description      string                  `json:"description,omitempty"`
-	Acceptance       string                  `json:"acceptance,omitempty"`
-	Kind             string                  `json:"kind"`
-	Status           string                  `json:"status"`
-	Revision         int64                   `json:"revision"`
-	Priority         string                  `json:"priority"`
-	Deadline         *time.Time              `json:"deadline,omitempty"`
-	CreatedAt        time.Time               `json:"created_at"`
-	UpdatedAt        time.Time               `json:"updated_at"`
-	AssignerID       int64                   `json:"assigner_id"`
-	AssignerName     string                  `json:"assigner_name"`
-	AssigneeID       int64                   `json:"assignee_id"`
-	AssigneeName     string                  `json:"assignee_name"`
-	Participants     []store.TaskParticipant `json:"participants"`
-	SubmittedBy      *int64                  `json:"submitted_by,omitempty"`
-	SubmittedByName  string                  `json:"submitted_by_name,omitempty"`
-	SubmittedAt      *time.Time              `json:"submitted_at,omitempty"`
-	CancelReason     string                  `json:"cancel_reason,omitempty"`
-	CancelledAt      *time.Time              `json:"cancelled_at,omitempty"`
-	SupersededBy     *int64                  `json:"superseded_by,omitempty"`
-	NudgeCount       int64                   `json:"nudge_count,omitempty"`
-	Execution        *workerRunJSON          `json:"execution,omitempty"`
-	LatestProgress   string                  `json:"latest_progress,omitempty"`
-	LatestProgressAt *time.Time              `json:"latest_progress_at,omitempty"`
+	DependencyCount       int                     `json:"dependency_count,omitempty"`
+	RemainingDependencies int                     `json:"remaining_dependencies,omitempty"`
+	ID                    int64                   `json:"id"`
+	ProjectID             int64                   `json:"project_id"`
+	ParentID              *int64                  `json:"parent_id,omitempty"`
+	Title                 string                  `json:"title"`
+	Goal                  string                  `json:"goal,omitempty"`
+	Description           string                  `json:"description,omitempty"`
+	Acceptance            string                  `json:"acceptance,omitempty"`
+	Kind                  string                  `json:"kind"`
+	Status                string                  `json:"status"`
+	Revision              int64                   `json:"revision"`
+	Priority              string                  `json:"priority"`
+	Deadline              *time.Time              `json:"deadline,omitempty"`
+	CreatedAt             time.Time               `json:"created_at"`
+	UpdatedAt             time.Time               `json:"updated_at"`
+	AssignerID            int64                   `json:"assigner_id"`
+	AssignerName          string                  `json:"assigner_name"`
+	AssigneeID            int64                   `json:"assignee_id"`
+	AssigneeName          string                  `json:"assignee_name"`
+	Participants          []store.TaskParticipant `json:"participants"`
+	SubmittedBy           *int64                  `json:"submitted_by,omitempty"`
+	SubmittedByName       string                  `json:"submitted_by_name,omitempty"`
+	SubmittedAt           *time.Time              `json:"submitted_at,omitempty"`
+	CancelReason          string                  `json:"cancel_reason,omitempty"`
+	CancelledAt           *time.Time              `json:"cancelled_at,omitempty"`
+	SupersededBy          *int64                  `json:"superseded_by,omitempty"`
+	NudgeCount            int64                   `json:"nudge_count,omitempty"`
+	Execution             *workerRunJSON          `json:"execution,omitempty"`
+	LatestProgressID      int64                   `json:"latest_progress_id,omitempty"`
+	LastRejection         *store.TaskActivityNote `json:"last_rejection,omitempty"`
+	LatestProgress        string                  `json:"latest_progress,omitempty"`
+	LatestProgressAt      *time.Time              `json:"latest_progress_at,omitempty"`
 }
 
 type workerRunJSON struct {
@@ -1453,7 +1544,7 @@ func toWorkerRunJSON(run *store.WorkerRun) workerRunJSON {
 	}
 }
 
-func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task, names map[int64]string) ([]taskJSON, error) {
+func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task) ([]taskJSON, error) {
 	taskIDs := make([]int64, 0, len(ts))
 	for _, task := range ts {
 		taskIDs = append(taskIDs, task.ID)
@@ -1462,11 +1553,28 @@ func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task, names map[int6
 	if err != nil {
 		return nil, err
 	}
-	latestProgress, err := s.store.LatestProgressForTasks(ctx, taskIDs)
+	latestProgress, feedback, err := s.store.LatestTaskUpdates(ctx, taskIDs)
 	if err != nil {
 		return nil, err
 	}
 	latestRuns, err := s.store.LatestWorkerRunsForTasks(ctx, taskIDs)
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]int64, 0, 2*len(ts))
+	for _, t := range ts {
+		ids = append(ids, t.AssigneeID, t.AssignerID)
+		if note, ok := feedback[t.ID]; ok {
+			ids = append(ids, note.AuthorID)
+		}
+		if t.SubmittedBy != nil {
+			ids = append(ids, *t.SubmittedBy)
+		}
+		if run := latestRuns[t.ID]; run != nil {
+			ids = append(ids, run.WorkerID, run.RequestedBy)
+		}
+	}
+	names, err := s.store.UserNamesByID(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -1479,6 +1587,10 @@ func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task, names map[int6
 		submittedByName := ""
 		if t.SubmittedBy != nil {
 			submittedByName = names[*t.SubmittedBy]
+		}
+		var rejection *store.TaskActivityNote
+		if note, ok := feedback[t.ID]; ok && t.Status != store.TaskAccepted && t.Status != store.TaskCancelled && t.Status != store.TaskSplit {
+			rejection = &store.TaskActivityNote{ID: note.ID, Author: names[note.AuthorID], Content: boundedWorkerText(note.Content, store.ReviewFeedbackRunes), CreatedAt: note.CreatedAt}
 		}
 		var latest string
 		var latestAt *time.Time
@@ -1498,8 +1610,8 @@ func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task, names map[int6
 			AssigneeID: t.AssigneeID, AssigneeName: names[t.AssigneeID],
 			Participants: taskParticipants, SubmittedBy: t.SubmittedBy, SubmittedByName: submittedByName, SubmittedAt: t.SubmittedAt,
 			CancelReason: t.CancelReason, CancelledAt: t.CancelledAt, SupersededBy: t.SupersededBy,
-			NudgeCount:     t.NudgeCount,
-			LatestProgress: latest, LatestProgressAt: latestAt,
+			NudgeCount:       t.NudgeCount,
+			LatestProgressID: latestProgress[t.ID].ID, LatestProgress: latest, LatestProgressAt: latestAt, LastRejection: rejection,
 		})
 		if run := latestRuns[t.ID]; run != nil {
 			value := toWorkerRunJSON(run)
@@ -1513,6 +1625,8 @@ func (s *Server) tasksJSON(ctx context.Context, ts []*store.Task, names map[int6
 
 type scheduleJSON struct {
 	ID              int64      `json:"id"`
+	Generation      int64      `json:"occurrence_generation"`
+	LastDelivery    string     `json:"last_delivery,omitempty"`
 	UserID          int64      `json:"user_id"`
 	ReceiverName    string     `json:"receiver_name"`
 	CreatedBy       int64      `json:"created_by"`
@@ -1540,6 +1654,7 @@ func schedulesJSON(items []store.ScheduleView) []scheduleJSON {
 	out := make([]scheduleJSON, 0, len(items))
 	for _, sc := range items {
 		out = append(out, scheduleJSON{
+			Generation: sc.OccurrenceGeneration, LastDelivery: sc.LastDelivery,
 			ID: sc.ID, UserID: sc.UserID, ReceiverName: sc.ReceiverName,
 			CreatedBy: sc.CreatedBy, CreatorName: sc.CreatorName, Target: sc.Target,
 			TargetsViewer: sc.TargetsViewer, DeliveryEnabled: sc.DeliveryEnabled, RecipientPolicy: sc.RecipientPolicy,
@@ -1550,18 +1665,6 @@ func schedulesJSON(items []store.ScheduleView) []scheduleJSON {
 		})
 	}
 	return out
-}
-
-func (s *Server) userNames(ctx context.Context) (map[int64]string, error) {
-	users, err := s.store.ListUsers(ctx)
-	if err != nil {
-		return nil, err
-	}
-	m := make(map[int64]string, len(users))
-	for _, u := range users {
-		m[u.ID] = u.Name
-	}
-	return m, nil
 }
 
 // --- AI 员工（worker）接口 ---
@@ -1708,6 +1811,36 @@ func (s *Server) llmSemaphore() chan struct{} {
 	return s.llmSem
 }
 
+// Worker routes describe configuration only. They never run a model or
+// reveal an upstream endpoint. Empty base_url keeps the existing opt-out.
+type workerModelRoute struct {
+	Configured bool   `json:"configured"`
+	Detail     string `json:"detail"`
+}
+
+func (s *Server) workerRoute(engine, model string) workerModelRoute {
+	switch {
+	case strings.TrimSpace(s.llm.BaseURL) == "":
+		return workerModelRoute{Detail: "未开启中枢模型通道。如需启用，请在中枢设置 ai.base_url 并重启。"}
+	case strings.TrimSpace(model) == "":
+		return workerModelRoute{Detail: "请先在中枢配置对话模型 ai.model。"}
+	case engine == "codex" && s.llmProvider() != config.ProviderOpenAI:
+		return workerModelRoute{Detail: "中枢模式需要支持 Responses 的 OpenAI 兼容服务。也可在工作机上设置 model_source 为 local。"}
+	case engine == "codex":
+		return workerModelRoute{true, "服务商需支持 Responses。"}
+	case s.llmProvider() == config.ProviderClaude:
+		return workerModelRoute{true, "通过中枢使用 Claude Messages 接口。"}
+	case s.llmProvider() != config.ProviderOpenAI:
+		return workerModelRoute{Detail: "内置智能体需要 OpenAI 兼容或 Claude 模型。"}
+	case workerModelRequiresResponsesTools(model):
+		return workerModelRoute{Detail: "当前模型的工具调用需要 Responses，请使用 Codex 引擎，或选择支持 Chat Completions 工具调用的模型。"}
+	case s.llm.OpenAIAPI == "responses":
+		return workerModelRoute{true, "主对话使用 Responses，内置智能体还需要服务商支持 Chat Completions 工具调用。"}
+	default:
+		return workerModelRoute{true, "通过中枢使用 Chat Completions 工具调用。"}
+	}
+}
+
 // handleWorkerRuntime advertises a credential-free runtime descriptor. Stock
 // Codex workers use this on every claimed run, so a central model switch also
 // rotates incompatible native sessions without copying the upstream API key to
@@ -1717,13 +1850,19 @@ func (s *Server) handleWorkerRuntime(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	engine := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("engine")))
-	if engine != "codex" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "中枢运行时目前仅支持 codex"})
+	if engine != "codex" && engine != "builtin" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "中枢运行时支持 codex 和 builtin"})
 		return
 	}
 	model := s.runtimeLLMModel(r.Context())
-	if s.llmProvider() != config.ProviderOpenAI || strings.TrimSpace(s.llm.BaseURL) == "" || strings.TrimSpace(model) == "" {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "中枢未配置可供 Codex 使用的 OpenAI Responses 模型"})
+	if route := s.workerRoute(engine, model); !route.Configured {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": route.Detail})
+		return
+	}
+	if engine == "builtin" {
+		writeJSON(w, http.StatusOK, workerEngineRuntimeJSON{
+			Engine: engine, Source: "central", Model: model, BaseURL: "/api/worker/llm", WireAPI: "chat_completions",
+		})
 		return
 	}
 	writeJSON(w, http.StatusOK, workerEngineRuntimeJSON{
@@ -1889,7 +2028,7 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 	}
 	model := s.runtimeLLMModel(r.Context())
 	if strings.TrimSpace(s.llm.BaseURL) == "" || strings.TrimSpace(model) == "" {
-		writeJSON(w, http.StatusNotImplemented, map[string]string{"error": "中枢未配置 API 模型，内置智能体不可用"})
+		writeJSON(w, http.StatusNotImplemented, map[string]string{"error": s.workerRoute("builtin", model).Detail})
 		return
 	}
 	provider := s.llmProvider()
@@ -1918,6 +2057,26 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求体无法规范化"})
 		return
+	}
+	var lease *store.WorkerModelLease
+	runHeader, claim := r.Header.Get("X-Nbco-Run-Id"), r.Header.Get("X-Nbco-Claim-Id")
+	if runHeader != "" || claim != "" {
+		runID, parseErr := strconv.ParseInt(runHeader, 10, 64)
+		if parseErr != nil || runID <= 0 || claim == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "模型请求缺少有效的执行信息"})
+			return
+		}
+		lease, err = s.store.ActiveWorkerModelLease(r.Context(), runID, u.ID, claim)
+		if errors.Is(err, store.ErrNotFound) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "执行 claim 已失效"})
+			return
+		}
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "暂时无法核对执行状态"})
+			return
+		}
+		// Bind retries to the same attempt without forwarding lease data.
+		requestBody = append(fmt.Appendf(nil, "attempt:%d\n", lease.AttemptID), requestBody...)
 	}
 	call, created, err := s.store.BeginWorkerLLMCall(r.Context(), u.ID, requestID, payloadHash(requestBody))
 	if err != nil {
@@ -1988,7 +2147,7 @@ func (s *Server) handleWorkerLLM(w http.ResponseWriter, r *http.Request) {
 	if status == http.StatusOK {
 		// 用量落库含两次目标归因查询，异步执行：不阻塞 worker 拿响应（热路径），
 		// 失败不阻断业务。用独立 context，响应已返回后仍能完成。
-		recordWorkerLLMUsageAsync(s.store, u.ID, model, bytes.Clone(out))
+		recordWorkerLLMUsageAsync(s.store, u.ID, model, bytes.Clone(out), lease)
 	}
 	writeWorkerLLMResponse(w, status, out)
 }
@@ -2002,7 +2161,7 @@ func writeWorkerLLMResponse(w http.ResponseWriter, status int, body []byte) {
 	_, _ = w.Write(body)
 }
 
-func recordWorkerLLMUsageAsync(st *store.Store, userID int64, model string, out []byte) {
+func recordWorkerLLMUsageAsync(st *store.Store, userID int64, model string, out []byte, lease *store.WorkerModelLease) {
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
@@ -2011,7 +2170,7 @@ func recordWorkerLLMUsageAsync(st *store.Store, userID int64, model string, out 
 		}()
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		recordWorkerLLMUsage(ctx, st, userID, model, out)
+		recordWorkerLLMUsage(ctx, st, userID, model, out, lease)
 	}()
 }
 
@@ -2076,7 +2235,7 @@ func (s *Server) callWorkerLLMClaude(ctx context.Context, model string, body map
 	ctx, cancel := context.WithTimeout(ctx, s.llmTimeout())
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		strings.TrimRight(s.llm.BaseURL, "/")+"/v1/messages", bytes.NewReader(buf))
+		strings.TrimSuffix(strings.TrimRight(s.llm.BaseURL, "/"), "/v1")+"/v1/messages", bytes.NewReader(buf))
 	if err != nil {
 		return 0, nil, fmt.Errorf("构造上游请求失败")
 	}
@@ -2184,7 +2343,7 @@ func (s *Server) applyWorkerResponsesBudget(body map[string]any, model string) {
 	}
 }
 
-func recordWorkerLLMUsage(ctx context.Context, st *store.Store, userID int64, model string, out []byte) {
+func recordWorkerLLMUsage(ctx context.Context, st *store.Store, userID int64, model string, out []byte, lease *store.WorkerModelLease) {
 	if st == nil {
 		return
 	}
@@ -2210,23 +2369,28 @@ func recordWorkerLLMUsage(ctx context.Context, st *store.Store, userID int64, mo
 	if in == 0 && outTok == 0 {
 		return
 	}
-	// 目标归因（尽力）：经 worker 最近活跃会话的 last_task_id → 任务里程碑 → 目标 解析。
-	// worker 可能在非任务上下文下调用模型，或任务未挂里程碑，此时 goal_id 为 nil（记为未归因）。
-	// ErrNotFound（无会话/任务已删）属正常的未归因，静默；其他错误记日志便于排查归因缺口。
-	var goalID *int64
-	if taskID, terr := st.LatestWorkerTaskID(ctx, userID); terr == nil && taskID != nil {
+	var goalID, taskID, attemptID *int64
+	if lease != nil {
+		taskID, attemptID = lease.TaskID, &lease.AttemptID
+	} else {
+		// Legacy goal reporting only. Never guess a release from the latest task.
+		var err error
+		taskID, err = st.LatestWorkerTaskID(ctx, userID)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			slog.Warn("worker llm 取最近任务失败", "worker", userID, "err", err)
+		}
+	}
+	if taskID != nil {
 		gid, gerr := st.GoalIDOfTask(ctx, *taskID)
 		if gerr == nil {
 			goalID = gid
 		} else if !errors.Is(gerr, store.ErrNotFound) {
 			slog.Warn("worker llm 目标归因失败", "worker", userID, "task", *taskID, "err", gerr)
 		}
-	} else if terr != nil && !errors.Is(terr, store.ErrNotFound) {
-		slog.Warn("worker llm 取最近任务失败", "worker", userID, "err", terr)
 	}
 	if err := st.RecordAIUsage(ctx, store.AIUsage{
 		UserID: userID, Kind: "worker_llm", Model: model,
-		InputTokens: in, OutputTokens: outTok, GoalID: goalID,
+		InputTokens: in, OutputTokens: outTok, GoalID: goalID, WorkerAttemptID: attemptID,
 	}); err != nil {
 		slog.Warn("worker llm 用量落库失败", "worker", userID, "err", err)
 	}
@@ -2467,6 +2631,15 @@ func (s *Server) runtimeLLMModel(ctx context.Context) string {
 	return strings.TrimSpace(s.llm.Model)
 }
 
+// Optional numbers should be queryable in both text and JSON logs. A missing
+// exit code is different from a process that exited with code zero.
+func optionalNumber[T ~int | ~int64](key string, value *T) slog.Attr {
+	if value == nil {
+		return slog.Attr{}
+	}
+	return slog.Int64(key, int64(*value))
+}
+
 // handleWorkerNext claims a durable execution and injects server-owned context.
 // The response also carries the legacy "task" key during one rolling upgrade;
 // its id is the run id, so old workers still report against the correct lease.
@@ -2497,7 +2670,7 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 		releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 		if rerr := s.store.ReleaseWorkerRunClaim(releaseCtx, run.ID, u.ID, run.ClaimID); rerr != nil && !errors.Is(rerr, store.ErrNotFound) {
-			slog.Error("worker 领取执行后交付失败，释放 claim 失败", "worker", u.ID, "run", run.ID, "claim", run.ClaimID, "err", rerr)
+			slog.Error("worker 领取执行后交付失败，释放 claim 失败", "worker", u.ID, "run", run.ID, "err", rerr)
 		}
 	}()
 	engine := strings.TrimSpace(r.URL.Query().Get("engine"))
@@ -2555,7 +2728,7 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 	seenKnowledge := make(map[int64]bool)
 	appendKnowledge := func(prefix string, items []*store.Knowledge) {
 		for _, k := range items {
-			if k == nil || k.Kind == store.KnowledgeKindPolicy || seenKnowledge[k.ID] {
+			if k == nil || !k.Active || k.Kind != store.KnowledgeKindFact || seenKnowledge[k.ID] || !knowledge.RuleApplies(k.Tags, "worker", u.ID) {
 				continue
 			}
 			seenKnowledge[k.ID] = true
@@ -2622,24 +2795,14 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 			ruleLines = append(ruleLines, "公司规则（必须遵守）："+k.Title+"："+boundedWorkerText(k.Content, workerContextLineRunes))
 		}
 	}
-	lessons = append(ruleLines, lessons...)
-	// Skill 注入：只给摘要与 ID，避免把长流程塞满 worker prompt；worker 如需细节
-	// 可通过对话/MCP 的 load_skill 读取完整方法。
-	var skillLines []string
+	// The built-in worker cannot call load_skill. Send a whole, eligible
+	// method or skip it entirely, especially when constraints would be cut.
 	var skills []*store.Knowledge
-	if s.deps.Knowledge != nil {
-		skills, _ = s.deps.Knowledge.SearchSkills(enrichmentCtx, query, workerKnowledgeHits)
-	} else {
-		skills, _ = s.store.SearchSkills(enrichmentCtx, query, workerKnowledgeHits)
-	}
-	for _, k := range skills {
-		if knowledge.RuleApplies(k.Tags, "worker", u.ID) {
-			summary, err := workerSkillSummary(k.Content)
-			if err != nil {
-				slog.Warn("worker 上下文跳过无效 skill", "skill", k.ID, "err", err)
-				continue
-			}
-			skillLines = append(skillLines, "相关 skill 摘要："+k.Title+"："+summary)
+	if run.Executor == workerproto.ExecutorAgent && run.ScopeType != "skill" {
+		if s.deps.Knowledge != nil {
+			skills, _ = s.deps.Knowledge.SearchSkills(enrichmentCtx, query, workerKnowledgeHits)
+		} else {
+			skills, _ = s.store.SearchSkills(enrichmentCtx, query, workerKnowledgeHits)
 		}
 	}
 	enrichmentErr := enrichmentCtx.Err()
@@ -2648,33 +2811,18 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("worker 可选语义上下文达到预算，使用已取得内容继续交付", "worker", u.ID, "run", run.ID,
 			"limit", workerContextEnrichmentLimit)
 	}
-	lessons = append(skillLines, lessons...)
-	lessons = boundedWorkerLines(lessons, workerContextLineRunes, workerContextTotalRunes)
+	lessons = workerReferenceLines(u, ruleLines, skills, lessons)
 	if err := ctx.Err(); err != nil {
 		slog.Warn("worker 领取上下文组装被客户端取消，将释放 claim", "worker", u.ID, "run", run.ID, "err", err)
 		return
 	}
-	// Linked work receives business progress (including review feedback); direct
-	// execution receives its own retry/progress history.
-	var history []string
-	if task != nil {
-		if ps, err := s.store.ProgressOf(ctx, task.ID); err == nil {
-			if len(ps) > workerHistoryEntries {
-				ps = ps[len(ps)-workerHistoryEntries:]
-			}
-			for _, pr := range ps {
-				history = append(history, pr.Content)
-			}
-		}
-	} else if ps, err := s.store.WorkerRunProgress(ctx, run.ID); err == nil {
-		if len(ps) > workerHistoryEntries {
-			ps = ps[len(ps)-workerHistoryEntries:]
-		}
-		for _, pr := range ps {
-			history = append(history, pr.Content)
-		}
+	newest, review, err := s.store.RecentWorkerHistory(ctx, run, workerHistoryEntries, workerHistoryLineRunes)
+	if err != nil {
+		slog.Error("worker 进度与验收意见读取失败", "worker", u.ID, "run", run.ID, "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取任务上下文失败"})
+		return
 	}
-	history = boundedWorkerLines(history, workerHistoryLineRunes, workerHistoryTotalRunes)
+	history, feedback := workerHistory(newest, review, r.URL.Query().Get("feedback") == "separate")
 	var attachments []workerFileJSON
 	seenFiles := map[int64]bool{}
 	appendFiles := func(files []store.File, kind, caption string) {
@@ -2737,7 +2885,7 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("worker 领取响应写回前客户端已取消，将释放 claim", "worker", u.ID, "run", run.ID, "err", err)
 		return
 	}
-	slog.Info("worker 领取执行", "worker", u.ID, "run", run.ID, "task", run.TaskID, "session", ws.ID, "scope", ws.ScopeKey,
+	slog.Info("worker 领取执行", "worker", u.ID, "run", run.ID, optionalNumber("task", run.TaskID), "session", ws.ID, "scope", ws.ScopeKey,
 		"prepare_dur", time.Since(startedAt).Round(time.Millisecond), "knowledge_hits", len(lessons), "history", len(history), "attachments", len(attachments))
 	payload := map[string]any{
 		"id": run.ID, "task_id": run.TaskID, "executor": run.Executor,
@@ -2753,14 +2901,46 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 	}
 	if task != nil {
 		payload["kind"] = task.Kind
+		if r.URL.Query().Get("practice") == "v1" && run.ProjectAgent(task) {
+			practiceCtx, cancel := context.WithTimeout(ctx, time.Second)
+			item, err := s.store.AssignWorkerPractice(practiceCtx, run, task, ws.Engine)
+			cancel()
+			if err != nil {
+				slog.Warn("项目经验暂不可用，继续交付任务", "run", run.ID, "err", err)
+			} else if item != nil {
+				payload["practice"] = item
+			}
+		}
+		if feedback != "" {
+			payload["review_feedback"] = feedback
+		}
 	}
 	if err := writeJSON(w, http.StatusOK, map[string]any{
 		"run": payload, "task": payload, "knowledge": lessons, "history": history,
 	}); err != nil {
-		slog.Warn("worker 执行响应写回失败，将释放 claim", "worker", u.ID, "run", run.ID, "claim", run.ClaimID, "err", err)
+		slog.Warn("worker 执行响应写回失败，将释放 claim", "worker", u.ID, "run", run.ID, "err", err)
 		return
 	}
 	delivered = true
+}
+
+// Older clients read review comments from history. New ones ask for the
+// formal decision separately so a long review does not consume the log budget.
+func workerHistory(newest []string, review string, separate bool) ([]string, string) {
+	feedback := boundedWorkerText(review, store.ReviewFeedbackRunes)
+	count := workerHistoryEntries
+	legacy := ""
+	if !separate && feedback != "" {
+		legacy = boundedWorkerText(feedback, workerHistoryLineRunes)
+		count--
+	}
+	lines := boundedWorkerLines(newest[:min(len(newest), count)], workerHistoryLineRunes,
+		workerHistoryTotalRunes-utf8.RuneCountInString(legacy))
+	slices.Reverse(lines)
+	if legacy != "" {
+		lines = append(lines, legacy)
+	}
+	return lines, feedback
 }
 
 func boundedWorkerText(text string, limit int) string {
@@ -3116,6 +3296,7 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 		FinalizationID           string          `json:"finalization_id"`
 		Summary                  string          `json:"summary"`
 		Lessons                  string          `json:"lessons"`
+		PracticeUsed             *bool           `json:"practice_used"`
 		WorkerSessionID          int64           `json:"worker_session_id"`
 		SessionSummary           string          `json:"session_summary"`
 		EngineSessionRef         string          `json:"engine_session_ref"`
@@ -3156,7 +3337,9 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 		ExitCode                                                                                       *int
 		WorkerSessionID                                                                                int64
 		StructuredResult                                                                               json.RawMessage
-	}{req.Summary, req.Lessons, req.SessionSummary, req.EngineSessionRef, req.EngineRuntimeFingerprint, req.Workdir, string(outcome), req.ExitCode, req.WorkerSessionID, req.StructuredResult})
+		PracticeUsed                                                                                   *bool `json:"practice_used,omitempty"`
+	}{req.Summary, req.Lessons, req.SessionSummary, req.EngineSessionRef, req.EngineRuntimeFingerprint, req.Workdir, string(outcome), req.ExitCode, req.WorkerSessionID, req.StructuredResult, req.PracticeUsed})
+	finalization.PracticeUsed = req.PracticeUsed
 	ctx := r.Context()
 	candidate := req.RunID
 	if candidate == 0 {
@@ -3200,7 +3383,9 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	sessionSummary := strings.TrimSpace(req.SessionSummary)
-	if sessionSummary == "" {
+	// Older clients append their unreviewed lessons to the session summary.
+	// Project runs keep these in the original submission until human review.
+	if sessionSummary == "" || (contractRun.PracticeSource() && req.Lessons != "") {
 		sessionSummary = truncateRunes(req.Summary, 1200)
 	}
 	// Finalization is atomic against requirement updates/reassignment: those
@@ -3251,19 +3436,25 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if s.bus != nil && task != nil && task.AssignerID != u.ID {
+	if s.bus != nil && task != nil {
+		events := tools.Deps{Store: s.store, Events: s.bus}
+		if !tools.EnqueueChainReviews(ctx, events, u, chain) {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "上级任务验收通知暂未完成入队，请重试同一提交"})
+			return
+		}
 		extra := ""
 		if learned > 0 {
 			extra = fmt.Sprintf(" 已抽取 %d 条学习候选，可用 list_learning_candidates 审核。", learned)
 		}
 		if task.Status == store.TaskDone {
-			if !s.bus.EnqueueRequiredOnce(fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalization.ID), "任务提交待验收", task.AssignerID,
+			if !tools.EnqueueReview(ctx, events, task, u.ID, fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalization.ID),
 				fmt.Sprintf("AI 员工「%s」提交了任务「%s」（任务内部编号 %d）待你验收。提交摘要：%s%s",
-					u.Name, task.Title, task.ID, truncateRunes(req.Summary, 400), extra)) {
-				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "完成通知暂未完成入队，请重试同一提交"})
+					u.Name, task.Title, task.ID, truncateRunes(req.Summary, 400), extra),
+				fmt.Sprintf("AI 员工「%s」提交了任务「%s」（任务内部编号 %d），你是指定验收人。", u.Name, task.Title, task.ID)) {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "验收通知暂未完成入队，请重试同一提交"})
 				return
 			}
-		} else {
+		} else if task.AssignerID != u.ID {
 			if !s.bus.EnqueueRequiredOnce(fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalization.ID), "任务执行结束", task.AssignerID,
 				fmt.Sprintf("AI 员工「%s」已完成任务「%s」（任务内部编号 %d），任务已归入历史。执行摘要：%s%s",
 					u.Name, task.Title, task.ID, truncateRunes(req.Summary, 400), extra)) {
@@ -3282,12 +3473,16 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 	if task != nil {
 		taskStatus = task.Status
 	}
-	slog.Info("worker 完成执行", "worker", u.ID, "run", run.ID, "task", run.TaskID, "outcome", outcome, "run_status", run.Status, "task_status", taskStatus, "exit_code", req.ExitCode, "lessons", req.Lessons != "", "replayed", replayed)
+	slog.Info("worker 完成执行", "worker", u.ID, "run", run.ID, optionalNumber("task", run.TaskID), "outcome", outcome, "run_status", run.Status, "task_status", taskStatus, optionalNumber("exit_code", req.ExitCode), "lessons", req.Lessons != "", "replayed", replayed)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": "1", "outcome": outcome, "run_status": run.Status, "task_status": taskStatus, "replayed": replayed, "session_saved": true})
 }
 
 func (s *Server) ingestWorkerLessonCandidate(ctx context.Context, u *store.User, run *store.WorkerRun, task *store.Task, value string) error {
 	if s == nil || s.store == nil || u == nil || run == nil || run.Executor != workerproto.ExecutorAgent {
+		return nil
+	}
+	if run.PracticeSource() {
+		// The accepted attempt is the only source for project practices.
 		return nil
 	}
 	lessons := strings.TrimSpace(textfmt.RedactSecrets(value))
@@ -3363,12 +3558,28 @@ func resolveWorkerSubmissionOutcome(value string, exitCode, legacyExitCode *int)
 	return outcome, exitCode, ok
 }
 
-func workerSkillSummary(content string) (string, error) {
-	skill, err := store.DecodeSkillContent(content)
-	if err != nil {
-		return "", err
+func workerReferenceLines(u *store.User, rules []string, skills []*store.Knowledge, notes []string) []string {
+	lines := boundedWorkerLines(rules, workerContextLineRunes, workerContextTotalRunes)
+	left := workerContextTotalRunes
+	for _, line := range lines {
+		left -= utf8.RuneCountInString(line)
 	}
-	return truncateRunes(skill.Summary, 240), nil
+	for _, k := range skills {
+		if !tools.AutomaticWorkerSkill(k, u) {
+			continue
+		}
+		method, err := store.DecodeSkillContent(k.Content)
+		if err != nil {
+			slog.Warn("worker 上下文跳过无效 skill", "skill", k.ID, "err", err)
+			continue
+		}
+		line := fmt.Sprintf("参考技能 #%d · %s\n%s", k.ID, k.Title, store.RenderSkillContent(method))
+		if n := utf8.RuneCountInString(line); n <= min(2*workerContextLineRunes, left) {
+			lines = append(lines, line)
+			left -= n
+		}
+	}
+	return append(lines, boundedWorkerLines(notes, workerContextLineRunes, left)...)
 }
 
 type workerLearningPayload struct {
@@ -3573,6 +3784,7 @@ func (s *Server) mcpServer(r *http.Request) *mcp.Server {
 
 // Serve 启动 HTTP/HTTPS 服务并随 ctx 关停。certFile/keyFile 为空时走明文 HTTP。
 func (s *Server) Serve(ctx context.Context, addr, certFile, keyFile string) error {
+	s.stopInboxWatch = ctx.Done()
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           s.Handler(),

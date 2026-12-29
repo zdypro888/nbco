@@ -2,16 +2,82 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
+
+// TaskReviewEventKey identifies a submission, including resubmissions with
+// identical notification text. The delivery ledger also scopes it by recipient.
+func TaskReviewEventKey(id, revision int64) string {
+	return fmt.Sprintf("task:%d:review:%d", id, revision)
+}
+
+// ReviewTarget is resolved only from a typed occurrence or the original
+// worker finalization. A description, including any AI rewrite, is never a link.
+type ReviewTarget struct {
+	TaskID   int64
+	Revision int64
+}
+
+func (e *Event) reviewTarget() ReviewTarget {
+	var id, revision int64
+	if _, err := fmt.Sscanf(e.SourceKey, "task:%d:review:%d", &id, &revision); err == nil && id > 0 && revision > 0 && e.SourceKey == TaskReviewEventKey(id, revision) {
+		return ReviewTarget{id, revision}
+	}
+	return ReviewTarget{}
+}
+
+func (e *Event) ReviewTaskID() int64 {
+	return e.reviewTarget().TaskID
+}
+
+// EventReviewTarget preserves the existing worker delivery key on retries.
+// completeWorkerRun increments the claimed task revision exactly once.
+func (s *Store) EventReviewTarget(ctx context.Context, e *Event) (ReviewTarget, error) {
+	if target := e.reviewTarget(); target.TaskID > 0 {
+		return target, nil
+	}
+	if e.Kind != "任务提交待验收" || !strings.HasPrefix(e.SourceKey, "worker-run:") || !strings.HasSuffix(e.SourceKey, ":completed") {
+		return ReviewTarget{}, nil
+	}
+	id, finalization, ok := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(e.SourceKey, "worker-run:"), ":completed"), ":finalization:")
+	runID, err := strconv.ParseInt(id, 10, 64)
+	if err != nil || !ok || runID <= 0 || finalization == "" {
+		return ReviewTarget{}, nil
+	}
+	var target ReviewTarget
+	err = s.pool.QueryRow(ctx, `SELECT r.task_id, r.task_revision+1
+		FROM worker_runs r JOIN worker_run_attempts a ON a.run_id=r.id
+		WHERE r.id=$1 AND a.finalization_id=$2 AND a.finalization_kind=$3
+		  AND a.status='completed' AND r.task_id IS NOT NULL AND r.task_revision IS NOT NULL`,
+		runID, finalization, workerFinalizationComplete).Scan(&target.TaskID, &target.Revision)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ReviewTarget{}, ErrNotFound
+	}
+	return target, err
+}
+
+func (s *Store) ReviewIsCurrent(ctx context.Context, target ReviewTarget, userID int64) (bool, error) {
+	var ok bool
+	err := s.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM tasks t
+		WHERE t.id=$1 AND t.status='done' AND t.revision=$2
+		  AND (t.assigner_id=$3 OR EXISTS (SELECT 1 FROM task_participants p
+		    WHERE p.task_id=t.id AND p.user_id=$3 AND p.role='reviewer')))`,
+		target.TaskID, target.Revision, userID).Scan(&ok)
+	return ok, err
+}
 
 // 事件处理结果（events 表 outcome 字段取值）。
 const (
 	EventOutcomeHandled    = "handled"     // AI 产出通知并投递成功
 	EventOutcomeSkipped    = "skipped"     // AI 判定不值得打扰，静默
 	EventOutcomeFallback   = "fallback"    // AI 不可用/失败/空答复，降级原文推送
+	EventOutcomeSuperseded = "superseded"  // 验收已处理、版本更新或验收人已变更
 	EventOutcomeDropped    = "dropped"     // 决策人不可达（不存在/非活跃），事件丢弃
 	EventOutcomeSendFailed = "send_failed" // AI 产出但通知投递失败
 

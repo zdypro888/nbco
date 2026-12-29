@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/workflow_receipt_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/workflow_receipt_test.go
+        hash: sha256:5ca2a3d1e176b5fe7adc77daa0686d7858c633a2ef9b8ec20d8fd826d4178b2a
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:07:33.446926Z
+    - id: gateway/httpapi/workflow_receipt_test.go#TestWebMaterialReceipt
+      level: function
+      anchor:
+        file: gateway/httpapi/workflow_receipt_test.go
+        symbol: TestWebMaterialReceipt
+        hash: sha256:f7b7aa1109c4832594add025d863442da8767a04e657fc5be31cc207137d20b8
+        struct_hash: sha256:475804dde60ae633a29466a17eea4249a9f230a2975901137eedbb64e4de1e46
+        doc_struct_hash: sha256:475804dde60ae633a29466a17eea4249a9f230a2975901137eedbb64e4de1e46
+        lines: [9, 51]
+      status: fresh
+      since: 2026-12-28T17:07:33.446905Z

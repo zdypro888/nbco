@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: tools/governance.go
         symbol: actionTurnDetails
-        hash: sha256:49a5341cd4ebd9affdf676b759e849b4a49a500f73baf95007628d1078fb38d4
-        struct_hash: sha256:22910e76c95174688eae9a9bc52c1313d08a318c698c302a77b7b3d28ee84a79
-        doc_struct_hash: sha256:22910e76c95174688eae9a9bc52c1313d08a318c698c302a77b7b3d28ee84a79
-        lines: [447, 469]
+        hash: sha256:8e91b13d8907d334a2596a462449123485a0a54de05cc161324a2def5b09618a
+        struct_hash: sha256:4ef8276fea9218973d4da968610fa6a2cefa4741c409b18f6a11ae351d61bada
+        doc_struct_hash: sha256:4ef8276fea9218973d4da968610fa6a2cefa4741c409b18f6a11ae351d61bada
+        lines: [447, 470]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/governance.go#renderActionTurns
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: tools/governance.go
         symbol: renderActionTurns
-        hash: sha256:3672d8aae3cc491435941786486234c4747c7b6e5b892e147df7e4ef1ae35922
-        struct_hash: sha256:d9f4bb2d058c6f5c1fddf0c90f6cfba05ed85d6e98bc51ac745b133705fe4aec
-        doc_struct_hash: sha256:d9f4bb2d058c6f5c1fddf0c90f6cfba05ed85d6e98bc51ac745b133705fe4aec
-        lines: [471, 531]
+        hash: sha256:5ebbb44a6edcab635821842a55c30a9dfae74585b2127fae44c5318da962969b
+        struct_hash: sha256:ce9bc3ad691fac2e8553ffa1b17fe9c2de1fef647a9dbd3c71155b1727b3b874
+        doc_struct_hash: sha256:ce9bc3ad691fac2e8553ffa1b17fe9c2de1fef647a9dbd3c71155b1727b3b874
+        lines: [472, 535]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/governance.go#actionOutcomeLabel

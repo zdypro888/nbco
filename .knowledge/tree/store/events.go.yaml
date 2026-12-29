@@ -250,3 +250,91 @@ nodes:
         lines: [231, 238]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/events.go#TaskReviewEventKey
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: TaskReviewEventKey
+        hash: sha256:17db1b49991b6fc4257091a469f5a9bf71df9b154fcf4b4e2978a7281b4cdef9
+        struct_hash: sha256:77c66b5b5a2e99b8a9b5f0631cf0eda1f9ad99d5062e5d963b1d1e30c66355a3
+        doc_struct_hash: sha256:d2af1a3e69d06bdf8fdaf96663eaaa44b0b653b247424d31b559b726760212e5
+        lines: [10, 14]
+      status: fresh
+      since: 2026-12-28T16:25:17.471599Z
+    - id: store/events.go#Event.ReviewTaskID
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: Event.ReviewTaskID
+        hash: sha256:1d49bddac40a821b263614a25be9fc0fe51aef1cc4e55bb62246e115b3534bcb
+        struct_hash: sha256:8c5389d5332e16f5467d73ed0897b1d42b0f3e5859e4345c1a59f12e0cef5a0f
+        doc_struct_hash: sha256:8c5389d5332e16f5467d73ed0897b1d42b0f3e5859e4345c1a59f12e0cef5a0f
+        lines: [35, 37]
+      status: fresh
+      since: 2026-12-28T16:25:17.472555Z
+    - id: store/events.go#ReviewTarget
+      level: decl
+      anchor:
+        file: store/events.go
+        symbol: ReviewTarget
+        hash: sha256:a46fe6a6aa874f35250cdd5a23231ab7239fbb1d89b6d0529446327c9375e936
+        struct_hash: sha256:94e4c9b1d83a8fa8943c0d5943d7c4db695f61e410955896a980929ef2921251
+        doc_struct_hash: sha256:df4c7bd000eaaac2e729a0f9de9be2975e24230edad78fc271b7a00816718f25
+        lines: [20, 25]
+      status: fresh
+      since: 2026-12-28T16:57:37.23463Z
+    - id: store/events.go#Event.reviewTarget
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: Event.reviewTarget
+        hash: sha256:c60ef82e05c19ce5e792fb5416ee69a974146250faed64cd7c5beec66878dd7c
+        struct_hash: sha256:ce99fc23f1bd1f2db46bfbe47f7ac323008ac1c619454a2453cbc39f833e45a3
+        doc_struct_hash: sha256:ce99fc23f1bd1f2db46bfbe47f7ac323008ac1c619454a2453cbc39f833e45a3
+        lines: [27, 33]
+      status: fresh
+      since: 2026-12-28T16:57:37.235793Z
+    - id: store/events.go#Store.EventReviewTarget
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: Store.EventReviewTarget
+        hash: sha256:22706d2d3b7d96a225e3722436f68419c4bcbab17ee04f4a762e839c135781c3
+        struct_hash: sha256:d1c26a19f8007bc8fe6504d02123fe709b3517b086e5e32febac7d1424049896
+        doc_struct_hash: sha256:9b095e892333f19dec11726bc77a191c58cc16905eaa1c6cc3ff928f138d485e
+        lines: [39, 63]
+      status: fresh
+      since: 2026-12-28T16:57:37.23769Z
+      entries:
+        - id: e_cdd100a5
+          kind: contract
+          text: Worker 的 completed 发生键在重放时不能改写。原执行的 task_revision 对应领取版本，completeWorkerRun 在提交事务里把任务版本加一。验收提醒必须对这个提交版本做复核，不得借用最新任务版本。
+          confidence: inferred
+          at: 2026-12-28T16:57:37.964481Z
+          author: nbco-local
+      keywords:
+        - worker验收
+        - 版本
+        - 过期提醒
+    - id: store/events.go#Store.ReviewIsCurrent
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: Store.ReviewIsCurrent
+        hash: sha256:26ec5f36fef4014ec019956a4af5a037ff6fb0f2c2ec7acc2880ebe91cb21246
+        struct_hash: sha256:998d67f31e7dee7e7e06a73b816ae494efeacd455b96d6d9813d0041e903f544
+        doc_struct_hash: sha256:998d67f31e7dee7e7e06a73b816ae494efeacd455b96d6d9813d0041e903f544
+        lines: [65, 73]
+      status: fresh
+      since: 2026-12-28T16:57:37.238652Z
+    - id: store/events.go#EventOutcomeSuperseded
+      level: decl
+      anchor:
+        file: store/events.go
+        symbol: EventOutcomeSuperseded
+        hash: sha256:88a0e0f7ba667a007d2289ad9f43fa418c61ba716565f8d2202114bf568e388e
+        struct_hash: sha256:ebd52b441015014030b92e6f64273ba4ce0392c2fbe62bcc10add8fd0d18a3b7
+        doc_struct_hash: sha256:3948eecb1db24649862cebe45bd2304507dce248deeda1dfd9913a594edf1bea
+        lines: [80, 80]
+      status: fresh
+      since: 2026-12-28T16:57:37.239601Z

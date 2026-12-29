@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/ai_settings_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/ai_settings_test.go
+        hash: sha256:b58627ef71e544e5e16acefbd4a43168351f0fc54b6a2d4622dfe7eaa875fa1d
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:19:31.850493Z

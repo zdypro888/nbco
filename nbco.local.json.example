@@ -1,0 +1,12 @@
+{
+  "listen": "0.0.0.0:8900",
+  "postgres_dsn": "postgres://nbco:nbco@postgres:5432/nbco?sslmode=disable",
+  "file_store_path": "/files",
+  "timezone": "Asia/Shanghai",
+  "ai": {
+    "provider": "openai",
+    "api_key": "credential:/nbco/ai/api_key",
+    "base_url": "",
+    "model": ""
+  }
+}

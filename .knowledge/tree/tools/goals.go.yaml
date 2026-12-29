@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/goals.go
         symbol: goalTools
-        hash: sha256:332c7be6aba12b8310cca1b0e70df01394ab5120cc0a1371397b7319dfcec3bd
-        struct_hash: sha256:a125b57deab871d8d1764379ee3e470b9b80fc441358d55b0407c8d93c46a5eb
-        doc_struct_hash: sha256:a125b57deab871d8d1764379ee3e470b9b80fc441358d55b0407c8d93c46a5eb
-        lines: [21, 598]
+        hash: sha256:739d3c0b2c1082917d86519a5dd618367fee2207c221583f5a7451961f424357
+        struct_hash: sha256:db1cd1faf78f958c7d3ec00319a8beaa3caf890d993d556eef9ac2d57f4937dd
+        doc_struct_hash: sha256:db1cd1faf78f958c7d3ec00319a8beaa3caf890d993d556eef9ac2d57f4937dd
+        lines: [19, 463]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/goals.go#loadMilestoneWithGoal

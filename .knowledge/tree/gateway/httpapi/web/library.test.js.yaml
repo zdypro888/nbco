@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/library.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/library.test.js
+        hash: sha256:03ca9bcda6504c2a8ee1fd399ae3220c8c9604f5b1a8ee7d0948eac5538c801f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T17:14:20.572145Z

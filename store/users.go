@@ -393,3 +393,25 @@ func (s *Store) execOne(ctx context.Context, sql string, args ...any) error {
 	}
 	return nil
 }
+
+// UserNamesByID loads display labels only, including deactivated users referenced by history.
+func (s *Store) UserNamesByID(ctx context.Context, ids []int64) (map[int64]string, error) {
+	out := make(map[int64]string)
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := s.pool.Query(ctx, `SELECT id, name FROM users WHERE id = ANY($1)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var name string
+		if err := rows.Scan(&id, &name); err != nil {
+			return nil, err
+		}
+		out[id] = name
+	}
+	return out, rows.Err()
+}

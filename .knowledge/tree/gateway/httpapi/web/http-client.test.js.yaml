@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/http-client.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/http-client.test.js
+        hash: sha256:17176f527a2a941905f283fc97c4745a1d0f589b7bb9f21dfc2b82ba87df56a8
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:50:59.48496Z

@@ -140,3 +140,25 @@ nodes:
         lines: [11, 42]
       status: fresh
       since: 2026-10-12T06:49:45.940169Z
+    - id: config/config_test.go#TestTelegramAdminConfiguration
+      level: function
+      anchor:
+        file: config/config_test.go
+        symbol: TestTelegramAdminConfiguration
+        hash: sha256:8da1701df2acf03e560f94262dc39b70b3fdfb9ff4d139514a15617bb925e8ab
+        struct_hash: sha256:7bffc92f2449e67faa4e86dad92dbe6e8a8d54167f4cbe1080a82727b3e2abba
+        doc_struct_hash: sha256:7bffc92f2449e67faa4e86dad92dbe6e8a8d54167f4cbe1080a82727b3e2abba
+        lines: [11, 16]
+      status: fresh
+      since: 2026-12-28T17:38:27.52025Z
+    - id: config/config_test.go#TestConfigPointsToLocalErrors
+      level: function
+      anchor:
+        file: config/config_test.go
+        symbol: TestConfigPointsToLocalErrors
+        hash: sha256:7548f0d375468061629a7c471dc9a8e3425cd7d432d8eda2fa1d2aba1e2adf9d
+        struct_hash: sha256:e05501d17a735403aff69b2b020ddba9f7e5607357b2b6e441bbc660891269e5
+        doc_struct_hash: sha256:e05501d17a735403aff69b2b020ddba9f7e5607357b2b6e441bbc660891269e5
+        lines: [18, 36]
+      status: fresh
+      since: 2026-12-28T17:42:36.806283Z

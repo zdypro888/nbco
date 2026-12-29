@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_board.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_board.go
+        hash: sha256:d802209fce7d663bc4788df7f928af73ad08078883799445ee30a8f2c7d7605f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:28:14.759559Z
+    - id: gateway/httpapi/task_board.go#Server.handleTaskOptions
+      level: function
+      anchor:
+        file: gateway/httpapi/task_board.go
+        symbol: Server.handleTaskOptions
+        hash: sha256:f5a0f541f47435820881254970af5e271e81c8382deff5aa01ee72f2532464c3
+        struct_hash: sha256:5d88ada318cb26381d6a003aea3f76f472014f982fffc789b3aa6e416e3f66f6
+        doc_struct_hash: sha256:5d88ada318cb26381d6a003aea3f76f472014f982fffc789b3aa6e416e3f66f6
+        lines: [13, 27]
+      status: fresh
+      since: 2026-12-28T16:06:23.783448Z
+    - id: gateway/httpapi/task_board.go#Server.handleTaskBoard
+      level: function
+      anchor:
+        file: gateway/httpapi/task_board.go
+        symbol: Server.handleTaskBoard
+        hash: sha256:1e31962a90e991684ab395982be027ce2c8dd4fca00a9f4fff956f30156360ad
+        struct_hash: sha256:9962749296a4dc778e15551d49ff369a3a263e4296f620d87a276a8b15d43c7e
+        doc_struct_hash: sha256:9962749296a4dc778e15551d49ff369a3a263e4296f620d87a276a8b15d43c7e
+        lines: [29, 80]
+      status: fresh
+      since: 2026-12-28T17:14:20.558246Z

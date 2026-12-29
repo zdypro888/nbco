@@ -14,12 +14,14 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -27,6 +29,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"golang.org/x/term"
 )
 
 const workerConfigEnv = "NBCO_WORKER_CONFIG"
@@ -46,7 +50,7 @@ type Config struct {
 	// ModelSource controls who supplies the model runtime for supported CLIs.
 	// "central" routes Codex through nbco so the model and upstream credential
 	// stay aligned with the hub; "local" preserves the CLI's own login/config.
-	// Empty defaults to central for stock Codex and local for other engines.
+	// Builtin is always central. Stock Codex defaults to central, other CLIs to local.
 	ModelSource string `json:"model_source,omitempty"`
 	// 深执行引擎可插拔（前瞻「买管道、留业务」）：把任意交互式 harness（如
 	// swarm 编排器 ruflo/claude-flow 的交互 REPL）配成一个引擎，无需改代码。
@@ -120,7 +124,22 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "用法：\n  nbco-worker bind [-config path] <server> <绑定码|token>\n  nbco-worker bootstrap [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-install-service=true] <server> <绑定码|token>\n  nbco-worker run [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]\n  nbco-worker once [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]\n  nbco-worker status [-config path]\n  nbco-worker doctor [-config path]\n  nbco-worker workspace [-config path]\n  nbco-worker logs [-config path] [-name name]\n  nbco-worker install-service [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-name name]\n  nbco-worker uninstall-service [-config path] [-name name]\n  nbco-worker service-status [-config path] [-name name]\n\n绑定码是 create_worker 给出的一次性 wbc_ 码；也兼容直接传 Worker Access Token。\n也可用 NBCO_WORKER_CONFIG 指定配置文件。")
+	fmt.Fprintln(os.Stderr, `用法：
+  nbco-worker bind [-config path] <server> <-|绑定码|token>
+  nbco-worker bootstrap [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-install-service=true] [-name name] <server> <-|绑定码|token>
+  nbco-worker run [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
+  nbco-worker once [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
+  nbco-worker status [-config path]
+  nbco-worker doctor [-config path]
+  nbco-worker workspace [-config path]
+  nbco-worker logs [-config path] [-name name]
+  nbco-worker install-service [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-name name]
+  nbco-worker uninstall-service [-config path] [-name name]
+  nbco-worker service-status [-config path] [-name name]
+
+最后一项使用 - 会从标准输入读取绑定码，在终端输入时隐藏内容。
+也兼容直接传入一次性 wbc_ 绑定码或已有的 Worker Access Token。
+也可用 NBCO_WORKER_CONFIG 指定配置文件。`)
 	os.Exit(2)
 }
 
@@ -157,7 +176,58 @@ func bootstrap(args []string) {
 	}
 }
 
+func validateWorkerServer(server string) error {
+	u, err := url.Parse(server)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil || u.Fragment != "" || u.RawQuery != "" || u.ForceQuery {
+		return errors.New("请填写完整的中枢地址，例如 https://nbco.example.com，地址中不能包含账号、密码或查询参数")
+	}
+	return nil
+}
+
+func validateWorkerConnection(server, token string) error {
+	if err := validateWorkerServer(server); err != nil {
+		return err
+	}
+	if strings.TrimSpace(token) == "" || strings.ContainsAny(token, "\r\n\x00") {
+		return errors.New("缺少有效的工作机凭据，请检查绑定码或重新绑定")
+	}
+	return nil
+}
+
+// The dash form keeps one-time codes out of command history and service args.
+func readWorkerBinding(in *os.File) (string, error) {
+	fd := int(in.Fd())
+	if term.IsTerminal(fd) {
+		fmt.Fprint(os.Stderr, "请输入绑定码，输入时不会显示内容，然后按回车：")
+		value, err := term.ReadPassword(fd)
+		fmt.Fprintln(os.Stderr)
+		if err != nil {
+			return "", errors.New("未能读取绑定码，请重试")
+		}
+		return strings.TrimSpace(string(value)), nil
+	}
+	scanner := bufio.NewScanner(in)
+	if !scanner.Scan() {
+		return "", errors.New("未从标准输入读取到绑定码")
+	}
+	return strings.TrimSpace(scanner.Text()), nil
+}
+
 func bindConfig(cfgFile, server, token string, base Config) (Config, string) {
+	server, token = strings.TrimSpace(server), strings.TrimSpace(token)
+	if token == "-" {
+		if err := validateWorkerServer(server); err != nil {
+			log.Fatal(err)
+		}
+		input, err := readWorkerBinding(os.Stdin)
+		if err != nil {
+			log.Fatal(err)
+		}
+		token = input
+	}
+	if err := validateWorkerConnection(server, token); err != nil {
+		log.Fatal(err)
+	}
 	cfg := base
 	cfg.Server = server
 	cfg.Token = token
@@ -309,6 +379,11 @@ func loadConfigForRun(cfgFile, engine, bin string) (Config, string) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		log.Fatalf("配置损坏: %v", err)
 	}
+	cfg.Server = strings.TrimSpace(cfg.Server)
+	cfg.Token = strings.TrimSpace(cfg.Token)
+	if err := validateWorkerConnection(cfg.Server, cfg.Token); err != nil {
+		log.Fatal(err)
+	}
 	if engine != "" {
 		cfg.Engine = engine
 	}
@@ -328,6 +403,7 @@ func loadConfigForRun(cfgFile, engine, bin string) (Config, string) {
 		if _, err := exec.LookPath(cfg.Bin); err != nil {
 			log.Printf("工作机上未找到 %q，回退内置智能体模式（由中枢模型驱动）；安装对应 CLI 后重启即可恢复", cfg.Bin)
 			cfg.Engine = engineBuiltin
+			cfg.Bin = engineBuiltin
 		}
 	}
 	return cfg, path
@@ -349,6 +425,24 @@ func status(args []string) {
 		path, cfg.Server, ident.ID, ident.Name, report.Engine, effectiveModelSource(cfg), report.CLIName, report.Capabilities)
 }
 
+func checkWorkerRuntime(ctx context.Context, cfg Config) (*EngineRuntime, error) {
+	if effectiveModelSource(cfg) != modelSourceCentral {
+		return nil, nil
+	}
+	rt, err := newClient(cfg.Server, cfg.Token).Runtime(ctx, cfg.Engine)
+	if err != nil {
+		return nil, err
+	}
+	wire := "responses"
+	if cfg.Engine == engineBuiltin {
+		wire = "chat_completions"
+	}
+	if !strings.EqualFold(rt.Engine, cfg.Engine) || !strings.EqualFold(rt.Source, modelSourceCentral) || !strings.EqualFold(rt.WireAPI, wire) {
+		return nil, errors.New("当前工作机引擎与中枢模型通道不匹配，请核对引擎与中枢版本")
+	}
+	return rt, nil
+}
+
 func doctor(args []string) {
 	fs := flag.NewFlagSet("doctor", flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
@@ -363,14 +457,15 @@ func doctor(args []string) {
 			fmt.Printf("cli: %s ok\n", cfg.Bin)
 		}
 	}
-	if newWorker(cfg).usesCentralModelRuntime() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		runtime, err := newClient(cfg.Server, cfg.Token).Runtime(ctx, cfg.Engine)
-		cancel()
-		if err != nil {
-			log.Fatalf("central model runtime: %v", err)
-		}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	runtime, err := checkWorkerRuntime(ctx, cfg)
+	cancel()
+	if err != nil {
+		log.Fatalf("中枢模型通道检查失败: %v", err)
+	}
+	if runtime != nil {
 		fmt.Printf("model_runtime: central (%s via %s)\n", runtime.Model, runtime.WireAPI)
+		fmt.Println("中枢通道配置已确认。未调用上游模型。")
 	}
 	fmt.Println("doctor: ok")
 }

@@ -24,11 +24,11 @@ nodes:
       anchor:
         file: store/maintenance.go
         symbol: Store.MaintainRetainedOperationalData
-        hash: sha256:30fd9c728155cd1bcfb31baec7af642e52fe5cea35c2b0db661eb4ba1a859b7b
-        struct_hash: sha256:5faedd219b4112708edeefbaebbb136bc72844722345da974c3b55a7783ca3d0
-        doc_struct_hash: sha256:5faedd219b4112708edeefbaebbb136bc72844722345da974c3b55a7783ca3d0
-        lines: [26, 74]
-      status: suspect
+        hash: sha256:a9e3290546a69d419c6de839d65115d36a1995ab8e8345c002cf3ac490d2f5f2
+        struct_hash: sha256:aafb857f93fa023bfb75c06a7375b115fa0229ef678da0977e6ebf794e204960
+        doc_struct_hash: sha256:aafb857f93fa023bfb75c06a7375b115fa0229ef678da0977e6ebf794e204960
+        lines: [27, 78]
+      status: fresh
       since: 2026-08-23T12:00:46.553692Z
       entries:
         - id: e_adb8dec3

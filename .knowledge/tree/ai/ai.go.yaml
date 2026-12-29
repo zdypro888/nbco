@@ -277,12 +277,19 @@ nodes:
       anchor:
         file: ai/ai.go
         symbol: ToolExposure
-        hash: sha256:1bb711551b328de3545f2a669fe58c0a7be9f5f593941efe2db332d944f41b78
-        struct_hash: sha256:0cbd8e259882418d8cd2c26300424ab7018752ee7d8a738cffad13fa56dfee63
-        doc_struct_hash: sha256:0360398a9a0d02fb79fa70417b35d547b36d9d18d54a65b8561c764291c23434
-        lines: [152, 161]
+        hash: sha256:e6de89b5b4b65a29bd1ddab8abb5e005fc13e471f003f572780caa10804685c4
+        struct_hash: sha256:f9aca66360a6713c3a852109fd37ea66175bbc2180f7f3f3904d87b7ae75d6fd
+        doc_struct_hash: sha256:a8381b0a51f0e4e1b6fe83d6fefcdc17816d2f34e6d869441301e34808b8590f
+        lines: [189, 199]
       status: fresh
       since: 2026-07-19T19:53:38.431728Z
+      entries:
+        - id: e_0a94d748
+          kind: contract
+          text: 此结构保持与 ihtml/agent.ToolExposure 同构，供 ai/einoengine 直接转换。恢复审批时次数相加，工具数量和 schema 字符峰值分别取最大，PeakTools 属于最大字符数的那次调用。
+          confidence: inferred
+          at: 2026-12-28T14:09:19.467582Z
+          author: nbco-local
     - id: ai/ai.go#TurnMode
       level: decl
       anchor:

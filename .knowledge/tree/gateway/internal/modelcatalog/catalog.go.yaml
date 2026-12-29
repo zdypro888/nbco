@@ -1,0 +1,110 @@
+schema: 1
+nodes:
+    - id: gateway/internal/modelcatalog/catalog.go
+      level: file
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        hash: sha256:09cb8f919eedd8fd7512a1564ddece8ff6995663aeb8a2b409647a314ea6abb2
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:19:31.707959Z
+    - id: gateway/internal/modelcatalog/catalog.go#Client
+      level: decl
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: Client
+        hash: sha256:5d2fcf2db2c414a7191e71211cfc1227c3ca558bd48222a285755bd5fdc9a4b3
+        struct_hash: sha256:04f771e83123fe24191e956d3fee57f3f3c907df708be355d777f56172b0f7f8
+        doc_struct_hash: sha256:04f771e83123fe24191e956d3fee57f3f3c907df708be355d777f56172b0f7f8
+        lines: [30, 32]
+      status: fresh
+      since: 2026-12-28T15:19:31.708632Z
+    - id: gateway/internal/modelcatalog/catalog.go#List
+      level: decl
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: List
+        hash: sha256:333187651f095e413ea8500310615cc4f3d8061a52e561586b32ce6caf5362d2
+        struct_hash: sha256:23758f9edef49b5edaaa4d97b834d5da7bbade2d655291ff8f72dc64b0446aca
+        doc_struct_hash: sha256:23758f9edef49b5edaaa4d97b834d5da7bbade2d655291ff8f72dc64b0446aca
+        lines: [25, 28]
+      status: fresh
+      since: 2026-12-28T15:19:31.709217Z
+    - id: gateway/internal/modelcatalog/catalog.go#Client.Discover
+      level: function
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: Client.Discover
+        hash: sha256:18da2f0aaee62da3e77c123fc8f3ff5723e6b32cacb75fdd3462a87faca2a610
+        struct_hash: sha256:4f6d46e297476598a93112aafd4ca755b27f29f03835a12eadfd12a00ceb1b98
+        doc_struct_hash: sha256:83aa2ea0025996eefd8d8224f9b1f3fa1edf190002640e81b3b02855aa0ba85d
+        lines: [43, 73]
+      status: fresh
+      since: 2026-12-28T15:19:31.709793Z
+      entries:
+        - id: e_93aa61fd
+          kind: contract
+          text: 只有列出候选和切换时访问供应商。Claude 直接查原生目录，自定义 OpenAI 兼容网关优先查 /ollama/api/ps。runtime 空数组仍为权威结果，只有不支持协议才回退 catalog。调用方不能把可见的 catalog 模型当作已加载或保证支持工具。
+          confidence: inferred
+          at: 2026-12-28T15:19:58.429334Z
+          author: nbco-local
+      keywords:
+        - 可选模型
+        - 已加载模型
+        - 模型切换
+        - 模型目录
+        - claude
+        - openai
+        - ollama
+        - /model
+        - baseurl
+    - id: gateway/internal/modelcatalog/catalog.go#Client.fetch
+      level: function
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: Client.fetch
+        hash: sha256:b681d4df2cda88b4ddbdb12d7a71b014d69fee6e98cdc3480d7cbb233ffb91d8
+        struct_hash: sha256:5f145b15fc0baa7984d54569e364d81f7fdfc557ccbea3dc3b4cb2649c11c98a
+        doc_struct_hash: sha256:5f145b15fc0baa7984d54569e364d81f7fdfc557ccbea3dc3b4cb2649c11c98a
+        lines: [77, 124]
+      status: fresh
+      since: 2026-12-28T15:19:31.710345Z
+      lineage:
+        - gateway/telegram/telegram.go#fetchModelJSON
+    - id: gateway/internal/modelcatalog/catalog.go#Client.runtime
+      level: function
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: Client.runtime
+        hash: sha256:3b770b8ecc7c45c678afe37104a838f52619579956d25f75ecc304052764f125
+        struct_hash: sha256:0f98b69e8ae6abb49aa757754813c4c9fa31b3e88661c105ba8386ff26590e2b
+        doc_struct_hash: sha256:0f98b69e8ae6abb49aa757754813c4c9fa31b3e88661c105ba8386ff26590e2b
+        lines: [126, 149]
+      status: fresh
+      since: 2026-12-28T15:19:31.710874Z
+      lineage:
+        - gateway/telegram/telegram.go#fetchOllamaRuntimeModels
+    - id: gateway/internal/modelcatalog/catalog.go#Client.catalog
+      level: function
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: Client.catalog
+        hash: sha256:93d5ac996a399b30ff4272eabbc14e9c3fcc6951dd91a908b17ef36a334e9afb
+        struct_hash: sha256:b13485cb723d6207d14d40a13d39fa5194b626062071fa6a937576c472491bd2
+        doc_struct_hash: sha256:b13485cb723d6207d14d40a13d39fa5194b626062071fa6a937576c472491bd2
+        lines: [151, 188]
+      status: fresh
+      since: 2026-12-28T15:19:31.711399Z
+      lineage:
+        - gateway/telegram/telegram.go#fetchOpenAIModels
+    - id: gateway/internal/modelcatalog/catalog.go#ValidName
+      level: function
+      anchor:
+        file: gateway/internal/modelcatalog/catalog.go
+        symbol: ValidName
+        hash: sha256:45d1b408e034d8e1d71b02b341208528efdac507a2c03261d63a81a0604be7b8
+        struct_hash: sha256:4ccf1970219c0d37f39d39dccb63f80ad40d73d47cfa2b6c3ee2d0af85626b89
+        doc_struct_hash: sha256:4ccf1970219c0d37f39d39dccb63f80ad40d73d47cfa2b6c3ee2d0af85626b89
+        lines: [34, 41]
+      status: fresh
+      since: 2026-12-28T15:19:31.711907Z

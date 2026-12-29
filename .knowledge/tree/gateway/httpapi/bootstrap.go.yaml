@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/bootstrap.go
-        hash: sha256:fe1a1f22fcfdfb60782146f60bf43c0b5357e18de55c31e79c2f8332fde657f4
+        hash: sha256:48cb3452a90203d7a63c895659706501ad14d6d0dacbd7d7567c47b7e21dcbeb
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -24,9 +24,64 @@ nodes:
       anchor:
         file: gateway/httpapi/bootstrap.go
         symbol: Server.handleBootstrap
-        hash: sha256:b1e7c61473fa8f7e63ca547e02f7d87be67201b3f7b732ffb7a86360c760a363
-        struct_hash: sha256:191cf4b02f0c987e4ea853c16d077d7f35756ba54354d53d7f09678f9f35c159
-        doc_struct_hash: sha256:191cf4b02f0c987e4ea853c16d077d7f35756ba54354d53d7f09678f9f35c159
-        lines: [15, 62]
+        hash: sha256:843ff458efe3580297b30ed3c81120d5e917e2ee38bc328d24a3d7b7db4e148a
+        struct_hash: sha256:889a786c7084863e2472162a70b895bb2380961af63d39335d5cb27e2a002fb8
+        doc_struct_hash: sha256:889a786c7084863e2472162a70b895bb2380961af63d39335d5cb27e2a002fb8
+        lines: [47, 99]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: gateway/httpapi/bootstrap.go#Server.handleBootstrapStatus
+      level: function
+      anchor:
+        file: gateway/httpapi/bootstrap.go
+        symbol: Server.handleBootstrapStatus
+        hash: sha256:bbdad9550c0f349019aec2f00e58074f87aa90db227598f25937b180a72f6cfe
+        struct_hash: sha256:f572f05da739de44cdebd8170a5856d92ef0f139707874e4f8a1da19d9149230
+        doc_struct_hash: sha256:d577eaed8e3a4dd72ae0730e3c3104d2fbdd2230b9b76fcdd2ac65c5fe78ce1e
+        lines: [28, 45]
+      status: fresh
+      since: 2026-12-28T15:39:46.861064Z
+    - id: gateway/httpapi/bootstrap.go#Server.handleJoin
+      level: function
+      anchor:
+        file: gateway/httpapi/bootstrap.go
+        symbol: Server.handleJoin
+        hash: sha256:0990ac19c81ad17791c58e295b8980de42e9c2ba597fdb01e477fe0c9dd33465
+        struct_hash: sha256:e85085ef926e594f99773d0fb7f25e455dc3b8f1d2280b34325937741a108e0d
+        doc_struct_hash: sha256:e85085ef926e594f99773d0fb7f25e455dc3b8f1d2280b34325937741a108e0d
+        lines: [101, 140]
+      status: fresh
+      since: 2026-12-28T15:39:46.861447Z
+    - id: gateway/httpapi/bootstrap.go#Server.UseTelegramAdmins
+      level: function
+      anchor:
+        file: gateway/httpapi/bootstrap.go
+        symbol: Server.UseTelegramAdmins
+        hash: sha256:e5e1ee5c91ea3ad77116ea15af4cf2667a8c7402dc220d06cd90a85d217e8031
+        struct_hash: sha256:2ebb31e0546b74c221552eef92109f5196bd3f6c5aa60277d7c7e238118d265f
+        doc_struct_hash: sha256:19aaa788a5addfef9dceed77ae16e10db1c6206c602b100fcced2036c063e194
+        lines: [18, 22]
+      status: fresh
+      since: 2026-12-28T17:38:27.456972Z
+      entries:
+        - id: e_d14c5f40
+          kind: contract
+          text: 仅在 Telegram 网关启用且有明确 superadmins 时，由指定账号私聊 /start 开通管理员。纯 Web 的旧配置可能仍保留 ID，此时应继续允许首次 Web 初始化。
+          confidence: inferred
+          at: 2026-12-28T17:38:28.186507Z
+          author: nbco-local
+      keywords:
+        - 管理员初始入口
+        - 指定超管
+        - 首次设置
+    - id: gateway/httpapi/bootstrap.go#validSignupName
+      level: function
+      anchor:
+        file: gateway/httpapi/bootstrap.go
+        symbol: validSignupName
+        hash: sha256:dc697946eb4b8b817ee3530e69dd2344e0af0834ff72095d5089da5298bcaef1
+        struct_hash: sha256:90a0d2c8bb430ee8fcb35e269831192937b8a128bb06160328ec8861baacb148
+        doc_struct_hash: sha256:90a0d2c8bb430ee8fcb35e269831192937b8a128bb06160328ec8861baacb148
+        lines: [24, 26]
+      status: fresh
+      since: 2026-12-28T17:38:27.457471Z

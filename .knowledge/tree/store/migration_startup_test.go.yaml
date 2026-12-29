@@ -1,0 +1,54 @@
+schema: 1
+nodes:
+    - id: store/migration_startup_test.go
+      level: file
+      anchor:
+        file: store/migration_startup_test.go
+        hash: sha256:d060cc0509eac864d02b6ba00f5b9061d1b92f5a5b2cba56a7ed2e291904b458
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:45:10.614804Z
+    - id: store/migration_startup_test.go#BenchmarkMigrateCurrent
+      level: function
+      anchor:
+        file: store/migration_startup_test.go
+        symbol: BenchmarkMigrateCurrent
+        hash: sha256:d4f68243c461ddf7531b1edc180f9795b0627a88c0bae9f30088cafc566c6c0a
+        struct_hash: sha256:2bd018587a4416a0399e7ad0204582536d4c001b09c52b979630b349258479f6
+        doc_struct_hash: sha256:e7d2b1ca3557f336991b81c378a55dad24d1d3ba446f8f92feecf24b6704fa7c
+        lines: [86, 103]
+      status: fresh
+      since: 2026-12-28T15:00:06.407471Z
+    - id: store/migration_startup_test.go#migrationSandbox
+      level: function
+      anchor:
+        file: store/migration_startup_test.go
+        symbol: migrationSandbox
+        hash: sha256:d9f0714d791c90161864444c4942cb4e6a39d3dc38a3ca2c13e6a12a25552a72
+        struct_hash: sha256:420ae2aae63607faf0bfd8a28afb27a890dcf9c99553bb1ca9830cebca393459
+        doc_struct_hash: sha256:c44456111555f63ac69ee5005b57878aef64c7a0e174467078ea64bf85155f7f
+        lines: [16, 51]
+      status: fresh
+      since: 2026-12-28T17:45:13.035091Z
+    - id: store/migration_startup_test.go#TestMigrationStartupConcurrencyAndRecovery
+      level: function
+      anchor:
+        file: store/migration_startup_test.go
+        symbol: TestMigrationStartupConcurrencyAndRecovery
+        hash: sha256:ac74cbf4921c8c7e92885f7db5198fbda87e7a5fe9facba82ba755c3823e9189
+        struct_hash: sha256:7bb7c5f0723613a5974445d87dfdc4e19552f949a3ade29e7dc4332e51be29af
+        doc_struct_hash: sha256:7bb7c5f0723613a5974445d87dfdc4e19552f949a3ade29e7dc4332e51be29af
+        lines: [53, 92]
+      status: fresh
+      since: 2026-12-28T17:45:13.035775Z
+    - id: store/migration_startup_test.go#TestUpgradeFrom0100PreservesWork
+      level: function
+      anchor:
+        file: store/migration_startup_test.go
+        symbol: TestUpgradeFrom0100PreservesWork
+        hash: sha256:daaec5d2f5a346766fa01bb41c16458bdaf04ea170388cc9e2c06ccf364b8af6
+        struct_hash: sha256:327dc55e2f739f0855844c25dc7cde7147dc9d02603c01b4d5a0c93565b818b5
+        doc_struct_hash: sha256:327dc55e2f739f0855844c25dc7cde7147dc9d02603c01b4d5a0c93565b818b5
+        lines: [113, 204]
+      status: fresh
+      since: 2026-12-28T17:45:13.036297Z

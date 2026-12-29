@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/bootstrap_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/bootstrap_test.go
+        hash: sha256:57140df8b8061cfaa0013c897b2b0815b6d07f2352d8e29f65195150b4833e32
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:39:46.871872Z
+    - id: gateway/httpapi/bootstrap_test.go#TestDesignatedTelegramAdminsReserveSetup
+      level: function
+      anchor:
+        file: gateway/httpapi/bootstrap_test.go
+        symbol: TestDesignatedTelegramAdminsReserveSetup
+        hash: sha256:444813f25aa46695b9162418f2423819e3e3c76c79f57cc469f7ed52e7052066
+        struct_hash: sha256:77c527d89a43c93f7663e6dcbcf268ce5b3853da5895fcdc4ada46a10c142803
+        doc_struct_hash: sha256:77c527d89a43c93f7663e6dcbcf268ce5b3853da5895fcdc4ada46a10c142803
+        lines: [101, 150]
+      status: fresh
+      since: 2026-12-28T17:38:27.471054Z

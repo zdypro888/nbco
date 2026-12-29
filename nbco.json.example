@@ -1,10 +1,10 @@
 {
   "brand_name": "nbco",
-  "telegram_token": "123456:ABC-DEF...",
+  "telegram_token": "credential:/nbco/telegram_token",
   "telegram_api_url": "",
   "telegram_update_mode": "auto",
   "telegram_webhook_url": "",
-  "superadmins": [111111111],
+  "superadmins": [],
   "postgres_dsn": "postgres://nbco:nbco@127.0.0.1:5432/nbco?sslmode=disable",
   "listen": "127.0.0.1:8900",
   "log_level": "info",
@@ -28,7 +28,7 @@
   "mcp_servers": [],
   "qdrant": {
     "url": "http://127.0.0.1:6334",
-    "api_key": "replace-with-a-random-secret",
+    "api_key": "credential:/nbco/qdrant/api_key",
     "collection_prefix": "nbco_semantic",
     "sync_interval_seconds": 120,
     "sync_timeout_seconds": 3600
@@ -36,7 +36,7 @@
   "ai": {
     "engine": "eino",
     "provider": "claude",
-    "api_key": "sk-ant-...",
+    "api_key": "credential:/nbco/ai/api_key",
     "base_url": "",
     "model": "claude-sonnet-5",
     "max_tokens": 4096,
@@ -48,7 +48,7 @@
     "stream_reasoning": false,
     "embed_model": "text-embedding-3-large",
     "embed_base_url": "https://api.openai.com/v1",
-    "embed_api_key": "sk-proj-...",
+    "embed_api_key": "credential:/nbco/ai/embed_api_key",
     "embed_revision": "",
     "stt_model": "",
     "stt_base_url": "",

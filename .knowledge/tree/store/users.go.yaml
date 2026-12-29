@@ -294,3 +294,14 @@ nodes:
         lines: [345, 355]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/users.go#Store.UserNamesByID
+      level: function
+      anchor:
+        file: store/users.go
+        symbol: Store.UserNamesByID
+        hash: sha256:4f723875d1ff9d8cb0f4724610208b39682aa78c154943142326dda079bd2504
+        struct_hash: sha256:7b9a742f17bb37421c65f8a8b373db3f74d2a4f7efae5d361224d87053f43540
+        doc_struct_hash: sha256:ec3db22f73232789151c56e333b32c075188ee2401095ffad78351eff3506f25
+        lines: [397, 417]
+      status: fresh
+      since: 2026-12-28T14:28:14.75933Z

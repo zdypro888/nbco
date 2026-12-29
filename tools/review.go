@@ -74,11 +74,11 @@ func reviewTools(d Deps, u *store.User) []ai.Tool {
 				if eu, uerr := d.Store.UserByID(ctx, t.AssigneeID); uerr == nil {
 					executor = eu.Name
 				}
-				progress, err := d.Store.ProgressOf(ctx, t.ID)
+				progress, feedback, err := d.Store.RecentTaskProgress(ctx, t.ID, reviewBriefMaxProgress+1, 2400)
 				if err != nil {
 					return "", err
 				}
-				brief := buildReviewBrief(t, executor, progress, args.Note, d.TZ)
+				brief := buildReviewBrief(t, executor, progress, feedback, args.Note, d.TZ)
 				var fileIDs []int64
 				inputs, err := d.Store.TaskFileAttachments(ctx, t.ID)
 				if err != nil {
@@ -107,6 +107,7 @@ func reviewTools(d Deps, u *store.User) []ai.Tool {
 					ProjectID:   t.ProjectID,
 					AssignerID:  u.ID,
 					AssigneeID:  reviewer.ID,
+					Kind:        store.TaskKindReview,
 					Title:       fmt.Sprintf("审核任务 %d：%s", t.ID, t.Title),
 					Goal:        "把关交付质量：核实交付是否真正满足验收标准，给出可执行的验收结论。",
 					Description: brief,
@@ -117,7 +118,7 @@ func reviewTools(d Deps, u *store.User) []ai.Tool {
 					return "", err
 				}
 				if reviewer.ID != u.ID {
-					notifyQuiet(ctx, d, reviewer.ID,
+					notifyTaskUser(ctx, d, rt.ID, reviewer,
 						fmt.Sprintf("🔍 %s 委派你审核「%s」（%s）的交付，见审核任务（%s）。", u.Name, t.Title, internalRef("任务", t.ID), internalRef("任务", rt.ID)))
 				}
 				wakeWorker(d, reviewer)
@@ -129,7 +130,7 @@ func reviewTools(d Deps, u *store.User) []ai.Tool {
 
 // buildReviewBrief 服务端打包完整审核简报：任务要素 + 执行过程 + 核查要求。
 // 中枢只发一次工具调用，重上下文由服务端组装——这正是「调度层不干深活」的分工。
-func buildReviewBrief(t *store.Task, executor string, progress []store.Progress, note string, tz *time.Location) string {
+func buildReviewBrief(t *store.Task, executor string, progress []store.Progress, feedback *store.Progress, note string, tz *time.Location) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "【审核委派】请以质量审核员的身份，深度核查下面这个已提交待验收的任务交付，给出验收结论。\n\n")
 	fmt.Fprintf(&b, "■ 被审核任务（%s）：%s\n", internalRef("任务", t.ID), t.Title)
@@ -147,16 +148,19 @@ func buildReviewBrief(t *store.Task, executor string, progress []store.Progress,
 		fmt.Fprintf(&b, "- 分配者补充要求：%s\n", note)
 	}
 
-	b.WriteString("\n■ 执行过程记录（含完成汇报，按时间序）：\n")
+	if feedback != nil {
+		fmt.Fprintf(&b, "\n■ 上次退回意见（%s）\n%s\n请逐项核对这次交付是否已整改。\n", fmtTime(feedback.CreatedAt, tz), feedback.Content)
+	}
+	b.WriteString("\n■ 执行过程记录（含完成汇报，按时间序）\n")
 	if len(progress) == 0 {
 		b.WriteString("（无过程记录）\n")
 	}
-	start := 0
 	if len(progress) > reviewBriefMaxProgress {
-		start = len(progress) - reviewBriefMaxProgress
-		fmt.Fprintf(&b, "（共 %d 条，仅列最近 %d 条）\n", len(progress), reviewBriefMaxProgress)
+		fmt.Fprintf(&b, "（仅列最近 %d 条）\n", reviewBriefMaxProgress)
+		progress = progress[:reviewBriefMaxProgress]
 	}
-	for _, pr := range progress[start:] {
+	for i := len(progress) - 1; i >= 0; i-- {
+		pr := progress[i]
 		fmt.Fprintf(&b, "[%s] %s\n", fmtTime(pr.CreatedAt, tz), pr.Content)
 	}
 

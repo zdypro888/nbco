@@ -145,9 +145,9 @@ nodes:
       anchor:
         file: tools/goals_test.go
         symbol: TestReviewDecisionClosesOnAcceptAndReject
-        hash: sha256:9e6a3e421d387ed20d9b21836626b8f5880e3f33602ec0ed58da8c73e39c7a38
-        struct_hash: sha256:1053eafa202e7cd0478d953c40d3a0d8c6e3c8fb611b0400ee3c7809905abb01
-        doc_struct_hash: sha256:1053eafa202e7cd0478d953c40d3a0d8c6e3c8fb611b0400ee3c7809905abb01
+        hash: sha256:307ff01faf437cd032da5a2ba7152abf496d6a53fde0bdfdaedb88b860e5d20d
+        struct_hash: sha256:3c1ad551a6e7fc71dc1deb73a8931953ac27748ee6465d583adf01600ad687b1
+        doc_struct_hash: sha256:3c1ad551a6e7fc71dc1deb73a8931953ac27748ee6465d583adf01600ad687b1
         lines: [289, 334]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -195,3 +195,14 @@ nodes:
         lines: [463, 499]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/goals_test.go#TestReviewToolRejectsStaleRevisionWithoutSuccessEvidence
+      level: function
+      anchor:
+        file: tools/goals_test.go
+        symbol: TestReviewToolRejectsStaleRevisionWithoutSuccessEvidence
+        hash: sha256:1821a6ca4ed6d1dcc7a1fd8707b66eacca46f2dd9d392e1b1004f7f8a05f0962
+        struct_hash: sha256:33ba34b1ad6c164dc2bd5396bc5d02bad90b663c1294cdb0d0606cc1558ef109
+        doc_struct_hash: sha256:33ba34b1ad6c164dc2bd5396bc5d02bad90b663c1294cdb0d0606cc1558ef109
+        lines: [506, 537]
+      status: fresh
+      since: 2026-12-28T14:13:29.186776Z

@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/zdypro888/nbco/ai"
@@ -394,19 +395,39 @@ func (s *Scheduler) Run(ctx context.Context) {
 	}
 	ticker := time.NewTicker(pollInterval)
 	defer ticker.Stop()
-	for {
-		s.tick(ctx)
+	wake := time.NewTimer(pollInterval)
+	defer wake.Stop()
+	s.tick(ctx)
+	for ctx.Err() == nil {
+		// A local timer is only a latency hint. Every fire still needs the
+		// database lease, including after an edit, cancellation or restart.
+		next, err := s.store.NextUnclaimedSchedule(ctx)
+		if err != nil && ctx.Err() == nil {
+			slog.Warn("读取下次提醒失败，保留周期扫描", "err", err)
+		}
+		if delay := time.Until(next); !next.IsZero() && delay < pollInterval {
+			if delay <= 0 {
+				// A full pool may just have released an overdue claim.
+				delay = time.Second
+			}
+			wake.Reset(delay)
+		} else {
+			wake.Stop()
+		}
 		select {
 		case <-ctx.Done():
 			return
+		case <-s.store.ScheduleChanges():
+			continue
+		case <-wake.C:
+			s.schedulePass(ctx, time.Now().UTC())
 		case <-ticker.C:
 			s.tick(ctx)
 		}
 	}
 }
 
-func (s *Scheduler) tick(ctx context.Context) {
-	now := time.Now().UTC()
+func (s *Scheduler) schedulePass(ctx context.Context, now time.Time) {
 	due, err := s.store.DueSchedules(ctx, now)
 	if err != nil {
 		slog.Error("取到期提醒失败", "err", err)
@@ -424,6 +445,11 @@ func (s *Scheduler) tick(ctx context.Context) {
 			slog.Warn("调度池满载且释放任务租约失败", "schedule", sc.ID, "err", err)
 		}
 	}
+}
+
+func (s *Scheduler) tick(ctx context.Context) {
+	now := time.Now().UTC()
+	s.schedulePass(ctx, now)
 	s.deliveryPass(ctx, now)
 	if expired, err := s.store.ExpireAutomationRuns(ctx, now); err != nil {
 		slog.Warn("清理过期自动化运行失败", "err", err)
@@ -525,7 +551,7 @@ func (s *Scheduler) deliverScheduleRecipient(ctx context.Context, d *store.Sched
 	if d == nil || d.ClaimedAt == nil {
 		return
 	}
-	allowed, err := s.store.ScheduleDeliveryAllowed(ctx, d.UserID, d.ScheduleID)
+	allowed, err := s.store.ScheduleDeliveryCurrent(ctx, d)
 	if err != nil {
 		s.retryScheduleRecipient(ctx, d, "读取接收人定时通知偏好失败: "+err.Error())
 		return
@@ -584,7 +610,7 @@ func (s *Scheduler) deliverScheduleRecipient(ctx context.Context, d *store.Sched
 	} else {
 		message = "⏰ 提醒：" + message
 	}
-	allowed, err = s.store.ScheduleDeliveryAllowed(ctx, d.UserID, d.ScheduleID)
+	allowed, err = s.store.ScheduleDeliveryCurrent(ctx, d)
 	if err != nil {
 		s.retryScheduleRecipient(ctx, d, "发送前复核定时通知偏好失败: "+err.Error())
 		return
@@ -1426,7 +1452,7 @@ func (s *Scheduler) maybeWeeklyReport(ctx context.Context) {
 	}
 	year, week := local.ISOWeek()
 	key := fmt.Sprintf("%d-W%02d", year, week)
-	users, err := s.store.ListUsers(ctx)
+	users, err := s.store.DueReportUsers(ctx, kvWeeklyReport, key, local.UTC(), true)
 	if err != nil {
 		slog.Error("周报取用户失败", "err", err)
 		return
@@ -1523,14 +1549,36 @@ func (s *Scheduler) weeklyReportDirective(local time.Time, period string, u *sto
 		period, local.Format("2006-01-02"), u.Name, textfmt.TruncateRunes(overview, 12000))
 }
 
-// deadlinePass 任务临近截止提醒 + 过期通知。先 claim，投递成功后 ack；失败等租约过期重试。
+// deadlinePass keeps each deadline occurrence even for blocked work. Only
+// periodic nudges wait for prerequisites. A settled delivery is never replayed.
 func (s *Scheduler) deadlinePass(ctx context.Context, now time.Time) {
 	warn, err := s.store.DueDeadlineReminders(ctx, now, deadlineWarnWindow)
 	if err != nil {
 		slog.Error("取临近截止任务失败", "err", err)
 	}
+	over, err := s.store.DueOverdueNotices(ctx, now)
+	if err != nil {
+		slog.Error("取过期任务失败", "err", err)
+	}
+	var ids []int64
+	for _, group := range [][]*store.Task{warn, over} {
+		for _, t := range group {
+			if len(t.DependsOn) > 0 {
+				ids = append(ids, t.ID)
+			}
+		}
+	}
+	blockers, err := s.store.UnmetTaskCounts(ctx, ids)
+	if err != nil {
+		slog.Warn("读取前置数量失败，仍发送截止提醒", "err", err)
+	}
+	advice := func(t *store.Task, otherwise string) string {
+		if n := blockers[t.ID]; n > 0 {
+			return fmt.Sprintf("仍有 %d 项前置任务未通过验收，请协调前置交付或调整期限。", n)
+		}
+		return otherwise
+	}
 	for _, t := range warn {
-		t := t
 		s.sendPool.submit(ctx, func() {
 			_, ok := s.humanUser(ctx, t.AssigneeID)
 			if !ok {
@@ -1540,7 +1588,7 @@ func (s *Scheduler) deadlinePass(ctx context.Context, now time.Time) {
 				return
 			}
 			delivery := s.send(ctx, fmt.Sprintf("task-deadline:%d:g%d", t.ID, t.DeadlineGeneration), t.AssigneeID,
-				fmt.Sprintf("⏳ 任务「%s」（#%d）将于 %s 截止，请安排进度。", t.Title, t.ID, s.fmtTime(*t.Deadline)))
+				fmt.Sprintf("⏳ 任务「%s」（#%d）将于 %s 截止。%s", t.Title, t.ID, s.fmtTime(*t.Deadline), advice(t, "请安排进度。")))
 			if delivery.Settled() {
 				if err := s.store.MarkDeadlineReminderAttempt(ctx, t.ID, t.DeadlineGeneration, time.Now().UTC(), delivery.Delivered); err != nil {
 					slog.Warn("临近截止提醒结算失败", "task", t.ID, "err", err)
@@ -1549,19 +1597,14 @@ func (s *Scheduler) deadlinePass(ctx context.Context, now time.Time) {
 		})
 	}
 
-	over, err := s.store.DueOverdueNotices(ctx, now)
-	if err != nil {
-		slog.Error("取过期任务失败", "err", err)
-	}
 	for _, t := range over {
-		t := t
 		s.sendPool.submit(ctx, func() {
 			_, human := s.humanUser(ctx, t.AssigneeID)
 			settled := true
 			anyDelivered := false
 			if human {
 				delivery := s.send(ctx, fmt.Sprintf("task-overdue:%d:g%d:assignee", t.ID, t.DeadlineGeneration), t.AssigneeID,
-					fmt.Sprintf("🔴 任务「%s」（#%d）已过截止时间（%s）。请立即更新进度，或与分配者沟通调整。", t.Title, t.ID, s.fmtTime(*t.Deadline)))
+					fmt.Sprintf("🔴 任务「%s」（#%d）已过截止时间（%s）。%s", t.Title, t.ID, s.fmtTime(*t.Deadline), advice(t, "请更新进度，或与分配者沟通调整。")))
 				settled = delivery.Settled()
 				anyDelivered = delivery.Delivered
 			}
@@ -1569,7 +1612,7 @@ func (s *Scheduler) deadlinePass(ctx context.Context, now time.Time) {
 				// 分配者侧走事件总线：AI 结合 worker 在线/任务状态决定是否改派或额外通知，
 				// 而非死板模板。bus 未装配（测试）时回退原文模板，保证必达。
 				detail := fmt.Sprintf("你分配的任务「%s」（#%d，执行人 %s）已过截止时间（%s）。",
-					t.Title, t.ID, s.userName(ctx, t.AssigneeID), s.fmtTime(*t.Deadline))
+					t.Title, t.ID, s.userName(ctx, t.AssigneeID), s.fmtTime(*t.Deadline)) + advice(t, "")
 				eventKey := fmt.Sprintf("task-overdue:%d:g%d:assigner", t.ID, t.DeadlineGeneration)
 				enqueued := s.bus != nil && s.bus.EnqueueRequiredOnce(eventKey, "任务过期", t.AssignerID, detail)
 				anyDelivered = anyDelivered || enqueued
@@ -1757,39 +1800,45 @@ func (s *Scheduler) maybeDailySummary(ctx context.Context) {
 		return
 	}
 	today := local.Format("2006-01-02")
-	users, err := s.store.ListUsers(ctx)
+	users, err := s.store.DueReportUsers(ctx, kvDailySummary, today, local.UTC(), false)
 	if err != nil {
 		slog.Error("每日汇总取用户失败", "err", err)
 		return
 	}
-	digest := s.buildDigest(ctx, users)
-	// 逐人查待办 + 推送：受 sendPool 限并发异步扇出，几百上千人也不会串行拖成
-	// 一长串，也不阻塞调度节拍（都是廉价 DB 查询 + 一条推送）。
+	// Share one snapshot across this pass. Ordinary recipients, completed
+	// reports and losing contenders never trigger a company-wide aggregation.
+	digest := sync.OnceValues(func() (string, error) { return s.buildDigest(ctx) })
 	for _, u := range users {
 		if !humanRecipient(u) {
 			continue
 		}
-		u := u
-		run, err := s.store.ClaimAutomationRunUntil(ctx, kvDailySummary, today, u.ID, time.Now().UTC(), expires)
-		if err != nil {
-			if !errors.Is(err, store.ErrNotFound) {
-				slog.Warn("认领每日汇总失败", "user", u.ID, "err", err)
-			}
-			continue
-		}
 		if !s.sendPool.trySubmit(ctx, func() {
-			tasks, err := s.store.TasksOfAssignee(ctx, u.ID, true)
+			run, err := s.store.ClaimAutomationRunUntil(ctx, kvDailySummary, today, u.ID, time.Now().UTC(), expires)
+			if err != nil {
+				if !errors.Is(err, store.ErrNotFound) {
+					slog.Warn("认领每日汇总失败", "user", u.ID, "err", err)
+				}
+				return
+			}
+			work, err := s.store.DailyWorkFor(ctx, u.ID, summaryMaxTasks)
 			if err != nil {
 				slog.Warn("每日汇总取任务失败", "user", u.ID, "err", err)
 				s.retryAutomation(ctx, run, err.Error())
 				return
 			}
 			var parts []string
-			if len(tasks) > 0 {
-				parts = append(parts, renderTodos(tasks, s.tz))
+			if work.Total > 0 {
+				parts = append(parts, renderTodos(work, s.tz))
 			}
-			if u.IsSuperadmin && digest != "" {
-				parts = append(parts, digest)
+			if u.IsSuperadmin {
+				report, err := digest()
+				if err != nil {
+					s.retryAutomation(ctx, run, "汇总全局日报失败: "+err.Error())
+					return
+				}
+				if report != "" {
+					parts = append(parts, report)
+				}
 			}
 			if len(parts) == 0 {
 				s.completeAutomation(ctx, run)
@@ -1805,29 +1854,29 @@ func (s *Scheduler) maybeDailySummary(ctx context.Context) {
 				s.completeAutomation(ctx, run)
 			}
 		}) {
-			s.retryAutomation(ctx, run, "通知执行池满载")
+			// No slot means no claim or spent retry. The next tick sees
+			// this person and the rest of the unfinished recipients.
+			break
 		}
 	}
 }
 
 // buildDigest 组装全局日报；没有值得说的内容时返回空串。
-func (s *Scheduler) buildDigest(ctx context.Context, users []*store.User) string {
+func (s *Scheduler) buildDigest(ctx context.Context) (string, error) {
 	since := time.Now().UTC().Add(-24 * time.Hour)
 	stats, err := s.store.GlobalTaskStats(ctx, since)
 	if err != nil {
-		slog.Error("日报统计失败", "err", err)
-		return ""
+		return "", fmt.Errorf("日报统计: %w", err)
 	}
 	evidenceStats, err := s.store.WorkEvidenceStatsSince(ctx, since)
 	if err != nil {
-		slog.Error("日报工作证据统计失败", "err", err)
-		return ""
+		return "", fmt.Errorf("日报工作证据统计: %w", err)
 	}
 	// Raw communication is evidence for explicit search and later extraction,
 	// not a reason to push message excerpts proactively. A daily digest is only
 	// useful when there is task activity or a structured operational fact.
 	if !hasDailyDigestContent(stats, evidenceStats) {
-		return ""
+		return "", nil
 	}
 	var overdue []*store.Task
 	if stats.Overdue > 0 {
@@ -1835,24 +1884,28 @@ func (s *Scheduler) buildDigest(ctx context.Context, users []*store.User) string
 			slog.Error("日报过期任务查询失败", "err", err)
 		}
 	}
-	names := make(map[int64]string, len(users))
-	for _, u := range users {
-		names[u.ID] = u.Name
+	ids := make([]int64, len(overdue))
+	for i, task := range overdue {
+		ids[i] = task.AssigneeID
+	}
+	names, err := s.store.UserNamesByID(ctx, ids)
+	if err != nil {
+		return "", fmt.Errorf("读取逾期任务责任人: %w", err)
 	}
 	digest := renderDigest(stats, overdue, names, s.tz)
 	if evidenceStats.StructuredItems == 0 {
-		return digest
+		return digest, nil
 	}
 	recent, err := s.store.RecentStructuredWorkEvidence(ctx, since, 6)
 	if err != nil {
 		slog.Error("日报工作证据明细失败", "err", err)
-		return digest
+		return digest, nil
 	}
-	return digest + "\n" + renderWorkEvidenceDigest(evidenceStats, recent, s.tz)
+	return digest + "\n" + renderWorkEvidenceDigest(evidenceStats, recent, s.tz), nil
 }
 
 func hasDailyDigestContent(stats *store.TaskStats, evidence *store.WorkEvidenceStats) bool {
-	return stats != nil && (stats.Open > 0 || stats.DoneSince > 0) ||
+	return stats != nil && (stats.Open > 0 || stats.Awaiting > 0 || stats.DoneSince > 0) ||
 		evidence != nil && evidence.StructuredItems > 0
 }
 
@@ -1879,19 +1932,44 @@ func renderWorkEvidenceDigest(stats *store.WorkEvidenceStats, recent []*store.Wo
 }
 
 // renderTodos 个人待办清单（纯函数，可单测）。
-func renderTodos(tasks []*store.Task, tz *time.Location) string {
+func renderTodos(work *store.DailyWork, tz *time.Location) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "☀️ 早上好，你今天有 %d 个待办：\n", len(tasks))
-	for i, t := range tasks {
-		if i >= summaryMaxTasks {
-			fmt.Fprintf(&b, "…等共 %d 个\n", len(tasks))
-			break
+	fmt.Fprintf(&b, "今日有 %d 个待办", work.Total)
+	for _, stat := range []struct {
+		label string
+		n     int
+	}{{"需你补充", work.Input}, {"待验收", work.Review}, {"已逾期", work.Overdue}, {"前置阻塞", work.Blocked}} {
+		if stat.n > 0 {
+			fmt.Fprintf(&b, " · %s %d", stat.label, stat.n)
 		}
-		fmt.Fprintf(&b, "- #%d [%s] %s", t.ID, t.Status, t.Title)
-		if t.Deadline != nil {
-			fmt.Fprintf(&b, "（截止 %s）", t.Deadline.In(tz).Format("01-02 15:04"))
+	}
+	for _, item := range work.Items {
+		label := "待处理"
+		switch {
+		case item.NeedsInput:
+			label = "需你补充"
+		case item.Status == store.TaskDone:
+			label = "待你验收"
+		case item.Status == store.TaskAwaitingInput:
+			label = "等待补充"
+		case item.Status == store.TaskInProgress:
+			label = "进行中"
 		}
-		b.WriteByte('\n')
+		title := textfmt.TruncateRunes(strings.Join(strings.Fields(item.Title), " "), 72)
+		fmt.Fprintf(&b, "\n- #%d [%s] %s", item.ID, label, title)
+		if item.Remaining > 0 {
+			fmt.Fprintf(&b, " · 等待 %d 项前置", item.Remaining)
+		}
+		if item.Deadline != nil && item.Status != store.TaskDone {
+			due := "截止"
+			if item.Overdue {
+				due = "已逾期，原截止"
+			}
+			fmt.Fprintf(&b, "（%s %s）", due, item.Deadline.In(tz).Format("01-02 15:04"))
+		}
+	}
+	if work.Total > len(work.Items) {
+		fmt.Fprintf(&b, "\n另有 %d 个待办，可在工作中心查看。", work.Total-len(work.Items))
 	}
 	return b.String()
 }

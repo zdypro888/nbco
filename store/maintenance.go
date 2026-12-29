@@ -37,6 +37,7 @@ func (s *Store) MaintainRetainedOperationalData(
 	runBefore := now.Add(-runRetention)
 	queries := []lifecycleQuery{
 		{name: "automation_snapshots", count: `SELECT count(*) FROM automation_snapshots WHERE expires_at IS NOT NULL AND expires_at < $1`, apply: `DELETE FROM automation_snapshots WHERE expires_at IS NOT NULL AND expires_at < $1`, args: []any{snapshotBefore}},
+		{name: "read_inbox_messages", count: `SELECT count(*) FROM inbox_messages WHERE read_at < $1`, apply: `DELETE FROM inbox_messages WHERE read_at < $1`, args: []any{receiptBefore}},
 		{name: "notification_deliveries", count: `SELECT count(*) FROM notification_deliveries WHERE status IN ('delivered','failed') AND updated_at < $1`, apply: `DELETE FROM notification_deliveries WHERE status IN ('delivered','failed') AND updated_at < $1`, args: []any{receiptBefore}},
 		{name: "external_action_receipts", count: `SELECT count(*) FROM external_action_receipts WHERE status IN ('completed','failed') AND updated_at < $1`, apply: `DELETE FROM external_action_receipts WHERE status IN ('completed','failed') AND updated_at < $1`, args: []any{receiptBefore}},
 		{name: "worker_llm_calls", count: `SELECT count(*) FROM worker_llm_calls WHERE status IN ('completed','failed') AND updated_at < $1`, apply: `DELETE FROM worker_llm_calls WHERE status IN ('completed','failed') AND updated_at < $1`, args: []any{receiptBefore}},

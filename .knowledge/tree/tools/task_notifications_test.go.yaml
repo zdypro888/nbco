@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/task_notifications_test.go
+      level: file
+      anchor:
+        file: tools/task_notifications_test.go
+        hash: sha256:65d095c4b8647acc45cd6854f42261141b7466428447b7926e7abba342f5391e
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:13:01.735985Z
+    - id: tools/task_notifications_test.go#TestTaskNoticeForActivePeopleOnly
+      level: function
+      anchor:
+        file: tools/task_notifications_test.go
+        symbol: TestTaskNoticeForActivePeopleOnly
+        hash: sha256:168ab36798043bd0b1b34f734af561bef8330123b4e9458698a760e4bf2a8f92
+        struct_hash: sha256:0279278e1689fee1eb56d4839e73ad83c736ed81281802f26f9ee71c1a02d1f0
+        doc_struct_hash: sha256:0279278e1689fee1eb56d4839e73ad83c736ed81281802f26f9ee71c1a02d1f0
+        lines: [20, 34]
+      status: fresh
+      since: 2026-12-28T18:13:01.73591Z
+    - id: tools/task_notifications_test.go#taskRecipientRecorder.Send
+      level: function
+      anchor:
+        file: tools/task_notifications_test.go
+        symbol: taskRecipientRecorder.Send
+        hash: sha256:54ce71e37dfa71d0787624f2406a84eff435907d9e1f0b3513be25a34dacb2a6
+        struct_hash: sha256:4f81e5fa97128a6fd9e8312889d5526560123dd30c9184426fcde4e43dff58bb
+        doc_struct_hash: sha256:4f81e5fa97128a6fd9e8312889d5526560123dd30c9184426fcde4e43dff58bb
+        lines: [15, 18]
+      status: fresh
+      since: 2026-12-28T18:13:01.736239Z

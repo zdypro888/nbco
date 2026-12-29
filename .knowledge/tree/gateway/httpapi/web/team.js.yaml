@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/team.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/team.js
+        hash: sha256:b1c8e9edf2ed50ff7b622e5bfdb5296d9b462c2716ced9583003a323e8b8898c
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:50:59.485325Z

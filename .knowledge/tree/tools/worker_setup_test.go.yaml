@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: tools/worker_setup_test.go
+      level: file
+      anchor:
+        file: tools/worker_setup_test.go
+        hash: sha256:b40233d0e6a53c0db002ef157a186590c63e44cb2e0a7a1230b27a07603dd25d
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:20:25.410016Z
+    - id: tools/worker_setup_test.go#TestWorkerSetupMessages
+      level: function
+      anchor:
+        file: tools/worker_setup_test.go
+        symbol: TestWorkerSetupMessages
+        hash: sha256:9ca62555744cd1b623959eead20bd41c94dd7a0731c88825062d3a415aaa177e
+        struct_hash: sha256:8c59fad0ab77bf70df53a40af7394ce6fd31771f5e7f669cc81b2bea6cf65b1e
+        doc_struct_hash: sha256:8c59fad0ab77bf70df53a40af7394ce6fd31771f5e7f669cc81b2bea6cf65b1e
+        lines: [10, 22]
+      status: fresh
+      since: 2026-12-28T18:20:25.410003Z

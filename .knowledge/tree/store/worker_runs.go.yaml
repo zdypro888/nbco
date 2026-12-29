@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: WorkerRunFinalization
-        hash: sha256:31a40fa8d217a70311d8395190d633670c33790c68af9a00f0361cc984622847
-        struct_hash: sha256:fa232fb566e42aa626db105b6062edb6a1df933c5c244ca9fd428e040b217698
-        doc_struct_hash: sha256:d94d55ee7ba1c7bacb2bc96760a4f8c2fc190faec995d79828387f3f95081f7b
-        lines: [93, 98]
+        hash: sha256:5a3a0d43050f098864e970724139e9c692f69e8ef86101272a1d11e93c474720
+        struct_hash: sha256:83aacbaebdef5c4847040a43276ea0afb8619736d9274ea0262b67b7fabdcffa
+        doc_struct_hash: sha256:f1137b446c4cbe31552defec57b3c89ce8bc208ce96263ffde3c3fb55f5d81f2
+        lines: [100, 107]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: store/worker_runs.go#workerFinalizationComplete
@@ -570,9 +570,9 @@ nodes:
       anchor:
         file: store/worker_runs.go
         symbol: Store.completeWorkerRun
-        hash: sha256:b56e82daee570b8b4e775f8765d3a732dd98afd1f2ef054a1e494179d42c3881
-        struct_hash: sha256:daf3317a2f669e18b308360bdc92f72d7d39def2520fef3c9acbd2915f3fb7f8
-        doc_struct_hash: sha256:daf3317a2f669e18b308360bdc92f72d7d39def2520fef3c9acbd2915f3fb7f8
-        lines: [1043, 1172]
+        hash: sha256:9d05931caeac4f9649592e04265b00deefab66350b44670ee070ec4741929e49
+        struct_hash: sha256:68f50a9e159ae17c38c0d31529343add02b251286314e5642ce2b5ffb12a0a6c
+        doc_struct_hash: sha256:68f50a9e159ae17c38c0d31529343add02b251286314e5642ce2b5ffb12a0a6c
+        lines: [1045, 1181]
       status: fresh
       since: 2026-08-21T09:43:55.191629Z

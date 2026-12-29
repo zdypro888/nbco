@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/schedule_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/schedule_test.go
+        hash: sha256:bf4a1b2a1d9de5e01c2ecb8666927455c7cf96c6384ac8ca3c4df1be93653bc2
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:23:44.739641Z
+    - id: gateway/httpapi/schedule_test.go#TestWebScheduleLifecycle
+      level: function
+      anchor:
+        file: gateway/httpapi/schedule_test.go
+        symbol: TestWebScheduleLifecycle
+        hash: sha256:807bea99fa40f882237e6d538775b8d397b5146690a5cb1ccc2c8820a600b238
+        struct_hash: sha256:441b98a23990f99e1027e37dad6297170d9b185e54671c4a6c10ce000a57984e
+        doc_struct_hash: sha256:441b98a23990f99e1027e37dad6297170d9b185e54671c4a6c10ce000a57984e
+        lines: [13, 107]
+      status: fresh
+      since: 2026-12-28T17:23:44.739583Z

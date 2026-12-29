@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/zdypro888/nbco/safefs"
 	"github.com/zdypro888/nbco/store"
@@ -27,6 +28,7 @@ const (
 
 type fileJSON struct {
 	ID           int64  `json:"id"`
+	Purpose      string `json:"purpose,omitempty"`
 	OriginalName string `json:"original_name"`
 	MIMEType     string `json:"mime_type"`
 	SizeBytes    int64  `json:"size_bytes"`
@@ -47,11 +49,15 @@ type fileIntakeJSON struct {
 }
 
 func toFileJSON(f store.File, downloadURL string) fileJSON {
-	return fileJSON{
+	out := fileJSON{
 		ID: f.ID, OriginalName: f.OriginalName, MIMEType: f.MIMEType,
 		SizeBytes: f.SizeBytes, SHA256: f.SHA256, CreatedAt: f.CreatedAt.Format(time.RFC3339),
 		DownloadURL: downloadURL,
 	}
+	if f.Source == store.FileSourceTaskDelivery {
+		out.Purpose = "task_delivery"
+	}
+	return out
 }
 
 func parseID(v string) (int64, error) {
@@ -67,8 +73,24 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
+	params := r.URL.Query()
+	scope := params.Get("scope")
+	search := strings.TrimSpace(params.Get("q"))
+	if (scope != "" && scope != "library") || utf8.RuneCountInString(search) > 200 || !utf8.ValidString(search) || strings.ContainsRune(search, 0) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "scope 可选 library，搜索词最多 200 字。"})
+		return
+	}
+	var before int64
+	if params.Has("before") {
+		id, err := parseID(params.Get("before"))
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "before 必须是正整数"})
+			return
+		}
+		before = id
+	}
 	limit := 20
-	if raw := strings.TrimSpace(r.URL.Query().Get("limit")); raw != "" {
+	if raw := strings.TrimSpace(params.Get("limit")); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil || n <= 0 {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "limit 必须是正整数"})
@@ -80,7 +102,7 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 		limit = n
 	}
 	sinceHours := 24 * 7
-	if raw := strings.TrimSpace(r.URL.Query().Get("since_hours")); raw != "" {
+	if raw := strings.TrimSpace(params.Get("since_hours")); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil || n <= 0 {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "since_hours 必须是正整数"})
@@ -91,7 +113,12 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 		}
 		sinceHours = n
 	}
-	files, err := s.store.RecentFilesByUser(r.Context(), u.ID, limit, time.Now().Add(-time.Duration(sinceHours)*time.Hour))
+	recent := time.Now().Add(-time.Duration(sinceHours) * time.Hour)
+	since := recent
+	if scope == "library" && strings.TrimSpace(params.Get("since_hours")) == "" {
+		since = time.Time{}
+	}
+	files, next, err := s.store.FileLibraryPage(r.Context(), u.ID, since, search, before, limit)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取文件失败"})
 		return
@@ -100,10 +127,13 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 	for _, f := range files {
 		out = append(out, toFileJSON(f, "/api/files/"+strconv.FormatInt(f.ID, 10)))
 	}
-	intakes, err := s.store.RecentFileIntakesByUser(r.Context(), u.ID, limit, time.Now().Add(-time.Duration(sinceHours)*time.Hour))
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取文件接收记录失败"})
-		return
+	var intakes []store.FileIntake
+	if scope != "library" || (search == "" && before == 0) {
+		intakes, err = s.store.RecentFileIntakesByUser(r.Context(), u.ID, min(limit, 50), recent)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取文件接收记录失败"})
+			return
+		}
 	}
 	intakeOut := make([]fileIntakeJSON, 0, len(intakes))
 	for _, in := range intakes {
@@ -116,12 +146,15 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 			ErrorMessage: in.ErrorMessage, CreatedAt: in.CreatedAt.Format(time.RFC3339),
 		})
 	}
-	materials, err := s.store.MaterialCases(r.Context(), u.ID, false, limit)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取待处理材料失败"})
-		return
+	materials := []*store.MaterialCase{}
+	if scope != "library" {
+		materials, err = s.store.MaterialCases(r.Context(), u.ID, false, limit)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取待处理材料失败"})
+			return
+		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"files": out, "intakes": intakeOut, "materials": materials})
+	writeJSON(w, http.StatusOK, map[string]any{"files": out, "next_before": next, "intakes": intakeOut, "materials": materials})
 }
 
 func (s *Server) handleUploadFile(w http.ResponseWriter, r *http.Request) {
@@ -149,7 +182,7 @@ func (s *Server) handleUploadFile(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, errIdempotencyKeyInvalid):
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Idempotency-Key 过长或无效"})
 		case errors.Is(err, store.ErrConflict):
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "Idempotency-Key 已用于另一份文件"})
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "Idempotency-Key 已用于其他文件或上传用途"})
 		default:
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		}
@@ -345,6 +378,16 @@ func (s *Server) saveMultipartFile(w http.ResponseWriter, r *http.Request, userI
 			_ = r.MultipartForm.RemoveAll()
 		}
 	}()
+	fileSource := source
+	if source == "api" {
+		switch strings.TrimSpace(r.PostForm.Get("purpose")) {
+		case "", "material":
+		case "task_delivery":
+			fileSource = store.FileSourceTaskDelivery
+		default:
+			return nil, errors.New("上传用途无效")
+		}
+	}
 	src, hdr, err := r.FormFile("file")
 	if err != nil {
 		return nil, fmt.Errorf("file 必填")
@@ -388,7 +431,7 @@ func (s *Server) saveMultipartFile(w http.ResponseWriter, r *http.Request, userI
 		mimeType = mime.TypeByExtension(filepath.Ext(hdr.Filename))
 	}
 	file := &store.File{
-		Source: source, OriginalName: filepath.Base(hdr.Filename), MIMEType: mimeType,
+		Source: fileSource, OriginalName: filepath.Base(hdr.Filename), MIMEType: mimeType,
 		SizeBytes: n, SHA256: sum, StoragePath: rel, CreatedBy: &uid,
 	}
 	if source == "api" {
@@ -411,6 +454,11 @@ func (s *Server) publishAPIUpload(ctx context.Context, file *store.File, request
 	}
 	identity := fmt.Sprintf("%s\x00%s\x00%d\x00%s\x00%s",
 		file.OriginalName, file.MIMEType, file.SizeBytes, file.SHA256, batchRef)
+	// Preserve hashes for existing uploads while rejecting a replay that
+	// changes the purpose of a previously confirmed upload.
+	if file.Source == store.FileSourceTaskDelivery {
+		identity = store.FileSourceTaskDelivery + "\x00" + identity
+	}
 	receipt, created, err := s.beginHTTPAction(ctx, *file.CreatedBy, "file-upload", []byte(identity), requestKey)
 	if err != nil {
 		return nil, err

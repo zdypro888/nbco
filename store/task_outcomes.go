@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 const (
@@ -59,10 +61,15 @@ func (s TaskOutcomeStats) PassRate() float64 {
 	return float64(s.Accepted) / float64(s.Total())
 }
 
-// RecordTaskOutcome appends one structured task review outcome. Callers should
-// treat failures as telemetry failures after the task state transition has
-// already happened, not roll business state back retroactively.
+// RecordTaskOutcome appends a standalone observation. Use ReviewTask for a
+// review decision so its status, progress and feedback commit together.
 func (s *Store) RecordTaskOutcome(ctx context.Context, in TaskOutcomeInput) error {
+	return insertTaskOutcome(ctx, s.pool, in)
+}
+
+func insertTaskOutcome(ctx context.Context, db interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}, in TaskOutcomeInput) error {
 	outcome := strings.TrimSpace(strings.ToLower(in.Outcome))
 	if outcome != TaskOutcomeAccepted && outcome != TaskOutcomeRejected {
 		return fmt.Errorf("invalid task outcome %q", in.Outcome)
@@ -71,7 +78,7 @@ func (s *Store) RecordTaskOutcome(ctx context.Context, in TaskOutcomeInput) erro
 	if kind == "" {
 		kind = "general"
 	}
-	_, err := s.pool.Exec(ctx,
+	_, err := db.Exec(ctx,
 		`INSERT INTO task_outcomes (task_id, assignee_id, reviewer_id, outcome, task_kind, reason)
 		 VALUES ($1,$2,$3,$4,$5,$6)`,
 		in.TaskID, in.AssigneeID, in.ReviewerID, outcome, kind, truncateRunes(strings.TrimSpace(in.Reason), taskOutcomeReasonMax))

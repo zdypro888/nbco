@@ -332,10 +332,10 @@ nodes:
       anchor:
         file: store/files.go
         symbol: Store.CompleteFileIntake
-        hash: sha256:0eb5a6734e868876b03572cf3b6793e06b87d6a7228d14b8ce3c8a8ab796ec19
-        struct_hash: sha256:093fe2de36ecf39b5aaca2fd692d0e65b4daeb714549ba8231e7dbb4cb6717ca
-        doc_struct_hash: sha256:6e9a634932062616e9974d43dc9902dec68fd4cf37d827e3eb146357ae5d4502
-        lines: [599, 671]
+        hash: sha256:67f3534e5baf51a8b430f2cbe118d23c71fae409cc6f216735b5e310f0e94faa
+        struct_hash: sha256:ea65e9f59edee2c91883e56aa1258efb3fa187433b4d3db42b9fd92c8843d032
+        doc_struct_hash: sha256:e1bb04a579348b7d5f061d690155264dbb4da64400fdab40a04062094acd543d
+        lines: [625, 705]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/files.go#Store.FailFileIntake
@@ -585,10 +585,10 @@ nodes:
       anchor:
         file: store/files.go
         symbol: Store.UserCanAccessFileInConversation
-        hash: sha256:73e9d9e83beba28abb0795b765a74a2d8162aa107b8b4871f4338b7063868cd2
-        struct_hash: sha256:0777406061f55f2a2880147deaa7077daeffcf3a774bd39689c7fe40830c8b45
-        doc_struct_hash: sha256:ad47007818690bbc15b76c60527dcb38a0843b535be7d12005ba493f41504202
-        lines: [1146, 1151]
+        hash: sha256:e5650e68da28322fa38e2a6e70f9281779b74dd24c39a024bed17eacfe84b859
+        struct_hash: sha256:8f838daea0f29af5142949df06bd24b1fcaa298c1f8b186e7748f79bd292535a
+        doc_struct_hash: sha256:0994cde6243095b0a8abbcb999be35c71e2022b101db25035c7edede68f7bf0a
+        lines: [1198, 1203]
       status: fresh
       since: 2026-09-03T17:04:42.909576Z
       entries:
@@ -625,3 +625,25 @@ nodes:
         lines: [1107, 1109]
       status: fresh
       since: 2026-09-07T04:23:56.090053Z
+    - id: store/files.go#FileSourceTaskDelivery
+      level: decl
+      anchor:
+        file: store/files.go
+        symbol: FileSourceTaskDelivery
+        hash: sha256:37c418906822b6a9d0e637b46c1ed5df59e76e357656d15e2dca0d2cc2368581
+        struct_hash: sha256:47bac8b4dfc1c8d19f98ce7cdcb6fb8386932bfd6fe5724b45c37394de92fef7
+        doc_struct_hash: sha256:6be3460175b821bd09afc63d95e99b492e45d7ba5f16c2c73fec03ce81c87862
+        lines: [621, 623]
+      status: fresh
+      since: 2026-12-28T16:42:18.870479Z
+    - id: store/files.go#Store.FileLibraryPage
+      level: function
+      anchor:
+        file: store/files.go
+        symbol: Store.FileLibraryPage
+        hash: sha256:e65749539ec2779d1d1cc2dd9768ca72f5dc32522e696bbe752f29ec8d157492
+        struct_hash: sha256:65cd58f34b4690a9a97bbc717faa3e9c07df022c57614b07d6e43afa13016eb7
+        doc_struct_hash: sha256:289d8b69c116eb993e7f6c15d78e82c021c94b92cb8dc0e55ee6c6502e01452e
+        lines: [549, 586]
+      status: fresh
+      since: 2026-12-28T17:04:29.638184Z

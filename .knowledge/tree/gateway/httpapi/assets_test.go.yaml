@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/assets_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/assets_test.go
+        hash: sha256:f302e6b5d69a220f8cc3952858930b95290d689acb791cdfe52737bc01345a22
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:54:01.392127Z
+    - id: gateway/httpapi/assets_test.go#TestEmbeddedControlCenterAssets
+      level: function
+      anchor:
+        file: gateway/httpapi/assets_test.go
+        symbol: TestEmbeddedControlCenterAssets
+        hash: sha256:d52cf6d41472d22fbfbd74e6dcc9432c618ebd4b9298eb70ba8a40899163ab88
+        struct_hash: sha256:134b4d02035c9288167cbee15009560166ed39b3145a00e513375800e1a58086
+        doc_struct_hash: sha256:134b4d02035c9288167cbee15009560166ed39b3145a00e513375800e1a58086
+        lines: [14, 91]
+      status: fresh
+      since: 2026-12-28T17:54:01.392113Z
+    - id: gateway/httpapi/assets_test.go#TestWebBundleVersionIncludesNestedDependencies
+      level: function
+      anchor:
+        file: gateway/httpapi/assets_test.go
+        symbol: TestWebBundleVersionIncludesNestedDependencies
+        hash: sha256:77f11ceec0ac74087eeae8c053d68d7c61174b09b0813771f096188b218e8b8e
+        struct_hash: sha256:f04e03a4c155f7c44066101f71d0ebc9484f221beb39d151ee21d86dcd3adbe6
+        doc_struct_hash: sha256:f04e03a4c155f7c44066101f71d0ebc9484f221beb39d151ee21d86dcd3adbe6
+        lines: [93, 103]
+      status: fresh
+      since: 2026-12-28T17:54:01.392467Z

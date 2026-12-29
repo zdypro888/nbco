@@ -88,6 +88,45 @@ func (c *telegramRequestCapture) Do(req *http.Request) (*http.Response, error) {
 	}, nil
 }
 
+func TestDesignatedTelegramAdminOnboarding(t *testing.T) {
+	db, conn := openTelegramAuditStore(t)
+	ctx := t.Context()
+	if _, err := conn.Exec(ctx, "TRUNCATE external_action_receipts CASCADE"); err != nil {
+		t.Fatal(err)
+	}
+	b, err := bot.New("TESTTOKEN", bot.WithHTTPClient(time.Second, &telegramRequestCapture{}), bot.WithSkipGetMe())
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := &Gateway{store: db, bot: b, superadmins: map[int64]bool{11: true, 12: true}}
+	send := func(id int64, n int, cmd string) {
+		t.Helper()
+		g.process(ctx, &models.Message{ID: n, Chat: models.Chat{ID: id, Type: "private"}, From: &models.User{ID: id, FirstName: "用户"}, Text: cmd})
+	}
+	send(15, 1, "/superadmin")
+	if _, err := db.UserByIdentity(ctx, Provider, "15"); !errors.Is(err, store.ErrNotFound) {
+		t.Fatal(err)
+	}
+	if _, err := db.CreateUser(ctx, "成员", false, store.Identity{Provider: Provider, ExternalID: "15", ChatRef: "15"}); err != nil {
+		t.Fatal(err)
+	}
+	send(15, 2, "/superadmin")
+	if exists, err := db.HasSuperadmin(ctx); err != nil || exists {
+		t.Fatal(exists, err)
+	}
+	send(11, 3, "/start")
+	send(12, 4, "/superadmin")
+	for _, id := range []string{"11", "12"} {
+		u, err := db.UserByIdentity(ctx, Provider, id)
+		if err != nil || !u.IsSuperadmin {
+			t.Fatal(id, err)
+		}
+	}
+	if !(&Gateway{}).canBootstrap(15) {
+		t.Fatal("empty list must allow first setup")
+	}
+}
+
 func TestTelegramSendSerializesWebAppButton(t *testing.T) {
 	capture := &telegramRequestCapture{}
 	b, err := bot.New("TESTTOKEN", bot.WithHTTPClient(time.Second, capture), bot.WithSkipGetMe())
@@ -138,7 +177,7 @@ func TestTelegramDirectCommandClassification(t *testing.T) {
 }
 
 func TestBotServiceMembershipDoesNotOwnLifecycle(t *testing.T) {
-	g := &Gateway{self: &models.User{ID: 77, IsBot: true, Username: "nbco_bot"}}
+	g := &Gateway{self: &models.BotFullInfo{ID: 77, IsBot: true, Username: "nbco_bot"}}
 	chat := models.Chat{ID: -1001, Type: models.ChatTypeSupergroup, Title: "项目群"}
 
 	if !g.handleGroupServiceMessage(context.Background(), &models.Message{
@@ -363,7 +402,7 @@ func TestTelegramMediaGroupBecomesOneLogicalMessage(t *testing.T) {
 }
 
 func TestTelegramMediaGroupRecognizesMentionOutsideFirstMessage(t *testing.T) {
-	g := &Gateway{self: &models.User{ID: 77, Username: "oncoin_team_bot"}}
+	g := &Gateway{self: &models.BotFullInfo{ID: 77, Username: "oncoin_team_bot"}}
 	messages := []*models.Message{
 		{ID: 11, Caption: "第一份资料"},
 		{ID: 12, Caption: "请处理", CaptionEntities: []models.MessageEntity{{
@@ -780,7 +819,7 @@ func TestLoadedModelsUsesOllamaCompatiblePS(t *testing.T) {
 		t.Fatalf("Authorization = %q", gotAuth)
 	}
 	want := []string{"mlx-community/DeepSeek-V4-Flash", "fallback", "mlx-community/Qwen3.6-35B-A3B-8bit"}
-	if strings.Join(got, ",") != strings.Join(want, ",") {
+	if got.Source != "runtime" || strings.Join(got.Models, ",") != strings.Join(want, ",") {
 		t.Fatalf("loaded models = %#v, want %#v", got, want)
 	}
 }
@@ -812,7 +851,7 @@ func TestLoadedModelsFallsBackToOpenAICatalog(t *testing.T) {
 		t.Fatalf("paths = %#v", paths)
 	}
 	want := []string{"gpt-5.6-luna", "gpt-5.6-terra"}
-	if strings.Join(got, ",") != strings.Join(want, ",") {
+	if got.Source != "catalog" || strings.Join(got.Models, ",") != strings.Join(want, ",") {
 		t.Fatalf("available models = %#v, want %#v", got, want)
 	}
 }

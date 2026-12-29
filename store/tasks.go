@@ -509,24 +509,29 @@ func (s *Store) UpdateTaskStatus(ctx context.Context, id int64, status string) (
 	if err != nil {
 		return nil, err
 	}
+	task, err := updateTaskStatusTx(ctx, tx, current, status)
+	if err != nil {
+		return nil, err
+	}
+	return task, tx.Commit(ctx)
+}
+
+func updateTaskStatusTx(ctx context.Context, tx pgx.Tx, current *Task, status string) (*Task, error) {
 	if current.Status == status {
-		if err := tx.Commit(ctx); err != nil {
-			return nil, err
-		}
 		return current, nil
 	}
 	task, err := scanTask(tx.QueryRow(ctx,
 		`UPDATE tasks SET status = $2, revision = revision + 1,
 		   submitted_by = NULL, submitted_at = NULL, updated_at = now()
 		 WHERE id = $1 AND revision = $3
-		 RETURNING `+taskCols, id, status, current.Revision))
+		 RETURNING `+taskCols, current.ID, status, current.Revision))
 	if err != nil {
 		return nil, err
 	}
 	if _, _, err := restartTaskWorkerRunTx(ctx, tx, task, "任务状态被重新打开"); err != nil {
 		return nil, err
 	}
-	return task, tx.Commit(ctx)
+	return task, nil
 }
 
 // ReassignTask 改派：保留 task 行（连带 task_progress/checklist/attachments 历史），换执行人，
@@ -611,16 +616,30 @@ func (s *Store) ReassignTaskWithProgress(ctx context.Context, id, newAssigneeID,
 // UpdateTaskContent 分配者修改任务要素（nil 字段不动）。
 // 截止时间变更时重置提醒标记，让新截止时间重新获得临近提醒与过期通知。
 func (s *Store) UpdateTaskContent(ctx context.Context, id int64, goal, description, acceptance *string, deadline *time.Time) (*Task, error) {
-	return s.updateTaskContent(ctx, id, goal, description, acceptance, nil, deadline)
+	return s.UpdateTaskContentWithKind(ctx, id, goal, description, acceptance, nil, deadline)
 }
 
 // UpdateTaskContentWithKind also updates the structured dispatch/outcome
 // category. Keeping it optional preserves callers that only change prose.
 func (s *Store) UpdateTaskContentWithKind(ctx context.Context, id int64, goal, description, acceptance, kind *string, deadline *time.Time) (*Task, error) {
-	return s.updateTaskContent(ctx, id, goal, description, acceptance, kind, deadline)
+	return s.updateTaskContent(ctx, id, TaskContentChange{Goal: goal, Description: description, Acceptance: acceptance, Kind: kind, Deadline: deadline})
 }
 
-func (s *Store) updateTaskContent(ctx context.Context, id int64, goal, description, acceptance, kind *string, deadline *time.Time) (*Task, error) {
+type TaskContentChange struct {
+	AssignerID, Revision                int64
+	Goal, Description, Acceptance, Kind *string
+	Deadline                            *time.Time
+}
+
+// UpdateAssignedTask applies only the requirements the assigner actually saw.
+func (s *Store) UpdateAssignedTask(ctx context.Context, id int64, change TaskContentChange) (*Task, error) {
+	if change.AssignerID <= 0 || change.Revision <= 0 {
+		return nil, ErrConflict
+	}
+	return s.updateTaskContent(ctx, id, change)
+}
+
+func (s *Store) updateTaskContent(ctx context.Context, id int64, change TaskContentChange) (*Task, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -632,6 +651,12 @@ func (s *Store) updateTaskContent(ctx context.Context, id int64, goal, descripti
 	if err != nil {
 		return nil, err
 	}
+	if change.AssignerID != 0 && current.AssignerID != change.AssignerID {
+		return nil, ErrForbidden
+	}
+	if change.Revision != 0 && current.Revision != change.Revision {
+		return nil, ErrStaleTask
+	}
 	trim := func(value *string) *string {
 		if value == nil {
 			return nil
@@ -639,9 +664,8 @@ func (s *Store) updateTaskContent(ctx context.Context, id int64, goal, descripti
 		normalized := strings.TrimSpace(*value)
 		return &normalized
 	}
-	goal = trim(goal)
-	description = trim(description)
-	acceptance = trim(acceptance)
+	goal, description, acceptance := trim(change.Goal), trim(change.Description), trim(change.Acceptance)
+	kind, deadline := change.Kind, change.Deadline
 	if kind != nil {
 		if !IsTaskKind(*kind) {
 			return nil, ErrConflict
@@ -688,6 +712,16 @@ func (s *Store) updateTaskContent(ctx context.Context, id int64, goal, descripti
 			return nil, err
 		}
 	}
+	if change.AssignerID > 0 {
+		note := "任务要求已更新，请查看最新说明。"
+		if isWorker && current.Status == TaskAwaitingInput {
+			note = "已补充任务信息，AI 员工可以继续执行。"
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO task_progress (task_id,author_id,content) VALUES ($1,$2,$3)`,
+			task.ID, change.AssignerID, note); err != nil {
+			return nil, err
+		}
+	}
 	return task, tx.Commit(ctx)
 }
 
@@ -699,25 +733,10 @@ func (s *Store) SubmitTask(ctx context.Context, id int64) (*Task, []*Task, error
 // SubmitTaskBy 由责任人或协作者提交完成。委派给他人的工作进入验收，
 // 自己负责且没有独立验收人的工作直接归档。actorID=0 兼容旧调用。
 func (s *Store) SubmitTaskBy(ctx context.Context, id, actorID int64) (*Task, []*Task, error) {
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-	// Acquire the task row before evaluating reviewer participation. A single
-	// UPDATE statement can wait behind ReplaceTaskParticipants while retaining
-	// its older statement snapshot, then miss the newly committed reviewer.
-	current, err := scanTask(tx.QueryRow(ctx,
-		`SELECT `+taskCols+` FROM tasks
-		  WHERE id = $1 AND status IN ('pending', 'in_progress')
-		    AND ($2::bigint = 0 OR assignee_id = $2 OR EXISTS (
-		      SELECT 1 FROM task_participants tp
-		       WHERE tp.task_id = tasks.id AND tp.user_id = $2 AND tp.role = 'collaborator'
-		    ))
-		  FOR UPDATE`, id, actorID))
-	if err != nil {
-		return nil, nil, err
-	}
+	return s.contributeTask(ctx, id, actorID, 0, TaskDone, "", false)
+}
+
+func submitTaskTx(ctx context.Context, tx pgx.Tx, current *Task, actorID int64) (*Task, []*Task, error) {
 	t, err := scanTask(tx.QueryRow(ctx,
 		`UPDATE tasks SET
 				   status = `+successfulTaskCompletionStatusSQL+`,
@@ -726,7 +745,7 @@ func (s *Store) SubmitTaskBy(ctx context.Context, id, actorID int64) (*Task, []*
 				   submitted_at = now(),
 			   updated_at = now()
 			 WHERE id = $1 AND revision = $3
-			 RETURNING `+taskCols, id, actorID, current.Revision))
+			 RETURNING `+taskCols, current.ID, actorID, current.Revision))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -739,17 +758,101 @@ func (s *Store) SubmitTaskBy(ctx context.Context, id, actorID int64) (*Task, []*
 			return nil, nil, err
 		}
 	}
-	return t, chain, tx.Commit(ctx)
+	return t, chain, nil
 }
 
-// AcceptTask 分配者验收通过：done → accepted，并向上级联。
-// 任务不在待验收状态时返回 ErrNotFound。
+// AcceptTask is the legacy state-only transition. User-facing decisions must
+// carry an authenticated reviewer and the observed revision through ReviewTask.
 func (s *Store) AcceptTask(ctx context.Context, id int64) (*Task, []*Task, error) {
+	return s.reviewTask(ctx, id, 0, 0, TaskOutcomeAccepted, "")
+}
+
+// RejectTask retains the original API for callers without an observed revision.
+func (s *Store) RejectTask(ctx context.Context, id, reviewerID int64, reason string) (*Task, error) {
+	if reviewerID <= 0 || strings.TrimSpace(reason) == "" {
+		return nil, ErrConflict
+	}
+	t, _, err := s.reviewTask(ctx, id, 0, reviewerID, TaskOutcomeRejected, reason)
+	return t, err
+}
+
+// ReviewTask applies a decision to exactly the submission that was reviewed.
+// An automatic completion or a cascading parent is not an explicit review.
+func (s *Store) ReviewTask(ctx context.Context, id, revision, reviewerID int64, outcome, note string) (*Task, []*Task, error) {
+	if revision <= 0 || reviewerID <= 0 || (outcome != TaskOutcomeAccepted && outcome != TaskOutcomeRejected) ||
+		(outcome == TaskOutcomeRejected && strings.TrimSpace(note) == "") {
+		return nil, nil, ErrConflict
+	}
+	return s.reviewTask(ctx, id, revision, reviewerID, outcome, note)
+}
+
+func (s *Store) reviewTask(ctx context.Context, id, revision, reviewerID int64, outcome, note string) (*Task, []*Task, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	// Participant changes take this lock too. Read the reviewer role in a
+	// fresh statement after acquiring it, including when a competing edit won.
+	var current, assignerID int64
+	if err := tx.QueryRow(ctx, `SELECT revision, assigner_id FROM tasks WHERE id=$1 FOR UPDATE`, id).Scan(&current, &assignerID); err != nil {
+		return nil, nil, wrapErr(err)
+	}
+	if reviewerID > 0 {
+		var allowed bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM users u WHERE u.id=$1 AND u.status='active' AND
+			(u.is_superadmin OR u.id=$2 OR EXISTS (
+				SELECT 1 FROM task_participants WHERE task_id=$3 AND user_id=u.id AND role='reviewer'
+			)))`, reviewerID, assignerID, id).Scan(&allowed); err != nil {
+			return nil, nil, err
+		}
+		if !allowed {
+			return nil, nil, ErrForbidden
+		}
+	}
+	if revision > 0 && revision != current {
+		return nil, nil, ErrConflict
+	}
+	var t *Task
+	var chain []*Task
+	note = strings.TrimSpace(note)
+	if outcome == TaskOutcomeAccepted {
+		t, chain, err = acceptTaskTx(ctx, tx, id)
+	} else {
+		t, err = rejectTaskTx(ctx, tx, id, note)
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	if reviewerID > 0 {
+		progress := "✅ 验收通过。"
+		if outcome == TaskOutcomeRejected {
+			progress = "🔍 验收未通过：" + note
+		} else if note != "" {
+			progress = "✅ 验收通过：" + note
+		}
+		var reviewID int64
+		if err := tx.QueryRow(ctx, `INSERT INTO task_progress (task_id,author_id,content,review_outcome)
+			VALUES ($1,$2,$3,$4) RETURNING id`, id, reviewerID, progress, outcome).Scan(&reviewID); err != nil {
+			return nil, nil, err
+		}
+		if err := recordPracticeReviewTx(ctx, tx, t, current, reviewID, reviewerID, outcome); err != nil {
+			return nil, nil, err
+		}
+		if err := insertTaskOutcome(ctx, tx, TaskOutcomeInput{TaskID: id, AssigneeID: t.AssigneeID, ReviewerID: reviewerID, Outcome: outcome, TaskKind: t.Kind, Reason: note}); err != nil {
+			return nil, nil, err
+		}
+	}
+	// One decision resolves every reviewer's copy of this request.
+	if _, err := tx.Exec(ctx, `UPDATE decision_items SET status='closed',updated_at=now()
+		WHERE ref_type='task' AND ref_id=$1 AND status='open' AND (owner_id=$2 OR kind='review')`, id, assignerID); err != nil {
+		return nil, nil, err
+	}
+	return t, chain, tx.Commit(ctx)
+}
+
+func acceptTaskTx(ctx context.Context, tx pgx.Tx, id int64) (*Task, []*Task, error) {
 	t, err := scanTask(tx.QueryRow(ctx,
 		`UPDATE tasks
 			    SET status = 'accepted',
@@ -773,18 +876,10 @@ func (s *Store) AcceptTask(ctx context.Context, id int64) (*Task, []*Task, error
 		  WHERE task_id = ANY($1::bigint[]) AND status = 'active'`, acceptedIDs); err != nil {
 		return nil, nil, err
 	}
-	return t, chain, tx.Commit(ctx)
+	return t, chain, nil
 }
 
-// RejectTask 验收打回：真人执行人回 in_progress；worker 任务回 pending，
-// 并创建一条新的执行记录。理由写入进度记录。
-// 任务不在待验收状态时返回 ErrNotFound。
-func (s *Store) RejectTask(ctx context.Context, id, reviewerID int64, reason string) (*Task, error) {
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
+func rejectTaskTx(ctx context.Context, tx pgx.Tx, id int64, reason string) (*Task, error) {
 	t, err := scanTask(tx.QueryRow(ctx,
 		`UPDATE tasks t
 				    SET status = CASE WHEN u.is_worker THEN 'pending' ELSE 'in_progress' END,
@@ -798,11 +893,6 @@ func (s *Store) RejectTask(ctx context.Context, id, reviewerID int64, reason str
 	if err != nil {
 		return nil, err
 	}
-	if _, err := tx.Exec(ctx,
-		`INSERT INTO task_progress (task_id, author_id, content) VALUES ($1, $2, $3)`,
-		id, reviewerID, "🔍 验收未通过："+reason); err != nil {
-		return nil, err
-	}
 	if _, _, err := restartTaskWorkerRunTx(ctx, tx, t, "验收打回："+strings.TrimSpace(reason)); err != nil {
 		return nil, err
 	}
@@ -811,7 +901,7 @@ func (s *Store) RejectTask(ctx context.Context, id, reviewerID int64, reason str
 		  WHERE task_id = $1 AND status <> 'ignored'`, t.ID); err != nil {
 		return nil, err
 	}
-	return t, tx.Commit(ctx)
+	return t, nil
 }
 
 // cascadeUp 子任务验收通过后的向上传播：父任务（split）的全部子任务 accepted 时，
@@ -875,19 +965,23 @@ func replayCascadeChain(ctx context.Context, tx pgx.Tx, parentID *int64) ([]*Tas
 	return chain, nil
 }
 
-// TasksAwaitingReview 我分配出去、已提交待我验收的任务。
+// The same ownership predicate backs the live inbox and persisted decisions.
+// t is tasks, $1 is the person whose queue is being refreshed.
+const taskAwaitingReviewSQL = `t.status = 'done' AND (
+	(t.assigner_id = $1 AND t.assignee_id <> $1)
+	OR EXISTS (SELECT 1 FROM task_participants tp
+	           WHERE tp.task_id = t.id AND tp.user_id = $1 AND tp.role = 'reviewer')
+)`
+
+// TasksAwaitingReview returns work assigned by the user or explicitly delegated to them for review.
 func (s *Store) TasksAwaitingReview(ctx context.Context, assignerID int64) ([]*Task, error) {
 	return s.queryTasks(ctx,
-		`SELECT `+taskColsWithAlias("t")+` FROM tasks t
-		 WHERE t.status = 'done' AND (
-		   (t.assigner_id = $1 AND t.assignee_id <> $1)
-		   OR EXISTS (SELECT 1 FROM task_participants tp
-		              WHERE tp.task_id = t.id AND tp.user_id = $1 AND tp.role = 'reviewer')
-		 ) ORDER BY t.updated_at`, assignerID)
+		`SELECT `+taskColsWithAlias("t")+` FROM tasks t WHERE `+taskAwaitingReviewSQL+`
+		 ORDER BY t.updated_at, t.id`, assignerID)
 }
 
 // DueNudges 原子认领需要 AI 催办的任务：已发过期通知，且距最近一次
-// 「过期通知 / 催办 / 进度更新」超过 interval 的开放任务。
+// 「过期通知 / 催办 / 进度更新 / 最后一个前置通过」超过 interval 的开放任务。
 func (s *Store) DueNudges(ctx context.Context, now time.Time, interval time.Duration) ([]*Task, error) {
 	stale := now.Add(-taskReminderClaimLease)
 	return s.queryTasks(ctx,
@@ -900,6 +994,8 @@ func (s *Store) DueNudges(ctx context.Context, now time.Time, interval time.Dura
 		   WHERE t.status IN ('pending', 'in_progress')
 		     AND u.status = 'active' AND NOT u.is_worker
 		     AND t.overdue_notified_at IS NOT NULL
+		     AND NOT EXISTS (SELECT 1 FROM tasks d WHERE d.id = ANY(t.depends_on)
+		                     AND (d.status <> 'accepted' OR d.updated_at > $2))
 		     AND (t.nudge_claimed_at IS NULL OR t.nudge_claimed_at <= $3)
 		     AND GREATEST(t.overdue_notified_at,
 		                  COALESCE(t.nudged_at, t.overdue_notified_at),
@@ -1187,6 +1283,12 @@ func (s *Store) DeleteTask(ctx context.Context, id int64) error {
 // rewired to the replacement task; otherwise the cancelled prerequisite is
 // removed. Accepted and split tasks cannot be cancelled.
 func (s *Store) CancelTask(ctx context.Context, id int64, reason string, supersededBy *int64) (*Task, []*Task, error) {
+	return s.CancelTaskAtRevision(ctx, id, 0, reason, supersededBy)
+}
+
+// CancelTaskAtRevision prevents an older screen from cancelling an updated
+// task. Revision zero is reserved for legacy callers without a snapshot.
+func (s *Store) CancelTaskAtRevision(ctx context.Context, id, revision int64, reason string, supersededBy *int64) (*Task, []*Task, error) {
 	reason = strings.TrimSpace(reason)
 	if reason == "" {
 		return nil, nil, ErrNotFound
@@ -1199,6 +1301,9 @@ func (s *Store) CancelTask(ctx context.Context, id int64, reason string, superse
 	task, err := scanTask(tx.QueryRow(ctx, `SELECT `+taskCols+` FROM tasks WHERE id = $1 FOR UPDATE`, id))
 	if err != nil {
 		return nil, nil, err
+	}
+	if revision != 0 && revision != task.Revision {
+		return nil, nil, ErrStaleTask
 	}
 	if task.Status == TaskAccepted || task.Status == TaskSplit || task.Status == TaskCancelled {
 		return nil, nil, ErrNotFound
@@ -1474,27 +1579,8 @@ func (s *Store) ProgressOf(ctx context.Context, taskID int64) ([]Progress, error
 // LatestProgressForTasks 批量读取每个任务最新一条进度，供队列和验收视图展示
 // 执行证据；单条批量查询避免列表页按任务产生 N+1 查询。
 func (s *Store) LatestProgressForTasks(ctx context.Context, taskIDs []int64) (map[int64]Progress, error) {
-	out := make(map[int64]Progress, len(taskIDs))
-	if len(taskIDs) == 0 {
-		return out, nil
-	}
-	rows, err := s.pool.Query(ctx,
-		`SELECT DISTINCT ON (task_id) id, task_id, author_id, content, created_at
-		   FROM task_progress
-		  WHERE task_id = ANY($1)
-		  ORDER BY task_id, id DESC`, taskIDs)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var progress Progress
-		if err := rows.Scan(&progress.ID, &progress.TaskID, &progress.AuthorID, &progress.Content, &progress.CreatedAt); err != nil {
-			return nil, err
-		}
-		out[progress.TaskID] = progress
-	}
-	return out, rows.Err()
+	latest, _, err := s.LatestTaskUpdates(ctx, taskIDs)
+	return latest, err
 }
 
 // AddAttachment 挂附件。

@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/skills_test.go
+      level: file
+      anchor:
+        file: tools/skills_test.go
+        hash: sha256:3c372e805e68e4c6152f5ad0da1fbb5501e8a05600babb90d1299f104dec3680
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T05:20:38.776116Z
+    - id: tools/skills_test.go#TestSkillSearchAndLoadRespectTheSameScope
+      level: function
+      anchor:
+        file: tools/skills_test.go
+        symbol: TestSkillSearchAndLoadRespectTheSameScope
+        hash: sha256:b79ec6d09beb468e24c137c95465213509acd2829e35d34cf3504ffb411f5a03
+        struct_hash: sha256:b47fda5189ce64910a15302df8dd45134d3915947f379746e8cdbe7e91415df6
+        doc_struct_hash: sha256:b47fda5189ce64910a15302df8dd45134d3915947f379746e8cdbe7e91415df6
+        lines: [12, 41]
+      status: fresh
+      since: 2026-12-29T05:20:38.776041Z
+    - id: tools/skills_test.go#TestSkillChannelAndAutomaticEligibility
+      level: function
+      anchor:
+        file: tools/skills_test.go
+        symbol: TestSkillChannelAndAutomaticEligibility
+        hash: sha256:d90346746996e94cd22f4b17a3249510df3a036894ebcee10e2a25d642e167e2
+        struct_hash: sha256:b671925e02a8bbd72e082c1fda4c569bad14db26186c9201ec68eb6b9095bb03
+        doc_struct_hash: sha256:b671925e02a8bbd72e082c1fda4c569bad14db26186c9201ec68eb6b9095bb03
+        lines: [43, 61]
+      status: fresh
+      since: 2026-12-29T05:20:38.776481Z

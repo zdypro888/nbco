@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/worker_binding.go
+      level: file
+      anchor:
+        file: gateway/httpapi/worker_binding.go
+        hash: sha256:e35a0c005ef2caf0d7bb260677c57233da71494c5ed05081e7347d9849d6685b
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T19:30:51.031343Z
+    - id: gateway/httpapi/worker_binding.go#Server.handleWorkerBindingCode
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_binding.go
+        symbol: Server.handleWorkerBindingCode
+        hash: sha256:fc63e4dc6e0862eae3f7b82ce39f3de2f63c354be06c953a3eeb1de55d463552
+        struct_hash: sha256:5fedb6d54d9ce3b6cf5b3e1a93c8b21903b8dbd7bf035161e1b7587b43a12ca1
+        doc_struct_hash: sha256:34100ce7aa571844f2e795872335827ffcdbc7a7a97ed42d4197b17db5e93d1c
+        lines: [10, 36]
+      status: fresh
+      since: 2026-12-28T19:30:51.031272Z

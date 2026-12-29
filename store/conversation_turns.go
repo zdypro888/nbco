@@ -149,11 +149,17 @@ func (s *Store) BeginConversationTurn(
 		return nil, false, err
 	}
 
+	// The insert above holds a foreign-key lock on the parent session. If it
+	// waited for a topic switch, a new statement sees that the old session
+	// closed. Historical idempotent replays already returned above.
 	var messageID int64
 	if err := tx.QueryRow(ctx,
 		`INSERT INTO chat_messages (session_id, role, content)
-		 VALUES ($1, 'user', $2) RETURNING id`,
+		 SELECT id, 'user', $2 FROM chat_sessions WHERE id=$1 AND active RETURNING id`,
 		sessionID, userText).Scan(&messageID); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, false, ErrConflict
+		}
 		return nil, false, wrapErr(err)
 	}
 	turn.UserMessageID = &messageID

@@ -683,7 +683,7 @@ func TestLoadedRuntimeModelsUsesOllamaPS(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"mlx-community/DeepSeek-V4-Flash", "glm-5.2"}
-	if !reflect.DeepEqual(got, want) {
+	if got.Source != "runtime" || !reflect.DeepEqual(got.Models, want) {
 		t.Fatalf("loaded models = %#v, want %#v", got, want)
 	}
 	if gotPath != "/ollama/api/ps" {

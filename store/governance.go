@@ -356,7 +356,13 @@ func (s *Store) ListDecisionItems(ctx context.Context, ownerID int64, status str
 		`SELECT `+decisionItemCols+` FROM decision_items
 		  WHERE owner_id = $1 AND status = $2
 		    AND ($2 <> 'open' OR ref_type <> 'task'
-		      OR EXISTS (SELECT 1 FROM tasks t WHERE t.id = decision_items.ref_id))
+		      OR EXISTS (
+		        SELECT 1 FROM tasks t JOIN users u ON u.id=t.assignee_id
+		        WHERE t.id = decision_items.ref_id AND CASE decision_items.kind
+		          WHEN 'review' THEN `+taskAwaitingReviewSQL+`
+		          WHEN 'overdue_task' THEN t.assigner_id=$1 AND t.status IN ('pending','in_progress','awaiting_input') AND t.deadline < now()
+		          WHEN 'orphaned_task' THEN t.assigner_id=$1 AND t.status IN ('pending','in_progress','awaiting_input') AND u.status <> 'active'
+		          ELSE TRUE END))
 		  ORDER BY (priority = 'high') DESC, id DESC LIMIT $3`, ownerID, status, limit)
 	if err != nil {
 		return nil, err
@@ -373,77 +379,60 @@ func (s *Store) ListDecisionItems(ctx context.Context, ownerID int64, status str
 	return out, rows.Err()
 }
 
-// closeDanglingTaskDecisionItems closes decisions whose referenced task no
-// longer exists. State transitions close their own decisions at commit time;
-// this refresh-side repair covers historical rows and out-of-band deletion.
-func (s *Store) closeDanglingTaskDecisionItems(ctx context.Context, ownerID int64) error {
-	_, err := s.pool.Exec(ctx,
+// Also close obsolete review requests after a reviewer is removed. Other
+// kinds have no revision and retain their existing dismissal semantics.
+func closeStaleTaskDecisionsTx(ctx context.Context, tx pgx.Tx, ownerID int64) error {
+	_, err := tx.Exec(ctx,
 		`UPDATE decision_items d
 		    SET status = 'closed', updated_at = now()
 		  WHERE d.owner_id = $1 AND d.status = 'open' AND d.ref_type = 'task'
-		    AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.id = d.ref_id)`, ownerID)
+		    AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.id = d.ref_id
+		        AND (d.kind <> 'review' OR (`+taskAwaitingReviewSQL+`)))`, ownerID)
 	if err != nil {
 		return wrapErr(err)
 	}
 	return nil
 }
 
+// BuildDecisionQueue reconciles just this owner's work. A refresh that finds
+// no changes leaves updated_at and manually dismissed items untouched.
 func (s *Store) BuildDecisionQueue(ctx context.Context, ownerID int64) (int, error) {
-	count := 0
-	reviews, err := s.TasksAwaitingReview(ctx, ownerID)
+	var changed int
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		// Lock in ID order before writing decisions. A concurrent acceptance
+		// either wins first, or closes every review copy in its transaction.
+		tag, err := tx.Exec(ctx, `
+			INSERT INTO decision_items (owner_id, kind, title, detail, ref_type, ref_id, priority, review_revision)
+			SELECT $1, item.kind, item.prefix || t.title, item.detail, 'task', t.id, 'high',
+			       CASE WHEN item.kind = 'review' THEN t.revision END
+			FROM tasks t JOIN users u ON u.id = t.assignee_id
+			CROSS JOIN (VALUES
+			  ('review', '验收任务：', '任务已提交待验收，需要通过或打回。'),
+			  ('overdue_task', '处理过期任务：', '任务已过截止时间，建议调整期限、改派或要求汇报。'),
+			  ('orphaned_task', '改派孤儿任务：', '执行人已停用，任务无人接手。建议改派给可执行的成员。')
+			) item(kind,prefix,detail)
+			WHERE (item.kind='review' AND `+taskAwaitingReviewSQL+`)
+			   OR (t.assigner_id=$1 AND t.status IN ('pending','in_progress','awaiting_input')
+			       AND ((item.kind='overdue_task' AND t.deadline < now())
+			         OR (item.kind='orphaned_task' AND u.status <> 'active')))
+			ORDER BY t.id, item.kind FOR SHARE OF t
+			ON CONFLICT (owner_id,kind,ref_type,ref_id) DO UPDATE SET
+			  title=excluded.title, detail=excluded.detail, priority=excluded.priority,
+			  status=CASE WHEN excluded.kind='review' AND decision_items.review_revision IS DISTINCT FROM excluded.review_revision
+			              THEN 'open' ELSE decision_items.status END,
+			  review_revision=excluded.review_revision, updated_at=now()
+			WHERE (decision_items.title,decision_items.detail,decision_items.priority,decision_items.review_revision)
+			   IS DISTINCT FROM (excluded.title,excluded.detail,excluded.priority,excluded.review_revision)`, ownerID)
+		if err != nil {
+			return err
+		}
+		changed = int(tag.RowsAffected())
+		return closeStaleTaskDecisionsTx(ctx, tx, ownerID)
+	})
 	if err != nil {
-		return count, err
+		return 0, err
 	}
-	for _, t := range reviews {
-		id := t.ID
-		if _, err := s.UpsertDecisionItem(ctx, DecisionItem{
-			OwnerID: ownerID, Kind: "review", Title: "验收任务：" + t.Title,
-			Detail: "任务已提交待验收，需要通过或打回。", RefType: "task", RefID: &id, Priority: "high",
-		}); err != nil {
-			return count, err
-		}
-		count++
-	}
-	overdue, err := s.OverdueTasks(ctx, 30)
-	if err != nil {
-		return count, err
-	}
-	for _, t := range overdue {
-		if t.AssignerID != ownerID {
-			continue
-		}
-		id := t.ID
-		if _, err := s.UpsertDecisionItem(ctx, DecisionItem{
-			OwnerID: ownerID, Kind: "overdue_task", Title: "处理过期任务：" + t.Title,
-			Detail: "任务已过截止时间，建议调整期限、改派或要求汇报。", RefType: "task", RefID: &id, Priority: "high",
-		}); err != nil {
-			return count, err
-		}
-		count++
-	}
-	// 孤儿任务：执行人已停用（吊销/宕机），任务无人接手。提醒分配者改派。
-	orphaned, err := s.OrphanedTasks(ctx)
-	if err != nil {
-		return count, err
-	}
-	for _, t := range orphaned {
-		if t.AssignerID != ownerID {
-			continue
-		}
-		id := t.ID
-		if _, err := s.UpsertDecisionItem(ctx, DecisionItem{
-			OwnerID: ownerID, Kind: "orphaned_task", Title: "改派孤儿任务：" + t.Title,
-			Detail:  "执行人已停用，任务无人接手。建议用 reassign_task 改派给在线的 AI 员工。",
-			RefType: "task", RefID: &id, Priority: "high",
-		}); err != nil {
-			return count, err
-		}
-		count++
-	}
-	if err := s.closeDanglingTaskDecisionItems(ctx, ownerID); err != nil {
-		return count, err
-	}
-	return count, nil
+	return changed, nil
 }
 
 // OrphanedTasks 查「执行人已停用」的开放任务（pending/in_progress）——吊销/宕机的 worker

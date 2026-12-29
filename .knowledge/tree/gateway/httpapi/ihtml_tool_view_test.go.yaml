@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/ihtml_tool_view_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/ihtml_tool_view_test.go
+        hash: sha256:0a6025f42c5433c7b57985383d6ab27197d85dfa66dabe589c77669acaa665bd
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T19:04:37.84087Z
+    - id: gateway/httpapi/ihtml_tool_view_test.go#TestIHTMLKnownOperationsHaveReadableTitles
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_tool_view_test.go
+        symbol: TestIHTMLKnownOperationsHaveReadableTitles
+        hash: sha256:247a6e54e0cc6a488df72f569ec2a4aa724877e95a9989ef0963e9741b81b6a6
+        struct_hash: sha256:ed4e7b36b96b7e99913dbf2b7ea709df56dfba4a6107fce381d5eb5646e63f7c
+        doc_struct_hash: sha256:ed4e7b36b96b7e99913dbf2b7ea709df56dfba4a6107fce381d5eb5646e63f7c
+        lines: [16, 37]
+      status: fresh
+      since: 2026-12-28T19:04:37.84076Z
+    - id: gateway/httpapi/ihtml_tool_view_test.go#TestIHTMLResultUsesBusinessStatus
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_tool_view_test.go
+        symbol: TestIHTMLResultUsesBusinessStatus
+        hash: sha256:4c91b344656975dd36209f6540a0ee02fbf3d0859737892bb9a8ea0472cdb985
+        struct_hash: sha256:ef15abec8acff62d2819028dfacb453c4441a91eb91b289c3068fe01496de95f
+        doc_struct_hash: sha256:ef15abec8acff62d2819028dfacb453c4441a91eb91b289c3068fe01496de95f
+        lines: [39, 61]
+      status: fresh
+      since: 2026-12-28T19:04:37.842045Z
+    - id: gateway/httpapi/ihtml_tool_view_test.go#TestIHTMLApprovalIdentifiesTargetOnReconnect
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_tool_view_test.go
+        symbol: TestIHTMLApprovalIdentifiesTargetOnReconnect
+        hash: sha256:901ca98b895101bc64552f12fa9996dd6cf4e7039594f31516ffed6238d6ace8
+        struct_hash: sha256:cf25a317463d933821c9b39fd224d9541dbcb66990dd876bcd6a446320f108d0
+        doc_struct_hash: sha256:cf25a317463d933821c9b39fd224d9541dbcb66990dd876bcd6a446320f108d0
+        lines: [63, 95]
+      status: fresh
+      since: 2026-12-28T19:04:37.842639Z

@@ -79,9 +79,20 @@ nodes:
       anchor:
         file: ai/einoengine/runtime_store_integration_test.go
         symbol: TestPostgresRuntimeStoreConformance
-        hash: sha256:27f578f7f9b3f9c444e516b93dc1eb9a3f871b9886bb060d05e96c913177130d
-        struct_hash: sha256:a3073dd7c972d88abfc2d9d34106c793d4a3ad86aa304a0e752ef4d223eb315c
-        doc_struct_hash: sha256:a3073dd7c972d88abfc2d9d34106c793d4a3ad86aa304a0e752ef4d223eb315c
-        lines: [44, 143]
+        hash: sha256:da0f2474a083b8415d321a18fa789c8efc5b85d864fb1f328facaefe9ecfa5f4
+        struct_hash: sha256:791c119be41559be7af84e14042e896fd579022920ff7bed221545d508d708c7
+        doc_struct_hash: sha256:791c119be41559be7af84e14042e896fd579022920ff7bed221545d508d708c7
+        lines: [45, 140]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: ai/einoengine/runtime_store_integration_test.go#checkEventStore
+      level: function
+      anchor:
+        file: ai/einoengine/runtime_store_integration_test.go
+        symbol: checkEventStore
+        hash: sha256:864a4c94928a2a73c1170d4b86d46bf3b9815c6b712985178ec312a1b1ff8869
+        struct_hash: sha256:9e5e58f73804f7f5aa7184728b72228cf8a3b79c1b143d192956198dbbe400b1
+        doc_struct_hash: sha256:fe10e48f25a7895668a9ca9d4710fdfffd812ca5528d526b9099921c7c92d4b2
+        lines: [142, 219]
+      status: fresh
+      since: 2026-12-28T14:09:11.750092Z

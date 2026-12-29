@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/internal/modelcatalog/catalog_test.go
+      level: file
+      anchor:
+        file: gateway/internal/modelcatalog/catalog_test.go
+        hash: sha256:d552d7779748f6896dce73262690f6247aa19fe44987a0954b5b3a550dcaa9d6
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:19:31.712464Z

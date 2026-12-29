@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_activity.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_activity.go
+        hash: sha256:2e9a3eb6ed5356b6dc46dc2bb958e579731555fb9ad30bd8acd0bc4551bb9017
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:06:23.797873Z
+    - id: gateway/httpapi/task_activity.go#Server.handleTaskActivity
+      level: function
+      anchor:
+        file: gateway/httpapi/task_activity.go
+        symbol: Server.handleTaskActivity
+        hash: sha256:568f92934885071f3709a2a4757875abb091c864ac095679b5c196723f65d7a8
+        struct_hash: sha256:71c72cf18d3c9efd3622a674cb85f4e80a5038be4a0f7ce72c7bb7e7f9bdca81
+        doc_struct_hash: sha256:71c72cf18d3c9efd3622a674cb85f4e80a5038be4a0f7ce72c7bb7e7f9bdca81
+        lines: [11, 39]
+      status: fresh
+      since: 2026-12-28T16:06:23.797858Z

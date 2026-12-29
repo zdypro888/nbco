@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/results.go
         symbol: ToolResultEnvelope
-        hash: sha256:8a03b184af4560e154a0f8dbc71569b096992e406ba8b7a225e883cc4d85e8a7
-        struct_hash: sha256:af30ba29896ce77a73311cd3cb441cd7b084de71ea0447cc50f99125c78155c1
-        doc_struct_hash: sha256:6eb758dd379d2723f2b04e318146e285ee19ff39265bf61e6f07aa801f2a7bc9
-        lines: [10, 18]
+        hash: sha256:8069779ee66809c97dba9878cb3941fc488767b5689d8a55f0ea8ab311f8c99b
+        struct_hash: sha256:4ee5793cf0770b82047e47683ad962ec9b06b36bb18adb581cc4227d5cc857b3
+        doc_struct_hash: sha256:1915001ac8301d9acef640d446abf8f00e14c2ea9d69163b9755ac469fc05e58
+        lines: [11, 20]
       status: fresh
       since: 2026-07-20T03:54:29.342605Z
     - id: tools/results.go#asynchronousAcceptedResult
@@ -85,3 +85,36 @@ nodes:
         lines: [75, 79]
       status: fresh
       since: 2026-07-20T03:54:29.343301Z
+    - id: tools/results.go#WithResultData
+      level: function
+      anchor:
+        file: tools/results.go
+        symbol: WithResultData
+        hash: sha256:d4cc062b94093a482805e2d445215ab44ac3a14db16c33bfedb6c8940ef1123e
+        struct_hash: sha256:760ed74e0e9edfe07a1cafa3d52013507367bf0835d75058d33a38ae5c38692f
+        doc_struct_hash: sha256:93eafbf417eed8e3fbec6adbf1c1876a23cfcc17741d26b38d96adc12a1f9063
+        lines: [24, 28]
+      status: fresh
+      since: 2026-12-28T15:50:59.510266Z
+    - id: tools/results.go#completedToolResult
+      level: function
+      anchor:
+        file: tools/results.go
+        symbol: completedToolResult
+        hash: sha256:da8769f6c55f73ac2cbc78a3d0d36e8473fea0f2c2805bc61ceec4726fb0c419
+        struct_hash: sha256:6a80d9f66ba635eda694620f6f84f1ebb61c3cb3f1bf786490b7eab83b045fe3
+        doc_struct_hash: sha256:6a80d9f66ba635eda694620f6f84f1ebb61c3cb3f1bf786490b7eab83b045fe3
+        lines: [30, 39]
+      status: fresh
+      since: 2026-12-28T15:50:59.510842Z
+    - id: tools/results.go#acceptedTaskResult
+      level: function
+      anchor:
+        file: tools/results.go
+        symbol: acceptedTaskResult
+        hash: sha256:e9bfe5444da2ed47d9aac71a391178abcb984bf567c30ce1d65c4e1b7a119ccf
+        struct_hash: sha256:51b22181d7068d15d2ecfa27f7f0a408357d856ba645a194a0d90953db2bd58e
+        doc_struct_hash: sha256:51b22181d7068d15d2ecfa27f7f0a408357d856ba645a194a0d90953db2bd58e
+        lines: [59, 68]
+      status: fresh
+      since: 2026-12-28T17:07:33.407312Z

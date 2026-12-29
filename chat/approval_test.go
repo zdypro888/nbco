@@ -70,7 +70,12 @@ func TestApprovalProgressReplacesUnresolvedCallByIdentity(t *testing.T) {
 	result := &ai.TurnResult{Usage: ai.Usage{InputTokens: 5}, Steps: []ai.Step{
 		{Kind: ai.StepToolCall, ToolCallID: "waiting", ToolName: "danger", Result: ""},
 	}}
+	previous.ToolExposure = ai.ToolExposure{AgentIterations: 1, ModelCalls: 2, ContextCompactions: 1, PeakToolCount: 1, PeakSchemaChars: 200, PeakTools: []string{"danger"}}
+	result.ToolExposure = ai.ToolExposure{AgentIterations: 2, ModelCalls: 3, ContextCompactions: 2, PeakToolCount: 2, PeakSchemaChars: 100, PeakTools: []string{"read", "list"}}
 	mergeApprovalProgress(result, previous)
+	if x := result.ToolExposure; x.AgentIterations != 3 || x.ModelCalls != 5 || x.ContextCompactions != 3 || x.PeakToolCount != 2 || x.PeakSchemaChars != 200 || len(x.PeakTools) != 1 || x.PeakTools[0] != "danger" {
+		t.Fatalf("merged exposure=%+v", x)
+	}
 	if len(result.Steps) != 2 || result.Steps[1].ApprovalPending || result.Usage.InputTokens != 8 {
 		t.Fatalf("merged=%+v", result)
 	}

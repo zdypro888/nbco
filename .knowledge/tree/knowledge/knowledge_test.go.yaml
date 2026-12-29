@@ -404,3 +404,14 @@ nodes:
         lines: [454, 511]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: knowledge/knowledge_test.go#TestNoEmbeddingModelUsesLexicalSearch
+      level: function
+      anchor:
+        file: knowledge/knowledge_test.go
+        symbol: TestNoEmbeddingModelUsesLexicalSearch
+        hash: sha256:31b5c2d20c4fe8a1419b596c90534877698269cc2dd072aeaa9727a4ed7b9f8f
+        struct_hash: sha256:b928b192ad8733efe2d43b71501f56030f4955bde0dffb79dbb919ccc970e62b
+        doc_struct_hash: sha256:b928b192ad8733efe2d43b71501f56030f4955bde0dffb79dbb919ccc970e62b
+        lines: [21, 52]
+      status: fresh
+      since: 2026-12-28T15:50:05.108561Z

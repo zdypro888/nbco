@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/task_activity.go
+      level: file
+      anchor:
+        file: store/task_activity.go
+        hash: sha256:8fa618f9a08d424f2de7f6cbd122251c1a9b8bf7c4de76ca6c6ed348ff3637bd
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:06:23.797592Z
+    - id: store/task_activity.go#Store.TaskActivityForUser
+      level: function
+      anchor:
+        file: store/task_activity.go
+        symbol: Store.TaskActivityForUser
+        hash: sha256:3dfc4b710ef0c09f323cb67ae58f331d085370739e8d1dcbd66052a0b39cb6d8
+        struct_hash: sha256:796d7a69e58d540797549d2391fc8f144a21a515d37265fe3f03a2b2ad782a81
+        doc_struct_hash: sha256:201fdeb99e5ec4f5ce9742939378b729fe119d70f689a2eb40001a47786cac78
+        lines: [41, 108]
+      status: fresh
+      since: 2026-12-28T16:06:23.797531Z

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:5887d7a4e2289b9f1699f82301b8c63fb2692740465cefb89414f5f15edcc912
+        hash: sha256:7530e6dab629e650bbc9a36de7a49e0e18edba2da1f26fa193453ffcf75c5943
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -73,9 +73,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: icon
-        hash: sha256:4a41ca4807de50004534d3f70171c80d761691f11cb3c356919e4320aaa1588c
-        struct_hash: sha256:8af4a1f7ca93beea4bf83f590ed4e447de6e3ef6cd707eb07af66aacd06165e9
-        lines: [112, 114]
+        hash: sha256:151dea9c6a99d00583833c30c056d93647114681f672211c8871c292cffc8743
+        struct_hash: sha256:11169f1fb7f0fd2abbba141c38f592d9958c0748d47bb9275cae96db28f497f2
+        lines: [174, 176]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#addLog
@@ -85,27 +85,17 @@ nodes:
         symbol: addLog
         hash: sha256:805cfab05613de8ff66725d373ab76b5a12e48580f1845f4b3a1c454fcbe4d7f
         struct_hash: sha256:03e6f9f1a40fc9fe339fed56e5ace04d8783cdffd1c3e9be6881b47c968555e4
-        lines: [116, 120]
+        lines: [175, 179]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
-    - id: gateway/httpapi/web/app.js#newRequestID
-      level: function
-      anchor:
-        file: gateway/httpapi/web/app.js
-        symbol: newRequestID
-        hash: sha256:8586ecae8b49569ad9607a5643d1efd54df289b5aeb55397f62bc0253616a49e
-        struct_hash: sha256:45d6ead83bb1a29a826a54e2450feaf6c5b5db4555c2d727916d419c847df2f5
-        lines: [122, 130]
-      status: undigested
-      since: 2026-08-20T13:40:03.420324Z
     - id: gateway/httpapi/web/app.js#api
       level: function
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: api
-        hash: sha256:53aee0504e3081b1dad538c7e7d5374e8171e27f6a084b1d89172554bbe03b74
-        struct_hash: sha256:ffb3ee7611d5d9c1eda6714f91d2ec4304fed8e3988725a5231c017f6c70af85
-        lines: [132, 163]
+        hash: sha256:a491103850056a95fe7c94297aa5e1badbcd8f47c5ea87dcd62bf9baddadb28f
+        struct_hash: sha256:d7eb24c5660e8575143de429cc21c4c78c8d8d2a5add31b2fa9a86e7d4ab6e56
+        lines: [196, 222]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#renderLogin
@@ -113,9 +103,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderLogin
-        hash: sha256:90cdb58918fa649b094309521b541737f21f2234925a53e5f75040cb72673c6c
-        struct_hash: sha256:2486b6b1c77cc7ddbca3e8b23d63ba4aaf8f249ae4661d45c3999ce04db1578c
-        lines: [165, 180]
+        hash: sha256:590ff32afc78067a8b6ac0f44a56c52ede7d0daba6c80ff931921bcdb5f867d4
+        struct_hash: sha256:64c7f1d57b9147e7a4547b943d7b05b926c97da78ba55327e24decff1befe55c
+        lines: [221, 228]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#navItems
@@ -123,9 +113,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: navItems
-        hash: sha256:2bd7ea72d30f16ab3c5198d80efef69e8000c35d041214fd462216aee70f1354
-        struct_hash: sha256:6e30e173f08ba0e8c64d31fbd6a9fafe1e09d8c773ae73ccd46ca8d1cb757947
-        lines: [182, 200]
+        hash: sha256:808621462766191489e2d2aab15f45d1b2c464d08a08b109f390d2a160c314e3
+        struct_hash: sha256:39293946162a74ae82f5e823f603174d5194cc353ed96dc1eddc9bc5a8d4514e
+        lines: [243, 261]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#renderApp
@@ -133,11 +123,22 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderApp
-        hash: sha256:1dcffef035a5af419895c2fa093e5a1b5d7c92ca9b12fe9aa525496ee9bbfda3
-        struct_hash: sha256:47c090a615de63103f552ea83622a2ff5048d04298535542d9e5c4ab74f09bcd
-        lines: [202, 276]
-      status: undigested
+        hash: sha256:68940c29cf41d3c15e7ce6d91812e24e3e23cb6acc250b8361f567cc115673ff
+        struct_hash: sha256:0967913012f9cc12216b8828156289cc2b7139bd304c4111ac078b2315ec16df
+        lines: [283, 362]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_8f2e1beb
+          kind: contract
+          text: renderApp 会重建根节点且销毁旧 ihtml 工作台。未读数、模型诊断或进度等异步状态应在会话有效时局部刷新，避免覆盖在填表单、文件选择与对话。
+          confidence: inferred
+          at: 2026-12-28T16:42:31.851085Z
+          author: nbco-local
+      keywords:
+        - 未读
+        - 局部刷新
+        - ihtml 重建
     - id: gateway/httpapi/web/app.js#shortModel
       level: function
       anchor:
@@ -153,9 +154,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderContent
-        hash: sha256:df6e2a9ef1deae3668dfdba43cc270694f11d7c4e29ebfc8ee0c349ba7b17453
-        struct_hash: sha256:6aa1225120dbcdb9649428d3c77860c2c51c05ae5f6fd3d5f5c938d165a6b18f
-        lines: [333, 384]
+        hash: sha256:275ba28078f01627b03fe943add3269f3a1edb6a619588a50bb3f802e54dd2f6
+        struct_hash: sha256:baf6f0b6ff46ed534d182aba4ea8c02a09d3cfa9f4a06712a2c1a9019133da96
+        lines: [369, 423]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -169,14 +170,16 @@ nodes:
         - id: e_efe8607f
           kind: pitfall
           text: 控制中心“待处理材料”必须来自 material_cases 的 active 生命周期视图，而不是最近上传文件总数；文件库是审计/下载目录，材料队列是可清零的运营工作，两者不可再混算。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-20T06:41:35.786987Z
+          confirmed_at: 2026-12-28T15:21:04.966917Z
           author: codex-mcp-client
         - id: e_0d9ef9c5
           kind: contract
           text: chat 路由挂载 ihtml.mountChat，workspace 挂载 ihtml.mount；共用 /ui/ 现有 nbco ChatBackend 与短期票据，storageKey 按用途与用户隔离。路由重绘/登出销毁旧实例并提升 generation；浏览器 contextProvider 是非可信信息，不改变后端工具权限或模型所有权。
-          confidence: inferred
+          confidence: verified
           at: 2026-10-12T08:59:50.080841Z
+          confirmed_at: 2026-12-28T15:21:05.532023Z
           author: codex-mcp-client
       keywords:
         - 待处理材料
@@ -191,9 +194,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: syncBrowserLocation
-        hash: sha256:89e43c90ac335b9f84348e6dd37527356d103b07af53cbd67094995156a1b5e1
-        struct_hash: sha256:f8f029046a4a615e743746fde9f8d5027684667b7d7d26a5033a840ef49ae4d7
-        lines: [115, 124]
+        hash: sha256:6e27789a7964474f8ab4c532a8acf2489fde19fce9eec6617ab288d7d120b963
+        struct_hash: sha256:4702d19a377d7bd596135c89f796227bdfc28d594ec5ae2e9bb1067750053f20
+        lines: [163, 174]
       status: fresh
       since: 2026-08-20T14:37:26.173044Z
     - id: gateway/httpapi/web/app.js#normalizeWorkspacePage
@@ -206,3 +209,33 @@ nodes:
         lines: [110, 113]
       status: fresh
       since: 2026-08-20T14:37:26.173392Z
+    - id: gateway/httpapi/web/app.js#createState
+      level: function
+      anchor:
+        file: gateway/httpapi/web/app.js
+        symbol: createState
+        hash: sha256:8ee41f259d1891c4160fa91752e361c39669e964df3635e8a19a1c325d5fe739
+        struct_hash: sha256:e9b11666b6a78585c07433922d7cf30b87ca61d059fc9bc716837dcb7e27fc23
+        lines: [35, 80]
+      status: fresh
+      since: 2026-12-28T15:50:59.482185Z
+    - id: gateway/httpapi/web/app.js#leaveSession
+      level: function
+      anchor:
+        file: gateway/httpapi/web/app.js
+        symbol: leaveSession
+        hash: sha256:8a941397581e07449829e9d34d711ce3e41b2f51bf5d310b2cc4b6069bbad4ec
+        struct_hash: sha256:3a673f78a7963e2a8f0228e505929a699904888142445fb679223b6b9d2e211c
+        lines: [211, 219]
+      status: fresh
+      since: 2026-12-28T15:50:59.483456Z
+    - id: gateway/httpapi/web/app.js#renderSearchResults
+      level: function
+      anchor:
+        file: gateway/httpapi/web/app.js
+        symbol: renderSearchResults
+        hash: sha256:218998f1d16c64647abf03072f1cdb8cd8d9bc75b80e60936d011c63ebaf70bd
+        struct_hash: sha256:8c168b612ae5513a96e344044b7f640a17b023c49190ee5bd99a27134da65903
+        lines: [392, 403]
+      status: fresh
+      since: 2026-12-28T16:18:07.84439Z

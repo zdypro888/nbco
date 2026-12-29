@@ -1,0 +1,126 @@
+schema: 1
+nodes:
+    - id: store/worker_practice_views.go
+      level: file
+      anchor:
+        file: store/worker_practice_views.go
+        hash: sha256:616067e79a246c39e9cbcf359ac9b5ce42b20a49e0cb4c318c9bd1a864c374a7
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:34:42.436766Z
+    - id: store/worker_practice_views.go#Store.ListWorkerPractices
+      level: function
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: Store.ListWorkerPractices
+        hash: sha256:47c868ea562d63db06b6f67820bdf174f9b7434f0decb876d2e0ab1e283d2413
+        struct_hash: sha256:706534ca0ae2a7a3f1d35e8aeccd830a48d56a94bd18c5e2c6f038372fe82306
+        doc_struct_hash: sha256:706534ca0ae2a7a3f1d35e8aeccd830a48d56a94bd18c5e2c6f038372fe82306
+        lines: [96, 98]
+      status: fresh
+      since: 2026-12-29T04:34:42.436737Z
+    - id: store/worker_practice_views.go#Store.workerPractices
+      level: function
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: Store.workerPractices
+        hash: sha256:1a24082af2c1743205174c6159c22a1ce385c4f80dd4c236edfb0980334091ba
+        struct_hash: sha256:2474a2efd05132fedab589372845012028a9f073fb8985b22fd9ddea05d73f7b
+        doc_struct_hash: sha256:2474a2efd05132fedab589372845012028a9f073fb8985b22fd9ddea05d73f7b
+        lines: [128, 175]
+      status: fresh
+      since: 2026-12-29T04:34:42.43744Z
+      entries:
+        - id: e_829c3988
+          kind: contract
+          text: 首审对照保留每组全部已人工验收记录。排序只用明确自报采用的首审，未知与未采用都不参与加减分。ai_usage 需先聚合到唯一 attempt，外部 CLI 可能只有监督调用，不能纳入内置工作机用量均值。
+          confidence: verified
+          at: 2026-12-29T05:23:26.421948Z
+          confirmed_at: 2026-12-29T05:23:51.606447Z
+          author: codex
+      keywords:
+        - 首审分母
+        - 试验分组
+        - 外部cli部分用量
+        - 采纳后首次通过
+    - id: store/worker_practice_views.go#Store.WorkerPracticeByID
+      level: function
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: Store.WorkerPracticeByID
+        hash: sha256:4e987ab9f3bf300bf9961a26e8c38f3323ba4d8ad925e87e519dbe5fdc13372f
+        struct_hash: sha256:bc8247d26f9975aba66a8ede5d06b05b8f404d8cd840119adfb21d2959798431
+        doc_struct_hash: sha256:bc8247d26f9975aba66a8ede5d06b05b8f404d8cd840119adfb21d2959798431
+        lines: [177, 233]
+      status: fresh
+      since: 2026-12-29T04:34:42.438039Z
+    - id: store/worker_practice_views.go#PracticeVersion.scanArgs
+      level: function
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: PracticeVersion.scanArgs
+        hash: sha256:117c8db9283ddd05c72db6ee7c8faf87583d78a45f55b99119829bccab47f68e
+        struct_hash: sha256:52476398388bd578cbd8e0101d0a0a4fe563e62b462b59ebe09a590614512ff8
+        doc_struct_hash: sha256:52476398388bd578cbd8e0101d0a0a4fe563e62b462b59ebe09a590614512ff8
+        lines: [97, 99]
+      status: fresh
+      since: 2026-12-29T04:34:42.438614Z
+    - id: store/worker_practice_views.go#PracticeVersion
+      level: decl
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: PracticeVersion
+        hash: sha256:23e80a39dd1c720d486ca72bc188ebfbdb9b6608e2bf455a63100e38eb12ee18
+        struct_hash: sha256:0af6410a839118f6ebe862e0d54d51fe43330ff68e7d27bfe926da43e087e5a1
+        doc_struct_hash: sha256:0af6410a839118f6ebe862e0d54d51fe43330ff68e7d27bfe926da43e087e5a1
+        lines: [22, 32]
+      status: fresh
+      since: 2026-12-29T05:02:49.110506Z
+    - id: store/worker_practice_views.go#WorkerPractice
+      level: decl
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: WorkerPractice
+        hash: sha256:f1becb2b878c5bc2c5bc39b30dcc52afbf48af6213b2b9f8137258b6abfb22d5
+        struct_hash: sha256:834959e728d557e85b237bfe0333cb96908cfbe8e5399bc0c5697d23b9c9959a
+        doc_struct_hash: sha256:834959e728d557e85b237bfe0333cb96908cfbe8e5399bc0c5697d23b9c9959a
+        lines: [45, 69]
+      status: fresh
+      since: 2026-12-29T05:02:49.111251Z
+    - id: store/worker_practice_views.go#practiceVersionStatsSQL
+      level: decl
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: practiceVersionStatsSQL
+        hash: sha256:5b159aa7d6534da5a8a6ce2b9d2b6fddad71fc90a87653df2b300fe448f0ef91
+        struct_hash: sha256:86bac8b791cfa4b131118ec085476a4b2b3c871c14dcdef63cae88d654439594
+        doc_struct_hash: sha256:a4809b39e791fe4622e5160221979939ade296859afcc90cd0d541ff700a4fcf
+        lines: [81, 118]
+      status: fresh
+      since: 2026-12-29T05:14:39.467742Z
+      entries:
+        - id: e_ace7c8a9
+          kind: pitfall
+          text: worker_run_attempts.status=completed 也可以 outcome=failed 并携带明确的 practice_used。采纳分母必须限制成功交付，不能直接 count(x.used)。以 x.attempt_id 观察最后匹配的尝试；当前任务成功也可能是未参与经验的旧客户端接手。attempt_no>1 仅表示同一 run 重新领取，不能推断前次分配过经验。
+          confidence: verified
+          at: 2026-12-29T06:21:47.445492Z
+          confirmed_at: 2026-12-29T06:22:34.830344Z
+          author: codex
+      keywords:
+        - 交付覆盖
+        - 试用失败
+        - 采纳率
+        - 过期领取
+        - 未人工验收
+        - 重复领取
+    - id: store/worker_practice_views.go#PracticeStats
+      level: decl
+      anchor:
+        file: store/worker_practice_views.go
+        symbol: PracticeStats
+        hash: sha256:d879c7f243c5c1471eb24a0dc56b416a15b859519d4509e0650e9e66d861ab50
+        struct_hash: sha256:4b22690c2a5662a2e821d47e47053fe70b5adaae08159dc3f342fb1f5333f284
+        doc_struct_hash: sha256:230ae1ace51b5ff894fe6ec1da735461d00f398d5caa5b73334d00335a644fa9
+        lines: [8, 30]
+      status: fresh
+      since: 2026-12-29T05:14:39.493494Z

@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/usage.go
         symbol: AIUsage
-        hash: sha256:6a7d9350c1199e44c12f72672fc25a1b3bb00fc2ef48777d0b907c05e417c734
-        struct_hash: sha256:02a4bffae4bdd8ffea230f22affa0e29b0c4ee13443e298cd0ed275b1b69bf66
-        doc_struct_hash: sha256:f2d9c873db7eac7302cbb6c3d66115b2a4fd82a0335a597083c1b25ee343f71f
-        lines: [8, 18]
+        hash: sha256:c9d4c9b93dafbe6b58ab7661a71079999e51cccfbf5242fc1a24337f205a3d0e
+        struct_hash: sha256:2e871fe3f3da60fb56a5e1dc32a10b16b9a4a84bfffaa6aab6e57daf7bc4be1c
+        doc_struct_hash: sha256:1feb8db37e8060d57b5b734e0e7554395d33e8c715e5f3771bb82d0eedb096fb
+        lines: [8, 19]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/usage.go#Store.RecordAIUsage
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/usage.go
         symbol: Store.RecordAIUsage
-        hash: sha256:8f6c7cf5b5aac3fe1261cdba040027fbc02f1ca1cf5f596601f44ff8ae788b9a
-        struct_hash: sha256:4be1a530b92bf180fe2495ef6f66454768dc9d5d84111127027724d213b589a5
-        doc_struct_hash: sha256:c1d620890b4b321c7439fc31e9afda7a9f5652707db0f96d2fff5e350cebd23f
-        lines: [20, 29]
+        hash: sha256:4802eb2c4824ca3aa47be255cc3d8456f1ac0c80416d123af17a052a0a0b2b1d
+        struct_hash: sha256:f230346244f97990edb61086316819000e5be4747eba1245f20153e0c077c5b5
+        doc_struct_hash: sha256:6d7ba0b522149858d9d90195040d3ea3d794f2fb76b070e300b9f64acbf064a9
+        lines: [21, 30]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/usage.go#AIUsageTotal
@@ -107,3 +107,14 @@ nodes:
         lines: [115, 132]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/usage.go#Store.ActiveWorkerModelLease
+      level: function
+      anchor:
+        file: store/usage.go
+        symbol: Store.ActiveWorkerModelLease
+        hash: sha256:31d069063d5c68b604e00da08741bc9da01c7607ced1885bdb9836ffbd045595
+        struct_hash: sha256:394734b89cd3499d42abf58553658567d68482ad44f74220762303568d3588bb
+        doc_struct_hash: sha256:394734b89cd3499d42abf58553658567d68482ad44f74220762303568d3588bb
+        lines: [39, 49]
+      status: fresh
+      since: 2026-12-29T04:41:01.218546Z

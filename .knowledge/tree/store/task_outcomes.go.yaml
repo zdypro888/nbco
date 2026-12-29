@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: store/task_outcomes.go
         symbol: Store.RecordTaskOutcome
-        hash: sha256:f208e71c1f71b0c02bb0271e0e8c18a9293909befdc8f557739545589905b3c1
-        struct_hash: sha256:7406bde8bef8994879487473f1fca749ffed219a0d89e0fe2df068917a0689ea
-        doc_struct_hash: sha256:8c15a020017131d688576ce70e97fb5735efb67df233cb30779cda71277cf893
-        lines: [62, 79]
+        hash: sha256:e6c61ed83fa396e13317652fe22069a50641077d812bf8a7a793d67a37b12e4a
+        struct_hash: sha256:de8e90172e4810022b0a3b1b2bad1c495e740d14385ec213426f782c73e5fc88
+        doc_struct_hash: sha256:521ac3c6e57329de36c778f499ae64fb14823114fe8659d3001dc783cf23dc2e
+        lines: [64, 68]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/task_outcomes.go#Store.TaskOutcomeStatsFor
@@ -151,3 +151,14 @@ nodes:
         lines: [105, 116]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/task_outcomes.go#insertTaskOutcome
+      level: function
+      anchor:
+        file: store/task_outcomes.go
+        symbol: insertTaskOutcome
+        hash: sha256:5bbfec8a6e16cb6865e6dc971d58401833534570bbe26921cd36ea5ce8fe9285
+        struct_hash: sha256:faa6e68df804037ecaebfe57e854a7efa14c1bc25b4d228986ad245c54211f87
+        doc_struct_hash: sha256:faa6e68df804037ecaebfe57e854a7efa14c1bc25b4d228986ad245c54211f87
+        lines: [70, 86]
+      status: fresh
+      since: 2026-12-28T14:13:29.142225Z

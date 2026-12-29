@@ -156,10 +156,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi_test.go
         symbol: TestLoadedRuntimeModelsUsesOllamaPS
-        hash: sha256:30c13f7d828c355cc240f637f50a4a7d3cbfb8d96f6a11bfaa0f263268d4e09c
-        struct_hash: sha256:5f185a52c1655c9211f49ad85af91d5d17dca7fd01d490e6e22a9407107a4402
-        doc_struct_hash: sha256:5f185a52c1655c9211f49ad85af91d5d17dca7fd01d490e6e22a9407107a4402
-        lines: [263, 286]
+        hash: sha256:bf4e756d7d0d0e36503e0048cd42b58315db49527ba2240c1693e3cc1b9b3d77
+        struct_hash: sha256:e315ee16968e327afb33a2ba748eaeafd42d543e3d0c259fdec0f753c0d4bd60
+        doc_struct_hash: sha256:e315ee16968e327afb33a2ba748eaeafd42d543e3d0c259fdec0f753c0d4bd60
+        lines: [672, 695]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi_test.go#TestValidRuntimeModelName

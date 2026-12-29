@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: tools/tools_test.go
         symbol: TestRenderActionTurnsIncludesToolEvidence
-        hash: sha256:aece88b389bb652e80697f5f28e03958966f2e88892707b5e1a1478cd7f0842b
-        struct_hash: sha256:bc1ada0af00886eb7a1a427e547c23263b00f4ab0aa0e0e38eff24b99cb0dcbb
-        doc_struct_hash: sha256:bc1ada0af00886eb7a1a427e547c23263b00f4ab0aa0e0e38eff24b99cb0dcbb
-        lines: [340, 361]
+        hash: sha256:f7aa66b916b0be3c4b363d26ac4066d7951f6b08d8860ec7b7a2b3f0d8f0f755
+        struct_hash: sha256:c6a1deef3f9e33e076152e47136e7173c642267f298e6507c7b08074c4209eca
+        doc_struct_hash: sha256:c6a1deef3f9e33e076152e47136e7173c642267f298e6507c7b08074c4209eca
+        lines: [361, 382]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools_test.go#TestRenderSystemActivityPreservesBusinessResultSemantics

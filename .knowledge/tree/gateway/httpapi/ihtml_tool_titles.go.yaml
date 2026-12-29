@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/ihtml_tool_titles.go
+      level: file
+      anchor:
+        file: gateway/httpapi/ihtml_tool_titles.go
+        hash: sha256:c6a8788a00bd08ee4bce113b3d70843034c99e27d801124b5d27e57440414dd3
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T19:04:37.836459Z
+    - id: gateway/httpapi/ihtml_tool_titles.go#ihtmlToolTitles
+      level: decl
+      anchor:
+        file: gateway/httpapi/ihtml_tool_titles.go
+        symbol: ihtmlToolTitles
+        hash: sha256:00c87df94bf3a713d4d447376e3b2f87d5fc079f54c5fc47f24f440f03a4b2e3
+        struct_hash: sha256:e2b112d100fe80e5b70587dc858615a408a98fa3e6075a336947a751ec9c4417
+        doc_struct_hash: sha256:5d250f2a9c865bc7b9b27f7efacd56d9c19c13221230acb3edf5dff15cc32b1c
+        lines: [3, 208]
+      status: fresh
+      since: 2026-12-28T19:04:37.836421Z

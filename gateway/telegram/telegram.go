@@ -37,6 +37,7 @@ import (
 	"github.com/zdypro888/nbco/branding"
 	"github.com/zdypro888/nbco/chat"
 	"github.com/zdypro888/nbco/events"
+	"github.com/zdypro888/nbco/gateway/internal/modelcatalog"
 	"github.com/zdypro888/nbco/interaction"
 	"github.com/zdypro888/nbco/keylock"
 	"github.com/zdypro888/nbco/notify"
@@ -153,6 +154,7 @@ type Gateway struct {
 	stt            *stt.Client // 语音转写（可为 nil = 未启用，语音消息提示改用文字）
 	superadmins    map[int64]bool
 	defaultModel   string
+	modelProvider  string
 	modelBaseURL   string
 	modelAPIKey    string
 	fileStorePath  string
@@ -165,8 +167,8 @@ type Gateway struct {
 	tz             *time.Location
 
 	mu                sync.Mutex
-	locks             keylock.Map[int64] // 串行化键：私聊=用户ID（正数），群=chat ID（负数），天然不撞
-	self              *models.User       // bot 自身身份（Run 时 GetMe 缓存，@提及与回复检测用）
+	locks             keylock.Map[int64]  // 串行化键：私聊=用户ID（正数），群=chat ID（负数），天然不撞
+	self              *models.BotFullInfo // bot 自身身份（Run 时 GetMe 缓存，@提及与回复检测用）
 	pending           map[int64]*pendingTextMessage
 	pendingMedia      map[int64]*pendingMediaGroup
 	pendingSeq        int64
@@ -184,8 +186,15 @@ type Gateway struct {
 	domainOutboxWake  chan struct{}
 }
 
+type Option func(*Gateway)
+
+// WithModelProvider selects the same catalog protocol as the central engine.
+func WithModelProvider(provider string) Option {
+	return func(g *Gateway) { g.modelProvider = provider }
+}
+
 // New 创建网关。
-func New(token, telegramAPIURL, webhookURL string, s *store.Store, orch *chat.Orchestrator, bus *events.Bus, superadmins []int64, defaultModel, modelBaseURL, modelAPIKey string, sttClient *stt.Client, fileStorePath, publicBaseURL, brandName string, tz *time.Location) (*Gateway, error) {
+func New(token, telegramAPIURL, webhookURL string, s *store.Store, orch *chat.Orchestrator, bus *events.Bus, superadmins []int64, defaultModel, modelBaseURL, modelAPIKey string, sttClient *stt.Client, fileStorePath, publicBaseURL, brandName string, tz *time.Location, opts ...Option) (*Gateway, error) {
 	webhookURL = strings.TrimSpace(webhookURL)
 	webhookPath := ""
 	webhookSecret := ""
@@ -224,6 +233,9 @@ func New(token, telegramAPIURL, webhookURL string, s *store.Store, orch *chat.Or
 		inboundClaims:     map[int64]struct{}{},
 		inboundWake:       make(chan struct{}, 1),
 		domainOutboxWake:  make(chan struct{}, 1),
+	}
+	for _, opt := range opts {
+		opt(g)
 	}
 	for _, id := range superadmins {
 		g.superadmins[id] = true
@@ -420,7 +432,7 @@ func (g *Gateway) configureUpdateTransport(ctx context.Context) bool {
 	return false
 }
 
-func (g *Gateway) setBotIdentity(ctx context.Context, me *models.User) {
+func (g *Gateway) setBotIdentity(ctx context.Context, me *models.BotFullInfo) {
 	g.mu.Lock()
 	g.self = me
 	g.mu.Unlock()
@@ -2709,9 +2721,12 @@ func (g *Gateway) processMessages(ctx context.Context, msg *models.Message, sour
 			case "/start":
 				g.reply(ctx, chatID, boundStartMessage(u.Name))
 			case "/superadmin":
-				// 首任超管引导：已绑定但系统无超管的用户可自我晋升。
 				if u.IsSuperadmin {
 					g.reply(ctx, chatID, "你已经是超级管理员。")
+					return
+				}
+				if !g.canBootstrap(msg.From.ID) {
+					g.reply(ctx, chatID, reservedAdminHelp)
 					return
 				}
 				switch err := g.store.PromoteFirstSuperadmin(ctx, u.ID); {
@@ -2936,8 +2951,8 @@ func (g *Gateway) handleModelCommand(ctx context.Context, chatID int64, u *store
 		g.reply(ctx, chatID, "暂时无法读取可选模型列表，未切换。请稍后再试。")
 		return
 	}
-	if !modelInList(args, loaded) {
-		g.reply(ctx, chatID, "这个模型当前不可用，未切换。\n\n"+loadedModelsHelp(loaded))
+	if !modelInList(args, loaded.Models) {
+		g.reply(ctx, chatID, "这个模型当前不可用，未切换。\n\n"+loadedModelsHelp(loaded.Models))
 		return
 	}
 	if err := g.store.SetKV(ctx, store.KVAIModel, args); err != nil {
@@ -3050,7 +3065,11 @@ func (g *Gateway) modelStatus(ctx context.Context) string {
 	if lerr != nil {
 		loadedText = "\n\n可选模型：查询失败，稍后再试。"
 	} else {
-		loadedText = "\n\n" + loadedModelsHelp(loaded)
+		source := "网关已加载"
+		if loaded.Source == modelcatalog.Catalog {
+			source = "供应商目录，切换前请确认模型支持对话与工具调用"
+		}
+		loadedText = "\n\n" + source + "\n" + loadedModelsHelp(loaded.Models)
 	}
 	if model == "" {
 		return fmt.Sprintf("当前模型：<code>%s</code>\n来源：配置文件默认值\n切换：<code>/model 模型名</code>\n恢复默认：<code>/model reset</code>%s",
@@ -3060,99 +3079,10 @@ func (g *Gateway) modelStatus(ctx context.Context) string {
 		html.EscapeString(model), html.EscapeString(g.defaultModel), loadedText)
 }
 
-func (g *Gateway) loadedModels(ctx context.Context) ([]string, error) {
-	apiBase := strings.TrimRight(strings.TrimSpace(g.modelBaseURL), "/")
-	if apiBase == "" {
-		return nil, errors.New("ai base_url 未配置")
-	}
-	if _, ok := ctx.Deadline(); !ok {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, 8*time.Second)
-		defer cancel()
-	}
-	key := strings.TrimSpace(g.modelAPIKey)
-	// Prefer a gateway's runtime list when it exposes the Ollama-compatible
-	// endpoint. Official OpenAI and generic compatible providers fall back to
-	// the standard model catalog.
-	runtimeBase := strings.TrimSuffix(apiBase, "/v1")
-	models, runtimeErr := fetchOllamaRuntimeModels(ctx, runtimeBase+"/ollama/api/ps", key)
-	if runtimeErr == nil {
-		return models, nil
-	}
-	models, catalogErr := fetchOpenAIModels(ctx, apiBase+"/models", key)
-	if catalogErr != nil {
-		return nil, errors.Join(runtimeErr, catalogErr)
-	}
-	return models, nil
-}
-
-func fetchModelJSON(ctx context.Context, endpoint, key string, target any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return err
-	}
-	if key != "" {
-		req.Header.Set("Authorization", "Bearer "+key)
-	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return fmt.Errorf("%s status %d: %s", endpoint, resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-	return json.NewDecoder(resp.Body).Decode(target)
-}
-
-func fetchOllamaRuntimeModels(ctx context.Context, endpoint, key string) ([]string, error) {
-	var body struct {
-		Models []struct {
-			Name  string `json:"name"`
-			Model string `json:"model"`
-		} `json:"models"`
-	}
-	if err := fetchModelJSON(ctx, endpoint, key, &body); err != nil {
-		return nil, err
-	}
-	seen := map[string]bool{}
-	var out []string
-	for _, m := range body.Models {
-		name := strings.TrimSpace(m.Model)
-		if name == "" {
-			name = strings.TrimSpace(m.Name)
-		}
-		if name == "" || seen[name] || !validModelName(name) {
-			continue
-		}
-		seen[name] = true
-		out = append(out, name)
-	}
-	return out, nil
-}
-
-func fetchOpenAIModels(ctx context.Context, endpoint, key string) ([]string, error) {
-	var body struct {
-		Data []struct {
-			ID string `json:"id"`
-		} `json:"data"`
-	}
-	if err := fetchModelJSON(ctx, endpoint, key, &body); err != nil {
-		return nil, err
-	}
-	seen := map[string]bool{}
-	out := make([]string, 0, len(body.Data))
-	for _, item := range body.Data {
-		name := strings.TrimSpace(item.ID)
-		if name == "" || seen[name] || !validModelName(name) {
-			continue
-		}
-		seen[name] = true
-		out = append(out, name)
-	}
-	sort.Strings(out)
-	return out, nil
+func (g *Gateway) loadedModels(ctx context.Context) (modelcatalog.List, error) {
+	return (modelcatalog.Client{
+		Provider: g.modelProvider, BaseURL: g.modelBaseURL, APIKey: g.modelAPIKey,
+	}).Discover(ctx)
 }
 
 func loadedModelsHelp(models []string) string {
@@ -3160,8 +3090,12 @@ func loadedModelsHelp(models []string) string {
 		return "可选模型：暂无。"
 	}
 	var b strings.Builder
-	b.WriteString("可选模型（只能从这里选择）：\n")
-	for _, m := range models {
+	b.WriteString("可选模型：\n")
+	for i, m := range models {
+		if i == 30 || b.Len() > 3000 {
+			fmt.Fprintf(&b, "另有 %d 个，请在 Web 模型设置中搜索。\n", len(models)-i)
+			break
+		}
 		fmt.Fprintf(&b, "- <code>%s</code>\n", html.EscapeString(m))
 	}
 	b.WriteString("\n切换示例：<code>/model ")
@@ -3171,25 +3105,17 @@ func loadedModelsHelp(models []string) string {
 }
 
 func modelInList(name string, models []string) bool {
-	for _, m := range models {
-		if name == m {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(models, name)
 }
 
 func validModelName(s string) bool {
-	s = strings.TrimSpace(s)
-	if s == "" || len(s) > 160 || len(strings.Fields(s)) != 1 {
-		return false
-	}
-	for _, r := range s {
-		if r < 0x20 || r == '<' || r == '>' || r == '&' {
-			return false
-		}
-	}
-	return true
+	return modelcatalog.ValidName(s)
+}
+
+const reservedAdminHelp = "此工作中心已指定管理员，请联系管理员获取员工邀请。"
+
+func (g *Gateway) canBootstrap(id int64) bool {
+	return id > 0 && (len(g.superadmins) == 0 || g.superadmins[id])
 }
 
 // onboard 未绑定用户：超管自动开通；其他人凭真人员工一次性邀请。
@@ -3197,8 +3123,12 @@ func (g *Gateway) onboard(ctx context.Context, msg *models.Message, chatID int64
 	name := displayName(msg.From)
 	ident := store.Identity{Provider: Provider, ExternalID: externalID, ChatRef: strconv.FormatInt(chatID, 10)}
 
-	// 首任超管引导：全新系统里第一个发 /superadmin 的人成为超管（零配置起步）。
-	if text == "/superadmin" {
+	// 显式指定的管理员沿用下方自动开通路径，包含第二位及后续管理员。
+	if text == "/superadmin" && !g.superadmins[msg.From.ID] {
+		if !g.canBootstrap(msg.From.ID) {
+			g.reply(ctx, chatID, reservedAdminHelp)
+			return
+		}
 		u, err := g.store.BootstrapSuperadmin(ctx, name, ident)
 		switch {
 		case errors.Is(err, store.ErrConflict):
@@ -3255,7 +3185,7 @@ func (g *Gateway) onboard(ctx context.Context, msg *models.Message, chatID int64
 		slog.Warn("查询超管状态失败", "err", err)
 		hasSuperadmin = true
 	}
-	g.reply(ctx, chatID, unboundHelpMessage(g.brandName, !hasSuperadmin))
+	g.reply(ctx, chatID, unboundHelpMessage(g.brandName, !hasSuperadmin && g.canBootstrap(msg.From.ID)))
 }
 
 func (g *Gateway) consumePendingEmployeeInvite(ctx context.Context, tgUserID, chatID int64, name string, ident store.Identity) bool {

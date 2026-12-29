@@ -4,16 +4,17 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco/main.go
-        hash: sha256:64ea71d35e0f083e861fd8a91f6334b069da016792659e82415b5aa83ff70d62
+        hash: sha256:1e95936b2e8011c3b61bde7b57265b4692e25790464dab3380dfb12c44516f0f
         lines: [0, 0]
-      status: suspect
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_5196ad49
           kind: summary
           text: 进程启动时先构建统一 maintenance Runner 并注入 HTTP 控制面，再与 HTTP、scheduler、Telegram 并列启动；Runner 自身以 PostgreSQL lease 持久化调度状态，模块服务不再保存清理时间。
-          confidence: inferred
+          confidence: verified
           at: 2026-08-23T12:01:46.457207Z
+          confirmed_at: 2026-12-28T15:21:04.354519Z
           author: codex-mcp-client
       keywords:
         - startup orchestration
@@ -58,10 +59,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: main
-        hash: sha256:76e3ea61b4010dcb0569051b3c7130935bfee73df3e90e7bf97d9dcc8b9499c7
-        struct_hash: sha256:ec6ebf1ca9427b5c4936844448138d78ea6cafcd76e1990a4ec296ceb8e10a2a
-        doc_struct_hash: sha256:ec6ebf1ca9427b5c4936844448138d78ea6cafcd76e1990a4ec296ceb8e10a2a
-        lines: [78, 85]
+        hash: sha256:9104f5ab99cf82e0d7e68ae71c2055cf7be447c3dc83ad8ead8db1dd52b1c1a8
+        struct_hash: sha256:6ed5b3f04a02f5918d6aa3705f5c960b3017fd4dec61e6828d01522b2ee6b245
+        doc_struct_hash: sha256:6ed5b3f04a02f5918d6aa3705f5c960b3017fd4dec61e6828d01522b2ee6b245
+        lines: [80, 88]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#run
@@ -69,10 +70,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: run
-        hash: sha256:7695238b98249fd262d4e55bac0874ff196e8479dd254f7b800d0fb863405ff8
-        struct_hash: sha256:2b1f3d0e85ba04cf556b7fc8371c24c24e8d7987fdd41341f60fa604b7ebdd2b
-        doc_struct_hash: sha256:2b1f3d0e85ba04cf556b7fc8371c24c24e8d7987fdd41341f60fa604b7ebdd2b
-        lines: [89, 319]
+        hash: sha256:8ff2fe71a41a1e043855c08aa14d7960daf1a631b58891b9471ef9384290d525
+        struct_hash: sha256:3ff058833388ff43501cd5800b18d597defb6d6554c3aac962c666356884c3a6
+        doc_struct_hash: sha256:3ff058833388ff43501cd5800b18d597defb6d6554c3aac962c666356884c3a6
+        lines: [90, 343]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#buildEngine

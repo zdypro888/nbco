@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/learning.go
         symbol: learningTools
-        hash: sha256:24cb661033a40b99c7057df94e9dfe90d6b8ff40dde1c230639d3f13d4fd94be
-        struct_hash: sha256:6ba8f0104f822191c28d93ea0b67b0ad19a730d855a9e02cd137db35fef7ba04
-        doc_struct_hash: sha256:6ba8f0104f822191c28d93ea0b67b0ad19a730d855a9e02cd137db35fef7ba04
-        lines: [15, 200]
+        hash: sha256:bf644d21cb0431c9f8d2c7c690ca432d1477cd3967b5aaadc3d61b4a9ef80cd6
+        struct_hash: sha256:1b3419e0275482311539aff016115270c17dc827a08b7a4973d316b2f0b5592c
+        doc_struct_hash: sha256:1b3419e0275482311539aff016115270c17dc827a08b7a4973d316b2f0b5592c
+        lines: [15, 185]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/learning.go#validLearningKind
@@ -57,32 +57,10 @@ nodes:
       anchor:
         file: tools/learning.go
         symbol: publishLearningCandidate
-        hash: sha256:668b8b1ed1984d421ef6d2bc20907d0a6d0eab506506efc617c6841dd4c05af4
-        struct_hash: sha256:45116f2447f524c909a7b36f19c97fdf150ee2a192f0e0a96bcd0c0432b4a159
-        doc_struct_hash: sha256:45116f2447f524c909a7b36f19c97fdf150ee2a192f0e0a96bcd0c0432b4a159
-        lines: [224, 264]
-      status: undigested
-      since: 2026-07-19T18:32:51.345695Z
-    - id: tools/learning.go#publishableLearningKind
-      level: function
-      anchor:
-        file: tools/learning.go
-        symbol: publishableLearningKind
-        hash: sha256:e6d08d197bf36544512831125199fcdf7d6ccb323dfbd7e33d82b24d3792e085
-        struct_hash: sha256:5cb5af1e87c60c689ef66bc4b24f0a1478e7239e793cd98daddace77058404c2
-        doc_struct_hash: sha256:5cb5af1e87c60c689ef66bc4b24f0a1478e7239e793cd98daddace77058404c2
-        lines: [266, 273]
-      status: undigested
-      since: 2026-08-19T15:38:18.043251Z
-    - id: tools/learning.go#ensureTag
-      level: function
-      anchor:
-        file: tools/learning.go
-        symbol: ensureTag
-        hash: sha256:101f37103139fb86b4f362037c7ba1e888e2b070666dfab55024298cb1ea5f3c
-        struct_hash: sha256:16327275a85651e3de1ddf26b8cadbe31e9d341596419728d5ff4f1071621d26
-        doc_struct_hash: sha256:16327275a85651e3de1ddf26b8cadbe31e9d341596419728d5ff4f1071621d26
-        lines: [275, 282]
+        hash: sha256:4768bac6228baab59ab445eb8287a4ab8fa086ba190cc62dfb529cb74ffda525
+        struct_hash: sha256:db3a645fb6014d23ca9366828fb1877faff75c04b1cb14cd515d7e9cd8ce2bf3
+        doc_struct_hash: sha256:db3a645fb6014d23ca9366828fb1877faff75c04b1cb14cd515d7e9cd8ce2bf3
+        lines: [209, 227]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/learning.go#renderLearningCandidates

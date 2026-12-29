@@ -1,0 +1,97 @@
+schema: 1
+nodes:
+    - id: store/task_board.go
+      level: file
+      anchor:
+        file: store/task_board.go
+        hash: sha256:a0a8020553f631fde5846c7670bb96225caa7d17ac92cbabc488a8c1bdf5bc7d
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:28:14.7576Z
+      entries:
+        - id: e_03d7b042
+          kind: contract
+          text: 个人视图权限集合等于开放的我的待办（含协作）+ 分配给他人的任务 + 待本人验收。关注者不是协作者。等待验收不能当作执行逾期；逾期、缺信息和前置阻塞可重叠，不得把这些角标求和作总数。
+          confidence: refuted
+          at: 2026-12-28T14:28:15.397356Z
+          confirmed_at: 2026-12-28T15:31:06.434251Z
+          author: nbco-local
+          refuted_by: chg_20261228T184621Z_e8e163d02a68bc0c
+        - id: e_4eb5ca23
+          kind: pitfall
+          text: 任务进入 done 后，贡献者仍可从「已提交」找到任务，待我验收则由验收权限单独决定。仅关注或受托验收时可以从 watching 或有权访问的精确链接找到任务。关注身份本身不赋予提交权。逾期只按执行期判断，缺资料、未满足前置条件等可重叠，总数应从 SQL 读取。
+          confidence: inferred
+          at: 2026-12-28T18:46:31.050378Z
+          author: nbco-local
+      keywords:
+        - 已提交
+        - 任务可见性
+        - 待我验收
+        - 关注者
+    - id: store/task_board.go#Store.TaskBoardPage
+      level: function
+      anchor:
+        file: store/task_board.go
+        symbol: Store.TaskBoardPage
+        hash: sha256:ecfe8f2b99d069f426c9bb7d15d05f20c838103f47c65e633b3b6f968eb63b05
+        struct_hash: sha256:8c008501419404bbd572dd8f4af7a451c559c984c7fec596185c431a5d6d6a72
+        doc_struct_hash: sha256:ed9e555106d79101bcf06acf5d0814648393fe8f8bd135a2e95ed2cfc740a9c9
+        lines: [96, 153]
+      status: fresh
+      since: 2026-12-28T15:00:06.401546Z
+      entries:
+        - id: e_6b8e687d
+          kind: contract
+          text: project_id 和 assignee_id 只收窄既有角色范围，先授权再做全量统计和分页。普通成员查到项目或员工本身不等于能读其全部任务。#任务编号可查本人的关注或验收记录，不能扩大到未参与的任务。
+          confidence: inferred
+          at: 2026-12-28T17:14:21.236006Z
+          author: nbco-local
+      keywords:
+        - 成员任务
+        - 项目任务
+        - 负责人筛选
+        - 筛选看板
+    - id: store/task_board.go#taskMineSQL
+      level: decl
+      anchor:
+        file: store/task_board.go
+        symbol: taskMineSQL
+        hash: sha256:cb5efbe6398215036817077d6564fed5e9f44b877a7574618d116370d06c09f1
+        struct_hash: sha256:3d11de9fe615a875167e45e3c1332a0ca442a9c8a72f05b4630052937e20c739
+        doc_struct_hash: sha256:515d21da6af764f9389c1f8bd1b067b1b0f22754558f5a1ce31a92f7f8405598
+        lines: [29, 34]
+      status: fresh
+      since: 2026-12-28T15:30:09.729936Z
+    - id: store/task_board.go#taskBoardSQL
+      level: decl
+      anchor:
+        file: store/task_board.go
+        symbol: taskBoardSQL
+        hash: sha256:e261ced9abfd2176b6ae6d3a958787fe261ff0613142f9bc49233ca012e78385
+        struct_hash: sha256:5b13e7730ac409925ece7511860a4593d261045d6fc186ec86387fc8505f8908
+        doc_struct_hash: sha256:1b4403da4ebb564bfe379e1afbd9a57b93f18392f2cb050e61651154d2c503bc
+        lines: [42, 94]
+      status: fresh
+      since: 2026-12-28T15:30:09.73045Z
+    - id: store/task_board.go#unmetDependencyCountSQL
+      level: decl
+      anchor:
+        file: store/task_board.go
+        symbol: unmetDependencyCountSQL
+        hash: sha256:542570e70929b05004a827d4930f38ae5d12acf501c6ee380ae199c64a831a31
+        struct_hash: sha256:ffbcd81909dadff275cbee55e7f3bc7d7d4ab9bded5e418b2920ecc6bbfdb01c
+        doc_struct_hash: sha256:ffbcd81909dadff275cbee55e7f3bc7d7d4ab9bded5e418b2920ecc6bbfdb01c
+        lines: [36, 38]
+      status: fresh
+      since: 2026-12-28T15:30:10.484648Z
+    - id: store/task_board.go#TaskBoardQuery
+      level: decl
+      anchor:
+        file: store/task_board.go
+        symbol: TaskBoardQuery
+        hash: sha256:dab33b808fbd75348ed5b9b15fa7e06417d91ab303e63a0ee753f8a41de22c3b
+        struct_hash: sha256:cb35dc440871ab6c49216e50044c60d98c5d0721598d0a625d94dda0633bf43a
+        doc_struct_hash: sha256:e0bf61e217894ec4d7028dc31f138acaa4c07b1116ed1deef1268290ea790472
+        lines: [14, 19]
+      status: fresh
+      since: 2026-12-28T17:14:20.557043Z

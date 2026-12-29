@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/task_contribution.go
+      level: file
+      anchor:
+        file: tools/task_contribution.go
+        hash: sha256:6c62d32dae7e9c3097e38e268404169bac2b77172495a12017f9c1df37e6e91b
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:05:52.230387Z
+    - id: tools/task_contribution.go#contributeTask
+      level: function
+      anchor:
+        file: tools/task_contribution.go
+        symbol: contributeTask
+        hash: sha256:75123e8d894567949888425e6ef379aadbf0e34ad14b964832a9b73b03b14d5f
+        struct_hash: sha256:8caa8eefd836e97fb8cb9458c91eeed1a0e4e4f56bdb545cac687737bc1a4533
+        doc_struct_hash: sha256:8caa8eefd836e97fb8cb9458c91eeed1a0e4e4f56bdb545cac687737bc1a4533
+        lines: [12, 63]
+      status: fresh
+      since: 2026-12-28T16:05:52.230362Z
+    - id: tools/task_contribution.go#taskToolResult
+      level: function
+      anchor:
+        file: tools/task_contribution.go
+        symbol: taskToolResult
+        hash: sha256:5a285ac4b78c6a4f83362dbe3cf1c084eee31710bcd7179ae4de436f3b965163
+        struct_hash: sha256:bf2559f6256980898d2106badfcba4b73fa207e34ded242727bf2f0a14c994e6
+        doc_struct_hash: sha256:bf2559f6256980898d2106badfcba4b73fa207e34ded242727bf2f0a14c994e6
+        lines: [69, 73]
+      status: fresh
+      since: 2026-12-28T16:05:52.230739Z

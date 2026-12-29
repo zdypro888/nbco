@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: SubcallRequest
-        hash: sha256:619ae6132538229cb582442cd98ffadfb2d14a796709a845c8b94c6a22436948
-        struct_hash: sha256:20feb97437756910ca164f8ca95d80aaaa24b40defa9601d3d0d7572ccadd230
-        doc_struct_hash: sha256:ba2312363a7afc3818beef82dc684af4788020bf5de8190184f119f4a5f0c4d2
-        lines: [64, 72]
+        hash: sha256:c83229785158cc91aed7c19a48b50bb8d57fd7799dbab0daa920b47c3d64b1ba
+        struct_hash: sha256:07e22c4654d8c665525c7e58d00114c0dabfd74afd6b39cca8f7d37a68f6ba11
+        doc_struct_hash: sha256:bf2eba7c4a080c8b12afe328eac2cb4ba75069ea95ddfcb7ce7bffde9523705f
+        lines: [69, 78]
       status: fresh
       since: 2026-07-20T03:54:13.332024Z
     - id: tools/tools.go#Eventer
@@ -255,10 +255,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: toolPerm
-        hash: sha256:abeafa9ca183f97a900cbfcbec38d61967b1bc344a1462d7f824b9ff7cd31490
-        struct_hash: sha256:f1a0131dc7606cc924bda60e97c34a35ed86a70c656d774c6fb099e7e957c421
-        doc_struct_hash: sha256:f6c7778d682aea3097e693eee86b2f228a25b2684225a23f181ffd1ed61d69c6
-        lines: [286, 373]
+        hash: sha256:68097318db24bd6b2ea41a46616e741728c2dd5e8ea05c49c5151a412db4a47f
+        struct_hash: sha256:58a0789bae1a69c19825e23132efb9bf0c0216565f913ef762478a9ee09ea88d
+        doc_struct_hash: sha256:8956890c2b1bd0891530845d82afb7b1a35d69488a6e3d39d9d9c6d418b382f6
+        lines: [324, 412]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#workerAllowed

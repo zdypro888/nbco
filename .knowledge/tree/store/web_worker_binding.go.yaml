@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: store/web_worker_binding.go
+      level: file
+      anchor:
+        file: store/web_worker_binding.go
+        hash: sha256:c8cebb2ed9bd13a74d5df4b8b2f8eb0a4ac68d0d9d8ae3b59a0cedbd2807448e
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T19:30:50.99292Z
+    - id: store/web_worker_binding.go#Store.WebWorkerBindings
+      level: function
+      anchor:
+        file: store/web_worker_binding.go
+        symbol: Store.WebWorkerBindings
+        hash: sha256:f830d6e675c7e522ffe5343bed09240c3a141d80cebf10f812475535c9a939dc
+        struct_hash: sha256:a017791213d63a868f65239a55ec9fc32f547984f7c307968f262cb4710c04f4
+        doc_struct_hash: sha256:08a56f6478cfc26b4da63f46aa990af9ec7f62412df1f7c16c8a4cff1ff416e3
+        lines: [26, 44]
+      status: fresh
+      since: 2026-12-28T19:30:50.992895Z
+    - id: store/web_worker_binding.go#Store.WebWorkerBindCode
+      level: function
+      anchor:
+        file: store/web_worker_binding.go
+        symbol: Store.WebWorkerBindCode
+        hash: sha256:31e428df408cc2083d6ce2ed10b31e93f77c2b5239db0ace2c4a8c184d571c85
+        struct_hash: sha256:4c4a4fd1732419fee0ab5a1d2a348935794a76605a9b69a78014d1532d9c3dde
+        doc_struct_hash: sha256:4c4a4fd1732419fee0ab5a1d2a348935794a76605a9b69a78014d1532d9c3dde
+        lines: [46, 53]
+      status: fresh
+      since: 2026-12-28T19:30:50.993216Z

@@ -431,64 +431,120 @@ func (s *Store) MarkMilestoneOverdueNoticeAttempt(ctx context.Context, id, gener
 		 WHERE id=$1 AND deadline_generation=$2 AND overdue_notice_claimed_at IS NOT NULL`, id, generation, attemptedAt, delivered)
 }
 
-// --- decompose 用：批量建任务 ---
+// MilestoneStep references existing tasks by Task.DependsOn and earlier
+// steps in the same proposal by 1-based position. Forward edges are invalid.
+type MilestoneStep struct {
+	Task           *Task
+	DependsOnSteps []int
+}
 
-// CreateMilestoneTasks 单事务批量建任务（decompose_milestone 用）。
-// subs 每条由调用方填好 ProjectID/AssignerID/AssigneeID/MilestoneID；depends_on
-// 校验同 CreateTask（须为同项目已存在任务）。任一失败整批回滚。
 func (s *Store) CreateMilestoneTasks(ctx context.Context, subs []*Task) ([]*Task, error) {
+	steps := make([]MilestoneStep, len(subs))
+	for i, t := range subs {
+		steps[i].Task = t
+	}
+	return s.CreateMilestonePlan(ctx, steps)
+}
+
+// CheckTaskDependencies checks existing references for previews. Creation
+// always verifies them again under the task transaction's own locks.
+func (s *Store) CheckTaskDependencies(ctx context.Context, projectID int64, ids []int64) error {
+	deps, ok := normalizeTaskDeps(ids)
+	if !ok {
+		return ErrNotFound
+	}
+	if len(deps) == 0 {
+		return nil
+	}
+	var n int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM tasks WHERE project_id=$1 AND id=ANY($2)`, projectID, deps).Scan(&n); err != nil {
+		return err
+	}
+	if n != len(deps) {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// CreateMilestonePlan publishes tasks, resolved dependencies and initial runs
+// together. No model calls or notifications run while holding database locks.
+func (s *Store) CreateMilestonePlan(ctx context.Context, steps []MilestoneStep) ([]*Task, error) {
+	if len(steps) == 0 {
+		return nil, nil
+	}
+	first := steps[0].Task
+	if first == nil || first.MilestoneID == nil || first.AssignerID <= 0 {
+		return nil, ErrConflict
+	}
+	assignees := make([]int64, 0, len(steps))
+	for i, step := range steps {
+		t := step.Task
+		if t == nil || t.AssigneeID <= 0 || t.AssignerID != first.AssignerID ||
+			t.ProjectID != first.ProjectID || t.MilestoneID == nil || *t.MilestoneID != *first.MilestoneID {
+			return nil, ErrConflict
+		}
+		for _, n := range step.DependsOnSteps {
+			if n < 1 || n > i {
+				return nil, ErrConflict
+			}
+		}
+		assignees = append(assignees, t.AssigneeID)
+	}
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	created := make([]*Task, 0, len(subs))
-	for _, t := range subs {
-		deps, ok := normalizeTaskDeps(t.DependsOn)
-		if !ok {
-			return nil, ErrNotFound
+	// Share the lock taken exclusively by grant/revocation and worker role
+	// changes. Recheck after matching, without holding locks during model I/O.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock_shared($1)`, permissionGraphLock); err != nil {
+		return nil, err
+	}
+	var active bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS(
+		SELECT 1 FROM milestones m JOIN goals g ON g.id=m.goal_id JOIN projects p ON p.id=$2
+		JOIN users actor ON actor.id=$3 AND actor.status='active'
+		WHERE m.id=$1 AND m.status='active' AND g.status='active' AND p.status='active'
+		AND (actor.is_superadmin OR (g.owner_id=actor.id AND p.creator_id=actor.id))
+		FOR SHARE OF m,g,p,actor)`, *first.MilestoneID, first.ProjectID, first.AssignerID).Scan(&active); err != nil {
+		return nil, err
+	}
+	if !active {
+		return nil, ErrConflict
+	}
+	ids := uniquePositiveIDs(assignees)
+	var count int
+	var allowed bool
+	if err := tx.QueryRow(ctx, `WITH RECURSIVE `+effectiveActiveGrantsCTE+`,
+	    targets AS (SELECT id FROM users WHERE id=ANY($1) AND status='active' ORDER BY id FOR SHARE)
+	    SELECT count(*), (SELECT is_superadmin FROM users WHERE id=$2)
+	        OR bool_and(id=$2 OR EXISTS (
+	            SELECT 1 FROM effective_active g WHERE g.user_id=$2 AND g.action='create_project'
+	            AND (g.target='_all' OR g.target=targets.id::text)
+	        )) IS TRUE FROM targets`, ids, first.AssignerID).Scan(&count, &allowed); err != nil {
+		return nil, err
+	}
+	if count != len(ids) {
+		return nil, ErrConflict
+	}
+	if !allowed {
+		return nil, ErrForbidden
+	}
+	created := make([]*Task, 0, len(steps))
+	for _, step := range steps {
+		t := *step.Task
+		t.DependsOn = append([]int64(nil), t.DependsOn...)
+		for _, n := range step.DependsOnSteps {
+			t.DependsOn = append(t.DependsOn, created[n-1].ID)
 		}
-		if len(deps) > 0 {
-			rows, err := tx.Query(ctx,
-				`SELECT id FROM tasks WHERE project_id = $1 AND id = ANY($2) FOR SHARE`,
-				t.ProjectID, deps)
-			if err != nil {
-				return nil, err
-			}
-			seen := map[int64]bool{}
-			for rows.Next() {
-				var id int64
-				if err := rows.Scan(&id); err != nil {
-					rows.Close()
-					return nil, err
-				}
-				seen[id] = true
-			}
-			if err := rows.Err(); err != nil {
-				rows.Close()
-				return nil, err
-			}
-			rows.Close()
-			if len(seen) != len(deps) {
-				return nil, ErrNotFound
-			}
-		}
-		kind := NormalizeTaskKind(t.Kind)
-		if kind == "" {
-			kind = TaskKindGeneral
-		}
-		row := tx.QueryRow(ctx,
-			`INSERT INTO tasks (project_id, parent_id, assigner_id, assignee_id, title, goal, description, acceptance, kind, priority, deadline, depends_on, milestone_id)
-			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING `+taskCols,
-			t.ProjectID, t.ParentID, t.AssignerID, t.AssigneeID, t.Title, t.Goal, t.Description, t.Acceptance, kind, nonEmpty(t.Priority, "normal"), t.Deadline, deps, t.MilestoneID)
-		ct, err := scanTask(row)
+		ct, err := createTaskTx(ctx, tx, &t, nil)
 		if err != nil {
-			return nil, err
-		}
-		if _, err := enqueueTaskWorkerRunTx(ctx, tx, ct, nil); err != nil {
 			return nil, err
 		}
 		created = append(created, ct)
 	}
-	return created, tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	return created, nil
 }

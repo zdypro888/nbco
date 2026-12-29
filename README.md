@@ -1,8 +1,47 @@
 # nbco — AI 公司运营中枢
 
-让几十人规模、没有职业中层的公司，靠 AI 运转起来。AI 是每个员工的直属经理 + 老板的参谋部；IM、Web 都只是它的接口。规划见 [PLAN.md](PLAN.md)，能力地图见 [docs/system-map.md](docs/system-map.md)。
+nbco 把团队的目标、任务、文件和 AI 员工放进一个工作中心。可以在 Web、Telegram 或 MCP 里让 Agent 预览里程碑分工、派发任务、跟进交付。负责人在看板上处理逾期、阻塞和待验收工作。
 
-Go 单二进制：Telegram 网关、HTTP API/MCP、AI 引擎、定时调度跑在一个进程里；进程完全无状态，所有业务事实（用户、权限、任务、会话、真人员工一次性邀请、Worker Access Token、定时任务、审计）落 PostgreSQL。Qdrant 只保存可从 PostgreSQL 重建的语义索引，任一进程都可随时重启。
+中枢是一个 Go 二进制，包含 Telegram、HTTP API、MCP、动态工作台、AI 引擎和调度器。PostgreSQL 保存业务记录与可恢复的会话。文件原件保存在 `file_store_path`，需要单独持久化并备份。Qdrant 只保存可重建的语义索引。
+
+已有实例先看 [升级与验证](docs/upgrade.md)，尤其是 Compose 用户的附件迁移。另见 [能力地图](docs/system-map.md) 和 [规划](PLAN.md)。
+
+## 本机快速启动
+
+全新实例只需 Docker Compose、PostgreSQL 和一个支持工具调用的对话模型。Compose 会启动数据库和中枢。Telegram、Qdrant、向量模型和 AI 员工均可后续接入。已有实例请沿用原来的项目名、配置和数据卷，按[升级步骤](docs/upgrade.md)操作。
+
+1. 在项目根目录执行 `cp -n nbco.local.json.example nbco.local.json`，然后打开 `nbco.local.json`。填写 `ai.model`，使用服务商实际提供的模型 ID。OpenAI 兼容服务使用 `ai.provider=openai`，自定义服务还要填写 `ai.base_url`，例如 `https://gateway.example.com/v1`。Claude 接口使用 `ai.provider=claude`。容器内的 `127.0.0.1` 指向容器自己。
+2. 将 `ai.api_key` 的引用指向运行账户 `~/.config/credentials` 的已有字段。默认引用为 `credential:/nbco/ai/api_key`，详见[配置](#配置)。只在可信容器中使用以下命令，凭据覆盖文件会把整个统一凭据文件只读挂载给中枢。
+3. 在项目根目录启动。第一条命令验证本地配置，成功后再启动完整服务。
+
+```bash
+docker compose -f docker-compose.local.yml -f docker-compose.credentials.yml \
+  run --build --rm --no-deps nbco -config /etc/nbco/nbco.json -check-config
+docker compose -f docker-compose.local.yml -f docker-compose.credentials.yml up -d --wait
+curl -fsS http://127.0.0.1:8900/readyz
+```
+
+打开 [本机工作中心](http://127.0.0.1:8900/)。首次设置完成前请保持仅部署负责人可访问。本机方案使用独立的 `nbco-local` 项目，数据库和附件分别保存在 `pgdata` 和 `files` 命名卷。停止时使用相同的两个 `-f` 参数，将 `up -d --wait` 换成 `down`。加 `-v` 会删除这些数据。若要接入 Qdrant，请在原项目上规划迁移，直接换用另一个 Compose 项目会看到另一套数据库。
+
+### 第一次交付
+
+1. **创建管理员**。在首页填写姓名，复制并妥善保存个人登录 Token，勾选已保存后创建账号。网页只在当前标签页保持登录。关闭标签页后请使用已保存的 Token。
+2. **验证模型**。进入“模型管理”，核对当前模型后点击“测试当前模型”。只发送固定短消息，可能产生少量费用。打开首页不会自动发起这项测试。
+3. **邀请成员**。在“成员”中选择“邀请成员”。同事可在网页点击“使用邀请码加入”，填写邀请码和姓名，保存自己的 Token。若只想单人体验，可直接把任务派给自己。
+4. **派发工作**。打开“工作中心”里的“创建任务”，选择或新建项目，填写任务、责任人和验收标准。对方从“通知”或“负责或协作”进入任务，点击“开始处理”，记录进度，附交付说明或文件后“提交验收”。
+5. **验收**。发起人或受托验收人在“待我验收”里查看说明、进度和附件，选择“验收通过”或填写原因后“打回”。打回意见会保留在任务详情，追加进度不会把它挤掉。重新提交后可在待验收列表对照上次意见复核。无需他人验收的自派任务可直接“完成并归档”。
+
+网页收到新的站内通知时，控制中心和工作中心会自动复查当前看板，保留尚未提交的搜索词。正在填写的任务有了新版本时，请点“查看最新任务”核对后再操作。验收评语和取消原因分开保存，未提交的草稿只留在当前网页，重载页面或退出会丢失。仅使用 Telegram 接收通知时，可主动刷新看板。
+
+在“提醒”里可以给自己设置一次性或重复提醒。单次时间按本机显示，按天和工作日重复的时间按页面标注的公司时区执行。未绑定 Telegram 的网页用户可从顶部“通知”查看派单和提醒。日程已触发后，还可以在详情里查看最近一次发给本人的投递结果。
+
+如果同类工作会反复交付，超级管理员可在 **学习与评测 → 项目经验** 核对工作机总结和返工意见，发布后让同项目的其他工作机复用。详见[从验收中改进项目经验](#从验收中改进项目经验)。
+
+### 网页助手
+
+展开回答里的“处理过程”，可以看出助手调用了哪些工具。异步工作显示“已接收”时，请到工作中心查看进度和交付。可用“对话记录”跨话题查看问答。“清屏”只清理当前显示，“新话题”会让后续提问从新的上下文开始。
+
+如果在确认前关闭了页面，重新回到“对话”就能看到原问题和未过期的操作。点“核对并恢复确认”可取回当前账号的待确认卡。核对本身不执行操作，请检查卡片中的目标和影响，再选择确认或拒绝。升级前已经打开的旧卡如果失效，刷新对话重新核对。
 
 ## 架构
 
@@ -35,7 +74,14 @@ Go 单二进制：Telegram 网关、HTTP API/MCP、AI 引擎、定时调度跑�
 
 ## 配置
 
-复制 `nbco.json.example` 为 `nbco.json`：
+完整示例 `nbco.json.example` 展示 Telegram、Qdrant 和模型等选项。使用前请填写实际参数并移除未使用的凭据引用。已有实例请保留现有配置，按需调整字段。
+
+示例使用 `credential:/nbco/ai/api_key` 引用运行账户的 `~/.config/credentials`。路径按 JSON Pointer 解析，例如 `/nbco/ai/api_key` 对应嵌套字段 `nbco.ai.api_key`。按现有 JSON 结构调整引用即可，保留其他服务的字段。支持数组下标，键名中的 `/` 和 `~` 分别写成 `~1` 和 `~0`。
+
+- 支持引用的字段包括 `ai.api_key`、`ai.embed_api_key`、`ai.stt_api_key`、`telegram_token`、`qdrant.api_key`、整条 `postgres_dsn` 和 `mcp_servers[].headers` 的值。MCP 请求头也可以使用 `Bearer credential:/nbco/docs/token`。
+- 进程加载配置时读取一次凭据。引用必须指向有效的单行非空字符串。旧配置仍可读取，更新统一凭据后需重启服务。
+- 本机体验可以只配 PostgreSQL 和主模型，把 `telegram_token`、`public_base_url`、`qdrant.url`、`qdrant.api_key`、`ai.embed_model`、`ai.embed_api_key` 留空，并将 `superadmins` 改为空数组。按实际供应商填写可用的模型名和端点，删除未启用的凭据引用。
+
 
 | 字段 | 说明 |
 |------|------|
@@ -44,7 +90,7 @@ Go 单二进制：Telegram 网关、HTTP API/MCP、AI 引擎、定时调度跑�
 | `telegram_api_url` | 可选的自建 `telegram-bot-api` 基地址；为空使用 Telegram 云端。云端只能下载不超过 20MB 的文件，本机服务可接收更大的 Telegram 文件 |
 | `telegram_update_mode` | `auto`（默认）在配置 HTTPS `public_base_url` 时启用持久化 webhook，否则使用长轮询；也可显式设为 `webhook` 或 `polling` |
 | `telegram_webhook_url` | 可选的完整 HTTPS webhook 地址；通常留空，由 `public_base_url` 自动生成 `/api/telegram/webhook` |
-| `superadmins` | Telegram 用户 ID 列表（启用 Telegram 时可留空：全新系统里第一个对 bot 发 `/superadmin` 的人自动成为超管） |
+| `superadmins` | 启用 Telegram 且填写正整数用户 ID 后，首次设置仅由指定账号私聊机器人发送 `/start` 完成。名单为空时，首次 Web 创建或私聊 `/superadmin` 可开通首位管理员 |
 | `postgres_dsn` | PostgreSQL 连接串（首次启动自动建表） |
 | `qdrant.url` | Qdrant gRPC 地址，例如 `http://127.0.0.1:6334`；空值禁用并回退 PostgreSQL 旧向量/词法路径 |
 | `qdrant.api_key` | 自托管 Qdrant API Key；仅回环网络可留空 |
@@ -79,17 +125,33 @@ Go 单二进制：Telegram 网关、HTTP API/MCP、AI 引擎、定时调度跑�
 
 ## 构建与运行
 
+直接运行二进制时，使用 Go 1.27.5 或兼容的更新工具链。先准备好 PostgreSQL 数据库。在本机可将 `nbco.local.json.example` 复制为 `nbco.json`，按[快速启动](#本机快速启动)填写模型和凭据引用。将 `listen` 改为 `127.0.0.1:8900`，`postgres_dsn` 改为实际连接串，`file_store_path` 改为进程可写的持久目录（例如 `files`）。
+
+`-check-config` 在本地校验配置、凭据引用、连接串格式和时区。它不会连接数据库或模型服务。若校验通过后仍启动失败，请检查数据库是否已创建、服务账户能否连接、监听端口是否已占用。
+
 ```bash
 go build -o nbco ./cmd/nbco
+./nbco -config nbco.json -check-config
 ./nbco -config nbco.json
 ```
 
-Docker（中枢服务；AI 员工 worker 仍建议装在真实工作机上）：
+### 使用 Docker Compose
+
+以下命令面向新实例。使用示例配置时，把 `postgres_dsn` 的主机改为 `postgres`，`qdrant.url` 改为 `http://qdrant:6334`，`listen` 改为 `0.0.0.0:8900`。服务仅发布宿主机回环端口。`file_store_path` 使用 `files` 或 `/files`，对应命名卷。使用其他目录时，同步改卷的目标路径。
+
+`docker-compose.credentials.yml` 会将**整个统一凭据文件**只读挂载到中枢容器，仅在信任该容器时启用。Qdrant 使用同一来源的单个字段。示例命令需要 `jq`，如已有字段路径不同，请同时调整选择器与配置引用。避免将解析后的 Compose 配置输出到日志。
 
 ```bash
-cp nbco.json.example nbco.json   # postgres_dsn 指向 postgres 服务名，listen 用 0.0.0.0:8900
-docker compose up -d
+(
+  set -e
+  QDRANT_API_KEY="$(jq -er '.nbco.qdrant.api_key | strings | select(test("\\S"))' "$HOME/.config/credentials")"
+  export QDRANT_API_KEY
+  docker compose -f docker-compose.yml -f docker-compose.credentials.yml up --build --wait -d
+)
+curl -fsS http://127.0.0.1:8900/readyz
 ```
+
+AI 员工使用单独安装的 `nbco-worker`。升级已有容器前，请先按 [旧实例迁移步骤](docs/upgrade.md) 备份数据库和原始附件。
 
 ## 生产反向代理与 TLS
 
@@ -114,28 +176,45 @@ DNS 必须先指向服务器，并确保公网 `80/443` 可达，Caddy 才能完
 
 ## Web 入口与 HTTP API
 
-浏览器打开 `http://<listen>/` 即是 Web 入口（内嵌单页，无需部署前端）：粘贴 Access Token 登录，
-可对话（与 REST 同一会话）、看我的待办/待验收/我分配的任务和决策队列，并在“动态工作台”中让同一个 nbco Agent 按需生成可持久、可回滚的网页；超管还可以看全景、AI 员工能力、学习候选治理与运维状态。
+浏览器访问 `http://<listen>/`，使用个人 Access Token 登录。Telegram Mini App 使用 Telegram 签名，普通 API 请求使用 `Authorization: Bearer <token>`。不要在 URL 中放凭据。Web 对话、REST `/api/chat` 和 Telegram 各有独立会话，共享同一编排器。
 
-普通浏览器和 API 使用 `Authorization: Bearer <token>`；从 Bot 按钮打开的 Telegram Mini App 使用 Telegram 签名自动登录，不在 URL 中传凭据。全新系统且没有 Telegram 时，先调一次：
+- `GET /api/bootstrap` 返回 `required`。若为 `true`，可在网页创建首位管理员。若返回 `via_telegram: true`，由指定 Telegram 账号私聊机器人发送 `/start`，再用 `/token new` 和 `/token confirm` 取得网页登录凭据。
+- `POST /api/bootstrap` 要求 `name`、`access_token`。`POST /api/join` 还要传真人员工邀请码 `code`。API 客户端先用安全随机源生成 24 字节，转为 48 位十六进制字符串作为个人 Token。每次注册使用独立的 `Idempotency-Key`，网络中断时保留原 key、Token 和请求体重试。重新生成的 Token 不会被旧注册请求覆盖。
+- `GET /api/assistant/history?before=…` 按用户分页读取已完成的 Web 对话，每页至多 16 轮。首页可额外返回 `pending` 只读预览，省略执行授权与工具原始参数。“清屏”只清理当前显示。“新话题”会带上 `session_id` 和 `through` 调用 `POST /api/assistant/new-topic`，保留旧对话记录。正在执行或等待审批时需先处理当前操作。
+- `GET /api/inbox` 查询本人站内信，`before` 翻页。`GET /api/inbox?count=1` 立即读取未读数。加 `known=<当前未读数>` 后，相同计数可等待最多 25 秒。`POST /api/inbox/read` 只标记 `{"ids":[1,2]}` 指定的本人通知。显式发送给本人的附件通过 `GET /api/inbox/{通知编号}/file` 下载。
+- `GET /api/schedules` 可按 `status=active|done|cancelled|all`、`q`、`limit` 和 `offset` 查询。编辑和取消时将 `occurrence_generation` 作为 `expected_generation` 提交。退订只影响本人的可选提醒。
 
-```bash
-BOOTSTRAP_KEY="$(openssl rand -hex 16)"
-BOOTSTRAP_TOKEN="$(openssl rand -hex 24)"
-curl -X POST http://<listen>/api/bootstrap \
-  -H 'Content-Type: application/json' \
-  -H "Idempotency-Key: ${BOOTSTRAP_KEY}" \
-  -d "{\"name\":\"老板\",\"access_token\":\"${BOOTSTRAP_TOKEN}\"}"
-```
+### 任务看板
 
-该接口仅在系统没有活跃超管时可用，会返回首任超管和首个 API token。若响应丢失，使用相同的 `Idempotency-Key`、`access_token` 和请求体重试即可取回同一结果；已有超管或改写请求后再调用会返回 `409`。已有账号可在 TG/Web 对话里让 AI 调 `generate_api_token` 重新生成自己的 token。
+`GET /api/task-board` 一次返回 `tasks`、`counts`、`as_of`、`limit` 和 `offset`。总览展示前六项，工作中心支持搜索、翻页和验收。原有任务接口仍可使用。
+
+| 参数 | 含义 |
+| --- | --- |
+| `filter` | `all` 全部在办（含待验收）、`overdue` 逾期、`soon` 24 小时内到期、`input` 等待补充、`blocked` 前置未完成、`review` 待我验收、`submitted` 已提交待他人验收、`history` 历史 |
+| `role` | `all` 默认可见范围、`mine` 本人负责或协作的任务、`assigned` 本人派给他人的任务、`watching` 关注或参与验收 |
+| `project_id` / `assignee_id` | 按项目或责任人编号收窄可见范围 |
+| `q` | 搜索标题、责任人、分配人或编号，最长 120 字。`#42` 精确定位，URL 中写成 `q=%2342` |
+| `limit` / `offset` | 每页 1–100 条，默认 20 条，从 0 开始偏移 |
+
+计数基于当前权限、责任范围和搜索词，先计数再分页。逾期任务也可能同时受前置阻塞，各项计数不能相加。只有超管的默认范围能看全局。普通成员的默认范围包括本人负责或协作的任务、派给他人的任务和待本人验收的任务。执行人提交后仍能在“已提交”里找到工作。仅关注某项任务的成员可从“关注或验收”或该任务的精确链接打开。看板按服务端时间计算到期状态，只显示未满足前置的数量。
+
+`GET /api/task-options` 返回派发可选项。`GET /api/tasks/{id}/activity` 查看进度及交付文件，使用 `before` 和 `file_before` 分别翻页。修改、交付或验收时使用页面读到的 `revision` 作为 `expected_revision`，遇到版本冲突先刷新并核对内容。分享 `/?view=tasks&task=42` 可定位具体任务，仍按访问者权限显示。
+
+### 模型与运行日志
+
+超管可在 Web 的“模型管理”里搜索和切换模型，也可以在 Telegram 使用 `/model` 查看候选，发送 `/model 模型名` 切换，发送 `/model reset` 恢复配置默认值。新设置对后续轮次生效，保留已开始的工作。供应商目录可能包含向量、音频等专用模型，切换前请确认对话和工具调用能力。
+
+- `POST /api/admin/ai-settings/test` 传入 `{"model":"当前已保存的模型 ID"}`。测试使用固定短提示，不携带业务对话和工具。超管看到的 `model_observation` 反映当前模型最近一次实际对话或测试的结果与时间。切换模型后没有对应记录时显示“AI 未验证”。短回复成功仍需另测流式对话和工具调用。
+- 运营总览从 `GET /api/admin/ops` 读取当前模型 `current_model`，无需访问模型服务。展开“运行日志”后才请求动作记录，展示已记录的模型调用次数、迭代次数和上下文压缩次数。
+- `GET /api/admin/ai-settings` 返回 `provider`、`available_models` 和 `model_list_source`。`runtime` 表示网关已加载，`catalog` 表示供应商目录。旧字段 `loaded_models` 只包含已加载模型。目录读取失败时查看 `loaded_models_error`，已选模型仍保留。
+- `POST /api/admin/ai-settings` 只更新传入字段。`{"model":"模型名"}` 会重新校验可选列表，`{"model":""}` 恢复默认模型，`{"stream_reasoning":false}` 单独关闭推理内容展示。选择新模型失败时，本次同时提交的开关也保持原值。
 
 ## 凭证区别
 
 | 凭证 | 给谁用 | 怎么生成 | 生命周期 | 用途 |
 | --- | --- | --- | --- | --- |
-| 真人员工一次性邀请 | 真人员工 | `invite_employee` | 默认 24 小时有效，只能用一次 | 员工首次在 Telegram 通过邀请链接或邀请码绑定身份 |
-| 用户 Access Token | 真人员工或超管 | Telegram 私聊 `/token new` → `/token confirm`，或 AI 工具 `generate_api_token` | 常驻，重新生成会替换旧 token | HTTP API / Web / MCP / 控制中心认证 |
+| 真人员工一次性邀请 | 真人员工 | `invite_employee` | 默认 24 小时有效，只能用一次 | 员工首次在网页输入邀请码或在 Telegram 使用邀请链接、邀请码 |
+| 用户 Access Token | 真人员工或超管 | Web 首次创建或加入、Telegram 私聊 `/token new` → `/token confirm`，或 AI 工具 `generate_api_token` | 常驻，重新生成会替换旧 token | HTTP API / Web / MCP / 控制中心认证 |
 | Worker 绑定码（`wbc_` 前缀） | `nbco-worker` 客户端 | `create_worker` / `issue_worker_bind_code` | 24 小时有效，只能用一次 | 工作机 `bind/bootstrap` 时兑换 Worker Access Token |
 | Worker Access Token | `nbco-worker` 客户端 | 客户端在兑换绑定码前生成并落盘，服务端只保存哈希 | 常驻，新绑定码被兑换或吊销 worker 时失效 | worker 轮询任务、回传进度、上传产物 |
 
@@ -143,7 +222,7 @@ curl -X POST http://<listen>/api/bootstrap \
 
 邀请可以带姓名和角色，例如“生成一个给 CEO 的邀请链接”会生成一次性 Telegram deep link，并在对方绑定后把 `role=CEO` 写入用户信息。
 
-常用接口：
+### 常用接口
 
 - `POST /api/chat` `{"message":"..."}` → `{"reply":"..."}` — 与 TG 同一编排器，独立会话；必须携带 `Idempotency-Key`
 - `GET /api/me` — 当前用户
@@ -153,14 +232,15 @@ curl -X POST http://<listen>/api/bootstrap \
 - `GET /api/admin/workers` / `/api/admin/learning` / `/api/admin/decisions` / `/api/admin/ops` / `/api/admin/capabilities` — 运营控制中心数据源
 - `GET /api/admin/evals` / `POST /api/admin/evals/run` — 查看并运行无生产副作用的 Eino 行为回归案例（超管）
 - `POST /api/tools/{name}` / `POST /api/admin/workflows/start` — 调用当前用户有权使用的工具或工作流
-- `POST /api/files`（multipart `file`，最大 200MB）/ `GET /api/files/{id}` — 上传/下载文件（按权限校验）；上传会进入显式材料生命周期，等待指令而不自动分析
+- `POST /api/files`（multipart `file`，最大 200MB）/ `GET /api/files/{id}` — 上传/下载文件（按权限校验）；普通上传进入待处理材料，显式指定 `purpose=task_delivery` 的交付文件不再额外排队
+- `GET /api/files?scope=library` 查询本人上传的文件，包含较早的文件，可按文件名或 `#编号` 搜索，使用 `before` 翻页
 - `POST /api/tasks/{id}/attachments` `{"file_id":123,"caption":"..."}` — 把文件挂到任务
 - `GET /version` — 当前服务版本与 Go 版本（部署脚本会把 git SHA 写进版本号）
 - `/mcp` — 对外 MCP 端点（Streamable HTTP），暴露该用户权限内的全部工具；写入/执行调用可携带 `Idempotency-Key`，网络重试复用原值
 - `GET /healthz` — 进程与数据库存活检查
 - `GET /readyz` — 数据库及已配置外部网关就绪检查（部署切流应使用此接口）
 
-`POST /api/chat`、`POST /api/tools/{name}`、`POST /api/admin/workflows/start`、`POST /api/admin/evals/run` 和 `POST /api/files` 必须携带每次用户动作唯一的 `Idempotency-Key`；网络重试复用原值。对外 MCP 的写入/执行工具也会透传同名 HTTP header。相同用户、接口和 key 的重放不会再次产生副作用；同一 key 改写请求内容会返回 `409`。
+`POST /api/bootstrap`、`POST /api/join`、`POST /api/assistant/new-topic`、`POST /api/admin/ai-settings/test`、`POST /api/chat`、`POST /api/tools/{name}`、`POST /api/admin/workflows/start`、`POST /api/admin/evals/run` 和 `POST /api/files` 必须携带每次用户动作唯一的 `Idempotency-Key`；网络重试复用原值。对外 MCP 的写入/执行工具也会透传同名 HTTP header。重试时保持用户、接口、key 和请求体一致。业务工具还需检查响应中的 `status` 及 `error_type`，HTTP 成功只表示已收到响应。
 
 ## 任务流转（验收状态机）
 
@@ -173,12 +253,13 @@ pending → in_progress → done（提交待验收）→ accepted（验收通过
 - 每个任务持久化 `completion_policy`：普通任务默认 `self_accept_on_success`；确定性执行可声明 `auto_accept_on_success`；必须验收的任务可声明 `review_required`
 - 显式 `reviewer` 始终优先于完成策略；失败结果始终进入 `done` 等待处理，不会自动标成成功
 - 拆分的任务：子任务**全部验收通过**时，父任务按自己的 `completion_policy` 转入待验收或直接归档，并逐级向上
-- 验收工具：`get_review_queue` / `accept_task` / `reject_task`（限分配者与超管）
+- 分配者、明确指定的验收人和超管可使用 `accept_task` / `reject_task`。Web 自动提交所见版本。调用 API 时把 `revision` 作为 `expected_revision` 传回，遇到版本变化要重新读取交付内容。打回必须填写理由，返工后重新提交会重新进入决策队列。
 - **依赖编排（流水线）**：`assign_task` 可带 `depends_on`（只能指向已存在任务，天然无环）；前置全部 `accepted` 之前 worker 领不到该任务，验收通过时自动唤醒就绪的下游 worker 并发事件给派活人的 AI——「开发→测试→审查」接力不再人肉盯
 - **一个交付物一个任务 ID**：`assignee_id` 是唯一责任人；同一产出涉及多人时用 `collaborator_ids`（可执行/提交）、`reviewer_ids`（可验收/打回）、`watcher_ids`（只读/接收通知）。等价未终态任务在事务内自动合并，只有确实需要彼此独立产出时才用 `allow_parallel=true`
 - **合并保留审计**：重复任务用 `cancel_assigned_task` 指向保留任务，不物理抹除；旧责任人、参与者、附件和下游依赖原子迁移，旧任务进入历史并记录取消原因与替代任务
-- **智能派工**：`assign_task` 不填 `assignee_id` 时自动派给最合适的 AI 员工（在办最少 → 在线优先 → 通过率高），回复里说明选人理由
-- **两段式审批**：破坏性工具（停用用户、吊销 worker、删项目/角色/字段、底层写库兜底）首次调用只登记待确认动作，AI 须向用户复述并获明确同意后以相同参数再次调用才执行（10 分钟时效、参数哈希匹配、全渠道生效）——防单轮冲动执行与提示注入一击即中
+- **智能派工**综合员工声明的能力、同类验收记录、在线情况、当前在办量和本批已排任务。模型仅估算匹配程度及任务类型，最终选择由系统完成。模型超时或不可用时仍能按历史与负载分配。
+- **批量预览**用 `preview_milestone` 核对分工，再用 `decompose_milestone` 整批派发。`depends_on_steps` 可直接引用本批前序步骤，无需先创建任务再手工查询编号。见 [完整示例](docs/upgrade.md#预览与派发)。
+- **操作确认**。网页上停用成员、删除项目等操作会先暂停，等待你核对确认卡。确认后从该轮继续，拒绝后跳过对应操作。使用两段式确认的对话入口会先登记操作，后续轮次收到明确同意、参数仍一致且在 10 分钟内，才可执行。
 
 ## AI 员工 / Worker
 
@@ -186,23 +267,35 @@ pending → in_progress → done（提交待验收）→ accepted（验收通过
 worker 是独立工作代理，不依赖 Telegram；Telegram、Web、HTTP API、MCP 都只是给中枢创建任务和查看结果的入口。文件与产物闭环规划见 [docs/worker-roadmap.md](docs/worker-roadmap.md)。
 每个 worker 必须各自 `create_worker` 拿一次性绑定码（`wbc_` 前缀），工作机 `bind/bootstrap` 时用它兑换自己的 Worker Access Token；服务端用 access token 反查 worker 用户 ID 来区分身份。不要把同一个 worker 的凭据复制给多台机器，那会被视为同一个 AI worker，多进程只是在抢同一身份的任务。绑定码过期或换机重绑用 `issue_worker_bind_code` 补发。
 
-worker 可直接从中枢下载发行二进制：
+使用 Docker 可以直接[启动一台独立的工作机](deploy/worker-sandbox/README.md)。默认从当前源码构建，使用内置智能体，经中枢调用模型。无需安装 CLI 或启用客户端下载。
+
+### 分发和绑定客户端
+
+标准镜像只运行中枢。如果希望从网页分发 Worker，可在原有 Compose 参数后加 `-f docker-compose.workers.yml`，重新构建中枢。以下示例沿用本机快速启动配置。现有部署请保留自己的 Compose 项目名、配置和卷。
 
 ```bash
-curl -fsSL -o nbco-worker <PUBLIC_BASE_URL>/downloads/worker/nbco-worker-darwin-arm64
-chmod +x nbco-worker
-./nbco-worker bootstrap -install-service=true <PUBLIC_BASE_URL> <create_worker 返回的绑定码>
+docker compose -f docker-compose.local.yml -f docker-compose.credentials.yml \
+  -f docker-compose.workers.yml up -d --build --wait
 ```
 
-可下载文件：
+该镜像将客户端和校验文件放入 `/downloads/worker`，适用于默认 `worker_download_path`。本机直接运行 Go 服务时，在仓库根目录执行 `WORKER_RELEASE_DIR="$PWD/downloads/worker" ./scripts/build-worker-releases.sh`，或把客户端和 `.sha256` 一起部署到自定义发行目录的 `worker/` 子目录。发行文件通过已有公开下载地址提供，目录里只放可公开的发行物。
 
-- `nbco-worker-darwin-arm64`
-- `nbco-worker-linux-amd64`
-- `nbco-worker-linux-arm64`
-- `nbco-worker-windows-amd64.exe`
-- 对应 `.sha256` 校验文件
+1. 打开「AI 员工 → 下载客户端和绑定工作机」。支持 macOS、Linux 和 Windows 的 x64 和 ARM64。选择工作机的平台，下载程序和校验文件。页面只列出成对部署的文件，老版本中枢上已有的直接下载路径仍可用。
+2. 在工作机的隔离环境中核对下载来源和文件。以 Apple 芯片的 macOS 为例，在下载目录执行以下命令。Linux 可用 `sha256sum -c`，Windows 可用 `Get-FileHash` 对照校验文件，再把可执行文件改名为 `nbco-worker.exe`。
+3. 在对话中申请创建 AI 员工，核对名称后确认。回到「AI 员工」，点开对应员工，选择「查看绑定码」。只有发起人本人且仍有管理权限时可以查看。将示例地址改为工作机能访问的中枢地址。本机 Compose 默认只监听回环地址，远程工作机应使用已对其开放的 HTTPS 地址。
 
-`bootstrap` 会完成 `bind`、写配置、安装并启动系统服务。服务化支持：
+```bash
+shasum -a 256 -c nbco-worker-darwin-arm64.sha256
+mv nbco-worker-darwin-arm64 nbco-worker
+chmod +x nbco-worker
+./nbco-worker bootstrap -install-service=false https://nbco.example.com -
+```
+
+网页签发的码只在领取弹窗里显示，24 小时内可重复查看，只能兑换一次。弹窗 60 秒后自动关闭。兑换、补发、停用或过期都会使旧码失效。请勿把绑定码发回对话。
+
+最后的 `-` 表示从标准输入读取。按提示单独输入绑定码，终端会隐藏输入内容。旧脚本仍可使用原来的位置参数。绑定成功后运行 `./nbco-worker doctor`，按[引擎配置](#选择工作机引擎)核对结果，再运行 `./nbco-worker run`。确认试用成功后，停止前台进程，用 `./nbco-worker install-service` 安装服务。
+
+如果省略 `-install-service=false`，`bootstrap` 会完成 `bind`、写配置、安装并启动系统服务。可选的系统服务如下。
 
 - macOS：LaunchAgent
 - Linux：`systemd --user`
@@ -217,25 +310,35 @@ chmod +x nbco-worker
 ./nbco-worker workspace
 ./nbco-worker once
 ./nbco-worker logs
-./nbco-worker install-service [-engine claude|codex] [-bin /path/to/cli]
+./nbco-worker install-service [-engine claude|codex|builtin] [-bin /path/to/cli]
 ./nbco-worker uninstall-service
 ```
 
 手动模式仍可用：
 
 ```bash
-./nbco-worker bind <PUBLIC_BASE_URL> <create_worker 返回的绑定码>
-./nbco-worker run [-engine claude|codex] [-bin /path/to/cli]
+./nbco-worker bind https://nbco.example.com -
+./nbco-worker run [-engine claude|codex|builtin] [-bin /path/to/cli]
 ```
 
 `bind/bootstrap` 用绑定码兑换 Worker Access Token（也兼容直接传已有 token），校验其必须属于 worker，并把换来的 token 与 worker ID/名字写入 `~/.nbco-worker.json`；`run` 启动时也会打印当前上线身份。
 worker 上线和单次执行前会向中枢上报能力（OS/Arch、引擎、CLI 版本、可用能力如 code/go/python/pdf/xlsx/images），`list_workers`、Web AI员工页和自动派工都会使用这些信号。自动派工由受限 AI 子调用把任务语义与动态能力声明评分，同时写入结构化 `task.kind`；最终选择仍由代码统一结合权限、同类验收通过率、负载和在线状态排序，不再用中英文关键词表猜任务类型。
 
-标准 `codex` 引擎默认使用 `model_source=central`：每次领取执行时读取 nbco 当前模型，通过 Worker 鉴权的 Responses 流式代理调用；上游 API Key 不下发到工作机，`/model` 或控制中心切换模型后，下次执行会自动使用新模型并按运行时指纹轮换不兼容的原生 session。确实需要使用工作机自己的 Codex 登录/供应商配置时，在 Worker JSON 中显式设置 `"model_source":"local"`。自定义 `bin+args` 和非 Codex 引擎始终保留自己的运行时。
+### 选择工作机引擎
+
+| 实际引擎 | 使用的模型 | 开始前的检查 |
+| --- | --- | --- |
+| `builtin` | 始终通过中枢 | OpenAI 兼容服务要支持 Chat Completions 工具调用。Claude 服务使用 Messages。仅支持 Responses 工具调用的模型请配合 Codex |
+| 标准 `codex` | 默认 `model_source=central` | 上游需支持 Responses。每次领取执行时读取中枢当前模型，模型切换后自动更换不兼容的原生会话 |
+| `claude`、自定义 CLI 参数或 `codex` 设置 `"model_source":"local"` | 工作机自己的 CLI 配置 | 确认对应命令能在运行服务的账户下执行 |
+
+中枢模式只把代理地址下发到工作机，上游 API Key 留在中枢。**使用中枢模式前要显式设置 `ai.base_url` 并重启中枢**。留空时，主对话可以使用服务商默认地址，工作机模型通道保持关闭。找不到本机 CLI 时会自动切换为 `builtin`，此时也需要开启这条通道。
+
+在工作机执行 `nbco-worker doctor` 核对身份、实际引擎和模型通道。这个命令不调用付费模型。管理员可在「AI 员工」页面查看中枢配置。建议先让工作机处理一份无敏感内容的测试资料，再检查交回的文件并验收。
 
 ### 沙箱化部署（推荐）
 
-worker 的模型 CLI 带完整 shell，安全边界必须在部署侧：[deploy/worker-sandbox/](deploy/worker-sandbox/) 提供容器化模板——每个 worker 独立容器、低权限用户、独立卷、一枚绑定码，宿主机密（其他 worker 的 token、SSH 私钥）不在其可达范围。数据库备份模板见 [deploy/backup/](deploy/backup/)（全部公司状态只在 PG，务必启用）。
+工作机可执行 shell。请为每个 AI 员工使用独立的低权限账号、工作目录和身份，避免挂载宿主机的私钥及凭据。见[工作机容器](deploy/worker-sandbox/README.md)。请同时备份 [PostgreSQL 数据](deploy/backup/README.md) 和 `file_store_path` 的文件原件。
 
 ### 内置智能体（没有 claude/codex 也能干活）
 
@@ -244,8 +347,8 @@ worker 的模型 CLI 带完整 shell，安全边界必须在部署侧：[deploy/
 同一台机器跑多个 worker 时，每个 worker 用独立配置文件：
 
 ```bash
-./nbco-worker bootstrap -config ~/.config/nbco/workers/frontend.json -name nbco-worker-frontend <PUBLIC_BASE_URL> <frontend-worker-bind-code>
-./nbco-worker bootstrap -config ~/.config/nbco/workers/reviewer.json -name nbco-worker-reviewer <PUBLIC_BASE_URL> <reviewer-worker-bind-code>
+./nbco-worker bootstrap -config ~/.config/nbco/workers/frontend.json -engine claude -install-service=false https://nbco.example.com -
+./nbco-worker bootstrap -config ~/.config/nbco/workers/reviewer.json -engine codex -install-service=false https://nbco.example.com -
 
 ./nbco-worker run -config ~/.config/nbco/workers/frontend.json -engine claude
 ./nbco-worker run -config ~/.config/nbco/workers/reviewer.json -engine codex
@@ -297,7 +400,7 @@ worker 不把所有任务塞进同一个 Claude/Codex 长会话；每个任务�
 
 原生 CLI session 只在工作目录和 **engine runtime fingerprint** 同时一致时恢复。fingerprint 自动覆盖引擎、CLI 版本、启动参数、Codex/Claude 配置文件与相关环境变量；模型、provider、凭据来源或 CLI 版本变化后会开启新的原生 session，但仍保留相同 scope 的 workspace、摘要和中枢历史。自定义 harness 可用 `session_runtime_files` / `session_runtime_env` 把额外配置纳入指纹；服务端只保存 SHA-256，不接收文件内容或环境变量值。
 
-长期记忆由中枢托管并在领活时注入：worker 自我画像、监护人画像、该 worker 自己沉淀的经验、当前项目经验、主题会话摘要和全局相关知识。worker 本地配置只保存认证、引擎参数与可选 workspace 映射，不维护不可审计的独立记忆文件。
+中枢在工作机领取任务时提供适用规则、画像、主题会话摘要和相关知识。自动推荐的 Skill 会带上完整步骤和使用限制，超出预算时跳过整条。常驻规则优先。经过审核的项目经验单独下发，每个任务最多一条。工作机本地配置保存认证、引擎参数与可选 workspace 映射。
 
 生产升级这类高风险连续流程要反过来保证“一次尝试一个执行上下文”：不要把同一次 nbco 升级拆给多个 worker、多个 agent 或多条零散 worker 任务。优先用一个 command task 跑完整升级入口；如果需要 AI CLI 介入，也必须在一个 worker 任务的一次交互式 PTY session 里完成更新、测试、部署、健康检查与回滚判断。升级结束后该 session 仍按任务边界销毁，不跨任务保留。
 
@@ -327,17 +430,18 @@ bot 可拉进群，交互按场景收敛（命令菜单按作用域注册：私�
 
 ## 主动运营（AI 主动，人被动）
 
-调度器每 30 秒扫库，发送标记落库（原子认领），重启不重发。两级主动性——模板消息（确定性）与 **AI 轮次**（调度器把系统指令注入用户会话跑一轮引擎，产出个性化内容后推送）。
+调度器每 30 秒检查到期工作。本进程新建或改期时还会查询最近的触发时间，必要时提前唤醒日程处理。日程触发、逐人投递和用户已读分别记录。重复提醒按公司时区计算下一次触发时间。
+
+启用 Telegram 且有对应身份的用户优先走 Telegram，其他有网页登录凭据的活跃真人用户走站内通知。外部发送失败时不会自动换渠道再发一次。可见网页等待本人未读数变化，重新显示或连接恢复后再检查。已读通知默认保留 90 天，未读通知保留。
 
 **资源模型**：每次 tick 只做几条**命中部分索引**的原子认领查询（`WHERE fire_at <= now()` / `deadline` / kv 日期），成本随「到期数」而非「任务总数」增长——库里堆多少未来任务都不扫。重活（AI 轮次、逐人推送）**在认领后派发到限并发协程池异步执行**，既不阻塞 30 秒节拍（截止提醒照常及时），又用 `sched_ai_concurrency`（默认 4）护住模型网关：全员 AI 问候不会几百轮齐发，而是限并发滚动完成。模板推送另走 16 并发池。
 
 - **定时提醒**：用户让 AI 设置的单次/循环提醒（`schedule_once` / `schedule_repeating`）
 - **动态运营推送（`schedule_once_push` / `schedule_recurring_push`）**：单次日期与明确周期使用不同工具，避免把“周一做一次”误建成“每周一”。规则由目标（某人/全体）× 时间 × 模式组成；`ai` 在每次触发时结合实时数据生成内容，`message` 原文投递。业务政策仍完全存于数据，不硬编码作息；给他人/全体设置需要 `send_msg` 权限
-- **临近截止**：任务截止前 24 小时提醒执行人；分配者改截止时间后重新生效
-- **过期通知**：截止时间一过，通知执行人与分配者（各一次）
-- **AI 催办**：过期任务每 48 小时无动静（无进度更新），AI 核实状态后向执行人发出个性化催办；有汇报就不打扰
+- **临近截止与过期通知** 在截止前 24 小时提醒真人执行人，过期时通知真人执行人和分配者。遇到前置阻塞时只提示尚未通过的数量，建议协调前置交付或调整期限。改截止时间后开始新一轮提醒。
+- **AI 催办** 仅针对已过期且可以继续处理的真人任务。仍有前置未通过时暂停催办。前置通过、进度更新、过期通知或上次催办后，至少等待 48 小时再核实进度。
 - **催办升级**：同一任务累计催办 2 次仍无进度，通知分配者介入（调整/改期/改派）
-- **每日待办**：`daily_summary_hour` 时刻给每个有待办的人推清单
+- **每日待办** 按 `daily_summary_hour` 汇总本人负责、协作、需补充和待验收的任务。优先展示需本人补充、待本人验收和可执行的逾期工作。最多列出 20 条，保留全部计数，前置阻塞和逾期可能重叠。手动关闭的验收决策在同一提交版本内不再列入个人提醒。
 - **老板日报**：同一时刻给超管推全局概览（进行中/过期/待验收/近24小时验收 + 过期任务点名）。原始沟通只进入可检索证据，不会单独触发日报或作为明细主动外发；日报只展开已提炼的摘要、进展、风险、决策和交付物
 - **AI 周报**：每周一同一时刻，AI 复用 `company_overview` 的封闭事实给每位超管写叙事周报；封闭自动化不做额外语义检索，但会加载有界的当前用户持久规则
 - **权限感知通用读取**：`search_context` 是当前会话的统一召回入口，私聊/API 跨业务主数据、工作事实和本人历史，群聊严格限定当前群；`query_data` 提供可发现、可过滤的完整只读数据面。两者的语义命中都只返回稳定 ID，再由 PostgreSQL 按调用者复核行级/字段级权限；超管另有只读 SQL 兜底
@@ -371,6 +475,35 @@ Prompt Skill 负责“什么时候想起某个流程、按什么步骤做”；�
 
 脚本工具第一版只支持内嵌 **Starlark**：脚本必须定义 `run(args)`，`args` 是 JSON 对象，返回字符串、列表或字典。运行时无文件、无 shell、无网络、无数据库直连，并带执行步数和超时限制；适合值日表字段转换、报表格式化、规则计算、文本规范化这类可重复小工具。复杂 Python/Excel/PDF/爬虫/命令行工作交给 worker；Go 仍用于核心系统能力，不做主进程动态 Go 插件。
 
+## 从验收中改进项目经验
+
+例如，工作机提交的月报把跨月退款算错了。验收人打回，要求按到账月份统计。工作机修正，验收通过。超级管理员可以把这次修正变成下个月也能用的方法。
+
+1. 在 **学习与评测 → 项目经验 → 待审核** 打开草稿，核对来源任务、工作机、验收人和此前退回原因。普通项目 Agent 任务有新方法或正式退回意见，且最终交付通过人工验收，才会生成草稿。普通进度、自动完成、命令执行和资料导入不会进入这条流程。
+2. 将触发短语改成“渠道月报、退款核对”，把步骤写成“按订单号核对交易和退款，单列原订单与到账日期，按到账月份汇总后核对总账”。去掉具体客户、凭据、金额和一次性要求。常见凭据会被遮盖，含 `[redacted]` 的内容需改写。
+3. 可选用 **让 AI 整理步骤**。点击后，当前配置的模型会收到表单里的摘要、触发短语、操作步骤和使用限制。若旧步骤或退回意见已写进表单，也会一并发送。先检查四项内容，再决定是否调用。预览、填入、撤销都不会发布。整理用量单独记在 `practice_suggestion`。
+4. 点击 **试匹配历史任务**，展开命中和未命中列表。比如“月报”也命中了人事月报，就换成“渠道月报”，再看是否漏掉退款核对。改版时还能看到与现行短语相比，哪些任务新增命中或不再命中。
+5. 选择 **匹配时下发** 或 **随机对照**，核对后发布。下次领取时，中枢核对项目、任务种类和工作主题。标题、目标、说明或验收标准包含任一短语就能匹配。每条可写 1 至 8 个短语，每个至少含两个文字或数字。其他项目和其他仓库主题不会收到这条经验。
+6. 在 **查看与调整** 查看近期验收和历史版本。可以暂停下发，也可以把旧版内容恢复成新版本。首次交付自报采纳后被退回、同主题返工通过时，可在新草稿中选择 **基于当前版本改进**。合入前核对新旧步骤。另一位管理员已修改版本时，请重新打开后再决定。
+
+试匹配取同范围内最近创建的最多 20 项已有执行结果的任务，每项只查首次完成执行时的输入。原始经验、已合入草稿及本次合入草稿的来源任务均排除。它只检查触发短语，不调用模型、不执行任务、不增加验收样本。实际下发还取决于版本状态、匹配优先级、工作机支持情况和随机分组。是否减少返工要看发布后的实际交付和人工验收。
+
+### 如何看效果
+
+| 指标 | 计算方式 |
+| --- | --- |
+| 交付 | 成功交付数除以匹配任务数。每项任务看最后一次匹配的领取记录。执行失败、等待重试、等待处理、领取中、释放、过期和取消分别列出。重新领取是其中的子集，不另加样本。 |
+| 首次通过率 | 首次人工验收通过数除以首次通过数与退回数之和。一次任务只占一个样本，返工成功保留原先的退回。 |
+| 自报采纳 | 成功交付中，明确采用数除以报告了采用或未采用的交付数。未报告的记录保持未知。执行失败时附带的报告保留在原始记录中，统计时排除。 |
+| 采纳后首次通过 | 只看自报采纳且已正式验收的记录。短语长度相同时，用该版本的 `(通过数 + 1) / (验收数 + 2)` 排序，减少少量样本的影响。更长的匹配短语优先。 |
+| 平均用量 | 汇总有中枢记录的内置工作机执行和评估输入、输出 token，按已验收的有效样本数取平均。外部 CLI 可能只留下评估调用，排除在此均值之外。 |
+
+例如，8 项匹配任务有 6 项成功交付，其中 4 项有人工验收记录，2 项首次通过。此时交付为 6/8，首次通过率为 2/4。另 2 项交付可能尚未验收或已自动完成，不能据此判为退回。
+
+随机对照把后续匹配任务随机分为下发组和未下发组，概率各半。不会为了对照而重复执行任务，重试保持分组。比较时先看两组交付和人工验收覆盖情况，再看首审结果。未下发组仍能使用公司规则、一般技能和已有会话上下文。样本少、任务难度差异大或工作机曾见过相同方法时，请结合具体交付判断。
+
+这套实现借鉴 [AgentPilot OpenSpace](https://github.com/HKUDS/AgentPilot/blob/main/openspace/README.md) 的真实任务证据与版本管理、[RSI Arena](https://github.com/HKUDS/AgentPilot/blob/main/arena/README.md) 的对照评估思路。经验保存在本项目的 PostgreSQL 中，无需部署外部训练服务。更新的是可审核的操作步骤，模型权重保持原样。
+
 ## 自主学习候选（Learning Pipeline）
 
 nbco 不把每次模型归纳都直接混进不可见的系统提示，而是把可长期复用的结论沉淀成可治理资产：
@@ -378,7 +511,8 @@ nbco 不把每次模型归纳都直接混进不可见的系统提示，而是把
 - **学习候选**：`learning_candidates` 记录自动归纳出的 knowledge / rule / skill / script / profile / summary，带来源、证据、置信度、状态、审核人和权威类别。`memory_class` 将资产分为可长期复用的 `durable`、应回写业务表的 `canonical`、仅供历史检索的 `transient` 与待人工判断的 `unclassified`
 - **对话学习**：Memory Miner 只消费用户真实输入和已验证工具结果，不消费 Gateway 为执行而补充的文件路径、控制指令或模型答复。它从证据中抽取规则、skill、知识和运营事实，再由独立治理子调用复核长期资产的权威类别/相关记忆关系，以及运营事实是否确为已经发生或正在发生；只有双方一致判定为 `durable` 且语义为新内容的长期候选才能自动发布，只有通过独立事实复核的进展/决策/风险等可变事实才能进入 `work_evidence`。员工档案、任务、项目、日程等 `canonical` 主数据必须由对应领域工具维护
 - **worker 学习**：需要结构化沉淀的任务会在领取时下发 JSON Schema；交互式 Worker 把严格 JSON 写入 `.nbco/result.json`，服务端校验 schema、文件归属和任务身份后再把其中的知识、规则、Skill、实体或待确认问题进入治理流程。自然语言汇报只用于用户阅读，不再解析控制前缀
-- **治理评分**：`score_learning_candidates` 会给候选计算 `value_score`，精确相同内容可幂等归档，文本相似只用于召回相关候选；是否语义重复或冲突由 Eino Agent 结合 `search_context` 审核。调度器月度治理和 Web 学习页会自动触发一次轻量预评分
+- `score_learning_candidates` 会给候选计算 `value_score`，精确相同内容可幂等归档。文本相似只用于召回，语义重复或冲突由 Eino Agent 结合 `search_context` 审核。月度治理会触发预评分，打开网页只读数据。
+- 超级管理员在 **学习与评测 → 知识审核** 查看候选内容、来源证据和适用范围。待确认归属的知识、规则或技能，需先核实为长期有效，再单独批准。发布时资产写入与候选状态一起提交。项目经验走独立审核流程。
 - **审核发布**：超管用 `list_learning_candidates` 查看，用 `approve_learning_candidate` 发布 `durable` 知识/规则/Skill，用 `classify_learning_candidate` 把误入长期资产的主数据或短期事件可逆归档。状态机禁止已拒绝候选被重新发布，也禁止未分类候选绕过权威判断
 - **版本回滚**：知识/规则/Skill 更新前会写入 `knowledge_versions`；误改后用 `list_knowledge_versions` / `rollback_knowledge` 恢复
 - **资料实体库**：worker 资料分析可同时输出客户、项目、合同、制度、联系人等结构化实体，入 `material_entities`，再由 `list_material_entities` 检索
@@ -447,10 +581,28 @@ Starlark 脚本工具默认仍是受限纯逻辑运行时，但可以通过两�
 
 ## 测试
 
-```bash
-go test ./...    # 纯单测；store 集成测试默认跳过
-go vet ./...
+开发检查使用 Go 1.27.5、Node.js 26 和 Python 3。Web 资源由 Go 嵌入，运行中枢无需安装 Node.js。
 
-# 跑 store 集成测试（需要 PostgreSQL，CI 自动跑）：
-NBCO_TEST_PG_DSN='postgres://nbco:nbco@127.0.0.1:5432/nbco_test?sslmode=disable' go test ./store/
+**集成测试会清空测试表。** 运行前请确认 `NBCO_TEST_PG_DSN` 和 `NBCO_TEST_QDRANT_URL` 为空，或只指向专用临时数据库和测试用的 Qdrant。多个包共用测试库，需按包串行执行。
+
+```bash
+go mod tidy -diff
+go mod verify
+go vet ./...
+go test -p 1 -count=1 ./...
+for file in gateway/httpapi/web/*.js; do node --check "$file"; done
+node --test gateway/httpapi/web/*.test.js
+python3 -m unittest discover -s deploy -p 'test_*.py'
+python3 -m unittest discover -s deploy/backup -p 'test_*.py'
+```
+
+有 Docker 时运行 `python3 scripts/smoke-local.py`，用随机项目名和本机端口构建镜像，验证首次登录、邀请、交付、两容器重建后的文件与验收、定时提醒和实时未读数。加 `--workers` 可下载并校验六个客户端，再用本地模拟模型验证工作机绑定、重建后接单、交付、通知降级和验收。脚本使用模拟凭据，结束时清理本次测试的容器和卷。需要支持 [!override](https://docs.docker.com/reference/compose-file/merge/) 和 [configs.content](https://docs.docker.com/reference/compose-file/configs/) 的 Docker Compose。
+
+下例假设已经启动独立的测试服务。真实模型测试需要单独启用，默认跳过。
+
+```bash
+export NBCO_TEST_PG_DSN='postgres://nbco:nbco@127.0.0.1:5432/nbco_test?sslmode=disable'
+export NBCO_TEST_QDRANT_URL='http://127.0.0.1:6334'
+go test -p 1 -count=1 ./...
+go test -race -p 1 -count=1 ./...
 ```

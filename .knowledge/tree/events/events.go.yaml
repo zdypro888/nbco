@@ -156,10 +156,10 @@ nodes:
       anchor:
         file: events/events.go
         symbol: Bus.handle
-        hash: sha256:a6e068e4921859e6379c299b0c7b302408ae953121a0c3b4a28f86a9ef28f1bf
-        struct_hash: sha256:bdbccc1348019891a3d857307c5ea35d0969bcdc629d6473d3808ce6c6731435
-        doc_struct_hash: sha256:bdbccc1348019891a3d857307c5ea35d0969bcdc629d6473d3808ce6c6731435
-        lines: [143, 240]
+        hash: sha256:7034abad7482deccccfaf28f14cd7a0889073748c73f7c56ae4a0fc1edb48dde
+        struct_hash: sha256:af0bde94ec29b3b22701e1d6a1b7325436a4c0dd8c71ac3210354893c18a9745
+        doc_struct_hash: sha256:af0bde94ec29b3b22701e1d6a1b7325436a4c0dd8c71ac3210354893c18a9745
+        lines: [182, 317]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: events/events.go#Bus.prepareEventDelivery
@@ -239,3 +239,25 @@ nodes:
         lines: [290, 302]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: events/events.go#Bus.finishSuperseded
+      level: function
+      anchor:
+        file: events/events.go
+        symbol: Bus.finishSuperseded
+        hash: sha256:247637ce12ed007180f43ebc54494adce8bbccb7ebc16139f7ffcc941228b9fd
+        struct_hash: sha256:45540c84cb33f8c6a0e569341863adc74f6826f5d79bec4ac171603326691819
+        doc_struct_hash: sha256:45540c84cb33f8c6a0e569341863adc74f6826f5d79bec4ac171603326691819
+        lines: [325, 329]
+      status: fresh
+      since: 2026-12-28T16:57:37.241667Z
+    - id: events/events.go#Bus.reviewStillDue
+      level: function
+      anchor:
+        file: events/events.go
+        symbol: Bus.reviewStillDue
+        hash: sha256:3393a5fb7ecc3b0e7d83f7c38bd5b55f4782ed14cb07a9345b8981d0b1622ec1
+        struct_hash: sha256:d1ab48342c85e851e38b993b14e7f449c50bfda9552aeb1a9e2d9640c781867c
+        doc_struct_hash: sha256:d1ab48342c85e851e38b993b14e7f449c50bfda9552aeb1a9e2d9640c781867c
+        lines: [331, 344]
+      status: fresh
+      since: 2026-12-28T16:57:37.242911Z

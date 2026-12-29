@@ -151,6 +151,7 @@ type turnDiagnostics struct {
 	Tools                []string `json:"tools,omitempty"`
 	AgentIterations      int      `json:"agent_iterations,omitempty"`
 	ModelCalls           int      `json:"model_calls,omitempty"`
+	ContextCompactions   int      `json:"context_compactions,omitempty"`
 	ModelPeakToolCount   int      `json:"model_peak_tool_count,omitempty"`
 	ModelPeakSchemaChars int      `json:"model_peak_schema_chars,omitempty"`
 	ModelPeakTools       []string `json:"model_peak_tools,omitempty"`

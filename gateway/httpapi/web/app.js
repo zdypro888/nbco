@@ -1,64 +1,106 @@
+import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
+import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard } from "./task-board.js";
+import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
+import { mountLogin } from "./login.js";
+import { composeTask } from "./task-compose.js";
+import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
+import { uploadBatch, sendBatch } from "./uploads.js";
+import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
+import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes } from "./model-check.js";
+import { unreadLabel, watchInbox, openInbox } from "./inbox.js";
+import { learningTabs, practicePath, practicePanel, openPractice, candidateRows, openCandidate } from "./learning.js";
+import { inviteMember, openForm, showWorkerBinding, workerDownloads } from "./team.js";
+
+import {
+  newDirectory, moveDirectory, readDirectory, directorySearch, directoryPager,
+  memberRows, resourceRows, fileRows, ownMaterial, visibleMaterials, materialRows,
+  findFile, setFileSelection, selectionList,
+} from "./library.js";
+
 const root = document.querySelector("#root");
 const brandName = String(root?.dataset.brandName || "nbco").trim() || "nbco";
 const brandMark = Array.from(brandName)[0]?.toUpperCase() || "N";
-const telegramWebApp = window.Telegram && window.Telegram.WebApp;
+// Normal browsers and private networks should not depend on telegram.org.
+async function getTelegramWebApp() {
+  if (window.Telegram?.WebApp) return window.Telegram.WebApp;
+  if (!/(?:^|[#?&])tgWebApp(?:Data|Version|Platform)=/.test(location.hash + location.search) &&
+      !window.TelegramWebviewProxy && !window.TelegramWebviewProxyProto && window.parent === window) return null;
+  await new Promise(resolve => {
+    const script = document.createElement("script");
+    const timer = setTimeout(resolve, 4000);
+    script.onload = script.onerror = () => { clearTimeout(timer); resolve(); };
+    script.src = "https://telegram.org/js/telegram-web-app.js";
+    document.head.append(script);
+  });
+  return window.Telegram?.WebApp;
+}
+const telegramWebApp = await getTelegramWebApp();
 const tg = telegramWebApp && String(telegramWebApp.initData || "").trim() ? telegramWebApp : null;
 const initialURLParams = new URLSearchParams(window.location.search);
 const requestedView = initialURLParams.get("view");
 const requestedWorkspacePage = normalizeWorkspacePage(initialURLParams.get("workspace_page"));
-const knownViews = new Set(["command", "files", "tasks", "people", "workers", "learning", "workspace", "model", "ops", "chat"]);
+const knownViews = new Set(["command", "files", "tasks", "people", "schedules", "workers", "learning", "workspace", "model", "ops", "chat"]);
 
-const state = {
-  me: null,
-  route: knownViews.has(requestedView) ? requestedView : "command",
-  workspacePage: requestedWorkspacePage,
-  loading: false,
-  notice: "",
-  files: [],
-  fileIntakes: [],
-  materials: [],
-  selectedFileIDs: new Set(),
-  tasks: { todo: [], assigned: [], review: [] },
-  taskQueue: [],
-  taskReview: [],
-  taskHistory: [],
-  workerRuns: [],
-  workerRunHistory: [],
-  schedules: [],
-  workers: [],
-	users: [],
-	learning: { candidates: [], asset_usage_30d: {}, asset_effectiveness_30d: [] },
-	evals: { cases: [], runs: [], stats: {} },
-  workflows: [],
-  capabilities: [],
-  decisions: [],
-  approvals: [],
-  actionTurns: [],
-  ops: null,
-  ai: null,
-  selected: null,
-  logs: [],
-  actionResult: "",
-  actionOK: true,
-	search: null,
-};
+function createState() {
+  return {
+    me: null,
+    route: knownViews.has(requestedView) ? requestedView : "command",
+    workspacePage: requestedWorkspacePage,
+    loading: false,
+    notice: "",
+    files: [],
+    fileIntakes: [],
+    materials: [],
+    selectedFiles: new Map(),
+    directory: { files: newDirectory(), people: newDirectory() },
+    materialDraft: { instruction: "", title: "整理公司资料", worker: "" },
+    board: newTaskBoard(),
+    taskDrafts: new Map(),
+    uploads: null,
+    relatedTask: null,
+    boardMessage: "",
+    workflowPending: false,
+    workflowRetries: new Map(),
+    logsOpen: false,
+    logVersion: 0,
+    currentModel: "",
+    modelObservation: null,
+    testingModel: false,
+    savingModel: false,
+    controller: new AbortController(),
+    session: new AbortController(),
+    workerRuns: [],
+    workerRunHistory: [],
+    schedules: [],
+    schedulePage: scheduleFilter(),
+    scheduleZone: "",
+    scheduleMessage: "",
+    workers: [],
+    workersLoaded: false,
+    workerRoutes: null,
+    workerFiles: [],
+    users: [],
+    learningTab: "practices",
+    practices: { status: "", offset: 0, items: [], more: false },
+    learning: { candidates: [], asset_usage_30d: {}, asset_effectiveness_30d: [] },
+    evals: { cases: [], runs: [], stats: {} },
+    capabilities: [],
+    decisions: [],
+    approvals: [],
+    actionTurns: [],
+    ops: null,
+    ai: null,
+    selected: null,
+    logs: [],
+    actionResult: "",
+    actionOK: true,
+    search: null,
+  };
+}
 
-let memoryToken = "";
-const storage = {
-  get token() {
-    try { return localStorage.getItem("nbco_token") || memoryToken; }
-    catch (_) { return memoryToken; }
-  },
-  set token(value) {
-    memoryToken = value || "";
-    try {
-      if (value) localStorage.setItem("nbco_token", value);
-      else localStorage.removeItem("nbco_token");
-    } catch (_) {
-      // Some embedded webviews disable persistent storage; memory auth still works.
-    }
-  },
-};
+let state = createState();
+
+const storage = sessionTokenStore();
 let useAccessToken = !tg;
 let ihtmlWorkspace = null;
 let ihtmlMountOwner = { chatOnly: false, userID: "" };
@@ -106,16 +148,16 @@ if (tg) {
 }
 
 function esc(value) {
-  const span = document.createElement("span");
-  span.textContent = value ?? "";
-  return span.innerHTML;
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
 function fmtTime(value) {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const year = d.getFullYear() === new Date().getFullYear() ? "" : `${d.getFullYear()}-`;
+  return `${year}${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
 function fmtClock() {
@@ -131,13 +173,6 @@ function fmtBytes(n) {
   return `${(n / 1024 / 1024 / 1024).toFixed(1)} GB`;
 }
 
-function parseIDs(value) {
-  return String(value || "")
-    .split(/[,\s，、]+/)
-    .map(x => Number(x.trim()))
-    .filter(x => Number.isInteger(x) && x > 0);
-}
-
 function normalizeWorkspacePage(value) {
   const page = String(value || "").trim();
   return /^[a-z0-9][a-z0-9_-]{0,63}$/.test(page) ? page : "";
@@ -151,6 +186,16 @@ function syncBrowserLocation() {
   } else {
     next.searchParams.delete("workspace_page");
   }
+  if (state.route === "tasks" && state.board.exact) next.searchParams.set("task", state.board.exact);
+  else next.searchParams.delete("task");
+  for (const key of ["project_id", "assignee_id"]) {
+    const id = state.route === "tasks" && state.board.scope?.ids[key];
+    if (id) next.searchParams.set(key, id);
+    else next.searchParams.delete(key);
+  }
+  const one = state.route === "schedules" && state.schedulePage.query.match(/^#([1-9][0-9]*)$/);
+  if (one) next.searchParams.set("schedule", one[1]);
+  else next.searchParams.delete("schedule");
   window.history.replaceState(window.history.state, "", next);
 }
 
@@ -160,7 +205,7 @@ function truncate(value, max) {
 }
 
 function icon(name) {
-  return `<i class="ti ti-${name}" aria-hidden="true"></i>`;
+  return `<i class="ti" aria-hidden="true"><svg focusable="false"><use href="${root.dataset.assets || "/assets/"}icons.svg#${name}"></use></svg></i>`;
 }
 
 function addLog(source, level, message, status = "", duration = "") {
@@ -169,64 +214,52 @@ function addLog(source, level, message, status = "", duration = "") {
   renderLogsOnly();
 }
 
-function newRequestID() {
-  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  const bytes = new Uint8Array(16);
-  globalThis.crypto?.getRandomValues?.(bytes);
-  const random = bytes.some(Boolean)
-    ? Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("")
-    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
-  return `web-${random}`;
-}
-
 async function api(path, opts = {}) {
+  const owner = state;
   const started = performance.now();
-  const headers = { ...(opts.headers || {}) };
-	const method = String(opts.method || "GET").toUpperCase();
+  const { quiet, signal: requestSignal, ...request } = opts;
+  const headers = { ...(request.headers || {}) };
+  const method = String(opts.method || "GET").toUpperCase();
   if (tg && !useAccessToken) headers["X-Telegram-Init-Data"] = tg.initData;
   else headers.Authorization = "Bearer " + storage.token;
-	if (method !== "GET" && method !== "HEAD" && !headers["Idempotency-Key"]) {
-		headers["Idempotency-Key"] = newRequestID();
-	}
-  if (opts.body && !(opts.body instanceof FormData) && !Object.prototype.hasOwnProperty.call(headers, "Content-Type")) {
-    headers["Content-Type"] = "application/json";
-  }
-  let res;
+  const read = method === "GET" || method === "HEAD";
+  // A session-level inbox wait survives route transitions and stops on sign-out.
+  const signal = requestSignal || (read ? owner.controller.signal : owner.session.signal);
+  const log = (level, status) => {
+    const duration = `${Math.max(1, Math.round(performance.now() - started))}ms`;
+    addLog("http", level, `${method} ${path.split("?")[0]}`, String(status || ""), duration);
+  };
   try {
-    res = await fetch(path, { ...opts, headers });
+    const { data, status } = await requestJSON(path, { ...request, headers, signal });
+    if (owner !== state || signal.aborted) throw new DOMException("页面已切换", "AbortError");
+    if (!quiet) log("INFO", status);
+    return data;
   } catch (err) {
-    if (method === "GET" || method === "HEAD" || !headers["Idempotency-Key"]) throw err;
-    res = await fetch(path, { ...opts, headers });
+    if (owner === state && !signal.aborted) {
+      log("WARN", err.status);
+      if (err.status === 401) leaveSession(err.message);
+    }
+    throw err;
   }
-  const duration = `${Math.max(1, Math.round(performance.now() - started))}ms`;
-  const level = res.ok ? "INFO" : "WARN";
-  addLog("http", level, `${method} ${path}`, String(res.status), duration);
-  if (res.status === 401) {
-    storage.token = "";
-    state.me = null;
-    renderLogin("登录已失效，请重新输入 Token。");
-    throw new Error("未认证");
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-  return data;
+}
+
+function leaveSession(message = "") {
+  state.session.abort();
+  state.controller.abort();
+  disposeIHTMLWorkspace();
+  state = createState();
+  storage.token = "";
+  useAccessToken = !tg;
+  renderLogin(message);
 }
 
 function renderLogin(error = "") {
   disposeIHTMLWorkspace();
   resetIHTMLAuth();
-  const hint = tg
-    ? "Telegram 自动登录未成功，也可以使用你的 Access Token。"
-    : "使用你的 Access Token 登录。";
-  root.innerHTML = `
-    <main class="login">
-      <h1>${esc(brandName)}</h1>
-      <p>AI 运营控制中心。${hint}</p>
-      <input id="loginToken" type="password" autocomplete="off" placeholder="Access Token">
-      <button class="btn primary" style="width:100%;margin-top:10px" data-action="login">进入控制中心</button>
-      <div class="error">${esc(error)}</div>
-    </main>`;
-  document.querySelector("#loginToken")?.focus();
+  const signal = state.session.signal;
+  void mountLogin(root, {
+    brand: brandName, mark: brandMark, telegram: !!tg, error, signal, esc, onLogin: enter,
+  });
 }
 
 function navItems() {
@@ -234,10 +267,11 @@ function navItems() {
 	["command", "layout-dashboard", "运营总览"],
 	["tasks", "checkbox", "工作中心"],
 	["files", "file-upload", "文件中心"],
-	["people", "users", "人员"],
+	["people", "users", "成员"],
+    ["schedules", "calendar-time", "提醒"],
   ];
   if (state.me?.is_superadmin || canStartWorkflow()) {
-	base.push(["workers", "robot", "Worker 管理"]);
+	base.push(["workers", "robot", "AI 员工"]);
   }
   if (state.me?.is_superadmin) {
 	base.push(["learning", "school", "学习与评测"]);
@@ -256,16 +290,17 @@ function renderApp() {
     return;
   }
   const activeWorkers = state.workers.filter(w => w.online).length;
-  const engineFails = Number(state.ops?.engine?.consecutive_fails || 0);
-  const currentModel = state.ai?.current_model || state.ai?.default_model || "未读取";
-  const statusText = state.me?.is_superadmin ? (engineFails ? "AI 异常" : "系统正常") : "控制台在线";
+  const currentModel = state.currentModel || "未设置";
+  const indicator = modelIndicator(state);
+  const pages = navItems();
+  const extraPage = pages.slice(4).find(([route]) => state.route === route);
   root.innerHTML = `
-    <div class="app route-${esc(state.route)}">
+    <div class="app route-${esc(state.route)} ${state.logsOpen ? "" : "logs-folded"}">
       <aside class="sidebar">
         <div class="brand"><span class="brand-mark">${esc(brandMark)}</span><span>${esc(brandName)}</span></div>
         <nav class="nav">
-          ${navItems().map(([route, ico, label]) => `
-            <button data-route="${route}" class="${state.route === route ? "active" : ""}">
+          ${pages.map(([route, ico, label]) => `
+            <button title="${label}" aria-label="${label}" data-route="${route}" class="${state.route === route ? "active" : ""}">
               ${icon(ico)}<span>${label}</span>
             </button>`).join("")}
         </nav>
@@ -280,29 +315,34 @@ function renderApp() {
         </div>
       </aside>
 		<nav class="mobile-nav" aria-label="控制中心导航">
-			${navItems().map(([route, ico, label]) => `<button title="${esc(label)}" aria-label="${esc(label)}" data-route="${route}" class="${state.route === route ? "active" : ""}">${icon(ico)}<span>${esc(label)}</span></button>`).join("")}
+			${pages.slice(0, 4).map(([route, ico, label]) => `<button title="${esc(label)}" aria-label="${esc(label)}" data-route="${route}" class="${state.route === route ? "active" : ""}">${icon(ico)}<span>${esc(label)}</span></button>`).join("")}
+      <button type="button" aria-label="更多页面" data-action="more-pages" class="${extraPage ? "active" : ""}">${icon("dots")}<span>${extraPage?.[2] || "更多"}</span></button>
 		</nav>
       <header class="topbar">
         <div class="command-actions">
-          <button class="btn primary" data-action="focus-chat">${icon("plus")}新建命令</button>
-          <button class="btn" data-action="go-files">${icon("upload")}传文件</button>
-          ${state.me?.is_superadmin ? `<button class="btn" data-action="select-risk" data-risk="model">${icon("switch-2")}改模型</button>
-          <button class="btn danger" data-action="select-risk" data-risk="upgrade">${icon("rocket")}升级</button>` : ""}
+          ${state.route === "chat" && !state.search?.query ? `
+            <button class="btn primary" data-action="new-topic">${icon("plus")}新话题</button>
+            <button class="btn" data-action="chat-history">${icon("history")}对话记录</button>
+          ` : `
+            <button class="btn primary" data-action="focus-chat">${icon("messages")}问助手</button>
+            ${state.route === "files" && !state.search?.query ? "" : `<button class="btn" data-action="go-files">${icon("upload")}传文件</button>`}
+          `}
         </div>
         <div class="command-search">
           ${icon("search")}
-			<input id="globalSearch" value="${esc(state.search?.query || "")}" placeholder="搜索任务 / 员工 / 文件 / 项目">
+			<input id="globalSearch" aria-label="搜索任务 / 员工 / 文件 / 项目" value="${esc(state.search?.query || "")}" placeholder="搜索任务 / 员工 / 文件 / 项目">
         </div>
         <div class="status-strip">
           <div class="status-meta">
-            <span class="status-item"><span class="dot ${engineFails ? "red" : "green"}"></span>${statusText}</span>
-            <span class="status-item">${tg ? "Mini App 模式：开" : "Mini App 模式：关"}</span>
-            <span class="status-item">Worker ${activeWorkers}/${state.workers.length}</span>
-            ${state.me?.is_superadmin ? `<span class="status-item status-model" title="${esc(currentModel)}"><span>模型</span><span class="status-model-name">${esc(shortModel(currentModel))}</span></span>` : ""}
+            <span class="status-item" data-model-status><span class="dot ${indicator.color}"></span>${indicator.label}</span>
+            <span class="status-item">${tg ? "Telegram" : "Web"}</span>
+            <span class="status-item" title="实时连接数 / AI 员工总数">AI 员工 ${state.workersLoaded ? `${activeWorkers}/${state.workers.length}` : "—"}</span>
+            ${state.me.is_superadmin ? `<button type="button" data-route="model" class="status-item status-model" title="模型管理 · ${esc(currentModel)}"><span>模型</span><span class="status-model-name">${esc(shortModel(currentModel))}</span></button>` : ""}
           </div>
           <div class="status-actions">
-            <button class="btn subtle" data-action="refresh">${icon("refresh")}刷新</button>
-            <button class="btn subtle" data-action="logout">${icon("logout")}退出</button>
+            <button class="btn subtle inbox-button" data-action="open-inbox" title="站内通知">${icon("bell")}通知<b id="inbox-count" aria-live="polite">${unreadLabel(state.me.unread_notifications)}</b></button>
+            <button class="btn subtle" data-action="refresh" title="刷新" aria-label="刷新">${icon("refresh")}<span>刷新</span></button>
+            <button class="btn subtle" data-action="logout" title="退出" aria-label="退出">${icon("logout")}<span>退出</span></button>
           </div>
         </div>
       </header>
@@ -312,12 +352,11 @@ function renderApp() {
       </main>
       <section class="log-panel">
         <div class="log-head">
-          <strong>实时日志</strong>
-          <span class="pill green">连接正常</span>
+          <button class="btn subtle" data-action="toggle-logs" aria-expanded="${state.logsOpen}" aria-controls="logs">${icon("terminal-2")}运行日志 ${icon(state.logsOpen ? "chevron-down" : "chevron-up")}</button>
           <span class="spacer"></span>
-          <button class="btn subtle" data-action="clear-logs">${icon("trash")}清空</button>
+          <button class="btn subtle" data-action="clear-logs">${icon("trash")}清空显示</button>
         </div>
-        <div class="log-table-wrap" id="logs"></div>
+        <div class="log-table-wrap" id="logs" ${state.logsOpen ? "" : "hidden"}></div>
       </section>
     </div>`;
   renderContent();
@@ -351,6 +390,9 @@ function renderContent() {
   case "tasks":
     el.innerHTML = renderTasksRoute();
     break;
+  case "schedules":
+    el.innerHTML = scheduleSection(state, renderScheduleRows(state.schedules), { esc, icon });
+    break;
   case "workers":
     el.innerHTML = renderWorkersRoute();
     break;
@@ -383,33 +425,36 @@ function renderContent() {
   }
 }
 
+function directoryUI() {
+  return { esc, fmtTime, fmtBytes, statusPill, typeLabel, materialStatusPill, icon };
+}
+
 function renderSearchResults() {
-	const resources = state.search?.resources || [];
-	const users = state.search?.users || [];
-	const resourceRows = resources.length
-		? `<table class="data-table"><thead><tr><th>类型</th><th>ID</th><th>名称</th><th>状态</th><th>创建时间</th></tr></thead><tbody>${resources.map(item => `<tr><td>${esc({ task: "任务", file: "文件", project: "项目" }[item.kind] || item.kind)}</td><td>#${item.id}</td><td class="td-title"><div class="title-strong">${esc(item.name)}</div></td><td>${statusPill(item.state)}</td><td>${fmtTime(item.created_at)}</td></tr>`).join("")}</tbody></table>`
-		: `<div class="empty">没有匹配的任务、文件或项目。</div>`;
-	const userRows = users.length
-		? `<table class="data-table"><thead><tr><th>员工 ID</th><th>姓名</th><th>类型</th><th>状态</th></tr></thead><tbody>${users.map(user => `<tr><td>#${esc(user.user_id)}</td><td class="td-title"><div class="title-strong">${esc(user.name)}</div></td><td>${user.is_worker ? "Worker" : "员工"}</td><td>${statusPill(user.status)}</td></tr>`).join("")}</tbody></table>`
-		: `<div class="empty">没有匹配的可见成员。</div>`;
-	return `<section class="surface section"><div class="section-head"><h2>搜索：${esc(state.search.query)}</h2><span class="count">${resources.length + users.length}</span><span class="spacer"></span><button class="btn" data-action="clear-search">${icon("x")}清除</button></div>${resourceRows}</section>
-		<section class="surface section"><div class="section-head"><h2>成员</h2><span class="count">${users.length}</span></div>${userRows}</section>`;
+  const { query, resources = [], users = [] } = state.search;
+  const ui = directoryUI();
+  return `<section class="surface section">
+    <div class="section-head"><h2>搜索 “${esc(query)}”</h2><span class="count">${resources.length}</span><span class="spacer"></span>
+      <button class="btn" data-action="clear-search">${icon("x")}清除</button>
+    </div>${resourceRows(resources, ui)}
+    </section><section class="surface section">
+    <div class="section-head"><h2>成员</h2><span class="count">${users.length}</span></div>${memberRows(users, ui)}
+    </section>`;
+}
+
+function analysisActions() {
+  return `<button class="btn" data-action="start-material-from-selection" ${state.selectedFiles.size ? "" : "disabled"}>
+    ${icon("send")}配置分析 <span data-selection-count>${state.selectedFiles.size}</span></button>
+    <button class="btn subtle" data-action="clear-analysis" ${state.selectedFiles.size ? "" : "hidden"}>清空选择</button>`;
 }
 
 function renderCommandRoute() {
 	const materialCases = state.me?.is_superadmin ? (state.ops?.materials?.active || state.materials) : state.materials;
 	const pendingMaterials = materialCases.length;
-  const queuedTasks = taskQueueSource().filter(t => ["pending", "in_progress", "awaiting_input"].includes(t.status));
   const workerRuns = state.me?.is_superadmin ? state.workerRuns : [];
-  const reviewTasks = state.me?.is_superadmin ? state.taskReview : state.tasks.review;
-  const taskCounts = countTaskStatuses(queuedTasks);
-  const claimedRuns = workerRuns.filter(run => run.status === "claimed").length;
-  const waitingRuns = workerRuns.filter(run => run.status === "awaiting_input" || run.status === "retry_wait").length;
   const activeSchedules = (state.schedules || []).filter(s => s.status === "active");
   const approvals = state.approvals || [];
   const riskCount = state.me?.is_superadmin ? approvals.length : 0;
-  const decisions = state.decisions.length;
-  const activeWorkers = state.workers.filter(w => w.online).length;
+  const decisions = state.decisions;
 	const health = state.ops?.product_health || {};
 	const exceptionCount = [health.delivery_failures_24h, health.notification_failures_24h,
 		health.notification_uncertain, health.external_action_failures_24h, health.external_action_uncertain,
@@ -420,39 +465,39 @@ function renderCommandRoute() {
 		health.action_failures_24h, health.conversation_failures_24h, health.worker_needs_input,
 		health.worker_retrying, health.learning_conflicts, state.ops?.evals?.failing_cases]
 		.filter(value => Number(value || 0) > 0).length;
-  const materialActions = canStartWorkflow()
-		? `<button class="btn" data-action="batch-select-files">${icon("checks")}选中待处理文件</button>
-			<button class="btn primary" data-action="start-material-from-selection">${icon("settings")}配置分析</button>`
-		: `<button class="btn" data-action="batch-select-files">${icon("checks")}选中待处理文件</button>`;
-  const riskActions = state.me?.is_superadmin
-    ? `<button class="btn" data-action="select-risk" data-risk="model">${icon("switch-2")}模型</button>
-      <button class="btn danger" data-action="select-risk" data-risk="upgrade">${icon("rocket")}升级</button>`
-    : "";
+  const materialActions = canStartWorkflow() && visibleMaterials(state).some(item => ownMaterial(item, state.me.id))
+    ? `<button class="btn" data-action="batch-select-files">${icon("checks")}选中本页我的材料</button>${analysisActions()}`
+    : `<button class="btn" data-route="files">文件中心 ${icon("arrow-right")}</button>`;
+  const evidence = state.ops?.recent_evidence || [];
+  const summary = [
+    ["folder-up", "待处理材料", pendingMaterials],
+    ["calendar-time", "定时提醒", activeSchedules.length + (state.moreSchedules ? "+" : "")],
+  ];
+  if (state.me?.is_superadmin) {
+    summary.unshift(["alert-triangle", "异常类别", state.ops ? exceptionCount : "—"]);
+    summary.push(["player-play", "Worker 执行", workerRuns.length]);
+  }
   return `
-    <div class="metrics">
-		${metric(exceptionCount ? "alert-triangle" : "circle-check", "异常类别", exceptionCount, exceptionCount ? "需要优先处理" : "当前没有已知异常")}
-		${metric("folder-up", "待处理材料", pendingMaterials, `${Number(state.ops?.materials?.stats?.needs_input || 0)} 个需要补充`)}
-      ${metric("checkbox", "业务任务", queuedTasks.length, `${taskCounts.pending} 待处理 · ${taskCounts.in_progress} 进行中 · ${taskCounts.awaiting_input} 待补充`)}
-      ${metric("player-play", "Worker 执行", workerRuns.length, `${claimedRuns} 正在执行 · ${waitingRuns} 重试或待输入`)}
-      ${metric("clipboard-check", "待验收", reviewTasks.length, "已停止执行，等待确认结果")}
-      ${metric("robot", "Worker 可用", activeWorkers, `总数 ${state.workers.length}`)}
-      ${metric("calendar-time", "定时自动化", activeSchedules.length, `${state.schedules.length} 条可见规则`)}
-      ${metric("alert-triangle", "需要确认", riskCount + decisions, `${decisions} 个决策项`)}
-    </div>
-		${state.me?.is_superadmin ? queueSection("运营异常", exceptionCount, renderProductExceptions(), `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
-		${queueSection("待处理材料", pendingMaterials, renderMaterialRows(materialCases), materialActions)}
-    ${queueSection("业务任务", queuedTasks.length, renderTaskRows(queuedTasks.slice(0, 12)), `
-      <button class="btn" data-action="refresh">${icon("refresh")}刷新</button>
-    `)}
-    ${state.me?.is_superadmin ? queueSection("Worker 执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12)), `
-      <button class="btn" data-action="refresh">${icon("refresh")}刷新</button>
-    `) : ""}
-    ${queueSection("待验收", reviewTasks.length, renderTaskRows(reviewTasks.slice(0, 12)), "")}
-    ${queueSection("定时自动化", activeSchedules.length, renderScheduleRows(activeSchedules.slice(0, 8)), `
-      <button class="btn" data-action="refresh">${icon("refresh")}刷新</button>
-    `)}
-		${queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals), riskActions)}
-		${state.me?.is_superadmin ? queueSection("近期工作证据", (state.ops?.recent_evidence || []).length, renderWorkEvidenceRows(), "") : ""}
+    ${boardSection()}
+    <div class="operations-summary">${summary.map(([ico, label, value]) =>
+      ico === "calendar-time" ? `<button data-route="schedules">${icon(ico)}${label} <b>${value}</b></button>` :
+        `<span>${icon(ico)}${label} <b>${value}</b></span>`).join("")}</div>
+    ${decisions.length ? `<details class="surface section decision-list">
+      <summary>待决策（${decisions.length === 50 ? "最近 50" : decisions.length}）</summary>
+      ${decisions.map(item => item.RefType === "task" && item.RefID ?
+        `<button class="task-line" data-select-kind="task" data-id="${item.RefID}" aria-controls="inspector">
+          <span class="task-main"><span class="task-title">${esc(item.Title)}</span>
+          <span class="task-caption">${esc(item.Detail)}</span></span>
+          <span class="task-caption">#${item.RefID}</span>${icon("chevron-right")}</button>` :
+        `<div class="result">${esc(item.Title)} · ${esc(item.Detail)}</div>`).join("")}
+    </details>` : ""}
+    ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(),
+      `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
+    ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
+    ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
+    ${workerRuns.length ? queueSection("Worker 执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12))) : ""}
+    ${activeSchedules.length ? scheduleOverview(activeSchedules) : ""}
+    ${evidence.length ? queueSection("近期工作证据", evidence.length, renderWorkEvidenceRows()) : ""}
   `;
 }
 
@@ -476,33 +521,6 @@ function queueSection(title, count, rows, actions) {
       </div>
       ${rows}
     </section>`;
-}
-
-function renderMaterialRows(items = state.materials) {
-  if (!items.length) return `<div class="empty">当前没有待处理材料。</div>`;
-  return `
-    <table class="data-table">
-      <thead><tr><th></th><th>ID</th><th>材料</th><th>提交人</th><th>文件</th><th>提交时间</th><th>状态</th><th>关联工作</th></tr></thead>
-		<tbody>${items.slice(0, 12).map(item => {
-        const files = item.files || [];
-        const first = files[0];
-				const canQueue = item.source !== "workflow" && Number(item.owner_id) === Number(state.me?.id);
-				const selectKind = item.task_id ? "task" : (first && canQueue ? "file" : "");
-				const selectID = item.task_id || first?.id;
-				const selected = selectKind && state.selected?.kind === selectKind && Number(state.selected.id) === Number(selectID);
-				const checked = canQueue && files.length > 0 && files.every(f => state.selectedFileIDs.has(Number(f.id)));
-				return `<tr class="${selectKind ? "selectable" : ""} ${selected ? "selected" : ""}" ${selectKind ? `data-select-kind="${selectKind}" data-id="${selectID}"` : ""}>
-					<td><input type="checkbox" ${canQueue ? `data-action="toggle-material" data-id="${item.id}"` : "disabled"} ${checked ? "checked" : ""}></td>
-          <td>MAT-${item.id}</td>
-          <td class="td-title"><div class="title-strong">${esc(item.title || files.map(f => f.original_name).join("、") || "未命名材料")}</div><div class="subline">${esc(item.instruction || "等待处理指令")}</div></td>
-          <td>${esc(item.owner_name || state.me?.name || "")}</td>
-          <td>${files.length} 个<div class="subline">${esc(files.slice(0, 2).map(f => f.original_name).join("、"))}</div></td>
-          <td>${fmtTime(item.created_at)}</td>
-          <td>${materialStatusPill(item.status)}</td>
-          <td>${item.task_id ? `TSK-${esc(item.task_id)}` : "未派发"}</td>
-        </tr>`;
-      }).join("")}</tbody>
-    </table>`;
 }
 
 function renderProductExceptions() {
@@ -531,27 +549,29 @@ function renderProductExceptions() {
 		["模型评测未通过", evals.failing_cases, "最近一次", "eval"],
 	].filter(row => Number(row[1] || 0) > 0);
 	if (!rows.length) return `<div class="empty">当前没有已知运营异常。</div>`;
-	return `<table class="data-table"><thead><tr><th>异常</th><th>数量</th><th>窗口</th><th>来源</th></tr></thead>
-		<tbody>${rows.map(row => `<tr><td class="td-title"><div class="title-strong">${esc(row[0])}</div></td><td><span class="pill red">${Number(row[1])}</span></td><td>${esc(row[2])}</td><td>${esc(row[3])}</td></tr>`).join("")}</tbody></table>`;
+  return rows.map(([name, count, window, source]) => `<div class="directory-row">
+    <div class="directory-main"><strong>${esc(name)}</strong><span class="task-caption">${esc(window)} · ${esc(source)}</span></div>
+    <span class="pill red">${Number(count)}</span></div>`).join("");
+}
+
+function taskAnchor(id, text) {
+  return `<a class="task-link" data-action="open-task" data-id="${id}" href="?view=tasks&amp;task=${id}">${esc(text || `任务 #${id}`)}</a>`;
 }
 
 function renderWorkEvidenceRows() {
-	const items = state.ops?.recent_evidence || [];
-	if (!items.length) return `<div class="empty">近7天没有可展示的工作证据。</div>`;
-	return `<table class="data-table"><thead><tr><th>时间</th><th>类型</th><th>项目 / 人员</th><th>有来源的事实</th><th>状态</th></tr></thead>
-		<tbody>${items.map(item => `<tr><td>${fmtTime(item.event_at)}</td><td>${esc(item.kind)}</td><td>${esc(item.project_name || item.actor_name || item.title || "")}</td><td class="td-title">${esc(truncate(item.content, 220))}</td><td>${materialStatusPill(item.status)}</td></tr>`).join("")}</tbody></table>`;
-}
-
-function renderFileLibraryRows() {
-  if (!state.files.length) return `<div class="empty">文件库为空。</div>`;
-  return `<table class="data-table">
-    <thead><tr><th></th><th>ID</th><th>文件</th><th>类型</th><th>大小</th><th>上传时间</th><th></th></tr></thead>
-    <tbody>${state.files.map(file => `<tr class="selectable" data-select-kind="file" data-id="${file.id}">
-      <td><input type="checkbox" data-action="toggle-file" data-id="${file.id}" ${state.selectedFileIDs.has(Number(file.id)) ? "checked" : ""}></td>
-      <td>FILE-${file.id}</td><td class="td-title"><div class="title-strong">${esc(file.original_name)}</div></td>
-      <td>${esc(typeLabel(file))}</td><td>${fmtBytes(file.size_bytes)}</td><td>${fmtTime(file.created_at)}</td>
-      <td><button class="icon-btn" title="下载" data-action="download-file" data-id="${file.id}">${icon("download")}</button></td>
-    </tr>`).join("")}</tbody></table>`;
+  const items = state.ops?.recent_evidence || [];
+  return items.map(item => {
+    const caption = [item.project_name, item.actor_name, item.kind, fmtTime(item.event_at)].filter(Boolean).join(" · ");
+    const body = esc(item.content);
+    return `<div class="directory-row">
+      <div class="directory-main">
+        <strong>${esc(item.title || item.project_name || item.actor_name || "动态")}</strong>
+        ${item.content?.length > 160 ? `<details><summary>${esc(truncate(item.content, 100))}</summary>${body}</details>` : body}
+        <span class="task-caption">${esc(caption)}</span>
+      </div>
+      <div class="directory-side">${materialStatusPill(item.status)}${item.task_id ? taskAnchor(item.task_id) : ""}</div>
+    </div>`;
+  }).join("");
 }
 
 function materialStatusPill(status) {
@@ -565,98 +585,72 @@ function materialStatusPill(status) {
   return `<span class="pill ${tone}">${esc(label)}</span>`;
 }
 
-function renderTaskRows(tasks = taskQueueSource().slice(0, 10)) {
-  if (!tasks.length) return `<div class="empty">当前没有任务。</div>`;
-  return `
-    <table class="data-table">
-      <thead><tr><th></th><th>ID</th><th>任务</th><th>责任人</th><th>发起人</th><th>创建时间</th><th>进度</th><th>状态</th><th>截止 / 更新</th></tr></thead>
-      <tbody>${tasks.map(t => {
-        const progress = taskProgress(t.status);
-        const selected = state.selected?.kind === "task" && Number(state.selected.id) === Number(t.id);
-        return `<tr class="selectable ${selected ? "selected" : ""}" data-select-kind="task" data-id="${t.id}">
-          <td><input type="checkbox"></td>
-          <td>TSK-${t.id}</td>
-		  <td class="td-title"><div class="title-strong">${esc(t.title)}</div><div class="subline">优先级 ${esc(t.priority || "normal")}${taskWorkerState(t)}</div></td>
-          <td>${taskOwnerCell(t)}</td>
-          <td>${esc(t.assigner_name || "")}</td>
-          <td>${fmtTime(t.created_at) || "未知"}</td>
-          <td><div class="progress"><span style="width:${progress}%"></span></div></td>
-          <td>${statusPill(t.status)}</td>
-          <td>${t.deadline ? fmtTime(t.deadline) : `更新于 ${fmtAge(t.updated_at)}`}</td>
-        </tr>`;
-      }).join("")}</tbody>
-    </table>`;
+function queueRow(kind, id, title, caption, badge, time) {
+  const active = state.selected?.kind === kind && Number(state.selected.id) === id;
+  return `<button class="task-line queue-row" data-select-kind="${kind}" data-id="${id}" aria-pressed="${active}" aria-controls="inspector">
+    <span class="task-main"><span class="task-title">${esc(title)}</span>
+      <span class="task-caption">${esc(caption.filter(Boolean).join(" · "))}</span></span>
+    <span class="task-state">${badge}<span class="task-time">${esc(time)}</span></span>
+    ${icon("chevron-right")}
+  </button>`;
 }
 
-function renderWorkerRunRows(runs = state.workerRuns.slice(0, 10)) {
-  if (!runs.length) return `<div class="empty">当前没有 Worker 执行。</div>`;
-  return `
-    <table class="data-table">
-      <thead><tr><th>ID</th><th>执行目标</th><th>Worker</th><th>发起人</th><th>执行器</th><th>尝试 / 失败</th><th>状态</th><th>最近更新</th></tr></thead>
-      <tbody>${runs.map(run => `<tr class="selectable" data-select-kind="workerRun" data-id="${run.id}">
-        <td>RUN-${run.id}</td>
-        <td class="td-title"><div class="title-strong">${esc(run.title)}</div><div class="subline">${run.task_id ? `业务任务 TSK-${esc(run.task_id)}` : "独立执行"}${run.scope_title || run.scope_key ? ` · ${esc(run.scope_title || run.scope_key)}` : ""}</div></td>
-        <td>${esc(run.worker_name || `#${run.worker_id}`)}</td>
-        <td>${esc(run.requested_by_name || `#${run.requested_by}`)}</td>
-        <td>${esc(run.executor || "agent")}<div class="subline">${esc(workerEvidenceScopeText(run.evidence_scope))}</div></td>
-        <td>${esc(run.attempts || 0)} / ${esc(run.failures || 0)}</td>
-        <td>${statusPill(run.status)}</td>
-        <td>${fmtAge(run.updated_at)}</td>
-      </tr>`).join("")}</tbody>
-    </table>`;
+function renderWorkerRunRows(runs) {
+  return runs.map(run => queueRow("workerRun", run.id, run.title || `执行 #${run.id}`,
+    [`执行 #${run.id}`, run.worker_name || `AI 员工 #${run.worker_id}`, run.task_id ? `任务 #${run.task_id}` : "独立执行",
+      run.failures ? `失败 ${run.failures} 次` : ""], statusPill(run.status), fmtAge(run.updated_at))).join("");
 }
 
-function renderScheduleRows(items = state.schedules || []) {
-  if (!items.length) return `<div class="empty">暂无定时自动化。</div>`;
-  return `
-    <table class="data-table">
-      <thead><tr><th>ID</th><th>规则</th><th>目标</th><th>创建人</th><th>接收策略</th><th>模式</th><th>状态</th><th>下次触发</th><th>上次触发</th></tr></thead>
-      <tbody>${items.map(s => `<tr class="selectable" data-select-kind="schedule" data-id="${s.id}">
-        <td>SCH-${s.id}</td>
-        <td class="td-title"><div class="title-strong">${esc(scheduleTitle(s))}</div><div class="subline">${esc(scheduleSubtitle(s))}</div></td>
-        <td>${esc(scheduleTarget(s))}</td>
-        <td>${esc(s.creator_name || "")}</td>
-        <td>${s.recipient_policy === "mandatory" ? '<span class="pill red">强制接收</span>' : '<span class="pill">可退订</span>'}</td>
-        <td>${esc(s.mode || "message")}</td>
-        <td>${statusPill(s.status)}</td>
-        <td>${fmtTime(s.fire_at) || ""}</td>
-        <td>${fmtTime(s.last_fired) || "未触发"}</td>
-      </tr>`).join("")}</tbody>
-    </table>`;
+function scheduleStatus(s) {
+  if (s.status === "done") return '<span class="pill green">已结束</span>';
+  if (s.status === "active") return '<span class="pill blue">已启用</span>';
+  return statusPill(s.status);
+}
+
+function scheduleOverview(items) {
+  if (!items.length) return "";
+  const section = queueSection("提醒与自动化", items.length + (state.moreSchedules ? "+" : ""), renderScheduleRows(items.slice(0, 8)),
+    `<button class="btn" data-route="schedules">管理提醒 ${icon("arrow-right")}</button>`);
+  return `<div id="schedule-overview">${section}</div>`;
+}
+
+function renderScheduleRows(items) {
+  return items.map(s => queueRow("schedule", s.id, scheduleTitle(s),
+    [`#${s.id}`, scheduleTarget(s), frequency(s, state.scheduleZone), s.mode === "ai" ? "AI 处理" : "",
+      s.recipient_policy === "mandatory" ? "强制接收" : s.targets_viewer && !s.delivery_enabled ? "已退订" : ""],
+    scheduleStatus(s), s.status === "active" ? `本地 ${fmtTime(s.fire_at)}` : fmtTime(s.last_fired))).join("");
 }
 
 function renderRiskRows(approvals) {
-  if (!state.me?.is_superadmin) return `<div class="empty">高风险操作只对超级管理员开放。</div>`;
-  if (!approvals?.length) {
-    return `<div class="empty">暂无待确认高风险操作。模型切换和系统升级请使用顶部快捷入口。</div>`;
-  }
-  return `
-    <table class="data-table">
-      <thead><tr><th></th><th>ID</th><th>工具</th><th>发起人</th><th>会话</th><th>风险等级</th><th>状态</th><th>过期时间</th></tr></thead>
-      <tbody>${approvals.map(a => {
-        return `<tr>
-          <td><input type="checkbox"></td><td>APPROVAL-${esc(a.id)}</td><td>${esc(a.tool)}</td><td>${esc(a.user_name || a.user_id)}</td>
-          <td>${esc(a.session_id || "")}</td><td>${priorityPill("高")}</td><td><span class="pill red">待确认</span></td><td>${fmtTime(a.expires_at)}</td>
-        </tr>`;
-      }).join("")}</tbody>
-    </table>`;
+  if (!state.me?.is_superadmin) return "";
+  return approvals.map(a => `<div class="directory-row">
+    <div class="directory-main"><strong>${esc(a.tool)}</strong>
+      <span class="task-caption">#${esc(a.id)} · ${esc(a.user_name || a.user_id)} · 会话 ${esc(a.session_id || "未知")}</span>
+    </div>
+    <div class="directory-side"><span class="pill red">待确认</span><span class="task-time">${fmtTime(a.expires_at)} 过期</span></div>
+  </div>`).join("");
 }
 
 function renderFilesRoute() {
-  return `
-    <section class="surface section">
-      <div class="section-head"><h2>文件中心</h2><span class="count">${state.files.length}</span></div>
-      <div style="padding:12px">
-        <div class="file-upload">
-          <input class="input" id="fileInput" type="file" multiple>
-          <button class="btn primary" data-action="upload-files">${icon("upload")}上传</button>
-          ${canStartWorkflow() ? `<button class="btn" data-action="start-material-from-selection">${icon("send")}派 Worker 分析</button>` : ""}
-        </div>
-        <div class="result ${state.actionResult ? (state.actionOK ? "ok" : "bad") : ""}">${esc(state.actionResult || "文件上传后只进入待处理材料池，不会自动分析。")}</div>
+  const page = state.directory.files;
+  return `<section class="surface section">
+    <div class="section-head"><h2>我的文件</h2><span class="spacer"></span>
+      <div class="toolbar">
+        <label class="file-picker btn">${icon("plus")}选择文件
+          <input id="fileInput" aria-label="选择上传文件" type="file" multiple></label>
+        <button class="btn primary" data-action="upload-files">${icon("upload")}${state.uploads?.items.some(item => item.id) ? "继续上传" : "上传"}</button>
       </div>
-      ${renderFailedFileIntakes()}
-      ${renderFileLibraryRows()}
-    </section>`;
+    </div>
+    <div class="upload-box">
+      <div id="upload-selection">${fileSummary(state.uploads, esc, fmtBytes, "clear-upload")}</div>
+      <div id="upload-feedback" role="status" class="result ${state.actionResult ? (state.actionOK ? "ok" : "bad") : ""}">${esc(state.actionResult || "这里上传的文件进入待处理材料，任务交付的附件单独保存。")}</div>
+    </div>
+    ${renderFailedFileIntakes()}
+    ${directorySearch("files", page, esc)}
+    ${canStartWorkflow() && (state.files.length || state.selectedFiles.size) ? `<div class="toolbar library-actions">${analysisActions()}</div>` : ""}
+    ${fileRows(state, canStartWorkflow(), directoryUI())}
+    ${directoryPager(page, state.files.length)}
+  </section>`;
 }
 
 function renderFailedFileIntakes() {
@@ -666,92 +660,144 @@ function renderFailedFileIntakes() {
   ).join("<br>")}</div>`;
 }
 
-function renderTasksRoute() {
-	const assignedActive = state.tasks.assigned.filter(t => ["pending", "in_progress", "awaiting_input"].includes(t.status));
-	const assignedHistory = state.tasks.assigned.filter(t => ["accepted", "split", "cancelled"].includes(t.status));
-	if (state.me?.is_superadmin) {
-		return `${queueSection("业务任务队列", state.taskQueue.length, taskTable(state.taskQueue), `
-			<button class="btn" data-action="refresh">${icon("refresh")}刷新</button>
-		`)}
-		${queueSection("全局待验收", state.taskReview.length, taskTable(state.taskReview), "")}
-		${queueSection("业务任务历史", state.taskHistory.length, taskTable(state.taskHistory), "")}
-		${queueSection("Worker 执行队列", state.workerRuns.length, renderWorkerRunRows(state.workerRuns), "")}
-		${queueSection("Worker 执行历史", state.workerRunHistory.length, renderWorkerRunRows(state.workerRunHistory), "")}
-		${queueSection("定时自动化", state.schedules.length, renderScheduleRows(state.schedules), `
-			<button class="btn" data-action="refresh">${icon("refresh")}刷新</button>
-		`)}`;
-	}
-	const schedules = queueSection("定时自动化", state.schedules.length, renderScheduleRows(state.schedules), "");
-  return `
-		${schedules}
-    ${queueSection("我的待办", state.tasks.todo.length, taskTable(state.tasks.todo), "")}
-    ${queueSection("待验收", state.tasks.review.length, taskTable(state.tasks.review), "")}
-		${queueSection("我分配的活跃任务", assignedActive.length, taskTable(assignedActive), "")}
-		${queueSection("我分配的历史", assignedHistory.length, taskTable(assignedHistory), "")}`;
+function boardUI() {
+  return { esc, fmtTime, icon, statusPill, canCreate: canUseTool("assign_task"), canInvite: canUseTool("invite_employee") };
 }
 
-function taskTable(tasks) {
-  if (!tasks.length) return `<div class="empty">（空）</div>`;
-  return `
-    <table class="data-table">
-      <thead><tr><th>ID</th><th>标题</th><th>状态</th><th>责任人与参与者</th><th>发起人</th><th>最近更新</th><th>截止</th></tr></thead>
-      <tbody>${tasks.map(t => `<tr class="selectable" data-select-kind="task" data-id="${t.id}">
-			<td>#${t.id}</td><td class="td-title"><div class="title-strong">${esc(t.title)}</div>${taskWorkerState(t, true)}</td><td>${statusPill(t.status)}</td>
-        <td>${taskOwnerCell(t)}</td><td>${esc(t.assigner_name || "")}</td><td>${fmtAge(t.updated_at)}</td><td>${fmtTime(t.deadline) || "未设定"}</td>
-      </tr>`).join("")}</tbody>
-    </table>`;
+function boardHTML() {
+  return (state.boardMessage ? `<div role="status" class="result ${state.actionOK ? "ok" : "bad"}">${esc(state.boardMessage)}</div>` : "") +
+    renderTaskBoard(state.board, state.route === "command", state.selected, boardUI());
+}
+
+function renderLiveBoard(previous) {
+  const section = document.querySelector("#task-board");
+  const rows = section?.querySelector("#board-results");
+  if (!rows) return;
+  const id = state.selected?.kind === "task" ? Number(state.selected.id) : null;
+  const before = previous?.tasks.find(task => task.id === id);
+  const after = state.board.page.tasks.find(task => task.id === id);
+  if (before && before.revision !== after?.revision) {
+    state.boardMessage = "";
+    section.querySelector(":scope > .result")?.remove();
+    state.relatedTask = null;
+  }
+  if (!state.selected) {
+    ensureSelection();
+    renderInspector();
+  } else if (before && JSON.stringify(before) !== JSON.stringify(after)) {
+    refreshTaskDetail(id, after);
+  }
+  // Leave the live search form in place, including any composition in progress.
+  const focus = rows.contains(document.activeElement) ? document.activeElement.dataset : null;
+  section.querySelector(".board-asof").textContent = `${fmtTime(state.board.page.as_of)} 更新`;
+  rows.innerHTML = renderTaskRows(state.board, state.route === "command", state.selected, boardUI());
+  if (focus) {
+    const key = ["boardFilter", "boardOffset", "id", "action"].find(k => focus[k]);
+    const target = key && [...rows.querySelectorAll("button")].find(button => button.dataset[key] === focus[key] && !button.disabled);
+    (target || rows.querySelector('[data-board-filter][aria-pressed="true"]'))?.focus({ preventScroll: true });
+  }
+}
+
+function refreshTaskDetail(id, after) {
+  const inspector = document.querySelector("#inspector");
+  const panel = inspector.querySelector(".task-actions");
+  const draft = state.taskDrafts.get(id);
+  const editing = panel && (panel.contains(document.activeElement) || draft?.files?.items.length ||
+    Object.values(draft?.values || {}).some(Boolean));
+  const open = `<button type="button" class="btn" data-action="refresh-task" data-id="${id}">查看最新任务</button>`;
+  if (editing) {
+    const stale = Number(panel.dataset.revision) !== after?.revision;
+    panel.querySelector("[data-task-change]")?.remove();
+    if (stale) {
+      for (const button of panel.querySelectorAll("button[data-revision]")) button.disabled = true;
+    }
+    panel.insertAdjacentHTML("afterbegin", `<div data-task-change role="status" class="result">任务已有更新，已保留当前草稿。${stale ? "请核对最新状态后再操作。" : ""} ${open}</div>`);
+  } else if (after) {
+    renderInspector();
+  } else {
+    state.selected = null;
+    inspector.innerHTML = inspectorFrame("任务详情", "checkbox",
+      `<div class="result" role="status">任务 #${id} 已离开当前列表。${open}</div>`);
+  }
+}
+
+function boardSection() {
+  return `<section class="surface section task-board" id="task-board" aria-label="任务看板">${boardHTML()}</section>`;
+}
+
+function renderTasksRoute() {
+  const admin = state.me?.is_superadmin;
+  if (state.board.scope || state.board.exact) return boardSection();
+  return `${boardSection()}
+    ${admin && state.workerRuns.length ? queueSection("Worker 执行队列", state.workerRuns.length, renderWorkerRunRows(state.workerRuns)) : ""}
+    ${state.schedules.length ? scheduleOverview(state.schedules) : ""}
+    ${admin && state.workerRunHistory.length ? `<details class="worker-history"><summary>Worker 执行历史（${state.workerRunHistory.length}）</summary>
+      <div class="surface">${renderWorkerRunRows(state.workerRunHistory)}</div></details>` : ""}`;
+}
+
+function workerStatus(worker) {
+  if (worker.status === "disabled") return statusPill(worker.status);
+  return `<span class="pill ${worker.online ? "green" : "amber"}">${workerConnection(worker)}</span>`;
 }
 
 function renderWorkersRoute() {
   if (!state.me?.is_superadmin && !canStartWorkflow()) return `<div class="surface"><div class="empty">需要 AI 员工管理权限。</div></div>`;
-  if (!state.workers.length) return `<div class="surface"><div class="empty">暂无 AI Worker。</div></div>`;
-  return `
+  const setup = canUseTool("create_worker") ? `<section class="surface setup-panel">
+    <h2>接入 AI 员工</h2>
+    ${workerRoutes(state.workerRoutes, esc)}
+    <p>在对话中给员工起名并确认创建。回到这里，点开对应的员工，选择「查看绑定码」。每台工作机请使用独立账号。</p>
+    <div class="inline-actions"><button class="btn primary" data-action="draft-worker">${icon("messages")}去对话创建</button>
+    <details><summary>下载客户端和绑定工作机</summary>
+      ${workerDownloads(state.workerFiles, state.me.is_superadmin)}
+      <p>在工作机上核对来源和 SHA-256，将客户端改名为 <code>nbco-worker</code>，Windows 保留 <code>.exe</code>。macOS 和 Linux 需执行 <code>chmod +x nbco-worker</code>。</p>
+      <p>在下载目录运行下方命令。把“服务地址”替换成工作机能访问的中枢地址，保留末尾的短横线。按提示输入绑定码，24 小时内有效，仅可使用一次。</p>
+      <pre><code>./nbco-worker bootstrap -install-service=false 服务地址 -</code></pre>
+      <p>绑定后先检查配置，通过后再运行工作机。</p>
+      <pre><code>./nbco-worker doctor
+./nbco-worker run</code></pre>
+      <p>默认使用 Claude CLI，缺少 CLI 时会使用内置智能体。要用 Codex，可在 <code>bootstrap</code> 后加 <code>-engine codex</code>。请在独立的低权限账号或隔离环境中先试交一份测试文件。</p>
+    </details></div>
+  </section>` : "";
+  if (!state.workers.length) return setup || `<div class="surface"><div class="empty">暂无 AI 员工。</div></div>`;
+  return `${setup}
     <section class="surface section">
-      <div class="section-head"><h2>Worker 管理</h2><span class="count">${state.workers.length}</span></div>
-      <table class="data-table">
-        <thead><tr><th>ID</th><th>名称</th><th>状态</th><th>Admin</th><th>引擎</th><th>能力</th><th>最后在线</th></tr></thead>
-        <tbody>${state.workers.map(w => {
-          const c = w.capability || {};
-          return `<tr class="selectable" data-select-kind="worker" data-id="${w.id}">
-            <td>#${w.id}</td><td>${esc(w.name)}</td><td>${w.online ? '<span class="pill green">在线</span>' : '<span class="pill amber">离线</span>'}</td>
-            <td>${w.admin ? '<span class="pill red">admin</span>' : '<span class="pill blue">普通</span>'}</td>
-            <td>${esc(c.Engine || c.engine || "")}</td><td>${esc((c.Capabilities || c.capabilities || []).join(" / "))}</td><td>${fmtTime(w.last_seen) || ""}</td>
-          </tr>`;
-        }).join("")}</tbody>
-      </table>
+      <div class="section-head"><h2>AI 员工</h2><span class="count">${state.workers.length}</span></div>
+      ${state.workers.map(w => queueRow("worker", w.id, w.name,
+        [`#${w.id}`, w.binding_expires_at ? "可查看绑定码" : "", w.admin ? "管理员" : "普通", w.capability?.Engine || w.capability?.engine],
+        workerStatus(w), w.last_seen ? fmtTime(w.last_seen) : "")).join("")}
     </section>`;
 }
 
 function renderPeopleRoute() {
-	if (!state.users.length) return `<div class="surface"><div class="empty">成员目录为空。</div></div>`;
-	return `<section class="surface section">
-		<div class="section-head"><h2>成员目录</h2><span class="count">${state.users.length}</span></div>
-		<table class="data-table"><thead><tr><th>员工 ID</th><th>姓名</th><th>类型</th><th>状态</th><th>职位 / 组别</th><th>创建时间</th></tr></thead>
-		<tbody>${state.users.map(user => {
-			const info = user.info || {};
-			const details = [info.position || info.role || "", info.group || info.department || ""].filter(Boolean).join(" · ");
-			return `<tr><td>#${esc(user.user_id)}</td><td class="td-title"><div class="title-strong">${esc(user.name)}</div>${user.is_superadmin ? '<div class="subline">超级管理员</div>' : ""}</td><td>${user.is_worker ? '<span class="pill blue">Worker</span>' : '<span class="pill">员工</span>'}</td><td>${statusPill(user.status)}</td><td>${esc(details || "未完善")}</td><td>${fmtTime(user.created_at)}</td></tr>`;
-		}).join("")}</tbody></table>
-	</section>`;
+  const page = state.directory.people;
+  return `<section class="surface section">
+    <div class="section-head"><h2>成员目录</h2><span class="spacer"></span>
+      ${canUseTool("invite_employee") ? `<button class="btn primary" data-action="invite-member">${icon("plus")}邀请成员</button>` : ""}</div>
+    ${directorySearch("people", page, esc)}
+    ${memberRows(state.users, directoryUI())}
+    ${directoryPager(page, state.users.length)}
+  </section>`;
 }
 
 function renderLearningRoute() {
 	if (!state.me?.is_superadmin) return `<div class="surface"><div class="empty">需要超级管理员权限。</div></div>`;
-	const usage = state.learning?.asset_usage_30d || {};
-	const stats = state.evals?.stats || {};
-	const cases = state.evals?.cases || [];
-	const runs = state.evals?.runs || [];
-	return `<div class="metrics">
-		${metric("bulb", "待治理学习", state.learning?.candidates?.length || 0, "当前待审核候选")}
-		${metric("filter", "规则注入", Number(usage.injected || 0), "近30天")}
-		${metric("route", "Skill 候选", Number(usage.candidates || 0), `${Number(usage.loaded || 0)} 次实际加载`)}
-		${metric("activity", "资产异常归因", Number(usage.partial || 0) + Number(usage.failed || 0), `${Number(usage.action_succeeded || 0)} 次动作成功`)}
-		${metric("test-pipe", "评测通过", Number(stats.passing_cases || 0), `${Number(stats.failing_cases || 0)} 失败 · ${Number(stats.enabled_cases || 0)} 启用`)}
-	</div>
-	${queueSection("模型行为评测", cases.length, renderEvalCases(cases), `<button class="btn primary" data-action="run-evals">${icon("player-play")}运行全部启用案例</button>`)}
-	${queueSection("最近评测结果", runs.length, renderEvalRuns(runs), "")}
-	${queueSection("规则与 Skill 使用成效", state.learning?.asset_effectiveness_30d?.length || 0, renderAssetEffectiveness(), "")}
-	${queueSection("待治理学习候选", state.learning?.candidates?.length || 0, renderLearningCandidates(), "")}`;
+  const tabs = learningTabs(state.learningTab) + (state.actionResult ? `<div role="status" class="section">${actionResult()}</div>` : "");
+  if (state.learningTab === "practices") return tabs + practicePanel(state.practices, { esc, fmtTime });
+  if (state.learningTab === "candidates") {
+    const usage = state.learning?.asset_usage_30d || {};
+    return tabs + queueSection("待审核候选", state.learning.candidates?.length || 0, renderLearningCandidates(), "") +
+      `<div class="metrics">
+        ${metric("filter", "规则注入", Number(usage.injected || 0), "近 30 天")}
+        ${metric("route", "技能推荐", Number(usage.candidates || 0), `${Number(usage.loaded || 0)} 次加载`)}
+        ${metric("activity", "动作成功", Number(usage.action_succeeded || 0), "近 30 天")}
+      </div>` +
+      queueSection("对话中的规则与技能", state.learning?.asset_effectiveness_30d?.length || 0, renderAssetEffectiveness(), "");
+  }
+  const cases = state.evals?.cases || [];
+  const runs = state.evals?.runs || [];
+  return tabs + queueSection("模型行为评测", cases.length, renderEvalCases(cases),
+    `<button class="btn primary" data-action="run-evals" ${cases.length ? "" : "disabled"}>${icon("player-play")}运行全部启用案例</button>`) +
+    queueSection("最近评测结果", runs.length, renderEvalRuns(runs), "");
 }
 
 function renderEvalCases(cases) {
@@ -770,10 +816,7 @@ function renderEvalRuns(runs) {
 }
 
 function renderLearningCandidates() {
-	const items = state.learning?.candidates || [];
-	if (!items.length) return `<div class="empty">当前没有待治理候选。</div>`;
-	return `<table class="data-table"><thead><tr><th>ID</th><th>类型</th><th>标题</th><th>作用域</th><th>价值</th><th>来源</th></tr></thead>
-		<tbody>${items.map(item => `<tr><td>#${item.ID || item.id}</td><td>${esc(item.Kind || item.kind)}</td><td class="td-title"><div class="title-strong">${esc(item.Title || item.title)}</div><div class="subline">${esc(truncate(item.Content || item.content, 160))}</div></td><td>${esc(item.Scope || item.scope)}</td><td>${Number(item.ValueScore ?? item.value_score ?? 0).toFixed(2)}</td><td>${esc(item.SourceType || item.source_type || "")}</td></tr>`).join("")}</tbody></table>`;
+  return candidateRows(state.learning?.candidates, { esc, fmtTime });
 }
 
 function renderAssetEffectiveness() {
@@ -785,27 +828,28 @@ function renderAssetEffectiveness() {
 
 function renderModelRoute() {
   if (!state.me?.is_superadmin) return `<div class="surface"><div class="empty">需要超级管理员权限。</div></div>`;
-  const models = state.ai?.loaded_models || [];
-  return `
-    <div class="two-col">
-      <section class="surface section">
-        <div class="section-head"><h2>模型切换</h2><span class="pill blue">纯命令 API</span></div>
-        <div class="inspector-body">
-          ${modelForm()}
-        </div>
-      </section>
-      <section class="surface section">
-        <div class="section-head"><h2>能力域</h2><span class="count">${state.capabilities.length}</span></div>
-        <table class="data-table">
-          <thead><tr><th>领域</th><th>可用</th><th>总数</th></tr></thead>
-          <tbody>${capabilityDomainRows()}</tbody>
-        </table>
-      </section>
-    </div>
-    <section class="surface section">
-      <div class="section-head"><h2>已加载模型</h2><span class="count">${models.length}</span></div>
-      ${models.length ? `<table class="data-table"><tbody>${models.map(m => `<tr><td>${esc(m)}</td><td><button class="btn" data-action="choose-model" data-model="${esc(m)}">${icon("check")}选择</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">${esc(state.ai?.loaded_models_error || "暂无已加载模型")}</div>`}
+  if (!state.ai) return `<div class="surface"><div class="empty">设置暂时不可用。<button class="btn" data-action="refresh">重试</button></div></div>`;
+  return `<section class="surface section model-settings">
+      <div class="section-head"><h2>模型设置</h2><span class="pill blue">${esc(state.ai.provider || "AI")}</span></div>
+      <div class="inspector-body">${modelForm()}</div>
     </section>`;
+}
+
+function modelOptions(ai, selected, query = "") {
+  const models = ai.available_models || ai.loaded_models || [];
+  const match = query.trim().toLowerCase();
+  const filtered = match ? models.filter(m => m.toLowerCase().includes(match)) : models;
+  // Filtering and provider outages must never silently reset a live override.
+  const keep = selected && !filtered.includes(selected);
+  const options = [`<option value="" ${!selected ? "selected" : ""}>使用默认模型 · ${esc(ai.default_model)}</option>`];
+  if (keep) {
+    const note = models.includes(selected) ? "已选" : "当前设置，目录中未找到";
+    options.push(`<option selected value="${esc(selected)}">${esc(selected)}（${note}）</option>`);
+  }
+  for (const name of filtered) {
+    options.push(`<option value="${esc(name)}" ${name === selected ? "selected" : ""}>${esc(name)}</option>`);
+  }
+  return { html: options.join(""), count: match ? `匹配 ${filtered.length} / ${models.length}` : `${models.length} 个模型` };
 }
 
 function renderOpsRoute() {
@@ -859,14 +903,15 @@ function renderCapabilityRows() {
 }
 
 function renderChatRoute() {
-  return `<section class="ihtml-assistant-host" id="ihtmlAssistant" aria-label="AI 助手"></section>`;
+  return `<section class="ihtml-assistant-host" id="ihtmlAssistant" aria-label="AI 助手">
+    <div class="empty" role="status">正在连接助手…</div></section>`;
 }
 
 function renderWorkspaceRoute() {
   return `
     <section class="ihtml-workspace-shell">
       <nav class="ihtml-workspace-menu" id="ihtmlWorkspaceMenu" aria-label="动态工作台页面"></nav>
-      <div class="ihtml-workspace-host" id="ihtmlWorkspace"></div>
+      <div class="ihtml-workspace-host" id="ihtmlWorkspace"><div class="empty" role="status">正在打开工作台…</div></div>
     </section>`;
 }
 
@@ -874,16 +919,47 @@ function disposeIHTMLWorkspace() {
   ihtmlMountGeneration++;
   if (!ihtmlWorkspace) return;
   if (ihtmlMountOwner.chatOnly && String(state.me?.id || "") === ihtmlMountOwner.userID) {
-    assistantDisplay = { userID: ihtmlMountOwner.userID, messages: ihtmlWorkspace.chat.getMessages() };
+    // getMessages() returns display text without the original message IDs.
+    const messages = ihtmlWorkspace.chat.getMessages().map((m, index) => ({ ...m, id: `snapshot-${index}` }));
+    assistantDisplay = { userID: ihtmlMountOwner.userID, messages };
   }
-  try { ihtmlWorkspace.destroy(); } catch (_) { /* already detached */ }
+  try { ihtmlWorkspace.destroy(); } catch { /* already detached */ }
   ihtmlWorkspace = null;
   ihtmlMountOwner = { chatOnly: false, userID: "" };
 }
 
 function scheduleIHTMLWorkspaceMount() {
   const generation = ihtmlMountGeneration;
-  queueMicrotask(() => mountIHTMLWorkspace(generation));
+  const owner = state;
+  const current = () => owner === state && generation === ihtmlMountGeneration;
+  const restore = async () => {
+    if (owner.route !== "chat") return;
+    try {
+      const page = await api("/api/assistant/history", { quiet: true, timeoutMs: 5000 });
+      if (current()) assistantDisplay = { userID: String(owner.me.id), messages: historyMessages(page), operations: page.pending?.operations };
+    } catch {
+      if (current()) addLog("chat", "WARN", "历史记录暂未同步，可在对话记录中重新查看。");
+    }
+  };
+  queueMicrotask(async () => {
+    if (!current()) return;
+    const host = document.querySelector(owner.route === "chat" ? "#ihtmlAssistant" : "#ihtmlWorkspace");
+    if (!host) return;
+    try {
+      await Promise.all([loadWorkspaceAssets(), restore()]);
+    } catch {
+      if (!current()) return;
+      host.innerHTML = '<div class="empty" role="alert">资源加载失败，请检查网络连接。<button class="btn" type="button">重新加载</button></div>';
+      host.querySelector("button").onclick = () => {
+        host.textContent = "正在重新连接…";
+        scheduleIHTMLWorkspaceMount();
+      };
+      return;
+    }
+    if (!current()) return;
+    host.replaceChildren();
+    mountIHTMLWorkspace(generation);
+  });
 }
 
 async function getIHTMLTicket() {
@@ -927,12 +1003,36 @@ function mountIHTMLWorkspace(generation) {
   }
   try {
     if (generation !== ihtmlMountGeneration) return;
+    if (chatOnly) host.textContent = "";
+    const snapshot = chatOnly && assistantDisplay.userID === String(state.me.id) ? assistantDisplay : null;
     ihtmlWorkspace = mount.call(window.ihtml, host, {
       base: new URL("/ui/", window.location.origin).toString(),
       auth: getIHTMLTicket,
       connectionAuth: getIHTMLTicket,
       theme: "inherit",
       locale: "zh",
+      strings: {
+        new_session: "清屏",
+        review_confirmation_request: "请核对选中的待确认操作。暂不执行。",
+        restore_confirmation: "核对并恢复确认",
+        restore_confirmation_hint: "重新检查待确认记录。确认或拒绝前不会执行。",
+        agent_deep_hint: "根据目标查阅资料，按你的权限调用工具。",
+        session_reset: "已清空本页显示。对话上下文仍保留，可在网页助手里开启新话题。",
+        ...(chatOnly ? {
+          welcome: "我可以帮你查进度、拆解目标或整理交付。需要确认时，请先核对操作对象和影响。",
+          composer_placeholder: "输入问题或描述工作目标…",
+        } : {}),
+      },
+      starters: chatOnly && !state.chatDraft ? ["我有哪些待办需要先处理？", "哪些任务在等我验收？", "帮我整理本周工作进展"] : undefined,
+      onChatEvent: async event => {
+        if (!state.me?.is_superadmin || generation !== ihtmlMountGeneration ||
+            !["assistant_done", "turn_error", "turn_paused"].includes(event.type) || event.continuation_pending) return;
+        const me = await api("/api/me", { quiet: true });
+        if (generation !== ihtmlMountGeneration || me.id !== state.me?.id) return;
+        state.currentModel = me.current_model || "";
+        state.modelObservation = me.model_observation;
+        updateModelDisplay();
+      },
       routing: "memory",
       page: state.workspacePage,
       menu,
@@ -941,7 +1041,9 @@ function mountIHTMLWorkspace(generation) {
       scriptNonce: root.dataset.cspNonce || "",
       onAuthError: resetIHTMLAuth,
       contextProvider: chatOnly ? () => ({ page: { path: "/chat", visible_text: "" } }) : undefined,
-      initialMessages: chatOnly && assistantDisplay.userID === String(state.me.id) ? assistantDisplay.messages : undefined,
+      initialMessages: snapshot?.messages,
+      initialOperations: snapshot?.operations,
+      params: snapshot?.operations?.length ? { nbco_preview: "1" } : undefined,
       onChange: navState => {
         const page = normalizeWorkspacePage(navState?.page);
         if (page === state.workspacePage) return;
@@ -950,6 +1052,15 @@ function mountIHTMLWorkspace(generation) {
       },
     });
     ihtmlMountOwner = { chatOnly, userID: String(state.me.id) };
+    if (chatOnly && state.chatDraft) {
+      const instance = ihtmlWorkspace;
+      instance.ready().then(() => {
+        if (generation !== ihtmlMountGeneration || instance !== ihtmlWorkspace || !state.chatDraft) return;
+        if (instance.chat.draft(state.chatDraft)) state.chatDraft = "";
+      }).catch(() => {
+        if (generation === ihtmlMountGeneration) addLog("chat", "WARN", "对话未就绪，草稿已保留。");
+      });
+    }
   } catch (err) {
     host.textContent = `ihtml 启动失败：${err.message}`;
     addLog("ihtml", "ERROR", err.message);
@@ -959,32 +1070,44 @@ function mountIHTMLWorkspace(generation) {
 function renderInspector() {
   const el = document.querySelector("#inspector");
   if (!el) return;
+  if (state.loading) { el.replaceChildren(); return; }
 	if (state.search?.query) {
 		el.innerHTML = inspectorFrame("搜索结果", "search", `<dl class="kv"><dt>工作对象</dt><dd>${state.search.resources?.length || 0}</dd><dt>可见成员</dt><dd>${state.search.users?.length || 0}</dd></dl>`);
 		return;
 	}
-  if (state.route === "chat") {
-    el.innerHTML = inspectorFrame("对话上下文", "messages", `<div class="result">临时问题走对话；文件分析、升级、模型切换等高影响动作建议走命令队列。</div>`);
-    return;
-  }
-  if (state.route === "workspace") {
+  if (state.route === "chat" || state.route === "workspace") {
     el.replaceChildren();
     return;
   }
 	if (state.route === "people") {
 		const humans = state.users.filter(user => !user.is_worker).length;
 		const workers = state.users.filter(user => user.is_worker).length;
-		el.innerHTML = inspectorFrame("成员概况", "users", `<dl class="kv"><dt>可见成员</dt><dd>${state.users.length}</dd><dt>真实员工</dt><dd>${humans}</dd><dt>AI Worker</dt><dd>${workers}</dd><dt>稳定标识</dt><dd>员工 ID</dd></dl>`);
+		el.innerHTML = inspectorFrame("本页成员", "users", `<dl class="kv"><dt>本页人数</dt><dd>${state.users.length}</dd><dt>真实员工</dt><dd>${humans}</dd><dt>AI 员工</dt><dd>${workers}</dd></dl><p class="form-hint">点击“负责任务”查看该成员负责且你有权限查看的任务。</p>`);
 		return;
 	}
-	if (state.route === "learning") {
-		const usage = state.learning?.asset_usage_30d || {};
-		const stats = state.evals?.stats || {};
-		el.innerHTML = inspectorFrame("学习健康", "school", `<dl class="kv"><dt>待治理候选</dt><dd>${state.learning?.candidates?.length || 0}</dd><dt>实际加载 Skill</dt><dd>${Number(usage.loaded || 0)}</dd><dt>部分 / 失败归因</dt><dd>${Number(usage.partial || 0)} / ${Number(usage.failed || 0)}</dd><dt>评测通过</dt><dd>${Number(stats.passing_cases || 0)} / ${Number(stats.enabled_cases || 0)}</dd></dl>`);
-		return;
-	}
+  if (state.route === "learning") {
+    const usage = state.learning?.asset_usage_30d || {};
+    const stats = state.evals?.stats || {};
+    if (state.learningTab === "practices") {
+      el.innerHTML = inspectorFrame("经验如何复用", "school", `<div class="practice-guide">
+        <strong>审核后生效</strong><p>人工验收通过后，工作机总结和正式退回意见可以生成草稿。请先核对步骤，再发布到当前项目。</p>
+        <strong>同项目、同主题、同类任务</strong><p>优先匹配更长的短语。长度相同时，参考当前版本被采纳后的首次验收结果。</p>
+        <strong>跟踪首次验收</strong><p>通过率按首次通过数除以首次人工验收数计算。重试、自动完成和返工后的验收不重复计数。</p>
+        <p>请使用支持项目经验的新版工作机。旧客户端照常接单。</p>
+      </div>`);
+    } else {
+      el.innerHTML = inspectorFrame("学习与评测", "school", `<dl class="kv">
+        <dt>待审核候选</dt><dd>${state.learning?.candidates?.length || 0}</dd>
+        <dt>实际加载技能</dt><dd>${Number(usage.loaded || 0)}</dd>
+        <dt>部分完成 / 失败</dt><dd>${Number(usage.partial || 0)} / ${Number(usage.failed || 0)}</dd>
+        <dt>评测通过</dt><dd>${Number(stats.passing_cases || 0)} / ${Number(stats.enabled_cases || 0)}</dd></dl>`);
+    }
+    return;
+  }
 	if (state.route === "model") {
-		el.innerHTML = inspectorFrame("模型与推理设置", "brain", modelForm());
+    el.innerHTML = state.me?.is_superadmin ? inspectorFrame("工具权限", "tools",
+      `<table class="data-table"><thead><tr><th>领域</th><th>可用</th><th>总数</th></tr></thead>
+       <tbody>${capabilityDomainRows()}</tbody></table>`) : "";
 		return;
 	}
 	if (state.route === "ops") {
@@ -993,12 +1116,26 @@ function renderInspector() {
 		return;
 	}
   const selected = selectedItem();
-  if (!selected) {
-    el.innerHTML = inspectorFrame("上下文检查器", "clipboard-list", `<div class="empty">选择左侧队列中的一行。</div>`);
+  if (!selected?.item) {
+    if (state.route === "schedules") {
+      el.innerHTML = inspectorFrame("接收提醒", "calendar-time", `<p class="form-hint">单次和固定间隔提醒按本地时间设置。每周重复的提醒使用公司时区 ${esc(state.scheduleZone)}。</p>
+        <button class="btn" data-action="open-inbox">${icon("bell")}查看站内通知</button>`);
+      return;
+    }
+    if (["command", "tasks"].includes(state.route)) {
+      el.innerHTML = inspectorFrame("常用操作", "clipboard-list", `<div class="quick-links">
+        <button data-action="open-inbox">${icon("bell")}<span><strong>站内通知</strong><small>查看派单、返工和提醒</small></span></button>
+        <button data-route="files">${icon("file-upload")}<span><strong>上传资料</strong><small>先保存文件，需要时再发起分析</small></span></button>
+        ${canUseTool("create_worker") ? `<button data-route="workers">${icon("robot")}<span><strong>接入 AI 员工</strong><small>创建账号，连接执行任务的工作机</small></span></button>` : ""}
+        ${state.me.is_superadmin ? `<button data-route="model">${icon("brain")}<span><strong>管理模型</strong><small>查看当前模型和可用的服务</small></span></button>` : ""}
+      </div>`);
+    } else {
+      el.innerHTML = inspectorFrame("使用提示", "bulb", `<div class="empty">${state.route === "files" ? "上传后选择文件即可查看详情。" : "选择列表中的记录即可查看详情。"}</div>`);
+    }
     return;
   }
   if (selected.kind === "file") {
-    el.innerHTML = inspectorFrame("材料详情", "file-description", fileInspector(selected.item));
+    el.innerHTML = inspectorFrame("文件详情", "file-description", fileInspector(selected.item));
     return;
   }
   if (selected.kind === "task") {
@@ -1017,116 +1154,119 @@ function renderInspector() {
     el.innerHTML = inspectorFrame("Worker 详情", "robot", workerInspector(selected.item));
     return;
   }
-  if (selected.kind === "risk" && selected.id === "upgrade") {
-    if (!state.me?.is_superadmin) {
-      el.innerHTML = inspectorFrame("高风险操作", "shield-lock", `<div class="empty">需要超级管理员权限。</div>`);
-      return;
-    }
-    el.innerHTML = inspectorFrame("系统升级", "rocket", upgradeForm());
-    return;
-  }
-  if (selected.kind === "risk") {
-    if (!state.me?.is_superadmin) {
-      el.innerHTML = inspectorFrame("高风险操作", "shield-lock", `<div class="empty">需要超级管理员权限。</div>`);
-      return;
-    }
-    el.innerHTML = inspectorFrame("模型与推理设置", "brain", modelForm());
-    return;
-  }
   el.innerHTML = inspectorFrame("上下文检查器", "clipboard-list", `<div class="empty">暂无详情。</div>`);
 }
 
 function inspectorFrame(title, ico, body) {
   return `
-    <div class="inspector-head">${icon(ico)}<h2>${esc(title)}</h2></div>
+    <div class="inspector-head">${icon(ico)}<h2>${esc(title)}</h2>
+      <button class="btn subtle inspector-close" data-action="close-inspector" aria-label="关闭详情">${icon("x")}关闭</button></div>
     <div class="inspector-body">${body}</div>`;
 }
 
 function fileInspector(file) {
-  const fileIDs = selectedFileList();
-  if (!fileIDs.includes(Number(file.id))) fileIDs.unshift(Number(file.id));
-  const details = `
-    <dl class="kv">
-      <dt>文件</dt><dd>${esc(file.original_name)}</dd>
-      <dt>类型</dt><dd>${esc(file.mime_type || typeLabel(file))}</dd>
-      <dt>大小</dt><dd>${fmtBytes(file.size_bytes)}</dd>
-      <dt>上传时间</dt><dd>${fmtTime(file.created_at)}</dd>
-      <dt>文件 ID</dt><dd>#${file.id}</dd>
-    </dl>`;
-  if (!canStartWorkflow()) {
-    return `${details}
-      <div class="form">
-        <button class="btn" data-action="download-file" data-id="${file.id}">${icon("download")}下载原文件</button>
-        <div class="result">文件已进入材料池。具备 AI 员工管理权限后，可以派 worker 做深度分析。</div>
-      </div>`;
-  }
-  return `
-    ${details}
-    <div class="form">
-      <div class="field"><label>分析文件 ID</label><input class="input" id="materialFileIDs" value="${esc(fileIDs.join(","))}"></div>
-      <div class="field"><label>整理目标</label><textarea class="textarea" id="materialInstruction" placeholder="例如：提炼公司基本信息、制度、联系人、项目背景和待确认问题"></textarea></div>
-      <div class="form-row">
-        <div class="field"><label>Worker</label><select class="select" id="materialWorker">${workerOptions(false)}</select></div>
-        <div class="field"><label>任务标题</label><input class="input" id="materialTitle" value="整理公司资料"></div>
-      </div>
-      <button class="btn primary" data-action="start-material">${icon("send")}启动资料分析</button>
-      <button class="btn" data-action="download-file" data-id="${file.id}">${icon("download")}下载原文件</button>
-      ${actionResult()}
+  const details = `<dl class="kv">
+    <dt>文件</dt><dd>${esc(file.original_name)}</dd>
+    <dt>类型</dt><dd>${esc(file.mime_type || typeLabel(file))}</dd>
+    <dt>大小</dt><dd>${fmtBytes(file.size_bytes)}</dd>
+    ${file.created_at ? `<dt>上传时间</dt><dd>${fmtTime(file.created_at)}</dd>` : ""}
+    <dt>文件 ID</dt><dd>#${file.id}</dd>
+  </dl>
+  <button class="btn" data-action="download-file" data-id="${file.id}" data-filename="${esc(file.original_name)}">${icon("download")}下载原文件</button>
+  ${file.purpose === "task_delivery" ? '<p class="form-hint">任务交付附件，不会自动加入待处理材料。</p>' : ""}`;
+  if (!canStartWorkflow()) return details;
+  const workers = state.workers.filter(w => w.status === "active");
+  if (!workers.length) {
+    return `${details}<div class="form">
+      <p class="form-hint">${state.workersLoaded ? "资料分析需要可用的 AI 员工。接入后即可选择文件派发任务。" : "无法加载 AI 员工，请刷新后重试。"}</p>
+      <button class="btn" data-route="workers">${icon("robot")}查看 AI 员工</button>
     </div>`;
+  }
+  const draft = state.materialDraft;
+  const automatic = workers.some(w => w.owner_id === state.me.id);
+  const selected = state.selectedFiles.has(file.id);
+  const workerChoices = workers.map(w => `<option value="${w.id}" ${String(w.id) === draft.worker ? "selected" : ""}>${esc(w.name)} · #${w.id} · ${workerConnection(w)}</option>`).join("");
+  return `${details}
+    <fieldset class="form material-form" ${state.workflowPending ? "disabled" : ""}>
+      <legend>资料分析 · 已选 ${state.selectedFiles.size} 个文件</legend>
+      ${!selected ? `<button class="btn" data-action="add-analysis-file" data-id="${file.id}">${icon("plus")}加入当前文件</button>` : ""}
+      ${state.selectedFiles.size ? `<ul class="analysis-files">${selectionList(state.selectedFiles, esc)}</ul>` : '<p class="form-hint">请先勾选需要分析的文件。</p>'}
+      <label class="field">整理目标<textarea class="textarea" id="materialInstruction" data-material="instruction" placeholder="例如提取各方的交付日期、联系人和待确认问题">${esc(draft.instruction)}</textarea></label>
+      <label class="field">AI 员工<select class="select" id="materialWorker" data-material="worker">
+        <option value="">${automatic ? "自动选择我名下的员工" : "请选择 AI 员工"}</option>${workerChoices}</select></label>
+      ${workers.some(w => !w.online) ? '<span class="form-hint">离线的 AI 员工会在上线后领取任务。</span>' : ""}
+      <label class="field">任务标题<input class="input" id="materialTitle" data-material="title" value="${esc(draft.title)}"></label>
+      <button class="btn primary" data-action="start-material" ${state.selectedFiles.size ? "" : "disabled"}>${icon("send")}派发分析任务</button>
+      ${actionResult("只发送上方已选的文件。")}
+    </fieldset>`;
+}
+
+function changeSelection(files, checked) {
+  if (!canStartWorkflow() || state.workflowPending) return;
+  setFileSelection(state.selectedFiles, files, checked);
+  for (const button of document.querySelectorAll("[data-action=toggle-file]")) {
+    button.checked = state.selectedFiles.has(Number(button.dataset.id));
+  }
+  for (const button of document.querySelectorAll("[data-action=toggle-material]")) {
+    const item = visibleMaterials(state).find(row => row.id === Number(button.dataset.id));
+    const count = item?.files.filter(f => state.selectedFiles.has(f.id)).length || 0;
+    button.checked = count > 0 && count === item.files.length;
+    button.indeterminate = count > 0 && count < item.files.length;
+  }
+  const count = state.selectedFiles.size;
+  for (const el of document.querySelectorAll("[data-selection-count]")) {
+    el.textContent = count;
+    el.closest("button").disabled = !count;
+  }
+  for (const el of document.querySelectorAll("[data-action=clear-analysis]")) el.hidden = !count;
+  if (state.selected?.kind === "file") renderInspector();
 }
 
 function taskInspector(task) {
   const participants = taskParticipantText(task);
-  const me = Number(state.me?.id || 0);
-  const canReview = task.status === "done" && (state.me?.is_superadmin || Number(task.assigner_id) === me ||
-    (task.participants || []).some(p => Number(p.user_id) === me && p.role === "reviewer"));
-  const canManage = ["pending", "in_progress", "awaiting_input", "done"].includes(task.status) &&
-    (state.me?.is_superadmin || Number(task.assigner_id) === me);
-  const actions = canReview || canManage ? `
-		<div class="form">
-		  <div class="field"><label>评语 / 原因</label><textarea class="textarea" id="taskActionReason" placeholder="验收评语可留空；打回或取消必须填写原因"></textarea></div>
-		  ${canManage ? `<div class="field"><label>替代任务 ID（仅合并重复任务时填写）</label><input class="input" id="taskReplacementID" inputmode="numeric" placeholder="例如 42"></div>` : ""}
-		  <div class="form-row">
-		    ${canReview ? `<button class="btn primary" data-action="accept-task" data-id="${task.id}">${icon("check")}验收通过</button>
-		    <button class="btn" data-action="reject-task" data-id="${task.id}">${icon("arrow-back-up")}打回</button>` : ""}
-		    ${canManage ? `<button class="btn danger" data-action="cancel-task" data-id="${task.id}">${icon("x")}取消 / 合并</button>` : ""}
-		  </div>
-		</div>` : "";
+  const revision = esc(task.revision);
+  const draft = taskDraft(state, task.id, invokeTool);
+  const actions = taskActionsHTML(task, state.me, draft, { esc, icon, fmtBytes });
+  const waiting = Number(task.remaining_dependencies || 0);
+  const priority = { high: "高", normal: "普通", low: "低" }[task.priority] || task.priority || "普通";
   return `
-    <dl class="kv">
-      <dt>任务</dt><dd>#${task.id} ${esc(task.title)}</dd>
-      <dt>状态</dt><dd>${statusPill(task.status)}</dd>
-	  <dt>需求版本</dt><dd>v${esc(task.revision || 1)}</dd>
-      <dt>责任人</dt><dd>${esc(task.assignee_name || "")}</dd>
-      <dt>参与者</dt><dd>${esc(participants || "无额外参与者")}</dd>
-      <dt>发起人</dt><dd>${esc(task.assigner_name || "")}</dd>
-      <dt>优先级</dt><dd>${esc(task.priority || "normal")}</dd>
-      <dt>创建</dt><dd>${fmtTime(task.created_at) || ""}</dd>
-      <dt>更新</dt><dd>${fmtTime(task.updated_at) || ""}（${fmtAge(task.updated_at)}）</dd>
+    <h3 class="task-detail-title"><span>#${task.id}</span> ${esc(task.title)}</h3>
+    <dl class="kv task-info">
+      <dt>状态</dt><dd>${statusPill(task.status)} · v${revision}</dd>
+      <dt>责任人</dt><dd>${esc(task.assignee_name || "未指定")}</dd>
       <dt>截止</dt><dd>${fmtTime(task.deadline) || "未设定"}</dd>
-		${task.submitted_by ? `<dt>最近提交</dt><dd>${esc(task.submitted_by_name || `用户 #${task.submitted_by}`)}${task.submitted_at ? ` · ${fmtTime(task.submitted_at)}` : ""}</dd>` : ""}
-		${task.cancel_reason ? `<dt>取消原因</dt><dd>${esc(task.cancel_reason)}</dd>` : ""}
-		${task.superseded_by ? `<dt>替代任务</dt><dd>#${esc(task.superseded_by)}</dd>` : ""}
-		<dt>催办次数</dt><dd>${esc(task.nudge_count || 0)}</dd>
-		${task.execution ? `<dt>最近执行</dt><dd>RUN-${esc(task.execution.id)} · ${statusPill(task.execution.status)} · ${esc(task.execution.attempts || 0)} 次尝试</dd>` : ""}
-	  </dl>
-	  ${task.goal ? `<div class="result"><strong>目标</strong><br>${esc(task.goal)}</div>` : ""}
-	  ${task.description ? `<div class="result"><strong>描述</strong><br>${esc(task.description)}</div>` : ""}
-	  ${task.acceptance ? `<div class="result"><strong>验收标准</strong><br>${esc(task.acceptance)}</div>` : ""}
-	  ${task.latest_progress ? `<div class="result"><strong>最新进度 / 结果${task.latest_progress_at ? ` · ${fmtTime(task.latest_progress_at)}` : ""}</strong><br>${esc(task.latest_progress)}</div>` : ""}
-	  ${task.execution?.last_error ? `<div class="result bad">${esc(task.execution.last_error)}</div>` : ""}
-	  ${actions}
-	  ${state.actionResult ? actionResult() : ""}
-	  `;
-}
-
-function taskWorkerState(task, block = false) {
-	const run = task?.execution;
-	if (!run) return "";
-	const parts = [`RUN-${run.id}`, statusText(run.status)];
-	if (run.failures) parts.push(`失败 ${run.failures} 次`);
-	const text = parts.join(" · ");
-	return block ? `<div class="subline">${esc(text)}</div>` : ` · ${esc(text)}`;
+      ${task.dependency_count ? `<dt>前置任务</dt><dd>${waiting ? `还有 ${waiting} 项未通过验收` : "已全部验收"}</dd>` : ""}
+      ${task.submitted_by ? `<dt>最近提交</dt><dd>${esc(task.submitted_by_name || `用户 #${task.submitted_by}`)} ${fmtTime(task.submitted_at)}</dd>` : ""}
+      ${task.cancel_reason ? `<dt>取消原因</dt><dd>${esc(task.cancel_reason)}</dd>` : ""}
+      ${task.superseded_by ? `<dt>替代任务</dt><dd>${taskAnchor(task.superseded_by)}</dd>` : ""}
+      ${task.execution ? `<dt>最近执行</dt><dd>RUN-${esc(task.execution.id)} · ${statusPill(task.execution.status)} · ${esc(task.execution.attempts || 0)} 次尝试</dd>` : ""}
+    </dl>
+    ${taskUpdatesHTML(task, { esc, fmtTime })}
+    ${task.execution?.last_error ? `<div class="result bad">${esc(task.execution.last_error)}</div>` : ""}
+    ${task.goal ? `<div class="task-note"><strong>目标</strong>${esc(task.goal)}</div>` : ""}
+    ${task.description && task.execution?.result_handler === "material_learning.v1" ?
+      `<details class="task-meta"><summary>查看给 AI 员工的完整指令</summary><div class="task-note">${esc(task.description)}</div></details>` :
+      task.description ? `<div class="task-note"><strong>任务说明</strong>${esc(task.description)}</div>` : ""}
+    ${task.acceptance ? `<div class="task-note"><strong>验收标准</strong>${esc(task.acceptance)}</div>` : ""}
+    <details class="task-activity" data-task="${task.id}" data-revision="${revision}">
+      <summary>查看交付文件、清单和进度</summary>
+      <div class="activity-feed"></div><div class="form-error" role="alert"></div>
+    </details>
+    <details class="task-meta">
+      <summary>参与者与时间记录</summary>
+      <dl class="kv task-info">
+        <dt>发起人</dt><dd>${esc(task.assigner_name || "未指定")}</dd>
+        <dt>参与者</dt><dd>${esc(participants || "无额外参与者")}</dd>
+        <dt>优先级</dt><dd>${esc(priority)}</dd>
+        <dt>创建</dt><dd>${fmtTime(task.created_at)}</dd>
+        <dt>更新</dt><dd>${fmtTime(task.updated_at)}（${fmtAge(task.updated_at)}）</dd>
+        <dt>催办次数</dt><dd>${esc(task.nudge_count || 0)}</dd>
+      </dl>
+      <div class="inline-actions">${taskAnchor(task.id, `打开任务链接 #${task.id}`)}
+        <a class="task-link" data-action="open-scope" href="?view=tasks&amp;project_id=${task.project_id}">项目 #${task.project_id} 的任务</a>
+      </div>
+    </details>
+    ${actions}`;
 }
 
 function workerRunInspector(run) {
@@ -1134,7 +1274,7 @@ function workerRunInspector(run) {
   return `<dl class="kv">
     <dt>执行</dt><dd>RUN-${esc(run.id)} ${esc(run.title)}</dd>
     <dt>状态</dt><dd>${statusPill(run.status)}</dd>
-    <dt>业务任务</dt><dd>${run.task_id ? `TSK-${esc(run.task_id)} · v${esc(run.task_revision || 1)}` : "独立执行"}</dd>
+    <dt>业务任务</dt><dd>${run.task_id ? `${taskAnchor(run.task_id)} · v${esc(run.task_revision || 1)}` : "独立执行"}</dd>
     <dt>Worker</dt><dd>${esc(run.worker_name || `#${run.worker_id}`)}</dd>
     <dt>发起人</dt><dd>${esc(run.requested_by_name || `#${run.requested_by}`)}</dd>
     <dt>执行器</dt><dd>${esc(run.executor || "agent")}</dd>
@@ -1159,36 +1299,46 @@ function scheduleInspector(s) {
   return `
     <dl class="kv">
       <dt>规则</dt><dd>#${s.id} ${esc(scheduleTitle(s))}</dd>
-      <dt>状态</dt><dd>${statusPill(s.status)}</dd>
+      <dt>状态</dt><dd>${scheduleStatus(s)}</dd>
       <dt>目标</dt><dd>${esc(scheduleTarget(s))}</dd>
       <dt>创建人</dt><dd>${esc(s.creator_name || "")}</dd>
-      <dt>类型</dt><dd>${esc(s.kind)}</dd>
-      <dt>模式</dt><dd>${esc(s.mode || "message")}</dd>
-      <dt>下次触发</dt><dd>${fmtTime(s.fire_at) || ""}</dd>
+      <dt>类型</dt><dd>${esc(({ daily: "每日", once: "单次", repeat: "重复" })[s.kind] || s.kind)}</dd>
+      <dt>模式</dt><dd>${s.mode === "ai" ? "AI 处理" : "原文提醒"}</dd>
+      <dt>接收策略</dt><dd>${s.recipient_policy === "mandatory" ? "强制接收" : "可退订"}</dd>
+      ${s.status === "active" ? `<dt>下次（本地）</dt><dd>${fmtTime(s.fire_at) || ""}</dd>` : ""}
       <dt>上次触发</dt><dd>${fmtTime(s.last_fired) || "未触发"}</dd>
       <dt>创建时间</dt><dd>${fmtTime(s.created_at) || ""}</dd>
     </dl>
-    <div class="result">${esc(scheduleSubtitle(s))}</div>`;
+    <p class="form-hint">${esc(frequency(s, state.scheduleZone))}</p>
+    ${s.source_kind || !s.message ? "" : `<div class="result">${esc(s.message)}</div>`}
+    ${scheduleActions(s, state.me, esc)}`;
 }
 
 function workerInspector(worker) {
   const c = worker.capability || {};
+  const engine = c.Engine || c.engine;
+  const source = engine === "builtin" ? "central" : (c.Metadata || c.metadata)?.model_source;
   return `
     <dl class="kv">
       <dt>Worker</dt><dd>#${worker.id} ${esc(worker.name)}</dd>
-      <dt>状态</dt><dd>${worker.online ? '<span class="pill green">在线</span>' : '<span class="pill amber">离线</span>'}</dd>
+      <dt>状态</dt><dd>${workerStatus(worker)}</dd>
+      <dt>最后在线</dt><dd>${fmtTime(worker.last_seen) || "尚未连接"}</dd>
       <dt>Admin</dt><dd>${worker.admin ? "是" : "否"}</dd>
-      <dt>引擎</dt><dd>${esc(c.Engine || c.engine || "")}</dd>
+      <dt>引擎</dt><dd>${esc(engine || "尚未上报")}</dd>
+      ${source ? `<dt>模型来源</dt><dd>${source === "central" ? "中枢" : "工作机本地"}</dd>` : ""}
       <dt>工作目录</dt><dd>${esc(c.Workdir || c.workdir || "")}</dd>
       <dt>能力</dt><dd>${esc((c.Capabilities || c.capabilities || []).join(" / "))}</dd>
-    </dl>`;
+    </dl>
+    ${worker.binding_expires_at ? `<div class="result">绑定码有效期至 ${fmtTime(worker.binding_expires_at)}</div>
+      <button class="btn primary" data-action="view-worker-binding" data-id="${worker.id}">查看绑定码</button>` : ""}
+    ${canUseTool("issue_worker_bind_code") ? `<button class="btn" data-action="draft-worker" data-id="${worker.id}">去对话补发绑定码</button>` : ""}`;
 }
 
 function upgradeForm() {
   return `
-    <div class="form">
+    <div class="form upgrade-form">
       <div class="form-row">
-        <div class="field"><label>Git ref</label><input class="input" id="upgradeRef" value="origin/main"></div>
+        <div class="field"><label for="upgradeRef">Git ref</label><input class="input" id="upgradeRef" value="origin/main"></div>
         <div class="field"><label>Admin Worker</label><select class="select" id="upgradeWorker">${workerOptions(true)}</select></div>
       </div>
       <div class="field"><label>源码目录</label><input class="input" id="upgradeRepo" placeholder="默认使用 NBCO_REPO_DIR 或 $HOME/src/nbco"></div>
@@ -1200,26 +1350,34 @@ function upgradeForm() {
 }
 
 function modelForm() {
-  const models = state.ai?.loaded_models || [];
-  const current = state.ai?.runtime_model || "";
-  return `
-    <div class="form">
-      <dl class="kv">
-        <dt>当前模型</dt><dd>${esc(state.ai?.current_model || "未读取")}</dd>
-        <dt>默认模型</dt><dd>${esc(state.ai?.default_model || "未配置")}</dd>
-        <dt>模型来源</dt><dd>${state.ai?.runtime_model ? "运行时设置" : "配置文件默认"}</dd>
-      </dl>
-      <div class="field">
-        <label>已加载模型</label>
-        <select class="select" id="modelSelect">
-          <option value="">恢复默认模型</option>
-          ${models.map(m => `<option value="${esc(m)}" ${m === current ? "selected" : ""}>${esc(m)}</option>`).join("")}
-        </select>
-      </div>
-      <label class="checkline"><input type="checkbox" id="streamReasoning" ${state.ai?.stream_reasoning ? "checked" : ""}>展示模型推理过程</label>
-      <button class="btn primary" data-action="apply-model">${icon("device-floppy")}保存设置</button>
-      ${actionResult(state.ai?.loaded_models_error ? `已加载模型读取失败：${state.ai.loaded_models_error}` : "模型切换只允许选择当前已加载模型。")}
-    </div>`;
+  const ai = state.ai;
+  const options = modelOptions(ai, ai.runtime_model || "");
+  const catalog = ai.model_list_source === "catalog";
+  const source = ai.loaded_models_error ? "目录暂不可用" : (catalog ? "供应商目录" : "网关已加载");
+  return `<div class="form">
+    <dl class="kv">
+      <dt>当前模型</dt><dd>${esc(ai.current_model || "未读取")}</dd>
+      <dt>默认模型</dt><dd>${esc(ai.default_model || "未配置")}</dd>
+      <dt>生效来源</dt><dd>${ai.runtime_model ? "运行时设置" : "配置文件默认值"}</dd>
+    </dl>
+    <div class="model-test">
+      <button class="btn" type="button" data-action="test-model" aria-describedby="test-model-hint" ${state.testingModel || state.savingModel || !ai.current_model ? "disabled" : ""}>测试当前模型</button>
+      <span id="test-model-hint">仅向已保存的模型发送一句固定短消息，可能产生少量费用。</span>
+    </div>
+    <div id="model-report" role="status">${modelReport(state, { esc, fmtTime })}</div>
+    <div class="field">
+      <label for="modelFilter">${source} <span class="count" id="modelCount" aria-live="polite">${options.count}</span></label>
+      <input class="input" id="modelFilter" type="search" placeholder="搜索模型名称" aria-controls="modelSelect">
+    </div>
+    <div class="field">
+      <label for="modelSelect">选择模型</label>
+      <select class="select" id="modelSelect" size="${Math.min(7, Math.max(2, (ai.available_models || ai.loaded_models || []).length + 1))}">${options.html}</select>
+    </div>
+    ${ai.loaded_models_error ? `<div class="result bad" role="alert">${esc(ai.loaded_models_error)} <button class="btn" data-action="refresh">重试</button></div>` : ""}
+    <label class="checkline"><input type="checkbox" id="streamReasoning" ${ai.stream_reasoning ? "checked" : ""}>展示模型推理过程</label>
+    <button class="btn primary" data-action="apply-model" ${state.testingModel || state.savingModel ? "disabled" : ""}>${icon("device-floppy")}保存设置</button>
+    <div id="model-feedback" role="status">${actionResult(catalog ? "供应商目录可能包含非对话模型。请确认目标模型支持对话和工具调用，保存后对新轮次生效。" : "保存后对新轮次生效。")}</div>
+  </div>`;
 }
 
 function actionResult(fallback = "等待操作。") {
@@ -1229,7 +1387,7 @@ function actionResult(fallback = "等待操作。") {
 
 function workerOptions(onlyAdmin) {
   const workers = state.workers.filter(w => !onlyAdmin || w.admin);
-  return `<option value="">自动选择</option>` + workers.map(w => `<option value="${w.id}">#${w.id} ${esc(w.name)} · ${w.online ? "在线" : "离线"}${w.admin ? " · admin" : ""}</option>`).join("");
+  return `<option value="">自动选择</option>` + workers.map(w => `<option value="${w.id}">#${w.id} ${esc(w.name)} · ${workerConnection(w)}${w.admin ? " · 管理员" : ""}</option>`).join("");
 }
 
 function opsTable() {
@@ -1245,8 +1403,9 @@ function opsTable() {
       <tbody>
         <tr><th>版本</th><td>${esc(ops.version || "")}</td></tr>
         <tr><th>Go</th><td>${esc(ops.go || "")}</td></tr>
-        <tr><th>AI 引擎</th><td>${engine.configured ? (engineFails ? `<span class="pill red">连续失败 ${engineFails}</span>` : `<span class="pill green">正常</span>`) : `<span class="pill amber">未配置</span>`}</td></tr>
-        <tr><th>最近错误</th><td>${esc(engine.last_error || "无")}</td></tr>
+        <tr><th>当前模型</th><td><button class="btn" data-route="model">${esc(state.currentModel || "模型管理")} · ${modelIndicator(state).label}</button></td></tr>
+        <tr><th>对话引擎</th><td>${engine.configured ? (engineFails ? `<span class="pill red">连续失败 ${engineFails} 次</span>` : "无连续失败") : `<span class="pill amber">未配置</span>`}</td></tr>
+        <tr><th>最近对话错误</th><td>${esc(engine.last_error || "无")}</td></tr>
         <tr><th>Eino 会话</th><td>${Number(eino.sessions || 0)} 个 · ${Number(eino.events || 0)} 条事件 · ${fmtBytes(eino.storage_bytes)}</td></tr>
         <tr><th>待恢复检查点</th><td>${Number(eino.checkpoints || 0)}${eino.last_event_at ? ` · 最近事件 ${fmtTime(eino.last_event_at)}` : ""}</td></tr>
         <tr><th>语义索引</th><td>${semantic.configured ? (semantic.available ? `<span class="pill green">正常</span>` : `<span class="pill red">不可用</span>`) : `<span class="pill amber">未配置</span>`}${semantic.last_sync_at ? ` · 对账 ${fmtTime(semantic.last_sync_at)} · ${Number(semantic.last_sync_docs || 0)} 条` : ""}</td></tr>
@@ -1273,7 +1432,7 @@ function capabilityDomainRows() {
 
 function renderLogsOnly() {
   const el = document.querySelector("#logs");
-  if (!el) return;
+  if (!el || !state.logsOpen) return;
   const actionRows = state.actionTurns.map(t => ({
     time: fmtTime(t.created_at),
     source: "action",
@@ -1326,7 +1485,11 @@ function actionLogMessage(t) {
   const tools = (t.expected_tools || []).join(", ");
   const actualTools = actionToolEvidenceLabel(t);
   const toolHint = actualTools ? `｜工具：${actualTools}` : (tools ? `｜计划工具：${tools}` : "");
-  return `${intent}｜${input}${reply ? ` → ${reply}` : ""}${toolHint}`;
+  const diag = t.evidence?.turn_context;
+  const counts = [["model_calls", "模型调用"], ["agent_iterations", "迭代"], ["context_compactions", "上下文压缩"]]
+    .filter(([key]) => Number.isSafeInteger(diag?.[key]) && diag[key] > 0)
+    .map(([key, label]) => `${label} ${diag[key]} 次`).join(" · ");
+  return `${intent}｜${input}${reply ? ` → ${reply}` : ""}${toolHint}${counts ? `｜${counts}` : ""}`;
 }
 
 function actionToolEvidenceLabel(t) {
@@ -1335,53 +1498,20 @@ function actionToolEvidenceLabel(t) {
   return ev.slice(0, 4).map(x => `${x.tool || "tool"}:${(x.handler_returned ?? x.ok) ? "returned" : "handler_error"}`).join(", ");
 }
 
+function visibleTask(id) {
+  return state.board.page?.tasks.find(task => task.id === Number(id)) ||
+    (state.relatedTask?.id === Number(id) ? state.relatedTask : null);
+}
+
 function selectedItem() {
   const selected = state.selected;
   if (!selected) return null;
-  if (selected.kind === "file") return { ...selected, item: state.files.find(f => Number(f.id) === Number(selected.id)) };
-  if (selected.kind === "task") return { ...selected, item: allTaskSource().find(t => Number(t.id) === Number(selected.id)) };
+  if (selected.kind === "file") return { ...selected, item: findFile(state, selected.id) };
+  if (selected.kind === "task") return { ...selected, item: visibleTask(selected.id) };
   if (selected.kind === "workerRun") return { ...selected, item: [...state.workerRuns, ...state.workerRunHistory].find(run => Number(run.id) === Number(selected.id)) };
   if (selected.kind === "schedule") return { ...selected, item: state.schedules.find(s => Number(s.id) === Number(selected.id)) };
   if (selected.kind === "worker") return { ...selected, item: state.workers.find(w => Number(w.id) === Number(selected.id)) };
-  if (selected.kind === "risk") return selected;
   return null;
-}
-
-function mergedTasks() {
-  const seen = new Set();
-  const out = [];
-  for (const list of [state.tasks.todo, state.tasks.review, state.tasks.assigned]) {
-    for (const t of list || []) {
-      if (seen.has(Number(t.id))) continue;
-      seen.add(Number(t.id));
-      out.push(t);
-    }
-  }
-  return out.sort((a, b) => Number(b.id) - Number(a.id));
-}
-
-function taskQueueSource() {
-	if (state.me?.is_superadmin) return state.taskQueue;
-  return mergedTasks();
-}
-
-function allTaskSource() {
-  const seen = new Set();
-  const out = [];
-  for (const task of [...taskQueueSource(), ...(state.taskReview || []), ...(state.taskHistory || []), ...mergedTasks()]) {
-    if (!task || seen.has(Number(task.id))) continue;
-    seen.add(Number(task.id));
-    out.push(task);
-  }
-  return out;
-}
-
-function countTaskStatuses(tasks) {
-  const counts = { pending: 0, in_progress: 0, awaiting_input: 0, done: 0 };
-  for (const task of tasks || []) {
-    if (Object.prototype.hasOwnProperty.call(counts, task.status)) counts[task.status]++;
-  }
-  return counts;
 }
 
 function taskParticipantText(task) {
@@ -1396,11 +1526,6 @@ function taskParticipantText(task) {
   return [...groups.entries()].map(([role, names]) => `${role}：${names.join("、")}`).join("；");
 }
 
-function taskOwnerCell(task) {
-  const participants = taskParticipantText(task);
-  return `<div class="title-strong">${esc(task.assignee_name || "未指定")}</div>${participants ? `<div class="subline">${esc(participants)}</div>` : ""}`;
-}
-
 function fmtAge(value) {
   const at = new Date(value);
   if (Number.isNaN(at.getTime())) return "未知";
@@ -1412,23 +1537,7 @@ function fmtAge(value) {
 }
 
 function scheduleTitle(s) {
-  if (s.title) return s.title;
-  if (s.kind === "daily") {
-    const days = s.weekdays ? ` 周${s.weekdays}` : " 每天";
-    return `${s.daily_at || fmtTime(s.fire_at)}${days}`;
-  }
-  if (s.kind === "repeat") return `每 ${s.interval_s || 0} 秒`;
-  return `单次 ${fmtTime(s.fire_at)}`;
-}
-
-function scheduleSubtitle(s) {
-  if (s.title) {
-    const days = s.weekdays ? `周${s.weekdays}` : "每天";
-    if (s.kind === "daily") return `${days} ${s.daily_at || fmtTime(s.fire_at)}`;
-    if (s.kind === "repeat") return `每 ${s.interval_s || 0} 秒`;
-    return `单次 ${fmtTime(s.fire_at)}`;
-  }
-  return truncate(s.message || "", 72);
+  return s.title || (s.source_kind ? "定时自动化" : truncate(s.message, 70)) || "提醒";
 }
 
 function scheduleTarget(s) {
@@ -1438,39 +1547,26 @@ function scheduleTarget(s) {
 }
 
 function selectedFileList() {
-  return [...state.selectedFileIDs].sort((a, b) => a - b);
-}
-
-function filePriority(file) {
-  const size = Number(file.size_bytes || 0);
-  if (size > 20 * 1024 * 1024) return "高";
-  if (/\.(pdf|xlsx?|csv|docx?|zip)$/i.test(file.original_name || "")) return "中";
-  return "低";
+  return [...state.selectedFiles.keys()].sort((a, b) => a - b);
 }
 
 function typeLabel(file) {
   const name = String(file.original_name || "").toLowerCase();
-  if (name.endsWith(".pdf")) return "文档";
+  if (/\.(pdf|docx?|odt|md|txt|rtf)$/.test(name)) return "文档";
+  if (/\.(pptx?|odp|key)$/.test(name)) return "演示文稿";
   if (/\.(xlsx?|csv)$/.test(name)) return "表格";
   if (/\.(png|jpe?g|webp|heic)$/.test(name)) return "图片";
   if (/\.(zip|rar|7z)$/.test(name)) return "压缩包";
   return "文件";
 }
 
-function priorityPill(value) {
-  const v = String(value || "");
-  if (v === "高" || v === "high") return `<span class="pill red">高</span>`;
-  if (v === "中" || v === "normal") return `<span class="pill amber">中</span>`;
-  if (v === "低" || v === "low") return `<span class="pill green">低</span>`;
-  return `<span class="pill blue">${esc(v || "普通")}</span>`;
-}
-
 function statusPill(status) {
   const map = {
     active: ["green", "活跃"],
+    disabled: ["red", "已停用"],
     cancelled: ["amber", "已取消"],
     pending: ["amber", "待处理"],
-    in_progress: ["blue", "运行中"],
+    in_progress: ["blue", "进行中"],
     awaiting_input: ["amber", "待补充"],
     done: ["teal", "待验收"],
     accepted: ["green", "已完成"],
@@ -1484,80 +1580,97 @@ function statusPill(status) {
   return `<span class="pill ${cls}">${esc(label)}</span>`;
 }
 
-function statusText(status) {
-  const labels = {
-    pending: "待处理", in_progress: "运行中", awaiting_input: "待补充", done: "待验收",
-    accepted: "已完成", split: "已拆分", cancelled: "已取消", queued: "排队中",
-    claimed: "执行中", retry_wait: "等待重试", completed: "执行完成",
-  };
-  return labels[status] || status || "未知";
-}
-
 function logPill(level) {
   const cls = level === "ERROR" ? "red" : level === "WARN" ? "amber" : "green";
   return `<span class="pill ${cls}">${esc(level)}</span>`;
 }
 
-function taskProgress(status) {
-  switch (status) {
-  case "accepted":
-    return 100;
-  case "done":
-    return 86;
-  case "in_progress":
-    return 58;
-  case "awaiting_input":
-    return 44;
-  case "split":
-    return 42;
-  default:
-    return 18;
-  }
+async function enter(token) {
+  const owner = state;
+  const telegram = tg && !token;
+  const headers = telegram ? { "X-Telegram-Init-Data": tg.initData } : { Authorization: "Bearer " + token };
+  const { data } = await requestJSON("/api/me", { headers, signal: owner.session.signal });
+  if (state !== owner) return;
+  if (!data.id) throw new Error("未读到成员信息，请检查服务地址。");
+  useAccessToken = !telegram;
+  if (token) storage.token = token;
+  owner.me = data;
+  owner.currentModel = data.current_model || "";
+  owner.modelObservation = data.model_observation;
+  owner.inbox = watchInbox(owner, api);
+  addLog("auth", "INFO", `登录 ${data.name}`);
+  const params = new URLSearchParams(window.location.search);
+  const id = Number(params.get("schedule"));
+  if (owner.route === "schedules" && Number.isSafeInteger(id) && id > 0) owner.schedulePage = scheduleFilter(id);
+  await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params) });
 }
 
-async function enter() {
-  try {
-    state.me = await api("/api/me");
-    addLog("auth", "INFO", `登录 ${state.me.name}`);
-    renderApp();
-    await loadRoute(state.route);
-  } catch (err) {
-    if (storage.token || tg) renderLogin(err.message);
+async function loadRoute(route, { taskID, scope, message = "" } = {}) {
+  state.controller.abort();
+  const controller = state.controller = new AbortController();
+  if (state.route !== route) {
+    const filter = state.route === "command" && route === "tasks" ? state.board.filter : "all";
+    state.board = { ...newTaskBoard(), filter };
+    state.boardMessage = "";
+    if (route !== "schedules") {
+      state.schedulePage = scheduleFilter();
+      state.scheduleMessage = "";
+    }
+    state.relatedTask = null;
+    state.selected = null;
   }
-}
-
-async function loadRoute(route) {
+  const exact = route === "tasks" && Number.isSafeInteger(Number(taskID)) && Number(taskID) > 0;
+  if (exact || (route === "tasks" && scope)) {
+    state.board = exact ? { ...newTaskBoard(), query: `#${Number(taskID)}`, exact: Number(taskID) } : { ...newTaskBoard(), scope };
+    state.boardMessage = message;
+    state.relatedTask = null;
+    state.selected = null;
+  }
+  state.search = null;
   state.route = route;
   syncBrowserLocation();
-  state.loading = true;
   state.notice = "";
+  if (route === "model") state.ai = null;
+  if (state.logsOpen) void loadActionLogs();
+  state.loading = route !== "chat" && route !== "workspace";
+  if (!state.loading) {
+    renderApp();
+    return;
+  }
   renderApp();
+  if (route === "command" || route === "tasks") watchTaskBoard(state, api, renderLiveBoard);
   try {
-    if (route === "chat" || route === "workspace") {
-      state.loading = false;
-      renderApp();
-      return;
-    }
-    if (route === "files") await settleLoads("文件中心", [loadFiles(), loadAdminData(["workers", "capabilities"])]);
-    else if (route === "tasks") await settleLoads("任务中心", [loadTasks(), loadSchedules("all"), loadAdminData(["taskQueue", "workerRuns"])]);
-		else if (route === "people") await loadPeople();
-    else if (route === "workers") await loadAdminData(["workers"]);
-		else if (route === "learning") await loadAdminData(["learning", "evals"]);
+    if (route === "files") await settleLoads("文件中心", [loadDirectory(route), loadAdminData(["workers", "capabilities"])]);
+    else if (route === "tasks") await settleLoads("工作中心", [
+      loadBoardPage(state.board, false, api), loadSchedules("active"),
+      loadAdminData(state.me.is_superadmin ? ["workerRuns", "workerRunHistory"] : ["capabilities"]),
+    ]);
+    else if (route === "schedules") await settleLoads("提醒与自动化", [loadSchedules()]);
+    else if (route === "people") await settleLoads("成员目录", [loadDirectory(route), ...(!state.me.is_superadmin ? [loadAdminData(["capabilities"])] : [])]);
+    else if (route === "workers") await loadAdminData(["workers", "capabilities"]);
+    else if (route === "learning") await loadAdminData(["learning", "evals"]);
     else if (route === "model") await loadAdminData(["ai", "capabilities"]);
-		else if (route === "ops") await loadAdminData(["ops", "ai", "workers", "actionTurns", "capabilities"]);
+    else if (route === "ops") await loadAdminData(["ops", "workers", "capabilities"]);
     else await loadCommandData();
   } catch (err) {
+    if (controller.signal.aborted) return;
     state.notice = err.message;
     addLog("ui", "ERROR", err.message);
   } finally {
-    state.loading = false;
-    ensureSelection();
-    renderApp();
+    if (!controller.signal.aborted) {
+      state.loading = false;
+      ensureSelection();
+      renderApp();
+      if (exact && state.selected?.kind === "task") revealInspector();
+      if (route === "schedules" && state.selected && state.schedulePage.query === `#${state.selected.id}`) revealInspector();
+    }
   }
 }
 
 async function loadCommandData() {
-  await settleLoads("控制中心", [loadFiles(), loadTasks(), loadSchedules("all"), loadAdminData(["taskQueue", "workerRuns", "workers", "workflows", "capabilities", "decisions", "approvals", "actionTurns", "ops", "ai"])]);
+  const parts = ["workerRuns", "workers", "decisions", "approvals", "ops"];
+  if (!state.me?.is_superadmin) parts.push("capabilities");
+  await settleLoads("控制中心", [loadFiles(), loadBoardPage(state.board, true, api), loadSchedules("active"), loadAdminData(parts)]);
 }
 
 async function settleLoads(label, jobs) {
@@ -1576,47 +1689,127 @@ async function loadFiles() {
   state.materials = data.materials || [];
 }
 
-async function loadTasks() {
-  const [todo, review, assigned] = await Promise.all([
-    api("/api/me/tasks"),
-    api("/api/me/review"),
-    api("/api/me/assigned"),
-  ]);
-  state.tasks.todo = todo.tasks || [];
-  state.tasks.review = review.tasks || [];
-  state.tasks.assigned = assigned.tasks || [];
-}
-
 async function loadSchedules(status = "active") {
-  const data = await api(`/api/schedules?status=${encodeURIComponent(status)}`);
-  state.schedules = data.schedules || [];
+  const full = state.route === "schedules";
+  const url = full ? schedulePath(state.schedulePage) : `/api/schedules?status=${encodeURIComponent(status)}&limit=8`;
+  const { signal } = state.controller;
+  const assign = data => {
+    state.scheduleZone = data.timezone || "UTC";
+    state.schedules = data.schedules || [];
+    state.moreSchedules = !!data.has_more;
+    if (full) state.schedulePage.more = state.moreSchedules;
+  };
+  const initial = await api(url, { signal });
+  if (signal.aborted) return;
+  assign(initial);
+  watchSchedules(initial, () => api(url, { signal, quiet: true }), data => {
+    const selected = state.selected?.kind === "schedule" && selectedItem()?.item;
+    assign(data);
+    state.scheduleMessage = "";
+    // Keep task drafts, the search form and any open edit dialog intact.
+    if (state.loading) return;
+    if (selected && !selectedItem()?.item) {
+      state.selected = null;
+      if (full) state.scheduleMessage = `提醒 #${selected.id} 已移出当前列表，可切换到“全部”查看。`;
+    }
+    if (full) {
+      const list = document.querySelector("#schedule-results");
+      if (list) list.innerHTML = scheduleResults(state, renderScheduleRows(state.schedules), esc);
+    } else {
+      const box = document.querySelector("#schedule-overview");
+      if (box) box.outerHTML = scheduleOverview(state.schedules);
+      const count = document.querySelector('.operations-summary [data-route="schedules"] b');
+      if (count) count.textContent = state.schedules.length + (state.moreSchedules ? "+" : "");
+    }
+    if (selected && JSON.stringify(selected) !== JSON.stringify(selectedItem()?.item)) renderInspector();
+  }, signal);
 }
 
-async function loadPeople() {
-	const data = await api("/api/users?limit=100");
-	state.users = data.users || [];
+async function visitSchedules(page = scheduleFilter(), message = "") {
+  state.schedulePage = page;
+  state.scheduleMessage = message;
+  state.selected = null;
+  document.querySelector(".inspector-dialog")?.close();
+  await loadRoute("schedules");
+}
+
+async function loadDirectory(route, page = state.directory[route]) {
+  const owner = state;
+  const result = await readDirectory(route, page, api);
+  owner.directory[route] = result.page;
+  if (route === "files") {
+    owner.files = result.files;
+    owner.fileIntakes = result.intakes;
+  } else owner.users = result.users;
+}
+
+async function changeDirectory(page) {
+  const owner = state;
+  const { route, controller } = owner;
+  const region = document.querySelector("#directory-search")?.closest("section");
+  if (!region || (route === "files" && owner.uploads?.pending) || region.getAttribute("aria-busy") === "true") return;
+  region.setAttribute("aria-busy", "true");
+  region.inert = true;
+  try {
+    await loadDirectory(route, page);
+    if (controller.signal.aborted) return;
+    owner.selected = null;
+    owner.actionResult = owner.notice = "";
+    ensureSelection();
+    renderContent();
+    renderInspector();
+    const search = document.querySelector("#directory-search");
+    search?.focus({ preventScroll: true });
+    if (search?.getBoundingClientRect().top < 0) search.scrollIntoView({ block: "center" });
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    owner.notice = err.message;
+    renderContent();
+  } finally {
+    region.inert = false;
+    region.removeAttribute("aria-busy");
+  }
+}
+
+async function loadActionLogs() {
+  const owner = state;
+  const version = ++owner.logVersion;
+  try {
+    const data = await api(`/api/admin/action-turns${owner.me?.is_superadmin ? "?scope=all" : ""}`);
+    if (owner !== state || version !== owner.logVersion || !owner.logsOpen) return;
+    owner.actionTurns = data.turns || [];
+    renderLogsOnly();
+  } catch (err) {
+    if (owner === state && version === owner.logVersion && err.name !== "AbortError") addLog("action", "WARN", err.message);
+  }
 }
 
 async function loadAdminData(parts) {
   const jobs = [];
-	if (state.me?.is_superadmin && parts.includes("taskQueue")) {
-		jobs.push(api("/api/admin/task-queue?scope=queue").then(d => { state.taskQueue = d.tasks || []; }));
-		jobs.push(api("/api/admin/task-queue?scope=review").then(d => { state.taskReview = d.tasks || []; }));
-		jobs.push(api("/api/admin/task-queue?scope=history").then(d => { state.taskHistory = d.tasks || []; }));
-	}
-	if (state.me?.is_superadmin && parts.includes("workerRuns")) {
-		jobs.push(api("/api/admin/worker-runs?scope=queue").then(d => { state.workerRuns = d.runs || []; }));
-		jobs.push(api("/api/admin/worker-runs?scope=history").then(d => { state.workerRunHistory = d.runs || []; }));
-	}
-  if (parts.includes("workers")) jobs.push(api("/api/admin/workers").then(d => { state.workers = d.workers || []; }));
-  if (parts.includes("workflows")) jobs.push(api("/api/admin/workflows").then(d => { state.workflows = d.workflows || []; }));
+  if (state.me?.is_superadmin && parts.includes("workerRuns")) {
+    jobs.push(api("/api/admin/worker-runs?scope=queue").then(d => { state.workerRuns = d.runs || []; }));
+  }
+  if (state.me?.is_superadmin && parts.includes("workerRunHistory")) {
+    jobs.push(api("/api/admin/worker-runs?scope=history").then(d => { state.workerRunHistory = d.runs || []; }));
+  }
+  if (parts.includes("workers")) jobs.push(api("/api/admin/workers" + (state.route === "workers" ? "?downloads=1" : "")).then(d => {
+    state.workers = d.workers || [];
+    state.workerRoutes = d.model_routes || null;
+    if (d.downloads) state.workerFiles = d.downloads;
+    state.workersLoaded = true;
+  }));
   if (parts.includes("capabilities")) jobs.push(api("/api/admin/capabilities").then(d => { state.capabilities = d.capabilities || []; }));
   if (parts.includes("decisions")) jobs.push(api("/api/admin/decisions").then(d => { state.decisions = d.decisions || []; }));
   if (state.me?.is_superadmin && parts.includes("approvals")) jobs.push(api("/api/admin/approvals").then(d => { state.approvals = d.approvals || []; }));
-  if (parts.includes("actionTurns")) jobs.push(api(`/api/admin/action-turns${state.me?.is_superadmin ? "?scope=all" : ""}`).then(d => { state.actionTurns = d.turns || []; }));
-  if (state.me?.is_superadmin && parts.includes("ops")) jobs.push(api("/api/admin/ops").then(d => { state.ops = d; }));
-  if (state.me?.is_superadmin && parts.includes("ai")) jobs.push(api("/api/admin/ai-settings").then(d => { state.ai = d; }));
-	if (state.me?.is_superadmin && parts.includes("learning")) jobs.push(api("/api/admin/learning").then(d => { state.learning = d; }));
+  if (state.me?.is_superadmin && parts.includes("ops")) jobs.push(api("/api/admin/ops").then(d => { state.ops = d; state.currentModel = d.current_model || ""; state.modelObservation = d.model_observation; }));
+  if (state.me?.is_superadmin && parts.includes("ai")) jobs.push(api("/api/admin/ai-settings").then(d => { state.ai = d; state.currentModel = d.current_model || ""; state.modelObservation = d.model_observation; }));
+  if (state.me?.is_superadmin && parts.includes("learning")) {
+    jobs.push(api("/api/admin/learning").then(d => { state.learning = d; }));
+    const page = state.practices;
+    jobs.push(api(practicePath(page)).then(d => {
+      if (page === state.practices) state.practices = { ...page, ...d };
+    }));
+  }
 	if (state.me?.is_superadmin && parts.includes("evals")) jobs.push(api("/api/admin/evals").then(d => { state.evals = d; }));
   await settleLoads("管理数据", jobs);
 }
@@ -1653,58 +1846,59 @@ async function runMaintenance(mode) {
 }
 
 async function performGlobalSearch(query) {
-	query = String(query || "").trim();
-	if (!query) {
-		state.search = null;
-		state.notice = "";
-		renderApp();
-		return;
-	}
-	state.notice = "";
-	state.loading = true;
-	renderApp();
-	try {
-		const data = await api(`/api/search?q=${encodeURIComponent(query)}`);
-		state.search = { query: data.query || query, resources: data.resources || [], users: data.users || [] };
-	} catch (err) {
-		state.notice = err.message;
-		state.search = { query, resources: [], users: [] };
-	} finally {
-		state.loading = false;
-		renderApp();
-	}
+  query = String(query || "").trim();
+  state.controller.abort();
+  const controller = state.controller = new AbortController();
+  state.notice = "";
+  state.search = null;
+  state.loading = !!query;
+  renderApp();
+  if (!query) return;
+  try {
+    const data = await api(`/api/search?q=${encodeURIComponent(query)}`);
+    if (controller.signal.aborted) return;
+    state.search = { query: data.query || query, resources: data.resources || [], users: data.users || [] };
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    state.notice = err.message;
+    state.search = { query, resources: [], users: [] };
+  } finally {
+    if (!controller.signal.aborted) {
+      state.loading = false;
+      renderApp();
+    }
+  }
+}
+
+function canUseTool(name) {
+  return !!state.me?.is_superadmin || state.capabilities.some(c => c.name === name && c.available);
 }
 
 function canStartWorkflow() {
-  return !!state.me?.is_superadmin || state.capabilities.some(c => c.name === "start_workflow" && c.available);
+  return canUseTool("start_workflow");
 }
 
 function ensureSelection() {
   const selected = selectedItem();
 	const allowed = {
-		command: new Set(["file", "task", "workerRun", "schedule", "worker", "risk"]),
-		files: new Set(["file"]), tasks: new Set(["task", "schedule"]),
+		command: new Set(["file", "task", "workerRun", "schedule", "worker"]),
+		schedules: new Set(["schedule"]),
+		files: new Set(["file"]), tasks: new Set(["task", "workerRun", "schedule"]),
 		workers: new Set(["worker", "workerRun"]),
 	};
 	const allowedKinds = allowed[state.route];
-	if (allowedKinds && ((selected?.item && allowedKinds.has(selected.kind)) || (selected?.kind === "risk" && allowedKinds.has("risk")))) return;
+	if (selected?.item && allowedKinds?.has(selected.kind)) return;
 	state.selected = null;
 	if (state.route === "files" && state.files.length) {
     state.selected = { kind: "file", id: state.files[0].id };
-	} else if (state.route === "tasks" && taskQueueSource().length) {
-    state.selected = { kind: "task", id: taskQueueSource()[0].id };
-	} else if (state.route === "tasks" && state.taskReview.length) {
-    state.selected = { kind: "task", id: state.taskReview[0].id };
-	} else if (state.route === "tasks" && state.schedules.length) {
+  } else if (["command", "tasks"].includes(state.route) && state.board.page?.tasks.length) {
+    state.selected = { kind: "task", id: state.board.page.tasks[0].id };
+	} else if (state.route === "schedules" && state.schedules.length) {
     state.selected = { kind: "schedule", id: state.schedules[0].id };
 	} else if (state.route === "workers" && state.workers.length) {
 		state.selected = { kind: "worker", id: state.workers[0].id };
 	} else if (state.route === "command" && state.files.length) {
 		state.selected = { kind: "file", id: state.files[0].id };
-	} else if (state.route === "command" && taskQueueSource().length) {
-		state.selected = { kind: "task", id: taskQueueSource()[0].id };
-	} else if (state.route === "command" && state.me?.is_superadmin) {
-    state.selected = { kind: "risk", id: "model" };
   }
 }
 
@@ -1713,190 +1907,320 @@ function setResult(text, ok = true) {
   state.actionOK = ok;
 }
 
-async function invokeTool(name, args) {
+async function invokeTool(name, args, key) {
   return api(`/api/tools/${encodeURIComponent(name)}`, {
     method: "POST",
+    headers: key ? { "Idempotency-Key": key } : {},
     body: JSON.stringify(args || {}),
   });
 }
 
-async function runTaskAction(action, taskID) {
-  const reason = document.querySelector("#taskActionReason")?.value.trim() || "";
-  const replacement = Number(document.querySelector("#taskReplacementID")?.value || 0);
-  let name;
-  let args;
-  if (action === "accept-task") {
-    name = "accept_task";
-    args = { task_id: Number(taskID), comment: reason };
-  } else if (action === "reject-task") {
-    if (!reason) {
-      setResult("打回必须填写原因。", false);
-      renderApp();
-      return;
+async function runTaskAction(action, taskID, revision) {
+  const owner = state;
+  const { signal } = owner.controller;
+  const draft = taskDraft(owner, taskID, invokeTool);
+  if (draft.pending) return;
+  const panel = document.querySelector(".task-actions");
+  const current = () => owner === state && !signal.aborted && panel === document.querySelector(".task-actions");
+  const feedback = (message, error = true) => {
+    if (!current()) return;
+    const el = document.querySelector("#task-feedback");
+    if (el) {
+      el.textContent = message;
+      el.hidden = false;
+      el.className = error ? "result bad" : "result";
+      el.scrollIntoView?.({ block: "nearest" });
     }
-    name = "reject_task";
-    args = { task_id: Number(taskID), reason };
-  } else if (action === "cancel-task") {
-    if (!reason) {
-      setResult("取消或合并任务必须填写原因。", false);
-      renderApp();
-      return;
-    }
-    name = "cancel_assigned_task";
-    args = { task_id: Number(taskID), reason };
-    if (Number.isInteger(replacement) && replacement > 0) args.superseded_by = replacement;
-  } else {
-    return;
-  }
+  };
+  draft.pending = true;
+  if (panel) panel.disabled = true;
   try {
-    const data = await invokeTool(name, args);
-    const ok = data.status !== "rejected";
-    setResult(data.result || (ok ? "操作已完成。" : "操作未执行。"), ok);
-    addLog("task", ok ? "INFO" : "WARN", `${name} #${taskID}`);
-    await loadRoute(state.route);
+    const [name, args] = actionInput(action, taskID, revision, draft.values, draft.files?.items.length);
+    if (args.status === "done" && draft.files?.items.length) {
+      args.file_ids = await sendBatch(draft.files, api, signal, message => feedback(message, false));
+      if (!current()) return;
+    }
+    feedback("正在保存…", false);
+    const data = await draft.send(name, args);
+    if (owner !== state) return;
+    if (action === "save-progress" || action === "start-task") {
+      if (action === "save-progress") delete draft.values.note;
+      draft.revision = data.data?.revision;
+    } else owner.taskDrafts.delete(Number(taskID));
+    addLog("task", "INFO", `${name} #${taskID}`);
+    if (!current()) return;
+    const message = data.result || "操作已完成。";
+    setResult(message);
+    owner.boardMessage = `#${taskID} · ${message}`;
+    owner.relatedTask = null;
+    const dialog = document.querySelector(".inspector-dialog");
+    dialog?.close();
+    draft.pending = false;
+    const refresh = loadRoute(owner.route);
+    const updated = owner.controller;
+    await refresh;
+    if (dialog && !updated.signal.aborted && owner.selected?.kind === "task" &&
+        Number(owner.selected.id) === Number(taskID) && ["start-task", "save-progress"].includes(action)) {
+      revealInspector();
+    }
   } catch (err) {
-    setResult(err.message, false);
-    renderApp();
+    const saved = draft.files?.items.length && draft.files.items.every(item => item.id);
+    feedback(err.message + (saved ? " 已上传的文件仍在文件中心，重试将复用它们。" : ""));
+    if (current() && ["revision_conflict", "not_editable", "not_reviewable"].includes(err.type)) {
+      document.querySelector("#task-feedback")?.insertAdjacentHTML("beforeend",
+        '<button type="button" class="btn" data-action="refresh-task">刷新任务</button>');
+    }
+  } finally {
+    draft.pending = false;
+    if (panel) panel.disabled = false;
+    // The user may have moved away and selected the task again during a write.
+    const active = document.querySelector(".task-actions");
+    if (owner === state && active && active !== panel && Number(active.dataset.id) === Number(taskID)) {
+      active.disabled = false;
+      if (owner.taskDrafts.get(Number(taskID)) !== draft || Number(active.dataset.revision) !== draft.revision) {
+        const feedback = active.querySelector("#task-feedback");
+        feedback.hidden = false;
+        feedback.innerHTML = '<button type="button" class="btn" data-action="refresh-task">刷新任务查看操作结果</button>';
+      }
+    }
   }
 }
 
 async function uploadFiles() {
-  const input = document.querySelector("#fileInput");
-  if (!input?.files?.length) {
-    setResult("请选择文件。", false);
-    renderApp();
+  const owner = state;
+  const { signal } = owner.controller;
+  const batch = owner.uploads;
+  const status = document.querySelector("#upload-feedback");
+  if (batch?.pending || owner.workflowPending) return;
+  if (!batch?.items.length) {
+    status.textContent = "请选择文件。";
     return;
   }
-  const uploaded = [];
-  const failures = [];
-  const batchRef = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-  for (const file of input.files) {
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("batch_ref", batchRef);
-      const data = await api("/api/files", { method: "POST", body: fd });
-      if (data.file?.id) {
-        uploaded.push(Number(data.file.id));
-        state.selectedFileIDs.add(Number(data.file.id));
-      }
-    } catch (err) {
-      failures.push(`${file.name}: ${err.message}`);
-    }
-  }
+  const input = document.querySelector("#fileInput");
+  const button = document.querySelector('[data-action="upload-files"]');
+  batch.pending = input.disabled = button.disabled = true;
+  const progress = text => { status.textContent = text; };
   try {
-    await loadFiles();
+    const ids = await sendBatch(batch, api, signal, progress);
+    if (owner !== state || signal.aborted) return;
+    owner.uploads = null;
+    owner.selectedFiles.clear();
+    const message = `已上传 ${ids.length} 个文件。`;
+    try {
+      if (owner.route !== "files") return;
+      await loadDirectory("files", newDirectory());
+      const added = ids.map((id, index) => owner.files.find(f => f.id === id) || {
+        id, original_name: batch.items[index].file.name, size_bytes: batch.items[index].file.size,
+      });
+      if (canStartWorkflow()) setFileSelection(owner.selectedFiles, added, true);
+      owner.selected = { kind: "file", id: ids[0] };
+      setResult(message);
+    } catch {
+      if (signal.aborted) return;
+      setResult(message + "刷新列表失败，请稍后刷新。", false);
+    }
   } catch (err) {
-    failures.push(`刷新文件列表: ${err.message}`);
+    if (signal.aborted) return;
+    setResult(err.message, false);
+  } finally {
+    batch.pending = input.disabled = button.disabled = false;
   }
-  if (failures.length) {
-    const prefix = uploaded.length ? `已上传 ${uploaded.length} 个文件；` : "";
-    setResult(`${prefix}${failures.join("；")}`, false);
-  } else {
-    setResult(`已上传 ${uploaded.length} 个文件：${uploaded.map(id => "#" + id).join("、")}`);
-  }
-  if (uploaded.length) state.selected = { kind: "file", id: uploaded[0] };
-  renderApp();
+  if (!signal.aborted) renderApp();
 }
 
-async function downloadFile(id) {
-  const file = state.files.find(f => Number(f.id) === Number(id));
+async function downloadFile(id, button, noticeID = 0) {
+  const owner = state;
+  const { signal } = owner.controller;
+  const file = findFile(owner, id);
   const headers = {};
   if (tg && !useAccessToken) headers["X-Telegram-Init-Data"] = tg.initData;
   else headers.Authorization = "Bearer " + storage.token;
-  const res = await fetch(`/api/files/${id}`, { headers });
-  addLog("http", res.ok ? "INFO" : "WARN", `GET /api/files/${id}`, String(res.status));
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    setResult(data.error || "下载失败", false);
-    renderApp();
-    return;
+  const target = button.closest(".task-activity, .inbox-dialog")?.querySelector("[role=alert]");
+  const path = noticeID ? `/api/inbox/${noticeID}/file` : `/api/files/${id}`;
+  if (target) target.textContent = "";
+  button.disabled = true;
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, 600000);
+  try {
+    const res = await fetch(path, { headers, signal: controller.signal, redirect: "error", cache: "no-store" });
+    if (signal.aborted) return;
+    addLog("http", res.ok ? "INFO" : "WARN", `GET ${path}`, String(res.status));
+    if (res.status === 401) {
+      leaveSession("登录凭据无效或已过期，请重新登录。");
+      return;
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `下载失败（HTTP ${res.status}）。`);
+    }
+    const blob = await res.blob();
+    if (signal.aborted) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = button.dataset.filename || file?.original_name || `file-${id}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (err) {
+    if (signal.aborted) return;
+    const message = controller.signal.aborted ? "下载超时，请重试。" :
+      err instanceof TypeError ? "下载失败，请检查网络后重试。" : err.message;
+    if (target) target.textContent = message;
+    else {
+      setResult(message, false);
+      renderApp();
+    }
+  } finally {
+    signal.removeEventListener("abort", abort);
+    clearTimeout(timer);
+    button.disabled = false;
   }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file?.original_name || `file-${id}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+}
+
+function workflowFeedback(message) {
+  setResult(message, false);
+  const result = document.querySelector(state.route === "ops" ? ".upgrade-form .result" : "#inspector .result");
+  if (result) {
+    result.textContent = message;
+    result.className = "result bad";
+    result.setAttribute("role", "alert");
+  }
+}
+
+async function submitWorkflow(name, args, fallback) {
+  const owner = state;
+  if (owner.workflowPending) return;
+  const route = owner.route;
+  const button = document.querySelector(route === "ops" ? '.upgrade-form [data-action="start-upgrade"]' : '#inspector [data-action^="start-"]');
+  const body = JSON.stringify({ name, args });
+  const previous = owner.workflowRetries.get(name);
+  const key = previous?.body === body ? previous.key : newRequestID();
+  owner.workflowRetries.set(name, { body, key });
+  owner.workflowPending = true;
+  const form = document.querySelector(".material-form");
+  if (form) form.disabled = true;
+  if (button) button.disabled = true;
+  try {
+    const data = await api("/api/admin/workflows/start", {
+      method: "POST", body, headers: { "Idempotency-Key": key },
+    });
+    if (owner !== state) return;
+    const ok = data.status === "accepted";
+    if (data.status) owner.workflowRetries.delete(name);
+    if (ok && name === "material_intake") {
+      for (const id of args.file_ids) owner.selectedFiles.delete(id);
+      owner.materialDraft = { instruction: "", title: "整理公司资料", worker: "" };
+    }
+    addLog("workflow", ok ? "INFO" : "WARN", `${name} ${ok ? "已受理" : "未执行"}`);
+    if (route !== state.route) return;
+    if (!ok) {
+      workflowFeedback(data.result || "未收到受理回执，请先刷新核对。");
+      return;
+    }
+    const message = data.result || fallback;
+    setResult(message);
+    if (route === "command") owner.boardMessage = message;
+    document.querySelector(".inspector-dialog")?.close();
+    const taskID = data.data?.task_id;
+    if (taskID) await loadRoute("tasks", { taskID, message });
+    else await loadRoute(route);
+  } catch (err) {
+    if (owner === state && route === state.route) workflowFeedback(err.message);
+  } finally {
+    owner.workflowPending = false;
+    if (form) form.disabled = false;
+    const current = document.querySelector(".material-form");
+    if (owner === state && current && current !== form) current.disabled = false;
+    if (button) button.disabled = false;
+  }
 }
 
 async function startMaterial() {
-  if (!canStartWorkflow()) {
-    setResult("需要 AI 员工管理权限。", false);
-    renderApp();
-    return;
-  }
-  const ids = parseIDs(document.querySelector("#materialFileIDs")?.value || selectedFileList().join(","));
+  if (!canStartWorkflow()) return workflowFeedback("需要 AI 员工管理权限。");
+  const ids = selectedFileList();
   const instruction = document.querySelector("#materialInstruction")?.value.trim() || "";
   const workerID = Number(document.querySelector("#materialWorker")?.value || 0);
   const title = document.querySelector("#materialTitle")?.value.trim() || "";
-  if (!ids.length || !instruction) {
-    setResult("文件 ID 和整理目标必填。", false);
-    renderApp();
-    return;
+  if (!ids.length || !instruction) return workflowFeedback("请选择文件并填写整理目标。");
+  if (!workerID && !state.workers.some(w => w.status === "active" && w.owner_id === state.me.id)) {
+    return workflowFeedback("你名下没有可用的 AI 员工，请选择一位员工。");
   }
-  try {
-    const args = { file_ids: ids, instruction, worker_id: workerID || undefined, title: title || undefined };
-    const data = await api("/api/admin/workflows/start", { method: "POST", body: JSON.stringify({ name: "material_intake", args }) });
-    setResult(data.result || "已启动资料分析。");
-    addLog("workflow", "INFO", "material_intake 已启动");
-    await loadTasks();
-  } catch (err) {
-    setResult(err.message, false);
-  }
-  renderApp();
+  await submitWorkflow("material_intake", {
+    file_ids: ids, instruction, worker_id: workerID || undefined, title: title || undefined,
+  }, "已启动资料分析。");
 }
 
 async function startUpgrade() {
-  if (!state.me?.is_superadmin) {
-    setResult("需要超级管理员权限。", false);
-    renderApp();
-    return;
+  if (!state.me?.is_superadmin) return workflowFeedback("需要超级管理员权限。");
+  if (!document.querySelector("#upgradeConfirm")?.checked) return workflowFeedback("请先勾选确认。");
+  await submitWorkflow("nbco_upgrade", {
+    ref: document.querySelector("#upgradeRef")?.value.trim() || "origin/main",
+    repo_dir: document.querySelector("#upgradeRepo")?.value.trim() || undefined,
+    worker_id: Number(document.querySelector("#upgradeWorker")?.value || 0) || undefined,
+    title: document.querySelector("#upgradeTitle")?.value.trim() || undefined,
+    confirm: true,
+  }, "已创建升级任务。");
+}
+
+function updateModelDisplay(error) {
+  const status = document.querySelector("[data-model-status]");
+  const indicator = modelIndicator(state);
+  if (status) status.innerHTML = `<span class="dot ${indicator.color}"></span>${indicator.label}`;
+  const name = document.querySelector(".status-model-name");
+  if (name) {
+    name.textContent = shortModel(state.currentModel || "未设置");
+    name.parentElement.title = `模型管理 · ${state.currentModel || "未设置"}`;
   }
-  if (!document.querySelector("#upgradeConfirm")?.checked) {
-    setResult("请先勾选确认。", false);
-    renderApp();
-    return;
+  const report = document.querySelector("#model-report");
+  if (report) report.innerHTML = modelReport(state, { esc, fmtTime }, error);
+  for (const button of document.querySelectorAll('[data-action="test-model"], [data-action="apply-model"]')) {
+    button.disabled = state.testingModel || state.savingModel || (button.dataset.action === "test-model" && !state.ai?.current_model);
   }
-  try {
-    const args = {
-      ref: document.querySelector("#upgradeRef")?.value.trim() || "origin/main",
-      repo_dir: document.querySelector("#upgradeRepo")?.value.trim() || undefined,
-      worker_id: Number(document.querySelector("#upgradeWorker")?.value || 0) || undefined,
-      title: document.querySelector("#upgradeTitle")?.value.trim() || undefined,
-      confirm: true,
-    };
-    const data = await api("/api/admin/workflows/start", { method: "POST", body: JSON.stringify({ name: "nbco_upgrade", args }) });
-    setResult(data.result || "已创建升级任务。");
-    addLog("workflow", "WARN", "系统升级工作流已创建");
-    await loadTasks();
-  } catch (err) {
-    setResult(err.message, false);
-  }
-  renderApp();
 }
 
 async function applyModel() {
-  if (!state.me?.is_superadmin) {
-    setResult("需要超级管理员权限。", false);
-    renderApp();
+  const owner = state;
+  const button = document.querySelector('[data-action="apply-model"]');
+  const select = document.querySelector("#modelSelect");
+  const stream = document.querySelector("#streamReasoning");
+  if (!owner.me?.is_superadmin || owner.testingModel || owner.savingModel || !owner.ai || !button || button.disabled || !select || !stream) return;
+  const patch = {};
+  if (select.value !== (owner.ai.runtime_model || "")) patch.model = select.value;
+  if (stream.checked !== owner.ai.stream_reasoning) patch.stream_reasoning = stream.checked;
+  function feedback(message, ok) {
+    setResult(message, ok);
+    const box = document.querySelector("#model-feedback");
+    if (box) box.innerHTML = actionResult();
+  }
+  if (!Object.keys(patch).length) {
+    feedback("设置没有变化。", true);
     return;
   }
+  owner.savingModel = true;
+  const test = document.querySelector('[data-action="test-model"]');
+  if (test) test.disabled = true;
+  button.disabled = true;
   try {
-    const model = document.querySelector("#modelSelect")?.value || "";
-    const streamReasoning = !!document.querySelector("#streamReasoning")?.checked;
-    const data = await api("/api/admin/ai-settings", {
-      method: "POST",
-      body: JSON.stringify({ model, stream_reasoning: streamReasoning }),
-    });
-    state.ai = data;
-    setResult(model ? `已切换模型：${model}` : "已恢复默认模型。");
-    addLog("ai", "WARN", model ? `切换模型 ${model}` : "恢复默认模型");
+    const updated = await api("/api/admin/ai-settings", {method: "POST", body: JSON.stringify(patch)});
+    if (state !== owner) return;
+    owner.currentModel = updated.current_model || "";
+    owner.modelObservation = updated.model_observation;
+    if (owner.route !== "model") return;
+    owner.ai = updated;
+    setResult(`已保存，当前模型为 ${owner.currentModel}。`);
+    addLog("ai", "INFO", "模型设置已更新");
   } catch (err) {
-    setResult(err.message, false);
+    if (owner === state && owner.route === "model") feedback(err.message, false);
+    return;
+  } finally {
+    owner.savingModel = false;
+    button.disabled = false;
+    if (test) test.disabled = !owner.ai?.current_model;
+    if (owner === state && button.isConnected === false) updateModelDisplay();
   }
   renderApp();
 }
@@ -1912,6 +2236,157 @@ function routeFromAction(action) {
   }
 }
 
+function revealInspector() {
+  const inspector = document.querySelector("#inspector");
+  if (!inspector) return;
+  inspector.scrollTop = 0;
+  if (!window.matchMedia("(max-width: 860px)").matches || inspector.closest("dialog[open]")) return;
+  const dialog = document.createElement("dialog");
+  if (typeof dialog.showModal !== "function") {
+    inspector.classList.add("inspector-inline");
+    inspector.scrollIntoView({ block: "start" });
+    return;
+  }
+  dialog.className = "inspector-dialog";
+  dialog.setAttribute("aria-label", inspector.querySelector("h2")?.textContent || "详情");
+  inspector.before(dialog);
+  dialog.append(inspector);
+  dialog.addEventListener("close", () => dialog.replaceWith(inspector), { once: true });
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.showModal();
+}
+
+async function selectRow(row) {
+  const selected = state.selected = { kind: row.dataset.selectKind, id: row.dataset.id };
+  const controller = state.controller;
+  state.actionResult = "";
+  // A linked material may refer to a task outside the currently displayed page.
+  if (selected.kind === "task" && !visibleTask(selected.id)) {
+    const lookup = { ...newTaskBoard(), query: `#${selected.id}` };
+    for (const filter of ["all", "history"]) {
+      lookup.filter = filter;
+      await loadBoardPage(lookup, false, api);
+      if (controller.signal.aborted || state.selected !== selected) return;
+      state.relatedTask = lookup.page?.tasks.find(t => t.id === Number(selected.id));
+      if (state.relatedTask || lookup.error) break;
+    }
+    if (!state.relatedTask) {
+      state.notice = lookup.error || "当前没有可查看的关联任务。";
+      state.selected = null;
+      renderContent();
+      renderInspector();
+      return;
+    }
+  }
+  for (const item of document.querySelectorAll("[data-select-kind]")) {
+    const active = item.dataset.selectKind === selected.kind && item.dataset.id === selected.id;
+    if (item.matches("button")) item.setAttribute("aria-pressed", String(active));
+    else item.classList.toggle("selected", active);
+  }
+  renderInspector();
+  revealInspector();
+}
+
+async function changeBoard(patch) {
+  let section = document.querySelector("#task-board");
+  if (!section) return;
+  const board = state.board;
+  const scoped = !!(board.exact || board.scope);
+  Object.assign(board, { offset: 0, exact: 0 }, patch);
+  syncBrowserLocation();
+  state.boardMessage = "";
+  state.actionResult = "";
+  state.relatedTask = null;
+  section.setAttribute("aria-busy", "true");
+  const current = await loadBoardPage(board, state.route === "command", api);
+  if (!current || state.board !== board || !section.isConnected) return;
+  state.selected = null;
+  ensureSelection();
+  section.setAttribute("aria-busy", "false");
+  if (scoped && !board.exact && !board.scope && state.route === "tasks") {
+    renderContent();
+    section = document.querySelector("#task-board");
+  } else section.innerHTML = boardHTML();
+  renderInspector();
+  document.querySelector("#inspector").scrollTop = 0;
+  const button = section.querySelector('[data-board-filter][aria-pressed="true"]');
+  button?.focus({ preventScroll: true });
+  if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
+}
+
+document.addEventListener("submit", event => {
+  if (event.target.id === "schedule-search") {
+    event.preventDefault();
+    const values = new FormData(event.target);
+    void visitSchedules({ ...scheduleFilter(), query: values.get("q").trim(), status: values.get("status") });
+    return;
+  }
+  if (event.target.id === "directory-search") {
+    event.preventDefault();
+    const values = new FormData(event.target);
+    values.set("q", values.get("q").trim());
+    void changeDirectory(newDirectory(Object.fromEntries(values)));
+    return;
+  }
+  if (event.target.id !== "board-search") return;
+  event.preventDefault();
+  const values = new FormData(event.target);
+  changeBoard({ query: values.get("q").trim(), role: values.get("role") });
+});
+
+function selectUploads(input, clear = false) {
+  const files = clear ? [] : input.files;
+  if (input.id === "fileInput") {
+    if (state.uploads?.pending) return;
+    state.uploads = files.length ? uploadBatch(files) : null;
+    document.querySelector("#upload-selection").innerHTML = fileSummary(state.uploads, esc, fmtBytes, "clear-upload");
+    document.querySelector("#upload-feedback").textContent = files.length ? `已选择 ${files.length} 个文件。` : "请选择文件。";
+  } else {
+    const panel = input.closest(".task-actions");
+    const draft = taskDraft(state, panel.dataset.id, invokeTool);
+    if (draft.pending) return;
+    const feedback = document.querySelector("#task-feedback");
+    try {
+      draft.files = files.length ? uploadBatch(files, { limit: 10, purpose: "task_delivery" }) : null;
+      draft.revision = Number(panel.dataset.revision);
+      feedback.hidden = true;
+    } catch (err) {
+      draft.files = null;
+      feedback.textContent = err.message;
+      feedback.className = "result bad";
+      feedback.hidden = false;
+    }
+    document.querySelector("#delivery-summary").innerHTML = fileSummary(draft.files, esc, fmtBytes);
+  }
+  // The file list above is authoritative, including after a row change.
+  input.value = "";
+}
+
+document.addEventListener("toggle", event => {
+  if (event.target.open && event.target.matches?.(".task-activity")) {
+    void loadActivity(event.target, api, { esc, fmtBytes, fmtTime, icon });
+  }
+}, true);
+
+document.addEventListener("input", event => {
+  if (event.target.dataset.material) state.materialDraft[event.target.dataset.material] = event.target.value;
+});
+
+document.addEventListener("change", event => {
+  if (event.target.form?.id === "schedule-search" && event.target.name === "status") {
+    event.target.form.requestSubmit();
+    return;
+  }
+  if (event.target.form?.id === "directory-search") {
+    if (event.target.tagName === "SELECT") event.target.form.requestSubmit();
+    return;
+  }
+  if (["fileInput", "taskFiles"].includes(event.target.id)) selectUploads(event.target);
+  if (event.target.form?.id === "board-search" && event.target.name === "role") {
+    changeBoard({ role: event.target.value, query: event.target.form.elements.q.value.trim(), filter: "all" });
+  }
+});
+
 document.addEventListener("click", async event => {
   const routeBtn = event.target.closest("[data-route]");
   if (routeBtn) {
@@ -1920,79 +2395,196 @@ document.addEventListener("click", async event => {
     await loadRoute(routeBtn.dataset.route);
     return;
   }
-  const row = event.target.closest("[data-select-kind]");
-  if (row && !event.target.closest("button") && event.target.type !== "checkbox") {
-    state.selected = { kind: row.dataset.selectKind, id: row.dataset.id };
+  const learning = event.target.closest("[data-learning-tab],[data-practice-status],[data-practice-offset],[data-practice],[data-learning-candidate]");
+  if (learning && state.route === "learning" && state.me.is_superadmin) {
+    const data = learning.dataset;
     state.actionResult = "";
-    renderApp();
+    if (data.learningTab) {
+      state.learningTab = data.learningTab;
+      renderContent();
+      renderInspector();
+      document.querySelector(`[data-learning-tab="${data.learningTab}"]`)?.focus();
+      return;
+    }
+    if ("practiceStatus" in data || "practiceOffset" in data) {
+      state.practices = { status: data.practiceStatus ?? state.practices.status, offset: Number(data.practiceOffset || 0), items: [] };
+      await loadRoute("learning");
+      return;
+    }
+    const signal = state.controller.signal;
+    const done = message => {
+      if (signal.aborted) return;
+      setResult(message);
+      void loadRoute("learning");
+    };
+    const ui = { signal, done, api, esc, fmtTime, invoke: invokeTool };
+    if (data.practice) await openPractice(Number(data.practice), ui);
+    else openCandidate(state.learning.candidates?.find(c => c.ID === Number(data.learningCandidate)), ui);
+    return;
+  }
+  const schedulePage = event.target.closest("[data-schedule-offset]");
+  if (schedulePage) {
+    await visitSchedules({ ...state.schedulePage, offset: Number(schedulePage.dataset.scheduleOffset) });
+    return;
+  }
+  const boardBtn = event.target.closest("[data-board-filter], [data-board-offset]");
+  if (boardBtn) {
+    const filter = boardBtn.dataset.boardFilter;
+    await changeBoard(filter ? { filter } : { offset: Number(boardBtn.dataset.boardOffset) });
+    return;
+  }
+  const row = event.target.closest("[data-select-kind]");
+  if (row && (!event.target.closest("button") || row.matches("button")) && event.target.type !== "checkbox") {
+    await selectRow(row);
     return;
   }
   const btn = event.target.closest("[data-action]");
   if (!btn) return;
   const action = btn.dataset.action;
-  if (action === "login") {
-    storage.token = document.querySelector("#loginToken")?.value.trim() || "";
-    useAccessToken = true;
-    await enter();
+  if (state.workflowPending && ["toggle-file", "toggle-material", "add-analysis-file", "remove-analysis-file", "clear-analysis"].includes(action)) {
+    event.preventDefault();
+    return;
+  }
+  if (action === "toggle-logs") {
+    state.logsOpen = !state.logsOpen;
+    btn.setAttribute("aria-expanded", String(state.logsOpen));
+    btn.innerHTML = `${icon("terminal-2")}运行日志 ${icon(state.logsOpen ? "chevron-down" : "chevron-up")}`;
+    document.querySelector(".app").classList.toggle("logs-folded", !state.logsOpen);
+    document.querySelector("#logs").hidden = !state.logsOpen;
+    if (state.logsOpen) {
+      renderLogsOnly();
+      await loadActionLogs();
+    }
+  } else if (action === "open-inbox") {
+    openInbox({
+      owner: state, api, ui: { esc, fmtTime, icon }, downloadFile,
+      openTask: taskID => loadRoute("tasks", { taskID }),
+    });
+  } else if (action === "more-pages") {
+    const links = navItems().slice(4).map(([route, ico, label]) =>
+      `<button type="button" class="btn" data-route="${route}">${icon(ico)}${label}</button>`).join("");
+    openForm("更多页面", `<nav class="more-pages">${links}</nav>`, state.controller.signal);
+  } else if (action === "close-inspector") {
+    btn.closest("dialog")?.close();
+  } else if (action === "board-retry") {
+    await changeBoard({});
+  } else if (action === "board-clear") {
+    await changeBoard({ query: "", role: "all", filter: "all", scope: null });
+  } else if (action === "board-history") {
+    state.board.filter = "history";
+    await loadRoute("tasks");
+  } else if (action === "chat-history") {
+    showHistory(api, state.controller.signal, { esc, fmtTime });
+  } else if (action === "new-topic") {
+    await newTopic(api, state.controller.signal, () => {
+      ihtmlWorkspace?.chat.clear();
+      state.chatDraft = "";
+      void loadRoute("chat");
+    });
+  } else if (action === "draft-goal") {
+    state.chatDraft = "我想实现的目标是「在这里填写目标」。请先帮我梳理交付物、负责人、前置条件和验收标准，有不清楚的地方先问我。";
+    await loadRoute("chat");
+  } else if (action === "compose-task" && canUseTool("assign_task")) {
+    composeTask({
+      api, invoke: invokeTool, signal: state.controller.signal, userID: state.me.id,
+      onSuccess: task => {
+        const message = task.result || (task.created ? "任务已创建。" : "已合并到现有任务。");
+        setResult(message);
+        return loadRoute("tasks", { taskID: task.id, message });
+      },
+    });
+  } else if (action === "open-schedule") {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    await visitSchedules(scheduleFilter(Number(btn.dataset.id)));
+  } else if (action === "reset-schedules") {
+    await visitSchedules();
+  } else if (["create-schedule", "edit-schedule", "subscribe-schedule", "cancel-schedule"].includes(action)) {
+    const s = action === "create-schedule" ? null : selectedItem()?.item;
+    if (action !== "create-schedule" && (!s || state.selected.kind !== "schedule")) return;
+    editSchedule(action, s, {
+      invoke: invokeTool, signal: state.controller.signal, esc, fmtTime, zone: state.scheduleZone,
+      label: s && scheduleTitle(s), target: s && scheduleTarget(s),
+      onSaved: (id, message) => visitSchedules(scheduleFilter(id), message),
+    });
+  } else if (action === "open-scope") {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    document.querySelector(".inspector-dialog")?.close();
+    await loadRoute("tasks", { scope: taskScope(new URL(btn.href).searchParams, btn.dataset.name) });
+  } else if (action === "open-task" || action === "refresh-task") {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const id = btn.dataset.id || state.selected?.id;
+    document.querySelector(".inspector-dialog")?.close();
+    await loadRoute("tasks", { taskID: id });
+  } else if (action === "more-activity") {
+    await loadActivity(btn.closest(".task-activity"), api, { esc, fmtBytes, fmtTime, icon }, btn);
+  } else if (action === "clear-delivery" || action === "clear-upload") {
+    selectUploads(document.querySelector(action === "clear-upload" ? "#fileInput" : "#taskFiles"), true);
   } else if (action === "logout") {
-    disposeIHTMLWorkspace();
-    resetIHTMLAuth();
-    storage.token = "";
-    useAccessToken = !tg;
-    state.me = null;
-    renderLogin();
+    leaveSession();
+  } else if (action === "invite-member" && canUseTool("invite_employee")) {
+    inviteMember(invokeTool, state.controller.signal, fmtTime);
+  } else if (action === "view-worker-binding") {
+    const worker = state.workers.find(item => item.id === Number(btn.dataset.id));
+    if (worker?.binding_expires_at) await showWorkerBinding(worker, api, state.controller.signal, fmtTime);
+  } else if (action === "draft-worker") {
+    state.chatDraft = btn.dataset.id ?
+      `请为 AI 员工 #${btn.dataset.id} 补发一次性绑定码，告诉我旧绑定什么时候失效。` :
+      "请创建一个 AI 员工，名字叫「资料助手」，并告诉我如何在工作机上绑定。";
+    await loadRoute("chat");
   } else if (action === "refresh") {
-    await loadRoute(state.route);
+    state.boardMessage = "";
+    state.scheduleMessage = "";
+    state.actionResult = "";
+    state.relatedTask = null;
+    await Promise.all([loadRoute(state.route), state.inbox.refresh()]);
   } else if (action === "clear-logs") {
     state.logs = [];
+    state.actionTurns = [];
+    state.logVersion++;
     renderLogsOnly();
 	} else if (action === "clear-search") {
 		state.search = null;
 		renderApp();
   } else if (routeFromAction(action)) {
     await loadRoute(routeFromAction(action));
-  } else if (action === "select-risk") {
-    if (!state.me?.is_superadmin) return;
-    state.selected = { kind: "risk", id: btn.dataset.risk };
-    if (state.route !== "command") state.route = "command";
-    syncBrowserLocation();
-    renderApp();
-  } else if (action === "toggle-file") {
-    const id = Number(btn.dataset.id);
-    btn.checked ? state.selectedFileIDs.add(id) : state.selectedFileIDs.delete(id);
+  } else if (action.startsWith("directory-")) {
+    const direction = action.slice("directory-".length);
+    const page = state.directory[state.route];
+    await changeDirectory(direction === "reset" ? newDirectory() : moveDirectory(page, direction));
+  } else if (action === "toggle-file" || action === "add-analysis-file") {
+    const file = findFile(state, btn.dataset.id);
+    if (file) changeSelection([file], action === "add-analysis-file" || btn.checked);
   } else if (action === "toggle-material") {
-		const item = [...state.materials, ...(state.ops?.materials?.active || [])].find(x => Number(x.id) === Number(btn.dataset.id));
-    for (const file of item?.files || []) {
-      if (btn.checked) state.selectedFileIDs.add(Number(file.id));
-      else state.selectedFileIDs.delete(Number(file.id));
-    }
+    const item = visibleMaterials(state).find(row => row.id === Number(btn.dataset.id));
+    if (item && ownMaterial(item, state.me.id)) changeSelection(item.files, btn.checked);
+  } else if (action === "remove-analysis-file" || action === "clear-analysis") {
+    const selected = [...state.selectedFiles.values()].filter(f => !btn.dataset.id || f.id === Number(btn.dataset.id));
+    changeSelection(selected, false);
   } else if (action === "batch-select-files") {
-		state.materials.filter(item => item.source !== "workflow" && Number(item.owner_id) === Number(state.me?.id))
-			.slice(0, 10).flatMap(item => item.files || []).forEach(f => state.selectedFileIDs.add(Number(f.id)));
-    renderApp();
+    const mine = visibleMaterials(state).filter(item => ownMaterial(item, state.me.id));
+    changeSelection(mine.flatMap(item => item.files), true);
   } else if (action === "start-material-from-selection") {
-    if (!canStartWorkflow()) {
-      setResult("需要 AI 员工管理权限。", false);
-      renderApp();
-      return;
-    }
-    const ids = selectedFileList();
-    if (!ids.length && state.files[0]) state.selectedFileIDs.add(Number(state.files[0].id));
-    state.selected = { kind: "file", id: selectedFileList()[0] || state.files[0]?.id };
-    renderApp();
+    if (!canStartWorkflow() || !state.selectedFiles.size) return;
+    state.selected = { kind: "file", id: selectedFileList()[0] };
+    renderContent();
+    renderInspector();
+    revealInspector();
+    document.querySelector("#materialInstruction")?.focus();
   } else if (action === "upload-files") {
     await uploadFiles();
   } else if (action === "download-file") {
-    await downloadFile(btn.dataset.id);
+    await downloadFile(btn.dataset.id, btn);
   } else if (action === "start-material") {
     await startMaterial();
-  } else if (["accept-task", "reject-task", "cancel-task"].includes(action)) {
-    await runTaskAction(action, btn.dataset.id);
+  } else if (btn.closest(".task-actions") && btn.dataset.revision) {
+    await runTaskAction(action, btn.dataset.id, btn.dataset.revision);
   } else if (action === "start-upgrade") {
     await startUpgrade();
-  } else if (action === "choose-model") {
-    const select = document.querySelector("#modelSelect");
-    if (select) select.value = btn.dataset.model;
+  } else if (action === "test-model") {
+    await checkSavedModel(state, api, updateModelDisplay);
   } else if (action === "apply-model") {
     await applyModel();
 	} else if (action === "run-evals") {
@@ -2006,10 +2598,23 @@ document.addEventListener("click", async event => {
   }
 });
 
-document.addEventListener("keydown", event => {
-  if (event.target?.id === "loginToken" && event.key === "Enter") {
-    document.querySelector('[data-action="login"]')?.click();
+document.addEventListener("input", event => {
+  const field = event.target.dataset?.taskField;
+  if (field) {
+    const panel = event.target.closest(".task-actions");
+    const draft = taskDraft(state, panel.dataset.id, invokeTool);
+    draft.values[field] = event.target.value;
+    draft.revision = Number(panel.dataset.revision);
+    return;
   }
+  if (event.target.id !== "modelFilter" || !state.ai) return;
+  const select = document.querySelector("#modelSelect");
+  const options = modelOptions(state.ai, select.value, event.target.value);
+  select.innerHTML = options.html;
+  document.querySelector("#modelCount").textContent = options.count;
+});
+
+document.addEventListener("keydown", event => {
 	if (event.target?.id === "globalSearch" && event.key === "Enter") {
 		event.preventDefault();
 		performGlobalSearch(event.target.value);
@@ -2017,7 +2622,11 @@ document.addEventListener("keydown", event => {
 });
 
 if (storage.token || tg) {
-  enter();
+  enter(tg ? "" : storage.token).catch(err => {
+    if (err.name === "AbortError") return;
+    if (err.status === 401 && !tg) storage.token = "";
+    renderLogin(err.message);
+  });
 } else {
   renderLogin();
 }

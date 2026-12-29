@@ -107,7 +107,7 @@ func startMaterialAnalysis(ctx context.Context, d Deps, u *store.User, args mate
 		return "", err
 	}
 	wakeWorker(d, worker)
-	return asynchronousAcceptedResult(fmt.Sprintf("已创建资料分析任务（%s），分配给你的 worker %s（%s），已挂载 %d 个文件。worker 提交后 %s 会抽取学习候选。", internalRef("任务", t.ID), worker.Name, internalRef("worker", worker.ID), len(args.FileIDs), instanceBrand(d))), nil
+	return acceptedTaskResult(ctx, t.ID, fmt.Sprintf("已创建资料分析任务（%s），分配给 AI 员工 %s（%s），附带 %d 个文件。提交结果后 %s 会抽取学习候选。", internalRef("任务", t.ID), worker.Name, internalRef("worker", worker.ID), len(args.FileIDs), instanceBrand(d))), nil
 }
 
 func pickMaterialWorker(ctx context.Context, d Deps, u *store.User, workerID int64) (*store.User, error) {

@@ -8,13 +8,11 @@ package tools
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	"github.com/zdypro888/nbco/ai"
-	"github.com/zdypro888/nbco/perm"
 	"github.com/zdypro888/nbco/store"
 )
 
@@ -96,144 +94,8 @@ func goalTools(d Deps, u *store.User) []ai.Tool {
 				return fmt.Sprintf("里程碑「%s」已加到目标「%s」（%s），当前状态 active。用 decompose_milestone 落成任务。", m.Title, g.Title, internalRef("里程碑", m.ID)), nil
 			}),
 
-		tool("decompose_milestone",
-			"把里程碑批量拆成具体任务（单事务，一次建多个）。任务归指定项目执行，同时挂到该里程碑做战略归因。"+
-				"assignee_id 省略=自动派给最合适的 AI 员工；depends_on 限同项目已存在任务（可跨里程碑）。对每个执行人逐个校验 create_project 权限。",
-			obj(map[string]any{
-				"milestone_id": p("integer", "里程碑ID"),
-				"project_id":   p("integer", "任务归属的项目ID"),
-				"tasks": map[string]any{
-					"type": "array", "description": "任务列表",
-					"items": obj(map[string]any{
-						"assignee_id": p("integer", "执行人用户ID（省略=自动选 AI 员工）"),
-						"kind":        taskKindParam("任务类型（可选；用于能力匹配和同类结果学习）"),
-						"title":       p("string", "任务标题"),
-						"goal":        p("string", "为什么做（可选）"),
-						"description": p("string", "做什么"),
-						"acceptance":  p("string", "验收标准（可选）"),
-						"deadline":    p("string", "截止时间 ISO8601（可选）"),
-						"priority":    enumP("优先级，可选", "low", "normal", "high"),
-						"depends_on":  arr("integer", "前置任务ID列表（同项目，可选）"),
-					}, "title", "description"),
-				},
-			}, "milestone_id", "project_id", "tasks"),
-			func(ctx context.Context, raw json.RawMessage) (string, error) {
-				var args struct {
-					MilestoneID int64 `json:"milestone_id"`
-					ProjectID   int64 `json:"project_id"`
-					Tasks       []struct {
-						AssigneeID  int64   `json:"assignee_id"`
-						Kind        string  `json:"kind"`
-						Title       string  `json:"title"`
-						Goal        string  `json:"goal"`
-						Description string  `json:"description"`
-						Acceptance  string  `json:"acceptance"`
-						Deadline    string  `json:"deadline"`
-						Priority    string  `json:"priority"`
-						DependsOn   []int64 `json:"depends_on"`
-					} `json:"tasks"`
-				}
-				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
-				}
-				if len(args.Tasks) == 0 {
-					return "至少要有一个任务。", nil
-				}
-				m, err := d.Store.MilestoneByID(ctx, args.MilestoneID)
-				if err != nil {
-					return fmt.Sprintf("里程碑 %d 不存在", args.MilestoneID), nil
-				}
-				if m.Status != store.GoalActive {
-					return fmt.Sprintf("里程碑「%s」已是 %s 状态，不能再拆任务。", m.Title, m.Status), nil
-				}
-				g, err := d.Store.GoalByID(ctx, m.GoalID)
-				if err != nil {
-					return "", err
-				}
-				if g.Status != store.GoalActive {
-					return fmt.Sprintf("目标「%s」已是 %s 状态，不能再拆任务。", g.Title, g.Status), nil
-				}
-				if g.OwnerID != u.ID && !u.IsSuperadmin {
-					return "只有目标 owner 或超管能拆解里程碑。", nil
-				}
-				pj, err := d.Store.ProjectByID(ctx, args.ProjectID)
-				if err != nil {
-					return fmt.Sprintf("项目 %d 不存在", args.ProjectID), nil
-				}
-				if pj.CreatorID != u.ID && !u.IsSuperadmin {
-					return "只能往自己创建的项目里派任务。", nil
-				}
-				if pj.Status != store.ProjectActive {
-					return "项目已归档，不能再派任务。", nil
-				}
-				var grants []store.Grant
-				if !u.IsSuperadmin {
-					if grants, err = d.Store.PermsOf(ctx, u.ID); err != nil {
-						return "", err
-					}
-				}
-				subs := make([]*store.Task, 0, len(args.Tasks))
-				assignees := make(map[int64]*store.User)
-				mid := m.ID
-				for _, st := range args.Tasks {
-					if strings.TrimSpace(st.Title) == "" {
-						return "每个任务都要有标题。", nil
-					}
-					assigneeID := st.AssigneeID
-					if assigneeID == 0 {
-						wid, _, plannedKind, perr := pickWorkerAssignee(ctx, d, u, st.Kind, st.Title, st.Description, st.Acceptance)
-						if perr != nil {
-							return perr.Error(), nil
-						}
-						assigneeID = wid
-						if strings.TrimSpace(st.Kind) == "" {
-							st.Kind = plannedKind
-						}
-						if w, werr := d.Store.UserByID(ctx, wid); werr == nil {
-							assignees[w.ID] = w
-						}
-					} else {
-						au, merr := mustUser(ctx, d.Store, assigneeID)
-						if merr != nil {
-							return merr.Error(), nil
-						}
-						if !u.IsSuperadmin && au.ID != u.ID && !perm.CheckActive(grants, perm.ActCreateProject, au.ID) {
-							return fmt.Sprintf("你没有对 %s 的 create_project 权限，不能把任务派给对方（可派给自己）。", au.Name), nil
-						}
-						assignees[au.ID] = au
-					}
-					deadline, derr := parseDeadline(st.Deadline, d.TZ)
-					if derr != nil {
-						return derr.Error(), nil
-					}
-					subs = append(subs, &store.Task{
-						ProjectID: args.ProjectID, AssignerID: u.ID, AssigneeID: assigneeID,
-						Title: st.Title, Goal: st.Goal, Description: st.Description,
-						Acceptance: st.Acceptance, Kind: nonEmptyTaskKind(st.Kind, store.TaskKindGeneral), Priority: st.Priority, Deadline: deadline,
-						DependsOn: st.DependsOn, MilestoneID: &mid,
-					})
-				}
-				created, err := d.Store.CreateMilestoneTasks(ctx, subs)
-				if err != nil {
-					if errors.Is(err, store.ErrNotFound) {
-						return "depends_on 里有不存在的任务ID（须为同项目已存在任务）。", nil
-					}
-					return "", err
-				}
-				for _, t := range created {
-					if t.AssigneeID != u.ID {
-						notifyQuiet(ctx, d, t.AssigneeID,
-							fmt.Sprintf("📌 %s 给你分配了任务「%s」（%s）\n%s", u.Name, t.Title, internalRef("任务", t.ID), t.Description))
-					}
-					wakeWorker(d, assignees[t.AssigneeID])
-				}
-				var b strings.Builder
-				fmt.Fprintf(&b, "已为里程碑「%s」（%s）创建 %d 个任务：\n", m.Title, internalRef("里程碑", m.ID), len(created))
-				for _, t := range created {
-					fmt.Fprintf(&b, "- %s：%s → %s\n", internalRef("任务", t.ID), t.Title, userName(ctx, d.Store, t.AssigneeID))
-				}
-				return b.String(), nil
-			}),
+		milestonePlanTool(d, u, true),
+		milestonePlanTool(d, u, false),
 
 		// --- 改/关（人人可见工具，handler 内 owner 校验） ---
 

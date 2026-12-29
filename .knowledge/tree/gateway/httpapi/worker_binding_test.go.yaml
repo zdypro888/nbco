@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/worker_binding_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/worker_binding_test.go
+        hash: sha256:0f18b1e17ada7dd486e35a7045aed900d3f020d886ccf7d3974175a4d3058798
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T19:30:51.032063Z
+    - id: gateway/httpapi/worker_binding_test.go#TestWebWorkerBindingHandoff
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_binding_test.go
+        symbol: TestWebWorkerBindingHandoff
+        hash: sha256:8f964f4cb7e71d9457902c52b3f7d9dbddbfddf44aae9700f56879a57b64fbce
+        struct_hash: sha256:2ea56874fec0c7ae60d3c50d60692f8f897a7f7680645575354a4fd888cba0fa
+        doc_struct_hash: sha256:2ea56874fec0c7ae60d3c50d60692f8f897a7f7680645575354a4fd888cba0fa
+        lines: [19, 133]
+      status: fresh
+      since: 2026-12-28T19:30:51.032035Z
+    - id: gateway/httpapi/worker_binding_test.go#TestConcurrentWorkerCodeReplacements
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_binding_test.go
+        symbol: TestConcurrentWorkerCodeReplacements
+        hash: sha256:0ade17a8b9e81c00479db50e061b76eb721356e087528384fd89bb03109ad18e
+        struct_hash: sha256:c0c7d36a33643a57d174148fdc8c2ab5ade6de80633435476b2580fe61ee3446
+        doc_struct_hash: sha256:c0c7d36a33643a57d174148fdc8c2ab5ade6de80633435476b2580fe61ee3446
+        lines: [135, 168]
+      status: fresh
+      since: 2026-12-28T19:30:51.032729Z

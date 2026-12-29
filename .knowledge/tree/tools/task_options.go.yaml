@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/task_options.go
+      level: file
+      anchor:
+        file: tools/task_options.go
+        hash: sha256:112473a9249a880b7e6a7ab30b149fddb440f19d78df838cb8f9e262abf404fd
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:06:23.765019Z
+    - id: tools/task_options.go#AssignmentOptions
+      level: function
+      anchor:
+        file: tools/task_options.go
+        symbol: AssignmentOptions
+        hash: sha256:9987bc860dc23feb17cdcbdaa6056e4d7f511a1c43e4f2446d4b61f4b2878503
+        struct_hash: sha256:663d3e2478e915ff82bd81bcc20d5a23ed2799779e9ca4dafa6452459bfd5781
+        doc_struct_hash: sha256:34708bd71ec6df0cea6524d3376c8f535f21b6aa2156487ffd6461bb7bd19808
+        lines: [33, 70]
+      status: fresh
+      since: 2026-12-28T16:06:23.765Z
+    - id: tools/task_options.go#mayAssignTo
+      level: function
+      anchor:
+        file: tools/task_options.go
+        symbol: mayAssignTo
+        hash: sha256:7b7e1c31afc413e22ff528645b415f6f5c4d545b3ba19698e54b55f49c09590f
+        struct_hash: sha256:f1fa7b297b31576085c77f6882a4565f92b894b3344eaf3ac2ea5ad5548afafc
+        doc_struct_hash: sha256:f1fa7b297b31576085c77f6882a4565f92b894b3344eaf3ac2ea5ad5548afafc
+        lines: [22, 31]
+      status: fresh
+      since: 2026-12-28T16:06:23.765262Z

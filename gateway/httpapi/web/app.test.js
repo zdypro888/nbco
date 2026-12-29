@@ -15,7 +15,7 @@ function functionSource(name) {
 }
 
 function fixture(route) {
-  const host = { textContent: '' };
+  const host = { textContent: '正在连接助手…' };
   const menu = {};
   const calls = [];
   const state = { route, me: { id: 42 }, workspacePage: 'home' };
@@ -45,6 +45,10 @@ test('assistant mounts shared chat-only UI with identity-scoped ticket auth', ()
   const call = calls[0];
   assert.equal(call.mode, 'chat');
   assert.equal(call.el, host);
+  assert.equal(host.textContent, '');
+  assert.equal(call.opts.strings.new_session, '清屏');
+  assert.match(call.opts.strings.agent_deep_hint,/权限/);
+  assert.ok(call.opts.starters.length);
   assert.equal(call.opts.base, 'https://nbco.test/ui/');
   assert.equal(call.opts.storageKey, 'nbco-assistant:42');
   assert.equal(call.opts.auth, context.getIHTMLTicket);
@@ -60,6 +64,8 @@ test('assistant mounts shared chat-only UI with identity-scoped ticket auth', ()
   assert.equal(calls[1].mode, 'destroy');
   vm.runInContext('mountIHTMLWorkspace(4)', context);
   assert.equal(calls[2].opts.initialMessages[1].content, 'saved answer');
+  assert.ok(calls[2].opts.initialMessages[0].id);
+  assert.notEqual(calls[2].opts.initialMessages[0].id,calls[2].opts.initialMessages[1].id);
 });
 
 test('assistant display snapshots never migrate to another user', () => {
@@ -82,4 +88,235 @@ test('workspace retains full mount and stale/other routes never mount', () => {
   state.route = 'files';
   vm.runInContext('mountIHTMLWorkspace(3)', context);
   assert.equal(calls.length, 1);
+});
+
+test('review submits the displayed revision and refuses to guess a missing one', async () => {
+  const { actionInput, taskDraft } = await import('./task-detail.js');
+  const sent = [];
+  const alert = {};
+  const context = vm.createContext({
+    state: { route: 'tasks', taskDrafts: new Map(), controller: new AbortController() },
+    document: { querySelector: selector => selector === '#task-feedback' ? alert : null },
+    invokeTool: async (name, args) => { sent.push({ name, ...args }); return { status: 'rejected', result: '版本已更新' }; },
+    taskDraft, actionInput,
+    loadRoute: () => assert.fail('rejections should keep the form open'),
+  });
+  vm.runInContext(source.slice(source.indexOf('async function runTaskAction('), source.indexOf('async function uploadFiles(')), context);
+  const draft = taskDraft(context.state, 27, context.invokeTool);
+  draft.values.reason = '改完再提交';
+  await context.runTaskAction('accept-task', '27', '3');
+  assert.equal(alert.textContent, '版本已更新');
+  assert.equal(context.state.taskDrafts.get(27).values.reason, '改完再提交');
+  await context.runTaskAction('reject-task', '27', '9');
+  await context.runTaskAction('accept-task', '27', undefined);
+  assert.match(alert.textContent, /缺少任务版本/);
+  assert.deepEqual(sent, [
+    {name: 'accept_task', task_id: 27, comment: '改完再提交', expected_revision: 3},
+    {name: 'reject_task', task_id: 27, reason: '改完再提交', expected_revision: 9},
+  ]);
+});
+
+test('the task board uses the server time and never marks submitted work overdue', async () => {
+  const { taskTiming } = await import('./task-board.js');
+  const asOf = '2026-12-28T14:00:00Z';
+  const format = s => s || '';
+  const task = { status: 'in_progress', deadline: '2026-12-28T13:05:00Z' };
+  assert.deepEqual(taskTiming(task, asOf, format), {tone: 'late', text: '逾期 55 分钟'});
+  assert.equal(taskTiming({...task, deadline:'2026-12-29T14:00:00Z'}, asOf, format).tone, 'soon');
+  assert.equal(taskTiming({...task, deadline:'2026-12-29T14:00:01Z'}, asOf, format).tone, undefined);
+  assert.equal(taskTiming({...task, deadline:null}, asOf, format).text, '未设截止时间');
+  for (const status of ['done','accepted','cancelled','split']) {
+    assert.equal(taskTiming({...task, status}, asOf, format).tone, undefined);
+  }
+});
+
+test('changing filters ignores a slower earlier response and clears stale results on error', async () => {
+  const {newTaskBoard, loadBoardPage} = await import('./task-board.js');
+  const board = newTaskBoard();
+  const slow = Promise.withResolvers();
+  const first = loadBoardPage(board, false, () => slow.promise);
+  Object.assign(board, {filter:'blocked', query:'A & B', role:'mine'});
+  const page = {tasks: [{id:2}], counts: {blocked:1}};
+  await loadBoardPage(board, false, async path => {
+    const params = new URL(path, 'https://nbco.test').searchParams;
+    assert.deepEqual(Object.fromEntries(params), {filter:'blocked',role:'mine',limit:'20',offset:'0',q:'A & B'});
+    return page;
+  });
+  slow.resolve({tasks:[{id:1}]});
+  assert.equal(await first, false);
+  assert.equal(board.page, page);
+  assert.equal(board.busy, false);
+  await loadBoardPage(board, true, async () => { throw Error('暂时不可用'); });
+  assert.equal(board.page, null);
+  assert.equal(board.error, '暂时不可用');
+});
+
+test('removing the last task on a page returns to the nearest nonempty page', async () => {
+  const {newTaskBoard, loadBoardPage} = await import('./task-board.js');
+  const board = {...newTaskBoard(), offset:12, filter:'review'};
+  const offsets = [];
+  await loadBoardPage(board, true, async path => {
+    const params = new URL(path, 'https://nbco.test').searchParams;
+    offsets.push(Number(params.get('offset')));
+    return { counts:{review:12}, tasks:offsets.length===1 ? [] : [{id:7}] };
+  });
+  assert.deepEqual(offsets,[12,6]);
+  assert.equal(board.offset,6);
+  assert.equal(board.page.tasks[0].id,7);
+});
+
+test('task board renders real state, escaped labels and counts for overlapping filters', async () => {
+  const {newTaskBoard, renderTaskBoard} = await import('./task-board.js');
+  const board = newTaskBoard();
+  board.query = '名字 " & 名称';
+  board.page = {
+    tasks:[{ id:5, priority:'high', remaining_dependencies:1, title:'A < B', assignee_name:'示例', status:'awaiting_input'}],
+    counts:{all:1,blocked:1,input:1,overdue:0,review:0,soon:0,history:0}, limit:20,
+  };
+  const ui = vm.createContext({ root: { dataset: { assets: '/assets/version/' } } });
+  vm.runInContext(['esc','fmtTime','icon','statusPill'].map(functionSource).join('\n'),ui);
+  const html = renderTaskBoard(board,false,{kind:'task',id:5},ui);
+  assert.match(html,/\/assets\/version\/icons\.svg#/);
+  assert.match(html,/全部在办 <b>1/);
+  assert.match(html,/A &lt; B/);
+  assert.match(html,/名字 &quot; &amp; 名称/);
+  assert.match(html,/aria-pressed="true" aria-controls="inspector"/);
+  assert.match(html,/1 项前置/);
+  assert.doesNotMatch(html,/type="checkbox"|class="progress"/);
+});
+
+test('task actions retain validation context, reject invalid merges and deduplicate clicks', async () => {
+  const request = Promise.withResolvers();
+  const sent = [];
+  const { taskDraft, actionInput } = await import('./task-detail.js');
+  const alert = {};
+  const panel = {disabled:false};
+  const context = vm.createContext({
+    state: {route:'tasks', taskDrafts:new Map(), controller:new AbortController()},
+    taskDraft, actionInput, setResult(){}, addLog(){}, loadRoute(){},
+    document: {
+      querySelector: selector => ({'.task-actions':panel,'#task-feedback':alert})[selector],
+    },
+    invokeTool: async (name,args) => { sent.push({name,...args}); return request.promise; },
+  });
+  const draft = taskDraft(context.state,8,context.invokeTool);
+  draft.values = { cancelReason:'内容重复', replacement:'自己' };
+  vm.runInContext(source.slice(source.indexOf('async function runTaskAction('),source.indexOf('async function uploadFiles(')),context);
+  await context.runTaskAction('cancel-task','8',4);
+  assert.match(alert.textContent,/有效编号/);
+  assert.equal(sent.length,0);
+  draft.values.replacement = '10';
+  const submit = context.runTaskAction('cancel-task','8',4);
+  await context.runTaskAction('cancel-task','8',4);
+  assert.equal(panel.disabled,true);
+  assert.deepEqual(sent,[{name:'cancel_assigned_task',task_id:8,reason:'内容重复',superseded_by:10,expected_revision:4}]);
+  request.resolve({status:'succeeded',result:'已合并'});
+  await submit;
+  assert.equal(panel.disabled,false);
+  assert.match(context.state.boardMessage,/已合并/);
+});
+
+test('admin overview makes eight requests and loads action history only on demand', async () => {
+  const {newTaskBoard, loadBoardPage} = await import('./task-board.js');
+  const {watchSchedules} = await import('./schedules.js');
+  const state = {me:{is_superadmin:true}, route:'command', controller:new AbortController(),
+    board:newTaskBoard(), logsOpen:false, logVersion:0};
+  const requests = [];
+  const ctx = vm.createContext({state, loadBoardPage, watchSchedules, renderLogsOnly() {}, api: async path => {
+    requests.push(path);
+    return {tasks:[], current_model:'demo', turns:[{id:1}]};
+  }});
+  vm.runInContext(source.slice(source.indexOf('async function loadCommandData('),source.indexOf('async function runEvals(')),ctx);
+  await ctx.loadCommandData();
+  assert.equal(requests.length,8);
+  assert.equal(requests.filter(path => path.startsWith('/api/schedules?')).length,1);
+  assert.equal(state.currentModel,'demo');
+  assert.equal(requests.filter(x => x.includes('task-board')).length,1);
+  assert.ok(requests.every(x=> !x.includes('ai-settings') && !x.includes('action-turns')));
+  state.logsOpen = true;
+  await ctx.loadActionLogs();
+  assert.equal(requests.at(-1),'/api/admin/action-turns?scope=all');
+  assert.equal(state.actionTurns[0].id,1);
+});
+
+test('action logs show observed iterations and compactions without inventing legacy counts', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(['truncate','actionLogMessage','actionToolEvidenceLabel'].map(functionSource).join('\n'),ctx);
+  assert.doesNotMatch(ctx.actionLogMessage({}), /模型调用|上下文压缩/);
+  const label = ctx.actionLogMessage({evidence:{turn_context:{model_calls:4,agent_iterations:3,context_compactions:1}}});
+  assert.match(label,/模型调用 4 次 · 迭代 3 次 · 上下文压缩 1 次/);
+});
+
+test('model filter preserves a hidden or offline selection and a partial save never resets it', async () => {
+  const ai = {available_models:['llm-one','llm-two'], default_model:'llm-default', runtime_model:'old-name',stream_reasoning:true};
+  const state = {me:{is_superadmin:true},route:'model',ai};
+  const sent = [];
+  const button = {disabled:false};
+  const ctx = vm.createContext({
+    state, document: {querySelector:s=>({'#modelSelect':{value:'old-name'},'#streamReasoning':{checked:false}}[s] || button)},
+    api:async (_,opts)=>{sent.push(JSON.parse(opts.body));return {...ai,current_model:'old-name',stream_reasoning:false};},
+    setResult(){}, renderApp(){}, addLog(){},
+  });
+  vm.runInContext(['esc','modelOptions'].map(functionSource).join('\n')+'\n'+
+    source.slice(source.indexOf('async function applyModel('),source.indexOf('function routeFromAction(')),ctx);
+  const list = ctx.modelOptions(ai,'old-name','Two');
+  assert.match(list.html, /option selected value="old-name"/);
+  assert.match(list.html,/llm-two/);
+  assert.doesNotMatch(list.html,/llm-one/);
+  assert.equal(list.count,'匹配 1 / 2');
+  assert.match(ctx.modelOptions(ai,'llm-two','one').html,/option selected value="llm-two"/);
+  await ctx.applyModel();
+  assert.deepEqual(sent,[{stream_reasoning:false}]);
+  assert.equal(button.disabled,false);
+});
+
+test('workflow buttons ignore duplicate clicks, preserve rejections and refresh the current route', async () => {
+  const requests = [];
+  const refresh = [];
+  const result = [];
+  const state = {me:{id:1,is_superadmin:true},route:'command',workers:[{owner_id:1,status:'active'}],
+    workflowRetries:new Map(), selectedFiles:new Map([[21,{id:21}]])};
+  const button = {disabled:false};
+  const confirm = {checked:false};
+  const ctx = vm.createContext({
+    state, canStartWorkflow:()=>true, selectedFileList:()=>Array.from(state.selectedFiles.keys()), newRequestID:()=>'test42',
+    document: {querySelector:s=>({
+      '#inspector [data-action^="start-"]':button,
+      '#materialInstruction':{value:'test'}, '#upgradeConfirm':confirm,
+    })[s]},
+    setResult:(msg,ok=true)=>result.push([msg,ok]),addLog(){},
+    api:async (_,opts)=>{
+      const body = JSON.parse(opts.body);
+      requests.push(body.name);
+      if(body.name==='material_intake') assert.deepEqual(body.args.file_ids,[21]);
+      return body.name==='material_intake' ? {status:'accepted',result:'created',data:{task_id:87}} : {status:'rejected',result:'declined'};
+    },
+    loadRoute:async r=>refresh.push(r),
+  });
+  vm.runInContext(source.slice(source.indexOf('function workflowFeedback('),source.indexOf('async function applyModel(')),ctx);
+  await Promise.all([ctx.startMaterial(),ctx.startMaterial()]);
+  assert.deepEqual(refresh,['tasks']);
+  assert.equal(state.selectedFiles.size,0);
+  assert.equal(state.boardMessage,'created');
+  await ctx.startUpgrade();
+  assert.equal(requests.length,1);
+  confirm.checked = true;
+  await ctx.startUpgrade();
+  assert.deepEqual(requests,['material_intake','nbco_upgrade']);
+  assert.deepEqual(result.at(-1),['declined',false]);
+  assert.equal(refresh.length,1);
+  assert.equal(button.disabled,false);
+});
+
+test('only the original chat mounts pending previews, never a new user or a workspace', () => {
+  for (const [route,user,expected] of [['chat','42',true],['chat','41',false],['workspace','42',false]]) {
+    const {context,calls}=fixture(route);
+    const operations=[{id:'waiting',proposalRecorded:true,status:'pending'}];
+    context.assistantDisplay={userID:user,messages:[{id:'q',role:'user',content:'待核对'}],operations};
+    vm.runInContext('mountIHTMLWorkspace(3)',context);
+    const {opts}=calls[0];
+    assert.equal(opts.initialOperations,expected ? operations : undefined);
+    assert.equal(opts.params?.nbco_preview,expected ? '1' : undefined);
+    assert.equal(opts.initialMessages?.[0].id,expected ? 'q' : undefined);
+  }
 });

@@ -190,11 +190,12 @@ type Usage struct {
 // applied deferred-tool selection. It intentionally differs from the full
 // authorized catalog supplied in TurnRequest.Tools.
 type ToolExposure struct {
-	AgentIterations int
-	ModelCalls      int
-	PeakToolCount   int
-	PeakSchemaChars int
-	PeakTools       []string
+	AgentIterations    int
+	ModelCalls         int
+	ContextCompactions int
+	PeakToolCount      int
+	PeakSchemaChars    int
+	PeakTools          []string
 }
 
 // TurnMode defines the orchestration contract for a model call. It is selected

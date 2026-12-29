@@ -4,10 +4,12 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/url"
 	"os"
 	"regexp"
@@ -172,13 +174,35 @@ type Config struct {
 
 // Load 从文件读取并校验配置。
 func Load(path string) (*Config, error) {
+	return load(path, readCredentials)
+}
+
+func load(path string, credentials func() ([]byte, error)) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("找不到配置 %s。首次使用请参考 README 的快速启动，或从 nbco.json.example 创建配置，再用 -config 指定路径。%w", path, err)
+		}
 		return nil, fmt.Errorf("读取配置 %s: %w", path, err)
 	}
 	var cfg Config
 	if err := json.Unmarshal(data, &cfg); err != nil {
+		var syntax *json.SyntaxError
+		if errors.As(err, &syntax) {
+			// Show the position, never a line of configuration or a token.
+			prefix := data[:max(0, syntax.Offset-1)]
+			line := 1 + bytes.Count(prefix, []byte{'\n'})
+			column := 1 + utf8.RuneCount(prefix[bytes.LastIndexByte(prefix, '\n')+1:])
+			return nil, fmt.Errorf("配置 %s 第 %d 行第 %d 列附近的 JSON 格式有误，请检查引号、逗号和括号", path, line, column)
+		}
+		var mismatch *json.UnmarshalTypeError
+		if errors.As(err, &mismatch) && mismatch.Field != "" {
+			return nil, fmt.Errorf("配置 %s 中 %s 的类型有误，需要 %v", path, mismatch.Field, mismatch.Type)
+		}
 		return nil, fmt.Errorf("解析配置 %s: %w", path, err)
+	}
+	if err := cfg.resolveCredentials(credentials); err != nil {
+		return nil, fmt.Errorf("配置 %s: %w", path, err)
 	}
 	cfg.applyDefaults()
 	if err := cfg.validate(); err != nil {
@@ -189,6 +213,11 @@ func Load(path string) (*Config, error) {
 
 func (c *Config) applyDefaults() {
 	c.BrandName = branding.Name(c.BrandName)
+	c.Listen = strings.TrimSpace(c.Listen)
+	c.AI.Model = strings.TrimSpace(c.AI.Model)
+	c.AI.BaseURL = strings.TrimSpace(c.AI.BaseURL)
+	c.AI.EmbedBaseURL = strings.TrimSpace(c.AI.EmbedBaseURL)
+	c.AI.STTBaseURL = strings.TrimSpace(c.AI.STTBaseURL)
 	c.TelegramAPIURL = strings.TrimRight(strings.TrimSpace(c.TelegramAPIURL), "/")
 	c.PublicBaseURL = strings.TrimRight(strings.TrimSpace(c.PublicBaseURL), "/")
 	c.TelegramUpdateMode = strings.ToLower(strings.TrimSpace(c.TelegramUpdateMode))
@@ -308,8 +337,25 @@ func (c *Config) validate() error {
 	}
 	// telegram_token 可留空：此时不启动 Telegram 网关，HTTP/API/MCP/worker 仍可用。
 	// superadmins 可留空：启用 Telegram 时，全新系统里第一个发 /superadmin 的人自动成为超管。
+	if strings.TrimSpace(c.TelegramToken) != "" {
+		for _, id := range c.Superadmins {
+			if id <= 0 {
+				errs = append(errs, errors.New("superadmins 仅支持正整数 Telegram 用户 ID"))
+				break
+			}
+		}
+	}
 	if strings.TrimSpace(c.PostgresDSN) == "" {
 		errs = append(errs, errors.New("postgres_dsn 必填"))
+	}
+	host, port, err := net.SplitHostPort(c.Listen)
+	if err != nil || port == "" || strings.ContainsAny(host, "/ \r\n\t") {
+		errs = append(errs, errors.New("listen 应包含监听地址和端口，例如 127.0.0.1:8900"))
+	} else if _, err := net.LookupPort("tcp", port); err != nil {
+		errs = append(errs, errors.New("listen 的端口无效，请检查端口号"))
+	}
+	if h := c.DailySummaryHour; h != nil && (*h < -1 || *h > 23) {
+		errs = append(errs, errors.New("daily_summary_hour 应为 0 到 23 的整点，设置 -1 可关闭"))
 	}
 	if c.TelegramAPIURL != "" {
 		parsed, err := url.Parse(c.TelegramAPIURL)
@@ -389,7 +435,23 @@ func (c *Config) validate() error {
 			errs = append(errs, errors.New("ai.api_key 必填（eino 引擎）"))
 		}
 		if strings.TrimSpace(c.AI.Model) == "" {
-			errs = append(errs, errors.New("ai.model 必填（eino 引擎）"))
+			errs = append(errs, errors.New("ai.model 必填，请填写服务商提供的对话模型 ID"))
+		}
+		for _, endpoint := range []struct {
+			field, value string
+			enabled      bool
+		}{
+			{"ai.base_url", c.AI.BaseURL, true},
+			{"ai.embed_base_url", c.AI.EmbedBaseURL, strings.TrimSpace(c.AI.EmbedModel) != ""},
+			{"ai.stt_base_url", c.AI.STTBaseURL, strings.TrimSpace(c.AI.STTModel) != ""},
+		} {
+			if !endpoint.enabled || endpoint.value == "" {
+				continue
+			}
+			u, err := url.Parse(endpoint.value)
+			if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil || u.Fragment != "" {
+				errs = append(errs, fmt.Errorf("%s 需要完整的 HTTP 或 HTTPS 地址，请勿在地址中填写用户名和密码", endpoint.field))
+			}
 		}
 		if c.AI.MaxTurns < 2 {
 			errs = append(errs, errors.New("ai.max_turns 至少为 2（DeepAgent 需保留最终答复迭代）"))
@@ -424,7 +486,7 @@ func (c *Config) validate() error {
 		if strings.TrimSpace(c.AI.EmbedModel) != "" &&
 			strings.TrimSpace(c.AI.EmbedBaseURL) == "" &&
 			(c.AI.Provider != ProviderOpenAI || strings.TrimSpace(c.AI.BaseURL) == "") {
-			errs = append(errs, errors.New("ai.embed_model 已配置时，provider=claude 必须显式配置 ai.embed_base_url"))
+			errs = append(errs, errors.New("请配置 ai.embed_base_url，只有 OpenAI 兼容主模型可复用已填写的 ai.base_url"))
 		}
 		if revision := strings.TrimSpace(c.AI.EmbedRevision); revision != "" && !embedRevisionRE.MatchString(revision) {
 			errs = append(errs, errors.New("ai.embed_revision 只能使用字母、数字、点、冒号、下划线和连字符，且最长 128 字符"))
@@ -432,7 +494,7 @@ func (c *Config) validate() error {
 		if strings.TrimSpace(c.AI.STTModel) != "" &&
 			strings.TrimSpace(c.AI.STTBaseURL) == "" &&
 			(c.AI.Provider != ProviderOpenAI || strings.TrimSpace(c.AI.BaseURL) == "") {
-			errs = append(errs, errors.New("ai.stt_model 已配置时，provider=claude 必须显式配置 ai.stt_base_url"))
+			errs = append(errs, errors.New("请配置 ai.stt_base_url，只有 OpenAI 兼容主模型可复用已填写的 ai.base_url"))
 		}
 	default:
 		errs = append(errs, fmt.Errorf("ai.engine 不支持: %q（中枢只支持 eino；CLI 自动干活请用 nbco-worker 交互式 PTY）", c.AI.Engine))

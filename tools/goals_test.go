@@ -325,7 +325,7 @@ func TestReviewDecisionClosesOnAcceptAndReject(t *testing.T) {
 	}
 	if got := callToolByName(t, ForUser(d, boss, nil), "reject_task", map[string]any{
 		"task_id": tk.ID, "reason": "证据不足",
-	}); !strings.Contains(got, "已打回") {
+	}); !strings.Contains(got, "已打回") || !strings.Contains(got, "进行中") || strings.Contains(got, store.TaskInProgress) {
 		t.Fatalf("reject_task = %q", got)
 	}
 	if items, err := s.ListDecisionItems(ctx, boss.ID, "open", 10); err != nil || len(items) != 0 {
@@ -500,5 +500,38 @@ func TestUnlinkTaskMilestoneRequiresGoalOwner(t *testing.T) {
 	}
 	if gotTask.MilestoneID == nil || *gotTask.MilestoneID != m.ID {
 		t.Fatalf("rejected unlink should keep milestone_id=%d, got %v", m.ID, gotTask.MilestoneID)
+	}
+}
+
+func TestReviewToolRejectsStaleRevisionWithoutSuccessEvidence(t *testing.T) {
+	s, ctx := openToolsTestStore(t), t.Context()
+	boss := mkToolsUser(t, s, "boss", true)
+	employee := mkToolsUser(t, s, "employee", false)
+	project := mkToolsProject(t, s, boss.ID)
+	task, err := s.CreateTask(ctx, &store.Task{ProjectID: project.ID, AssignerID: boss.ID, AssigneeID: employee.ID, Title: "revised"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	submitted, _, err := s.SubmitTask(ctx, task.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := ForUser(Deps{Store: s, TZ: time.UTC}, boss, nil)
+	for _, name := range []string{"accept_task", "reject_task"} {
+		args := map[string]any{"task_id": task.ID, "expected_revision": task.Revision}
+		if name == "reject_task" {
+			args["reason"] = "obsolete"
+		}
+		if result := callToolByName(t, ts, name, args); !ToolResultRejected(result) || !strings.Contains(result, "revision_conflict") {
+			t.Fatalf("unrecognized rejection: %s", result)
+		}
+	}
+	out := callToolByName(t, ts, "accept_task", map[string]any{"task_id": task.ID, "expected_revision": submitted.Revision})
+	if !strings.Contains(out, "已验收通过") {
+		t.Fatal(out)
+	}
+	stats, err := s.TaskOutcomeStatsFor(ctx, employee.ID, "")
+	if err != nil || stats.Accepted != 1 || stats.Rejected != 0 {
+		t.Fatalf("stats=%+v,err=%v", stats, err)
 	}
 }

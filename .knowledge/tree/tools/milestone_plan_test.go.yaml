@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/milestone_plan_test.go
+      level: file
+      anchor:
+        file: tools/milestone_plan_test.go
+        hash: sha256:67f0e7710bed8af3bb3967ccabec7821753cb5408846567d71f325e74c9e4187
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:18:56.170896Z

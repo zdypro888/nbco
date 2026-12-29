@@ -17,7 +17,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -78,10 +77,11 @@ type Orchestrator struct {
 
 	// 引擎健康：连续失败计数 + 最近错误。超阈值给超管推告警，避免引擎挂了只能等用户投诉。
 	// 主动行为（催办/周报/画像）全靠引擎，挂了会静默停摆。
-	engineFails atomic.Int64
-	engineMu    sync.Mutex
-	engineLast  string    // 最近一次失败的错误描述
-	engineAlert time.Time // 上次告警时间（30 分钟去重）
+	engineFails    int64
+	lastEngineCall EngineCall
+	engineMu       sync.Mutex
+	engineLast     string    // 最近一次失败的错误描述
+	engineAlert    time.Time // 上次告警时间（30 分钟去重）
 }
 
 // TurnExtension is a trusted host surface attached to one conversation turn.
@@ -775,11 +775,13 @@ func (o *Orchestrator) runTurn(
 	res, err := o.engine.RunTurn(ctx, req)
 	if err != nil {
 		slog.Warn("轮次失败", "session", sess.ID, "dur", time.Since(start).Round(time.Millisecond), "err", err)
-		o.noteEngineResult(false, err)
-		return TurnReply{TurnID: turnIDOf(durableTurn)}, fmt.Errorf("AI 引擎失败: %w", err)
+		o.noteEngineResult(req.Model, false, err)
+		return TurnReply{TurnID: turnIDOf(durableTurn)}, fmt.Errorf("%w: %w", ErrEngine, err)
 	}
 	if res == nil {
-		return TurnReply{TurnID: turnIDOf(durableTurn)}, errors.New("AI engine returned no result")
+		err := fmt.Errorf("%w: AI engine returned no result", ErrEngine)
+		o.noteEngineResult(req.Model, false, err)
+		return TurnReply{TurnID: turnIDOf(durableTurn)}, err
 	}
 	markPendingApprovalSteps(res)
 	if resume != nil {
@@ -810,11 +812,12 @@ func (o *Orchestrator) runTurn(
 	res.Text = textfmt.StripReasoning(res.Text)
 	diag.AgentIterations = res.ToolExposure.AgentIterations
 	diag.ModelCalls = res.ToolExposure.ModelCalls
+	diag.ContextCompactions = res.ToolExposure.ContextCompactions
 	diag.ModelPeakToolCount = res.ToolExposure.PeakToolCount
 	diag.ModelPeakSchemaChars = res.ToolExposure.PeakSchemaChars
 	diag.ModelPeakTools = res.ToolExposure.PeakTools
 	slog.Info("模型工具上下文", "session", sess.ID, "agent_iterations", diag.AgentIterations,
-		"model_calls", diag.ModelCalls,
+		"model_calls", diag.ModelCalls, "context_compactions", diag.ContextCompactions,
 		"peak_tools", diag.ModelPeakToolCount, "peak_schema_chars", diag.ModelPeakSchemaChars,
 		"peak_tool_names", diag.ModelPeakTools)
 	engineOK := true
@@ -825,7 +828,7 @@ func (o *Orchestrator) runTurn(
 		repaired, rerr := o.repairDegenerateTurn(ctx, req, res, onDelta)
 		if rerr != nil {
 			slog.Warn("模型截断兜底失败，改用系统兜底答复", "session", sess.ID, "err", rerr)
-			o.noteEngineResult(false, rerr)
+			o.noteEngineResult(req.Model, false, rerr)
 			engineOK = false
 			if internal {
 				return TurnReply{}, fmt.Errorf("自动化最终说明无法恢复: %w", rerr)
@@ -836,7 +839,7 @@ func (o *Orchestrator) runTurn(
 		}
 	}
 	if engineOK {
-		o.noteEngineResult(true, nil)
+		o.noteEngineResult(req.Model, true, nil)
 	}
 	res.Text = sanitizeTurnOutput(res.Text, automationOptions.JSONOutput)
 	slog.Info("轮次完成", "session", sess.ID, "dur", time.Since(start).Round(time.Millisecond),
@@ -2327,17 +2330,13 @@ func (o *Orchestrator) recordPublishedLearningCandidate(ctx context.Context, use
 		return
 	}
 	createdBy := userID
-	c, err := o.store.CreateLearningCandidate(ctx, store.LearningCandidateInput{
+	err := o.store.RecordPublishedLearning(ctx, store.LearningCandidateInput{
 		Kind: kind, Scope: scope, Title: title, Content: content, Tags: tags,
-		Evidence: src.evidence(source), Confidence: 0.8, Status: store.LearningStatusPending,
+		Evidence: src.evidence(source), Confidence: 0.8,
 		SourceType: source, SourceRef: src.ref(), CreatedBy: &createdBy, MemoryClass: memoryClass,
-	})
+	}, userID, k.ID)
 	if err != nil {
 		slog.Warn("学习候选审计记录失败", "kind", kind, "title", title, "err", err)
-		return
-	}
-	if err := o.store.MarkLearningCandidatePublished(ctx, c.ID, userID, &k.ID); err != nil {
-		slog.Warn("学习候选发布关联失败", "candidate", c.ID, "knowledge", k.ID, "err", err)
 	}
 }
 
@@ -2415,21 +2414,21 @@ func (o *Orchestrator) recordUsage(ctx context.Context, userID int64, sessionID 
 // noteEngineResult 记录引擎调用成败：成功归零，失败累加并在超阈值时给超管告警。
 // 引擎挂掉会让催办/周报/画像等主动行为静默停摆，operator 通常只能等用户投诉才知道——
 // 这里把「连续失败」变成可见信号。
-func (o *Orchestrator) noteEngineResult(success bool, err error) {
+func (o *Orchestrator) noteEngineResult(model string, success bool, err error) {
+	if !success && errors.Is(err, context.Canceled) {
+		return
+	}
+	o.engineMu.Lock()
+	o.lastEngineCall = EngineCall{Model: model, At: time.Now().UTC(), OK: success}
 	if success {
-		o.engineMu.Lock()
-		o.engineFails.Store(0)
+		o.engineFails = 0
 		o.engineLast = ""
 		o.engineMu.Unlock()
 		return
 	}
-	if errors.Is(err, context.Canceled) {
-		return
-	}
-	msg := sanitizeEngineError(err)
-	o.engineMu.Lock()
-	fails := o.engineFails.Add(1)
-	o.engineLast = msg
+	o.engineFails++
+	fails := o.engineFails
+	o.engineLast = sanitizeEngineError(err)
 	alert := fails >= int64(engineAlertThreshold) && time.Since(o.engineAlert) >= engineAlertInterval
 	if alert {
 		o.engineAlert = time.Now()
@@ -2502,7 +2501,23 @@ func (o *Orchestrator) alertSuperadmins(ctx context.Context, text string) {
 func (o *Orchestrator) EngineHealth() (fails int64, lastErr string) {
 	o.engineMu.Lock()
 	defer o.engineMu.Unlock()
-	return o.engineFails.Load(), o.engineLast
+	return o.engineFails, o.engineLast
+}
+
+// ErrEngine 标识推理调用失败，供渠道区分存储、授权等其他轮次错误。
+var ErrEngine = errors.New("AI 引擎失败")
+
+// EngineCall 仅记录实际轮次使用的模型与完成时间，不保存输入、输出或错误详情。
+type EngineCall struct {
+	Model string
+	At    time.Time
+	OK    bool
+}
+
+func (o *Orchestrator) LastEngineCall() EngineCall {
+	o.engineMu.Lock()
+	defer o.engineMu.Unlock()
+	return o.lastEngineCall
 }
 
 // channelKind 渠道值归一成计量维度（telegram:group:<id> → telegram），防基数爆炸。
@@ -2516,6 +2531,9 @@ func channelKind(channel string) string {
 // SummarizeJSON runs one stateless, tool-free structured-output pass and records
 // its usage. Callers still validate the returned domain schema.
 func (o *Orchestrator) SummarizeJSON(ctx context.Context, userID int64, kind, system, text string) (string, error) {
+	if o == nil || o.engine == nil {
+		return "", ErrEngine
+	}
 	model := o.runtimeModel(ctx)
 	res, err := o.engine.RunTurn(ctx, &ai.TurnRequest{
 		Mode: ai.TurnModeOneShot, SessionID: kind, DisableSession: true,
@@ -2524,6 +2542,9 @@ func (o *Orchestrator) SummarizeJSON(ctx context.Context, userID int64, kind, sy
 	})
 	if err != nil {
 		return "", err
+	}
+	if res == nil {
+		return "", ErrEngine
 	}
 	o.recordUsage(ctx, userID, nil, kind, model, res.Usage)
 	return sanitizeTurnOutput(res.Text, true), nil
@@ -2965,7 +2986,7 @@ func (o *Orchestrator) skillsForTurn(ctx context.Context, u *store.User, channel
 		slog.Warn("skill 检索失败，本轮跳过", "err", err)
 		return nil
 	}
-	skills = filterApplicableSkills(skills, channel, u.ID)
+	skills = filterApplicableSkills(skills, channel, u)
 	if len(skills) == 0 {
 		return nil
 	}
@@ -3078,13 +3099,10 @@ func skillKnowledgeID(name string) (int64, bool) {
 	return id, err == nil && id > 0
 }
 
-func filterApplicableSkills(skills []*store.Knowledge, channel string, userID int64) []*store.Knowledge {
+func filterApplicableSkills(skills []*store.Knowledge, channel string, u *store.User) []*store.Knowledge {
 	out := make([]*store.Knowledge, 0, len(skills))
 	for _, k := range skills {
-		if k == nil || k.Kind != store.KnowledgeKindSkill {
-			continue
-		}
-		if knowledge.RuleApplies(k.Tags, channel, userID) {
+		if tools.CanReadSkill(k, u, channel) {
 			out = append(out, k)
 		}
 	}

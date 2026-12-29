@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_integration.go
         symbol: nbcoIHTMLAPIs
-        hash: sha256:0a02191ebff0481df12a14a8231a226ef967a854aca52c0533d4acc8ac14e224
-        struct_hash: sha256:8329423cde911b252cb2d6e03b8cd2c5c86575132ffdb8da561d912676846c5d
-        doc_struct_hash: sha256:8329423cde911b252cb2d6e03b8cd2c5c86575132ffdb8da561d912676846c5d
-        lines: [160, 183]
+        hash: sha256:a723f1f6e0c0235d7666f6b8c08ab8aedf7b73cfbd3e2f9569f986848a7b6873
+        struct_hash: sha256:afcef3009082c02e0db5241c6d98be64f8fc2c5e45a766914adc434991de422d
+        doc_struct_hash: sha256:afcef3009082c02e0db5241c6d98be64f8fc2c5e45a766914adc434991de422d
+        lines: [161, 185]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_integration.go#crossChannelIHTMLSystem

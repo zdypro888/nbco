@@ -197,6 +197,18 @@ func (b *Bus) handle(parent context.Context, event *store.Event) {
 		}
 		return
 	}
+	target, err := b.store.EventReviewTarget(ctx, event)
+	if errors.Is(err, store.ErrNotFound) {
+		b.finishSuperseded(parent, event)
+		return
+	}
+	if err != nil {
+		b.retry(event, "查询验收来源失败: "+err.Error())
+		return
+	}
+	if !b.reviewStillDue(ctx, event, target) {
+		return
+	}
 	reply, mode := strings.TrimSpace(event.Reply), event.DeliveryMode
 	if mode == store.EventOutcomeSkipped {
 		if !event.NotificationRequired {
@@ -272,6 +284,12 @@ func (b *Bus) handle(parent context.Context, event *store.Event) {
 		}
 	}
 	sendCtx, sendCancel := context.WithTimeout(parent, eventSendTimeout)
+	// The user may have reviewed the submission while the model was working.
+	if !b.reviewStillDue(sendCtx, event, target) {
+		sendCancel()
+		return
+	}
+	sendCtx = notify.WithEventOrigin(sendCtx, event.CreatedAt, target)
 	delivery, err := notify.SendOnce(sendCtx, b.store, b.notifier,
 		fmt.Sprintf("event:%d", event.ID), event.DeciderID, reply)
 	sendCancel()
@@ -302,6 +320,27 @@ func (b *Bus) prepareEventDelivery(parent context.Context, event *store.Event, m
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), eventStateTimeout)
 	defer cancel()
 	return b.store.PrepareEventDelivery(ctx, event.ID, *event.ClaimedAt, mode, reply)
+}
+
+func (b *Bus) finishSuperseded(ctx context.Context, event *store.Event) {
+	if err := b.completeEvent(ctx, event, store.EventOutcomeSuperseded); err != nil {
+		slog.Warn("已失效验收提醒结算失败", "event", event.ID, "err", err)
+	}
+}
+
+func (b *Bus) reviewStillDue(ctx context.Context, event *store.Event, target store.ReviewTarget) bool {
+	if target.TaskID == 0 {
+		return true
+	}
+	current, err := b.store.ReviewIsCurrent(ctx, target, event.DeciderID)
+	if err != nil {
+		b.retry(event, "复核验收状态失败: "+err.Error())
+		return false
+	}
+	if !current {
+		b.finishSuperseded(ctx, event)
+	}
+	return current
 }
 
 func (b *Bus) completeEvent(parent context.Context, event *store.Event, outcome string) error {

@@ -1,0 +1,23 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/assistant.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/assistant.js
+        hash: sha256:c876df730284db3cfe0df5a67e3124c73ec51941e7dc176a12e0dc77798890a8
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T16:52:16.73519Z
+      entries:
+        - id: e_803dbb93
+          kind: pitfall
+          text: ihtml mountChat 的历史列表必须传唯一消息 id，并为同一完整问答的两方传同一 flowId。若只传 role 和 content，多轮问答可能共享 legacy-user-0，上一条回复会被下一条覆盖。getMessages 只返回用于显示的文本，回退路径也要补 ID。
+          confidence: inferred
+          at: 2026-12-28T19:05:11.798915Z
+          author: nbco-local
+      keywords:
+        - 历史错位
+        - flowid
+        - initialmessages
+        - historymessages
+        - assistantdisplay

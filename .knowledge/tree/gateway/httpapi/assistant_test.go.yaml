@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/assistant_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/assistant_test.go
+        hash: sha256:669cfc8fc19373d7e2ff3d07078607492bfd419ccaac8392dc83d3b24df07bcc
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:52:16.733817Z
+    - id: gateway/httpapi/assistant_test.go#TestAssistantHistoryAndNewTopic
+      level: function
+      anchor:
+        file: gateway/httpapi/assistant_test.go
+        symbol: TestAssistantHistoryAndNewTopic
+        hash: sha256:e304ea045ac8a62f309a56043d8eaac1f7519ef23daf5623447d5fac2597006a
+        struct_hash: sha256:37318b91c27791f4e3816dfbadb0ae10aeaefc742b58853cded8c831ca24c1f6
+        doc_struct_hash: sha256:37318b91c27791f4e3816dfbadb0ae10aeaefc742b58853cded8c831ca24c1f6
+        lines: [13, 112]
+      status: fresh
+      since: 2026-12-28T16:52:16.733804Z

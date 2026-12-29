@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: sched/web_schedule_test.go
+      level: file
+      anchor:
+        file: sched/web_schedule_test.go
+        hash: sha256:592aeecce1d66490e9d5c4f11ab08e45fcbb01a204e0d9b79b1a82556c35559b
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:23:44.678163Z
+    - id: sched/web_schedule_test.go#TestWebScheduleDeliveryRechecksClaimAndPreferences
+      level: function
+      anchor:
+        file: sched/web_schedule_test.go
+        symbol: TestWebScheduleDeliveryRechecksClaimAndPreferences
+        hash: sha256:0e2764bcbb44dc1f4f27e43d93c3397ee52aab8a3dd3e01e081da415c6d60568
+        struct_hash: sha256:a1a1998703b86f3c09d6cfdfa072b0295576c5ab840b722c28ae92c7db6cab9e
+        doc_struct_hash: sha256:a1a1998703b86f3c09d6cfdfa072b0295576c5ab840b722c28ae92c7db6cab9e
+        lines: [12, 102]
+      status: fresh
+      since: 2026-12-28T17:23:44.678114Z
+    - id: sched/web_schedule_test.go#TestSchedulerWakesForNewAndRescheduledReminders
+      level: function
+      anchor:
+        file: sched/web_schedule_test.go
+        symbol: TestSchedulerWakesForNewAndRescheduledReminders
+        hash: sha256:76556c29a131847c14a07f9ffa8bca88910041a496e57431b2cac5f048949b01
+        struct_hash: sha256:d92d02026247897e597862ed78258b3bef153efd1f78a020d71e010e791c242a
+        doc_struct_hash: sha256:d92d02026247897e597862ed78258b3bef153efd1f78a020d71e010e791c242a
+        lines: [105, 167]
+      status: fresh
+      since: 2026-12-28T17:34:00.724772Z

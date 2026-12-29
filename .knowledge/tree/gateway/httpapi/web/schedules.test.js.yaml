@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/schedules.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/schedules.test.js
+        hash: sha256:e7f06a165cd8ce794e02eb6e63e2d1a84f1c72545c4c343a19d924869e9a4e19
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T17:34:14.0965Z

@@ -2,10 +2,11 @@ package einoengine
 
 import (
 	"context"
+	"errors"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -58,11 +59,7 @@ func TestPostgresRuntimeStoreConformance(t *testing.T) {
 		_, _ = store.Pool().Exec(context.Background(), `DELETE FROM eino_checkpoints WHERE checkpoint_id LIKE $1`, root+"%")
 	}()
 	runtime := NewPostgresRuntimeStore(store.Pool())
-	var sequence atomic.Int64
-	adksession.RunConformanceTests(t, func(testing.TB) adk.SessionEventStore[*schema.Message] {
-		prefix := root + strconv.FormatInt(sequence.Add(1), 10) + "-"
-		return &namespacedRuntimeStore{RuntimeStore: runtime, prefix: prefix}
-	}, schema.UserMessage)
+	checkEventStore(t, &namespacedRuntimeStore{RuntimeStore: runtime, prefix: root + "events-"})
 
 	secretStore := &namespacedRuntimeStore{RuntimeStore: runtime, prefix: root + "secret-"}
 	secret := "0123456789abcdef0123456789abcdef0123456789abcdef"
@@ -139,5 +136,84 @@ func TestPostgresRuntimeStoreConformance(t *testing.T) {
 	}
 	if _, found, err := checkpointStore.Get(ctx, "one"); err != nil || found {
 		t.Fatalf("checkpoint delete: found=%v err=%v", found, err)
+	}
+}
+
+// Eino's conformance suite is package-private. Compare the public reference
+// store with the Postgres adapter, including the cursor after a filtered page.
+func checkEventStore(t *testing.T, db RuntimeStore) {
+	t.Helper()
+	ctx := t.Context()
+	type event = adk.SessionEvent[*schema.Message]
+	mem := adksession.NewInMemoryStore[*schema.Message](nil)
+	const kind adk.SessionEventKind = "x.nbco.test"
+	for _, s := range []adk.SessionEventStore[*schema.Message]{mem, db} {
+		for _, sid := range []string{"a", "b"} {
+			if err := s.AppendEvents(ctx, sid, []*event{{EventID: "z", TurnID: "turn", Message: schema.UserMessage(sid)}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := s.AppendEvents(ctx, "a", []*event{
+			{EventID: "meta", Kind: kind, Extension: &adk.SessionExtensionEvent{Data: "note"}},
+			{EventID: "a", Message: schema.AssistantMessage("answer", nil)},
+			{EventID: "t", Message: schema.UserMessage("follow-up")},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		name  string
+		batch []*event
+		want  error
+	}{
+		{"existing ID", []*event{{EventID: "rolled-back", Message: schema.UserMessage("first")}, {EventID: "z", Message: schema.UserMessage("duplicate")}}, adk.ErrDuplicateEventID},
+		{"duplicate in batch", []*event{{EventID: "dup", Message: schema.UserMessage("first")}, {EventID: "dup", Message: schema.UserMessage("second")}}, adk.ErrDuplicateEventID},
+		{"empty ID", []*event{{Message: schema.UserMessage("missing")}}, adk.ErrInvalidEventID},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := db.AppendEvents(ctx, "a", tc.batch); !errors.Is(err, tc.want) {
+				t.Fatalf("append error = %v, want %v", err, tc.want)
+			}
+		})
+	}
+	for _, sid := range []string{"a", "b", "empty"} {
+		for _, reverse := range []bool{false, true} {
+			for _, kinds := range [][]adk.SessionEventKind{nil, {kind}, {adk.SessionEventMessage}} {
+				q := &adk.LoadSessionEventsRequest{Reverse: reverse, Kinds: kinds, Limit: 2}
+				for {
+					want, err := mem.LoadEvents(ctx, sid, q)
+					if err != nil {
+						t.Fatal(err)
+					}
+					got, err := db.LoadEvents(ctx, sid, q)
+					if err != nil || got == nil || got.Next != want.Next || len(got.Events) != len(want.Events) {
+						t.Fatalf("session %s, query %+v: got %+v, %v; want %+v", sid, q, got, err, want)
+					}
+					for i, ev := range want.Events {
+						if !reflect.DeepEqual(got.Events[i], ev) {
+							t.Fatalf("event %d: got %+v, want %+v", i, got.Events[i], ev)
+						}
+					}
+					if want.Next == "" {
+						break
+					}
+					q.After = want.Next
+				}
+			}
+		}
+	}
+	for _, reverse := range []bool{false, true} {
+		_, err := db.LoadEvents(ctx, "b", &adk.LoadSessionEventsRequest{Reverse: reverse, After: "meta"})
+		if !errors.Is(err, adk.ErrEventIDOutOfRange) {
+			t.Fatalf("foreign cursor: %v", err)
+		}
+		last := "t"
+		if reverse {
+			last = "z"
+		}
+		page, err := db.LoadEvents(ctx, "a", &adk.LoadSessionEventsRequest{Reverse: reverse, After: last})
+		if err != nil || len(page.Events) != 0 || page.Next != "" {
+			t.Fatalf("end cursor: %+v %v", page, err)
+		}
 	}
 }

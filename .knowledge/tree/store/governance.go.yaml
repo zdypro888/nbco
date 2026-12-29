@@ -255,34 +255,30 @@ nodes:
       anchor:
         file: store/governance.go
         symbol: Store.ListDecisionItems
-        hash: sha256:a24d3a0382e20fc3330d8aff4c0087da9fc2328def5e77c167c93b97adcc4ffa
-        struct_hash: sha256:eeb64aaa57df6827d4acd82b18acf824f791a10de004cd02a116f03786461f94
-        doc_struct_hash: sha256:eeb64aaa57df6827d4acd82b18acf824f791a10de004cd02a116f03786461f94
-        lines: [312, 338]
+        hash: sha256:e81400f5e279962a6499678fb63c04ed97bb621977ab1055081676f390650f58
+        struct_hash: sha256:3e1bb21a98e39a92f71648aa5afdb41757c5313214c5176753f6a7bf8eabcf49
+        doc_struct_hash: sha256:3e1bb21a98e39a92f71648aa5afdb41757c5313214c5176753f6a7bf8eabcf49
+        lines: [348, 380]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
-    - id: store/governance.go#Store.closeDanglingTaskDecisionItems
-      level: function
-      anchor:
-        file: store/governance.go
-        symbol: Store.closeDanglingTaskDecisionItems
-        hash: sha256:299f599d2458eda9e10732e1f99e8916d967eea9429b29bb25bbe431ea2fccf5
-        struct_hash: sha256:8bf80bc90c6998da097751c48f6a288b5b6df96d797e4f15570b111a3150ed91
-        doc_struct_hash: sha256:d1ec8b6b506175198a41c054fe4ac0d76fe0ef2ca39639d4fc28af347f692801
-        lines: [340, 353]
-      status: fresh
-      since: 2026-07-21T20:53:24.239374Z
     - id: store/governance.go#Store.BuildDecisionQueue
       level: function
       anchor:
         file: store/governance.go
         symbol: Store.BuildDecisionQueue
-        hash: sha256:8e5860d0069c00a680af4b453c8fcc10cb634888d9eead0adce25c085079c86f
-        struct_hash: sha256:cec68a3e5502f9d261df7ec3c3ad2579694c43e64b68d8d1379e0b61abbf3e76
-        doc_struct_hash: sha256:cec68a3e5502f9d261df7ec3c3ad2579694c43e64b68d8d1379e0b61abbf3e76
-        lines: [355, 411]
-      status: undigested
+        hash: sha256:2db85fba63e6da20e2630bd78d80a5b67786d00eba80d246d8fc365625147a22
+        struct_hash: sha256:6945723d63d0e8c3d6d3c0923985f4a7a4ec52f942c897b2e183cb791100dacc
+        doc_struct_hash: sha256:65d79caf6afd31261a14bfa2ca97e983fea5e01c8559d5bbee9eb530f2c9a1bc
+        lines: [397, 436]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_ca3c85ef
+          kind: contract
+          text: 0101 起仅 review 有 review_revision。决策引用 ID 保持稳定，同版手工关闭不会复活，重新提交的版本可以重开。其他 kind 仍沿用 UpsertDecisionItem 关闭策略。
+          confidence: inferred
+          at: 2026-12-28T14:13:29.775904Z
+          author: nbco-local
     - id: store/governance.go#Store.OrphanedTasks
       level: function
       anchor:
@@ -569,3 +565,16 @@ nodes:
         lines: [697, 709]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/governance.go#closeStaleTaskDecisionsTx
+      level: function
+      anchor:
+        file: store/governance.go
+        symbol: closeStaleTaskDecisionsTx
+        hash: sha256:a9b055170e7628807c27b7c1950405a2f6109b34a1237603df0c423feac1a2f9
+        struct_hash: sha256:304852ecb55efc324afac9a61ef979961e1feae6810fdc435b07ca27225180ea
+        doc_struct_hash: sha256:e98e002ba412b47309189a11e6c04da56f6f033a3b25eda85f9ca416f36123ee
+        lines: [382, 395]
+      status: fresh
+      since: 2026-12-28T15:02:14.645077Z
+      lineage:
+        - store/governance.go#Store.closeDanglingTaskDecisionItems

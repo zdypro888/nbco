@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{BRAND_NAME}} · AI 运营控制中心</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="/assets/app.css?v=adaptive-viewport-1">
-  <link rel="stylesheet" href="/ui/ihtml.css?v=2b90a59">
+  <link rel="stylesheet" href="{{ASSET_PREFIX}}app.css">
 </head>
 <body>
-  <div id="root" data-csp-nonce="{{CSP_NONCE}}" data-brand-name="{{BRAND_NAME}}"></div>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="/ui/ihtml.js?v=2b90a59"></script>
-  <script type="module" src="/assets/app.js?v=adaptive-viewport-1"></script>
+  <div id="root" data-csp-nonce="{{CSP_NONCE}}" data-brand-name="{{BRAND_NAME}}" data-assets="{{ASSET_PREFIX}}">
+    <main class="login"><h1>{{BRAND_NAME}}</h1><p role="status">正在打开工作中心…</p>
+      <noscript>请启用 JavaScript 后重新打开。</noscript>
+    </main>
+  </div>
+  <script type="module" src="{{ASSET_PREFIX}}app.js"></script>
 </body>
 </html>

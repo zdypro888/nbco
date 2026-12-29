@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/task_feedback_test.go
+      level: file
+      anchor:
+        file: store/task_feedback_test.go
+        hash: sha256:46a4f01e4c7971e835c721b846e4029335c62b94981479b14050f4083245fa37
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:35:31.547067Z
+    - id: store/task_feedback_test.go#TestRecentWorkerHistoryKeepsDirectExecutionSeparate
+      level: function
+      anchor:
+        file: store/task_feedback_test.go
+        symbol: TestRecentWorkerHistoryKeepsDirectExecutionSeparate
+        hash: sha256:af0ca48d6de3adb093d39f8b0a3a598d595862460131207a19e774453d260849
+        struct_hash: sha256:8c0bac56feed3c31e183863ab298a1c5167c30b907b3a9236d6ddf45a4b0ec28
+        doc_struct_hash: sha256:8c0bac56feed3c31e183863ab298a1c5167c30b907b3a9236d6ddf45a4b0ec28
+        lines: [11, 37]
+      status: fresh
+      since: 2026-12-28T18:35:31.547057Z

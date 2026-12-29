@@ -57,21 +57,33 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlChatBackend.NewSession
-        hash: sha256:9e5a71f51bfbd9c5c8e8bebdede847da0e46708c312e92adf7c3d5cad80b886f
-        struct_hash: sha256:ceaccb3c1907d7541c91076f419ab9abf467eeb92d5cf9b48a2144c046ed7761
-        doc_struct_hash: sha256:ceaccb3c1907d7541c91076f419ab9abf467eeb92d5cf9b48a2144c046ed7761
-        lines: [66, 87]
-      status: undigested
+        hash: sha256:ff148d8bef5276884d0ddbb19dc041d8148ac1c8772a51026e4f4f93f6675c7c
+        struct_hash: sha256:62ea125738833a88cd83f3dbe1b44449cbe84b8278d31da998dc9de1eeacc05f
+        doc_struct_hash: sha256:62ea125738833a88cd83f3dbe1b44449cbe84b8278d31da998dc9de1eeacc05f
+        lines: [73, 95]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_8272e931
+          kind: contract
+          text: 网页 mountChat 按需建连。带 nbco_preview=1 的连接先通过 GET /api/assistant/history 显示无执行权限的预览，用户点击后用原操作 ID 核对。该标记只去掉重复推送。授权依然由当前用户、渠道、待决记录和实时签名卡共同决定。
+          confidence: inferred
+          at: 2026-12-28T19:05:11.529176Z
+          author: nbco-local
+      keywords:
+        - 恢复确认
+        - initialoperations
+        - 按需连接
+        - 核对待确认操作
     - id: gateway/httpapi/ihtml_chat.go#ihtmlSharedSession
       level: decl
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlSharedSession
-        hash: sha256:867701b4cf1b7c8fcdb0643beb96bc700acadb912b9772bc50d26aa39f92930d
-        struct_hash: sha256:f0536b29ee8365e017f6e0c22608f91f44513602e530146a978ba989c3713265
-        doc_struct_hash: sha256:f0536b29ee8365e017f6e0c22608f91f44513602e530146a978ba989c3713265
-        lines: [89, 103]
+        hash: sha256:4ef7eb7bea73f9a290daf2adbafac6edf64543545c707b5fa5c371449bd62916
+        struct_hash: sha256:da4c18639f22a053c0fb21d3b7262b1cb1cdcbc742a0e61f727c1bcce8c7bfd9
+        doc_struct_hash: sha256:da4c18639f22a053c0fb21d3b7262b1cb1cdcbc742a0e61f727c1bcce8c7bfd9
+        lines: [97, 112]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_chat.go#ihtmlSharedSession.HandleEvent
@@ -124,10 +136,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlSharedSession.loop
-        hash: sha256:ff9e4384012650720afb80b16b65dd37e0990a99618b1ddcc68f12e1cc234f9f
-        struct_hash: sha256:9e52196f98e41fb5cf90df409686a9c472856e52854f38951772d8166e523946
-        doc_struct_hash: sha256:9e52196f98e41fb5cf90df409686a9c472856e52854f38951772d8166e523946
-        lines: [143, 159]
+        hash: sha256:91ba9d26b19942e85cd9d336498da2ff91ce6a2813f8f09e189ec99006aa273d
+        struct_hash: sha256:fd152ef679cd28913a9af68ca5074c670fc5c2940f67fa54219689b4f91063bf
+        doc_struct_hash: sha256:fd152ef679cd28913a9af68ca5074c670fc5c2940f67fa54219689b4f91063bf
+        lines: [152, 173]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_chat.go#ihtmlSharedSession.runTurnSafely
@@ -157,10 +169,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlSharedSession.runTurn
-        hash: sha256:3aa42aa15ef5bb91624058e17de4ca9359853c0bd889317d8c34e0c8db685c1d
-        struct_hash: sha256:4c9e5107e6ffb0499b61d8c4b6ff4627ff94e26028eee2b24f22bc2a9280b133
-        doc_struct_hash: sha256:4c9e5107e6ffb0499b61d8c4b6ff4627ff94e26028eee2b24f22bc2a9280b133
-        lines: [179, 269]
+        hash: sha256:f96bda2977c284f289e70b0109f2a5eec0c5a97db7bced5eb2230f6f7bbc66c0
+        struct_hash: sha256:93f228a8d075281f9ba04d8ec204eadeee1f60e64318afdbb3fbea16ab60be47
+        doc_struct_hash: sha256:93f228a8d075281f9ba04d8ec204eadeee1f60e64318afdbb3fbea16ab60be47
+        lines: [208, 387]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_chat.go#lastIHTMLUserMessage
@@ -273,3 +285,69 @@ nodes:
         lines: [353, 353]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: gateway/httpapi/ihtml_chat.go#signedIHTMLApprovalCard
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_chat.go
+        symbol: signedIHTMLApprovalCard
+        hash: sha256:da23f4cbcd8ffbe7b299a79ce7d4e7960523b41839ebc4a5871f5be3a3078ca6
+        struct_hash: sha256:be1c7c442032087a8d53c8f90eaddef2c1c00f283d8a1882898e8975a7614b03
+        doc_struct_hash: sha256:be1c7c442032087a8d53c8f90eaddef2c1c00f283d8a1882898e8975a7614b03
+        lines: [473, 491]
+      status: fresh
+      since: 2026-12-28T19:04:37.835261Z
+    - id: gateway/httpapi/ihtml_chat.go#ihtmlSharedSession.restoreApprovals
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_chat.go
+        symbol: ihtmlSharedSession.restoreApprovals
+        hash: sha256:9d368e18e715957e46fbf4d3cf5dd5b7e22a2302a4f824139e6e4ee241361dd2
+        struct_hash: sha256:036fc7eab20fc5faa360adf9ce919f36e47481d65f83108c4e669b1496274fac
+        doc_struct_hash: sha256:036fc7eab20fc5faa360adf9ce919f36e47481d65f83108c4e669b1496274fac
+        lines: [175, 185]
+      status: fresh
+      since: 2026-12-28T19:04:54.438847Z
+    - id: gateway/httpapi/ihtml_chat.go#ihtmlApprovalID
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_chat.go
+        symbol: ihtmlApprovalID
+        hash: sha256:578a39262039fe2378d75b174a5d492f73a161f459f901561647f4212bafd8e4
+        struct_hash: sha256:8317986e65b919427f53e6d6a52b2cbb05895b78e5aabd91b40c230b42ea6ec2
+        doc_struct_hash: sha256:8317986e65b919427f53e6d6a52b2cbb05895b78e5aabd91b40c230b42ea6ec2
+        lines: [405, 407]
+      status: fresh
+      since: 2026-12-28T19:04:54.443002Z
+    - id: gateway/httpapi/ihtml_chat.go#ihtmlReviewSelection
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_chat.go
+        symbol: ihtmlReviewSelection
+        hash: sha256:fd23420a882f6519c062e71ad2730a41487a762c46b27ea6db488f7f2a305f03
+        struct_hash: sha256:88879df5544406e5c57ce46a05519484f4e1ca3085b0489f700eb0cbe2f1c86d
+        doc_struct_hash: sha256:88879df5544406e5c57ce46a05519484f4e1ca3085b0489f700eb0cbe2f1c86d
+        lines: [409, 430]
+      status: fresh
+      since: 2026-12-28T19:04:54.445132Z
+    - id: gateway/httpapi/ihtml_chat.go#emitIHTMLApprovalCards
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_chat.go
+        symbol: emitIHTMLApprovalCards
+        hash: sha256:e6d0135d3955186574b5227db938273169aa20aea5d2bfa7aaab8c413bf4da3e
+        struct_hash: sha256:f829252e15836dc859dd417f467d4ffeaeb2fd7dba805ee979430067599af925
+        doc_struct_hash: sha256:f829252e15836dc859dd417f467d4ffeaeb2fd7dba805ee979430067599af925
+        lines: [449, 463]
+      status: fresh
+      since: 2026-12-28T19:04:54.447107Z
+    - id: gateway/httpapi/ihtml_chat.go#emitIHTMLApproval
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_chat.go
+        symbol: emitIHTMLApproval
+        hash: sha256:2286ef3b9de4d7d4bfdde150bd6afbb142b98362ec9bd1b50ec5f3d00ddfeea0
+        struct_hash: sha256:f0d0c36fba7d954e8cffe486025d67807b0bc975c9783cfac9f4009f21dd6b1c
+        doc_struct_hash: sha256:f0d0c36fba7d954e8cffe486025d67807b0bc975c9783cfac9f4009f21dd6b1c
+        lines: [465, 471]
+      status: fresh
+      since: 2026-12-28T19:04:54.449092Z

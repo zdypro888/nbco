@@ -453,10 +453,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.UpdateTaskStatus
-        hash: sha256:c2f32363f0f4bd0e018260392a3840a284cd062377c341dfc3b44ee26f7ca174
-        struct_hash: sha256:e19b5da15cf6d335acf8dcf4dfd51a2976559f428827cf1920956fb7a2932c2c
-        doc_struct_hash: sha256:4a08228707448f0051cf8786a4504a12b1679ff6183f401bee42a1718db8ff4a
-        lines: [486, 523]
+        hash: sha256:efa205b340c59624e43629d9a69b7c5a1f69c43160c26455bf1b7d641512d1b9
+        struct_hash: sha256:5bbf698b39aadc6af647e2cfde0e7bf481a4c4a9d34f574fc93f944cf880f78d
+        doc_struct_hash: sha256:0c995e1550d77c0a27e4e0ad494cd84a572588fdcf60d4c87846303c6fc2f9c7
+        lines: [493, 517]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#Store.ReassignTask
@@ -486,10 +486,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.UpdateTaskContent
-        hash: sha256:5eee0ee6e70b7ad96aaa1fc09083a809a3803bb1b787efde4d26df9fa37cdfdb
-        struct_hash: sha256:7c7389b02a00581353f0eff7a4a75fe104b0908d89f5523b15bb9414ce1342fb
-        doc_struct_hash: sha256:64344806e51060dda3942d20fa7f39aff14cf5884a26d1397861aa313786e6d8
-        lines: [601, 664]
+        hash: sha256:74e5b2ea30795860a18f97191805d1cf8781af1e8fcc082e075e7e60d67ee7fe
+        struct_hash: sha256:17306293017ef285275edb4d5a2034d32629cd4e351fabcdaf417e0fbd9f3758
+        doc_struct_hash: sha256:3d54acf7e99691d83fc1f2a2b5280043ccf8135b7d2e75ed6364351b7341b345
+        lines: [616, 620]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#Store.SubmitTask
@@ -508,18 +508,19 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.SubmitTaskBy
-        hash: sha256:f816b480c31e75eb9c937afa6ce60f77f8727b4974ae7744e32da41a354f9e95
-        struct_hash: sha256:c1c551fc9563ffd5aa77318c4207b5d33dece0343e46610a50adc0e45bec9a3e
-        doc_struct_hash: sha256:6c52685ea1f11a8e352ee31ad85cba15cc7598df7ac89dded38e3db99ab28ba1
-        lines: [699, 743]
+        hash: sha256:fa2c8b76008057c1686da2fba58c8a677df76a25097392123e02b17e5277dd44
+        struct_hash: sha256:4b4d7e61e310c2d631695db6cf84bc16a910806e7320c5d9808ff40ffd19fd13
+        doc_struct_hash: sha256:b567cc56625a5ed382ffbf9025f9a9d67d455280c3bb745ff234c90aee9ddad7
+        lines: [733, 737]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_17d998da
           kind: pitfall
           text: 任务提交的 reviewer 判定不能与 task 行更新合并为一条可能等待并发事务的 UPDATE：PostgreSQL READ COMMITTED 的语句快照可能看不到等待期间刚提交的 task_participants。必须先 SELECT ... FOR UPDATE 锁任务，再在后续语句的新快照中计算完成状态。
-          confidence: inferred
+          confidence: verified
           at: 2026-09-03T17:05:24.703539Z
+          confirmed_at: 2026-12-28T16:06:32.616647Z
           author: codex-mcp-client
       keywords:
         - postgresql statement snapshot
@@ -530,10 +531,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.AcceptTask
-        hash: sha256:85a23f066ea90b688f6eef6abc82ec23cffa8570a652b34967665caa28293eec
-        struct_hash: sha256:059292a082bde7884314dfcf1ec5f02ff4eeb914720349e616b859cb832191a1
-        doc_struct_hash: sha256:f5ac1bfa26556f19284988cb63c7ae5fbe4438e4fabfd6e49a0a04d0527db4f0
-        lines: [714, 746]
+        hash: sha256:de8a3ed1ea4fcd0c6b0ea90c4a2db824258adf0598cf44e13a58b21f8dc468c8
+        struct_hash: sha256:c2add971014aeb767ffcacb87830ff42a7b66b1ca48a7666e984af0c43b7a34a
+        doc_struct_hash: sha256:3db0a7bb595990ce5252f1b74a6adb006fe79d35ca3373ba8f8b1013c49edb57
+        lines: [745, 749]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#Store.RejectTask
@@ -541,10 +542,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.RejectTask
-        hash: sha256:6a902f2a22b6dabf93e92eadee579a7f0ebeadc56907ed2af44b3face75de544
-        struct_hash: sha256:a90a8d873b65d83ceefef5296a06227321b57a0380e5b6a5ccb01852497feaaa
-        doc_struct_hash: sha256:ad1b8cac56a52d47f21f05bf1e41aec248fd6583c1294e270e13b5ece664d543
-        lines: [748, 784]
+        hash: sha256:aa2819281919c9f732dd6a3380300dc5a1409ddb8a793676da40a1c4581568d5
+        struct_hash: sha256:43f3929492b607248d196f2caff4904c386f7ca41f862d6cf439f154c15d422a
+        doc_struct_hash: sha256:fb5d1181d06edd4518a9e9861aea7c664de19629dcca6687bc41f704b667bc8d
+        lines: [751, 758]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#cascadeUp
@@ -563,10 +564,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.TasksAwaitingReview
-        hash: sha256:6cfa67a3587f4f7905d8dcd4fb157092956ee6bbe39a0096379977d8dd0e2374
-        struct_hash: sha256:968e20c66e541e550a25cd3e9bad65ee625d50318853d3c6997e07fe8fdb19ac
-        doc_struct_hash: sha256:447129cffa9c80c41a55e112759c0e0976542b0b350e3d1a7347672c1b480da0
-        lines: [821, 830]
+        hash: sha256:784d7ef1ec6ada2103186a092775976a574c8bb9d3f9cf131551a7e20f97f647
+        struct_hash: sha256:749a5008485ffb231e0409f4a8942d74c6f941b47e17f2c9b0378d3316a0f365
+        doc_struct_hash: sha256:5103f2fe0860c037e4946f58ad5b8581eb5d8df423e2fe1e6b846469cecb6e5e
+        lines: [952, 957]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#Store.DueNudges
@@ -574,10 +575,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.DueNudges
-        hash: sha256:479b51e6b36c001a76ab75b1e1d31eb321e99406aa8b7e64dc99c294074895ca
-        struct_hash: sha256:01bc5899178182af2088edda60ee0786b149400852932aac639d9b94faf2ac06
-        doc_struct_hash: sha256:989ad7310977d9b33b180bc70e1a085b9dd0844893f82f3c7057dfd7a64c5f7f
-        lines: [832, 854]
+        hash: sha256:9e58a64767d29fbd209972f7bc084ba45d54adbc39e2f793bccbca39ea83bae1
+        struct_hash: sha256:065051f7c4570f1138e879a3913ec6b823f58a8f20d47ced9326ca12ec675aac
+        doc_struct_hash: sha256:dacb77dc2721ea79043d93bb57178066ba12d4193bb86f4219592b0cdc439cd2
+        lines: [959, 983]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#Store.DueDeadlineReminders
@@ -739,10 +740,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.CancelTask
-        hash: sha256:4cd724c68d64817f9f8290e78cbb6252c3051099bb847a9d5b6814551f9f3c62
-        struct_hash: sha256:0f8231d2e3fe9869a3787df6d72a9960529bcd666e1375de2e77e4f5aca94125
-        doc_struct_hash: sha256:e00338375c81250ab161f1e0234e0a496359c568ce1a6a7a43bdbad6108833db
-        lines: [1103, 1301]
+        hash: sha256:fc4739fa23fa0e921922d3b3c3e935dfb2fd4bd34292f46fe8b79b32edc295cf
+        struct_hash: sha256:8623733ec4c1a3656312f85613bc67660e22606fd755cf695a2313bf481f5e9d
+        doc_struct_hash: sha256:612caadce196b5954a5629531d7a4d89780ecc68e8d3c13e0edb6c1fdee1dd94
+        lines: [1276, 1282]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#Store.queryTasks
@@ -816,10 +817,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.LatestProgressForTasks
-        hash: sha256:7412cf50bb4d76d59118a014d3332595ea699fb29b317f75d260a75c2a7c5389
-        struct_hash: sha256:d95c49a42fe77d72a79c4fd498a7da77963ca8c94af72daec08ef0c3bee61e70
-        doc_struct_hash: sha256:2b781f15c5ab5c4ba834450ea692f2d00303cc17c8bdc5b950f252163dd85602
-        lines: [1392, 1416]
+        hash: sha256:607d91c263cdaaad27d57ad047ec866559f7bbcbe6f8a5871eb33746cef77e15
+        struct_hash: sha256:0b8abcad7ef524800a3428af0083bba0078a07dff4aef8d6c39fd9fa6ff455d7
+        doc_struct_hash: sha256:2e302eadf3d6bf1422307c9eb9a084fdb6c30d588e8fa08c8c18c35a54817ff7
+        lines: [1574, 1579]
       status: undigested
       since: 2026-07-20T08:38:49.997524Z
     - id: store/tasks.go#Store.AddAttachment
@@ -921,3 +922,127 @@ nodes:
         lines: [849, 873]
       status: fresh
       since: 2026-08-21T09:43:55.197297Z
+    - id: store/tasks.go#Store.ReviewTask
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: Store.ReviewTask
+        hash: sha256:857f49afa8a54e17cc8e57d340c62a81460443b7e20a18a0f46f6639303dc28e
+        struct_hash: sha256:89dd267bc6f84d22473ff9b569215150a61852947823234fe53af809904adbbc
+        doc_struct_hash: sha256:def78152f30584b27843b52cdd63ed6cc4d10a228e38d178f928bf5c711e956b
+        lines: [760, 768]
+      status: fresh
+      since: 2026-12-28T14:13:29.116701Z
+    - id: store/tasks.go#Store.reviewTask
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: Store.reviewTask
+        hash: sha256:10afa4c593bf53279000f2885f00d3f22b4d66ebcab0b922f85fa28ea1336b11
+        struct_hash: sha256:5bc844d64d2ec5c4a3c62701be8c8c32d13e3eaf53f0ca8825f5ca10d94f3ec8
+        doc_struct_hash: sha256:5bc844d64d2ec5c4a3c62701be8c8c32d13e3eaf53f0ca8825f5ca10d94f3ec8
+        lines: [789, 853]
+      status: fresh
+      since: 2026-12-28T14:13:29.120763Z
+      entries:
+        - id: e_5a74fe9a
+          kind: contract
+          text: 关联 Worker 交付必须在持有任务锁的验收事务中，用变更前的任务版本、任务 ID 和执行者匹配已成功交付的 run.task_revision + 1。task_outcomes 允许独立追加，又没有版本，不能单独拿来判定一次执行的审核结果。
+          confidence: verified
+          at: 2026-12-29T04:28:22.181742Z
+          confirmed_at: 2026-12-29T05:21:22.691847Z
+          author: codex
+      keywords:
+        - 验收版本
+        - 任务重提
+        - 运行归因
+        - worker_run
+        - task_revision
+    - id: store/tasks.go#acceptTaskTx
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: acceptTaskTx
+        hash: sha256:7264374132260c345cf379352cb41394392f436c5edc13f38050616cda714b09
+        struct_hash: sha256:2a54aea616d6e29443b6a51104a99d0849a48f2b6d52722f08f8641edb46b4b7
+        doc_struct_hash: sha256:2a54aea616d6e29443b6a51104a99d0849a48f2b6d52722f08f8641edb46b4b7
+        lines: [831, 856]
+      status: fresh
+      since: 2026-12-28T14:13:29.132689Z
+    - id: store/tasks.go#rejectTaskTx
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: rejectTaskTx
+        hash: sha256:12161c5014c4e581d069c91e2ad74ace59e4dfc17c2bc1ffb4ae03e4c7b0cc46
+        struct_hash: sha256:5bbad2a4ac97e5ea6c87d216f6cf602a8c9ec1a006cb7d6fb01991221682e224
+        doc_struct_hash: sha256:5bbad2a4ac97e5ea6c87d216f6cf602a8c9ec1a006cb7d6fb01991221682e224
+        lines: [858, 881]
+      status: fresh
+      since: 2026-12-28T14:13:29.137325Z
+    - id: store/tasks.go#updateTaskStatusTx
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: updateTaskStatusTx
+        hash: sha256:343a5cf990017b0794b8a262f66af5c977d3fb137ed8820c6195eb4707821b50
+        struct_hash: sha256:36c78680b14e23717fd9d9dc4ccc3a3b2081a434e9082fd70fad69430f94aa4b
+        doc_struct_hash: sha256:36c78680b14e23717fd9d9dc4ccc3a3b2081a434e9082fd70fad69430f94aa4b
+        lines: [519, 535]
+      status: fresh
+      since: 2026-12-28T16:05:52.171807Z
+    - id: store/tasks.go#submitTaskTx
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: submitTaskTx
+        hash: sha256:8192e447819dfb3fcb6d0771491514a178b1e1c9c4908edd33339b5c14f1f10e
+        struct_hash: sha256:9356e860652f0c95290cf77a44deae079e1bbafe25d9815aa069a2e7ea093b2e
+        doc_struct_hash: sha256:9356e860652f0c95290cf77a44deae079e1bbafe25d9815aa069a2e7ea093b2e
+        lines: [739, 762]
+      status: fresh
+      since: 2026-12-28T16:05:52.183903Z
+    - id: store/tasks.go#Store.UpdateTaskContentWithKind
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: Store.UpdateTaskContentWithKind
+        hash: sha256:637f500d5470ede9274088a7205f32332a9aeecefeac03b0cb94e2a76d304407
+        struct_hash: sha256:57ce1e72bc870fe83d872d566c0a3b1eb8a124e84b5ed222d96193671a26af20
+        doc_struct_hash: sha256:bf842612be6c4a4e3fac05c5a4f28bdee7238aec9f6641b88c2c44a160c501b0
+        lines: [622, 626]
+      status: fresh
+      since: 2026-12-28T16:05:52.193076Z
+    - id: store/tasks.go#Store.UpdateAssignedTask
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: Store.UpdateAssignedTask
+        hash: sha256:35821ad64ea141d62b03ba3634228e8cb4bc52029aa76168e81d335c6a92c5b9
+        struct_hash: sha256:88f690ae6e36a05068d27b07e224543ac218d19a71b2d0024d73bb64b7b24f34
+        doc_struct_hash: sha256:c258e6a460218113c2c786495d697cb1ffd2b6498050e14960da6f3e5abe6989
+        lines: [634, 640]
+      status: fresh
+      since: 2026-12-28T16:05:52.197759Z
+    - id: store/tasks.go#Store.updateTaskContent
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: Store.updateTaskContent
+        hash: sha256:a1b938d08c4f1526125238b1c2cb3728c9f11975a5c9a4adbc95c13a64dda13d
+        struct_hash: sha256:6d7ae97d2416bf627a74c95efcab2c3333ba7c151fda57f037f6469bde157b99
+        doc_struct_hash: sha256:6d7ae97d2416bf627a74c95efcab2c3333ba7c151fda57f037f6469bde157b99
+        lines: [642, 726]
+      status: fresh
+      since: 2026-12-28T16:05:52.202298Z
+    - id: store/tasks.go#Store.CancelTaskAtRevision
+      level: function
+      anchor:
+        file: store/tasks.go
+        symbol: Store.CancelTaskAtRevision
+        hash: sha256:7e598a5888bf08d6d1e979cf2773208db25fbdce246096051c3c45e4d32a687d
+        struct_hash: sha256:9d1238394690e6daca93d40ac0d7d4395e019db72daa6168791ef50bf0d069c6
+        doc_struct_hash: sha256:11af56132faa87dcb2ead0f1cd816e7f5a9c6521f94cd44fb2117bc16535469e
+        lines: [1284, 1483]
+      status: fresh
+      since: 2026-12-28T16:05:52.211125Z

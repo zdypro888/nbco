@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_activity_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_activity_test.go
+        hash: sha256:9434d288a1180c276ff9809fb72af9241a9943cfd23b327a43eaba59a26a8b25
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:06:23.79913Z
+    - id: gateway/httpapi/task_activity_test.go#teamClient.upload
+      level: function
+      anchor:
+        file: gateway/httpapi/task_activity_test.go
+        symbol: teamClient.upload
+        hash: sha256:4cd02af09ed954c81a2398cd2029183e2b156e8f6143b599eaf94b73b5ca9686
+        struct_hash: sha256:9f1754830c74bf5a0088a720a85f259d48200ef4f6cd26cda7a2b0482cd14e41
+        doc_struct_hash: sha256:9f1754830c74bf5a0088a720a85f259d48200ef4f6cd26cda7a2b0482cd14e41
+        lines: [19, 21]
+      status: fresh
+      since: 2026-12-28T16:06:23.799115Z
+    - id: gateway/httpapi/task_activity_test.go#TestWebTaskFromAssignmentToAcceptance
+      level: function
+      anchor:
+        file: gateway/httpapi/task_activity_test.go
+        symbol: TestWebTaskFromAssignmentToAcceptance
+        hash: sha256:5cdcd2fe1b2eb8a501585ede105effca4a52de44d963cf5d84b20e289ed584ec
+        struct_hash: sha256:b8f8dcb9f8769676541cccb62391b1b3fc285f694da4e5823c1993efb6bc18e2
+        doc_struct_hash: sha256:b8f8dcb9f8769676541cccb62391b1b3fc285f694da4e5823c1993efb6bc18e2
+        lines: [61, 214]
+      status: fresh
+      since: 2026-12-28T16:06:23.799663Z
+    - id: gateway/httpapi/task_activity_test.go#teamClient.uploadFor
+      level: function
+      anchor:
+        file: gateway/httpapi/task_activity_test.go
+        symbol: teamClient.uploadFor
+        hash: sha256:a05789db4d4a4b4305fdf07b9b4f4082ce7dddf8b919fc7929394e780e526cb5
+        struct_hash: sha256:cb1ac0484de993d77d801e639f5874374fe43ca5208a48a90c836a23a22d3bd5
+        doc_struct_hash: sha256:cb1ac0484de993d77d801e639f5874374fe43ca5208a48a90c836a23a22d3bd5
+        lines: [23, 59]
+      status: fresh
+      since: 2026-12-28T16:42:18.878378Z

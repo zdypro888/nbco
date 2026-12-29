@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/review.go
         symbol: reviewTools
-        hash: sha256:1f6cb122455ac11962ac42ea8c12fbcca520dddebb327eac575671c51b45b92a
-        struct_hash: sha256:27c3193f669d8e533b37b91ba0c269515be4f4ffc65c424101ac7fa0e1ae2287
-        doc_struct_hash: sha256:27c3193f669d8e533b37b91ba0c269515be4f4ffc65c424101ac7fa0e1ae2287
-        lines: [24, 128]
+        hash: sha256:ecfba6c590b517c69864d119a11692dfe228a9df38fac4495c40237c32de16b1
+        struct_hash: sha256:f698962a0968215cbe30a3a04d4132d38cd58f8a6fbb13bf291548b737b4c968
+        doc_struct_hash: sha256:f698962a0968215cbe30a3a04d4132d38cd58f8a6fbb13bf291548b737b4c968
+        lines: [24, 129]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/review.go#buildReviewBrief
@@ -35,9 +35,9 @@ nodes:
       anchor:
         file: tools/review.go
         symbol: buildReviewBrief
-        hash: sha256:dc05a054c8e40b104f8d77fa0e2fab057065b3281bb9f523d9c058c49c3783b2
-        struct_hash: sha256:8b0f4a6808a3978fe0199acbf46e4db36351ed4b96bf173a90dd511fe86a1d06
-        doc_struct_hash: sha256:3b0f982391f77325fe57f00eb4fa1b28329057ffe9402b273b5251632ebe46b6
-        lines: [130, 169]
+        hash: sha256:687d29b811943bffcb8ce4a48bf50f7e7ab61b44a3faf5c293944a024ec61e53
+        struct_hash: sha256:7f5778ffd412ad81e55cdc4b1630b408f7ca8e282925affa1140e1f1030da18d
+        doc_struct_hash: sha256:6117f49d38617ee4b9792907db7f90ce089ac8446dbd935dda713be90f8eece7
+        lines: [130, 172]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

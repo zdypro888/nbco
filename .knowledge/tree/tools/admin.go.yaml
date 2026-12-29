@@ -56,10 +56,10 @@ nodes:
       anchor:
         file: tools/admin.go
         symbol: adminTools
-        hash: sha256:e54254cf8418edc8a0c4a0d2633be736bfb598431e4f900a8db6005816ddb71c
-        struct_hash: sha256:39b83cfe83b793b021ac2326addea5415694ad6dcfdf9578355cfa93a00835bb
-        doc_struct_hash: sha256:52903b83690b25e0210d32ad51e0c9c07537bbc4696865fb2acb0e14159ae247
-        lines: [128, 810]
+        hash: sha256:d9a72b1cbc13b5d643b7b608c7881e699515987a432edb7954f7e0357983f697
+        struct_hash: sha256:4f31232125eeaec657108b51ba72173ea36c6b7b58e00c77406eddb1f59d8c2d
+        doc_struct_hash: sha256:874c540378171bb464297427df70694bffe547a8879dcef6df025ac6656e677e
+        lines: [130, 812]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/admin.go#userDirectoryStats
@@ -150,3 +150,14 @@ nodes:
         lines: [929, 942]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/admin.go#inviteEmployeeToolResult
+      level: function
+      anchor:
+        file: tools/admin.go
+        symbol: inviteEmployeeToolResult
+        hash: sha256:9646df2cd055b70bd8b39abcf0d8e28f86ade5d706ea363f748cf992e2fedc05
+        struct_hash: sha256:d6b0c5ca8f07fb585c837b0b1b24c448b5546ebe90ed56d92b35fe1f44db5ebf
+        doc_struct_hash: sha256:d6b0c5ca8f07fb585c837b0b1b24c448b5546ebe90ed56d92b35fe1f44db5ebf
+        lines: [977, 993]
+      status: fresh
+      since: 2026-12-28T15:50:59.521761Z

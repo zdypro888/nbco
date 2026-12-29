@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -545,6 +546,45 @@ func (s *Store) RecentFilesByUser(ctx context.Context, userID int64, limit int, 
 	return s.recentFiles(ctx, userID, "", false, limit, since)
 }
 
+// FileLibraryPage lists only the caller's uploads. A zero since includes
+// archived uploads. The cursor is exclusive and independent of new uploads.
+func (s *Store) FileLibraryPage(ctx context.Context, userID int64, since time.Time, search string, before int64, limit int) ([]File, int64, error) {
+	limit = max(1, min(200, limit))
+	search = strings.TrimSpace(search)
+	var exactID int64
+	if raw, ok := strings.CutPrefix(search, "#"); ok {
+		if id, err := strconv.ParseInt(raw, 10, 64); err == nil && id > 0 {
+			exactID, search = id, ""
+		}
+	}
+	query := `SELECT id, source, original_name, mime_type, size_bytes, sha256, storage_path, created_by, created_at
+		FROM files WHERE created_by = $1 AND created_at >= $2
+		  AND ($3::text = '' OR strpos(lower(original_name), lower($3)) > 0)
+		  AND ($5::bigint = 0 OR id = $5)`
+	args := []any{userID, since, search, limit + 1, exactID}
+	if before > 0 {
+		query += ` AND id < $6`
+		args = append(args, before)
+	}
+	rows, err := s.pool.Query(ctx, query+` ORDER BY id DESC LIMIT $4`, args...)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	files := make([]File, 0, limit)
+	for rows.Next() {
+		if len(files) == limit {
+			return files, files[limit-1].ID, nil
+		}
+		f, err := scanFile(rows)
+		if err != nil {
+			return nil, 0, err
+		}
+		files = append(files, *f)
+	}
+	return files, 0, rows.Err()
+}
+
 // RecentFilesForConversation returns the file buffer visible to one live
 // conversation. Group conversations are scoped by their stable channel key;
 // private/API conversations only include non-group uploads owned by the user.
@@ -618,6 +658,10 @@ func (s *Store) CreateFileIntake(ctx context.Context, in FileIntake) (*FileIntak
 		in.UserID, in.Source, in.ExternalRef, in.OriginalName, in.MIMEType, in.SizeBytes))
 }
 
+// FileSourceTaskDelivery identifies an API upload destined for an existing task.
+// The task contribution transaction attaches it only after checking the revision.
+const FileSourceTaskDelivery = "api_task_delivery"
+
 // CompleteFileIntake publishes an intake exactly once. Concurrent webhook
 // attempts return the already-published canonical file ID so their duplicate
 // file row can be discarded safely by the caller. materialRef groups multiple
@@ -656,6 +700,14 @@ func (s *Store) CompleteFileIntake(ctx context.Context, intakeID, fileID int64, 
 		    SET status = 'saved', file_id = $2, error_code = '', error_message = '', updated_at = now()
 		  WHERE id = $1`, intakeID, fileID); err != nil {
 		return 0, wrapErr(err)
+	}
+	// Delivery files stay in the owner's library without opening an unrelated
+	// work item. Keep the intake row for lost-response recovery.
+	if source == FileSourceTaskDelivery {
+		if err := tx.Commit(ctx); err != nil {
+			return 0, err
+		}
+		return fileID, nil
 	}
 	// Telegram may deliver several files in one message. Keep receipt identity at
 	// file granularity while grouping the material work item by message ID.

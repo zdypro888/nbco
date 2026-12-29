@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/zdypro888/nbco/ai"
+	"github.com/zdypro888/nbco/knowledge"
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/textfmt"
 	"github.com/zdypro888/nbco/workerproto"
@@ -37,7 +38,13 @@ func skillTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				return renderSkillList(ks), nil
+				var visible []*store.Knowledge
+				for _, k := range ks {
+					if CanReadSkill(k, u, interactionChannel(ctx)) {
+						visible = append(visible, k)
+					}
+				}
+				return renderSkillList(visible), nil
 			}),
 
 		tool("load_skill", "读取一条执行方法的完整内容。系统提示只会注入相关 skill 摘要；真正执行前如需步骤细节，调用本工具。",
@@ -58,6 +65,9 @@ func skillTools(d Deps, u *store.User) []ai.Tool {
 				}
 				if k.Kind != store.KnowledgeKindSkill {
 					return "该条目不是 skill。", nil
+				}
+				if !CanReadSkill(k, u, interactionChannel(ctx)) {
+					return "该 skill 已停用或不适用于当前范围。", nil
 				}
 				content, err := store.DecodeSkillContent(k.Content)
 				if err != nil {
@@ -110,8 +120,8 @@ func skillTools(d Deps, u *store.User) []ai.Tool {
 				if instruction == "" {
 					return "instruction 不能为空。", nil
 				}
-				if skillHasAnyTag(k, "requires:superadmin", "superadmin_only") && !u.IsSuperadmin {
-					return "这条 skill 只能由超级管理员执行。", nil
+				if !CanReadSkill(k, u, "worker") {
+					return "该 skill 已停用或不适用于当前执行范围。", nil
 				}
 				requiresAdmin := skillHasAnyTag(k, "requires:admin_worker", "admin_worker", "worker:admin")
 				highRisk := requiresAdmin || skillHasAnyTag(k, "risk:high", "high_risk")
@@ -378,6 +388,26 @@ func renderSkillList(ks []*store.Knowledge) string {
 
 func skillScopeOf(tags []string) string {
 	return ruleScopeOf(tags)
+}
+
+// CanReadSkill applies to explicit ID lookups as well as search results.
+// KnowledgeByID intentionally also returns disabled assets for governance.
+func CanReadSkill(k *store.Knowledge, u *store.User, channel string) bool {
+	if k == nil || u == nil || !k.Active || k.Kind != store.KnowledgeKindSkill {
+		return false
+	}
+	if channel == "" || channel == WebChatChannel {
+		channel = "api"
+	}
+	return knowledge.RuleApplies(k.Tags, channel, u.ID) &&
+		(u.IsSuperadmin || !skillHasAnyTag(k, "requires:superadmin", "superadmin_only"))
+}
+
+// AutomaticWorkerSkill must never bypass start_worker_skill confirmation,
+// even when the current worker has administrative capabilities.
+func AutomaticWorkerSkill(k *store.Knowledge, u *store.User) bool {
+	return CanReadSkill(k, u, "worker") && !skillHasAnyTag(k,
+		"requires:superadmin", "superadmin_only", "requires:admin_worker", "admin_worker", "worker:admin", "risk:high", "high_risk")
 }
 
 func skillHasAnyTag(k *store.Knowledge, wants ...string) bool {

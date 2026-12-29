@@ -425,7 +425,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 				return fmt.Sprintf("批量更新完成：成功 %d 条，跳过 %d 条。\n%s", ok, skipped, b.String()), nil
 			}),
 
-		recoverableResultTool(tool("invite_employee", "邀请真人员工加入系统：生成一次性 Telegram 邀请链接和兜底邀请码。可指定姓名/角色/备注/有效期；不是 worker access token。需要员工邀请权限。",
+		recoverableResultTool(tool("invite_employee", "邀请真人员工加入系统。生成一次性邀请码，可在 Web 或 Telegram 任选一处使用。有机器人时同时提供 Telegram 链接。可指定姓名、职位、备注和有效期。需要员工邀请权限。",
 			obj(map[string]any{
 				"name":      p("string", "被邀请员工姓名，可选；填写后绑定时直接作为系统姓名"),
 				"role":      p("string", "被邀请员工角色/职位，可选，如 CEO、产品经理；绑定后写入用户动态信息 role"),
@@ -443,7 +443,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 						return "", err
 					}
 					if !hasAnyActive(grants, perm.ActGenerateKey) {
-						return "你没有邀请员工权限。", nil
+						return rejectedToolResult("permission_denied", "你没有邀请员工权限。"), nil
 					}
 				}
 				ttl := bindKeyTTL
@@ -986,8 +986,8 @@ func inviteEmployeeToolResult(ctx context.Context, d Deps, bk *store.BindKey) st
 	if link := employeeInviteLink(ctx, d, bk.Key); link != "" {
 		fmt.Fprintf(&b, "Telegram 邀请链接：%s\n", link)
 	}
-	fmt.Fprintf(&b, "兜底邀请码：%s\n", bk.Key)
+	fmt.Fprintf(&b, "员工邀请码：%s\n", bk.Key)
 	fmt.Fprintf(&b, "有效期至 %s，仅可使用一次。\n", fmtTime(bk.ExpiresAt, d.TZ))
-	b.WriteString("注意：这是一次性邀请，不是 worker access token，不能用于 nbco-worker bind。")
-	return b.String()
+	b.WriteString("请在 Web 登录页选择「使用邀请码加入」，或在 Telegram 私聊机器人使用。仅限真人员工。")
+	return completedToolResult(ctx, b.String(), map[string]any{"invite_code": bk.Key, "expires_at": bk.ExpiresAt})
 }

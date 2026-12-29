@@ -66,3 +66,22 @@ func TestWeekdayAllowed(t *testing.T) {
 		t.Error("周日应映射为 7")
 	}
 }
+
+func TestNextDailyFireRebuildsWallTimeAcrossDST(t *testing.T) {
+	zone := mustTZ("America/New_York")
+	start := time.Date(2026, 3, 7, 18, 0, 0, 0, zone)
+	spring := NextDailyFire(start, "02:30", "", zone)
+	if got := spring.In(zone).Format("2006-01-02 15:04"); got != "2026-03-08 03:30" {
+		t.Fatal(got)
+	}
+	if got := NextDailyFire(spring, "02:30", "", zone).In(zone).Format("2006-01-02 15:04"); got != "2026-03-09 02:30" {
+		t.Fatal(got)
+	}
+	if got := NextDailyFire(start, "02:30", "1", zone).In(zone).Format("2006-01-02 15:04"); got != "2026-03-09 02:30" {
+		t.Fatal(got)
+	}
+	fall := NextDailyFire(time.Date(2026, 10, 31, 17, 0, 0, 0, zone), "01:30", "", zone)
+	if got := NextDailyFire(fall, "01:30", "", zone).In(zone).Format("2006-01-02 15:04"); got != "2026-11-02 01:30" {
+		t.Fatal(got)
+	}
+}

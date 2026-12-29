@@ -1,0 +1,78 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/assets.go
+      level: file
+      anchor:
+        file: gateway/httpapi/assets.go
+        hash: sha256:dc68f2da7b6dc03432906308a12d203f181b0abb48f06972a7c161928876cc0e
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:54:01.3903Z
+    - id: gateway/httpapi/assets.go#webBundle
+      level: decl
+      anchor:
+        file: gateway/httpapi/assets.go
+        symbol: webBundle
+        hash: sha256:14d6400bdbd264406d616a62a5dcd3a89dfd53b202fee49fc8045af0b73f4133
+        struct_hash: sha256:90fbea115101aa5ecd3ffdd34638cbccb7bea5d17d67e7c8c594cb71eebd887a
+        doc_struct_hash: sha256:b304432b5b81ad5b019b303c2d70cdff3af1e00f750cc7fac8e4344b31f0c2be
+        lines: [16, 21]
+      status: fresh
+      since: 2026-12-28T17:54:01.390205Z
+    - id: gateway/httpapi/assets.go#webFile
+      level: decl
+      anchor:
+        file: gateway/httpapi/assets.go
+        symbol: webFile
+        hash: sha256:73112298aa3c44e805998acbeb6f894781f210e5b899c9efe41deb0402565138
+        struct_hash: sha256:2458cedac40ce4586d29f1adaf569b086edc2bb7e723b55ccfaac14624a6ce9e
+        doc_struct_hash: sha256:2458cedac40ce4586d29f1adaf569b086edc2bb7e723b55ccfaac14624a6ce9e
+        lines: [23, 25]
+      status: fresh
+      since: 2026-12-28T17:54:01.390722Z
+    - id: gateway/httpapi/assets.go#controlCenter
+      level: decl
+      anchor:
+        file: gateway/httpapi/assets.go
+        symbol: controlCenter
+        hash: sha256:d6ae8e75e1334e565e88e33bc15db7e13f323bcd27b4523694055bd52ea84ae5
+        struct_hash: sha256:9f3af75fac67881ccf8e9f379802a837515a6027d2e1eec582fea0cebf74faaa
+        doc_struct_hash: sha256:9f3af75fac67881ccf8e9f379802a837515a6027d2e1eec582fea0cebf74faaa
+        lines: [27, 29]
+      status: fresh
+      since: 2026-12-28T17:54:01.391099Z
+    - id: gateway/httpapi/assets.go#buildWebBundle
+      level: function
+      anchor:
+        file: gateway/httpapi/assets.go
+        symbol: buildWebBundle
+        hash: sha256:aa7c933fba036a69aad45d11791c23815cd6452c7882768784fb0b844d1e0e35
+        struct_hash: sha256:50cbc0207967c0523cd88ff45ddff1818e39c35b893eae8e08ecef4de55f8718
+        doc_struct_hash: sha256:50cbc0207967c0523cd88ff45ddff1818e39c35b893eae8e08ecef4de55f8718
+        lines: [31, 60]
+      status: fresh
+      since: 2026-12-28T17:54:01.39142Z
+      entries:
+        - id: e_d1ba30fd
+          kind: contract
+          text: 控制中心静态文件统一按内容生成前缀，ES 模块采用相对路径，图标地址使用 data-assets。增加模块要加入 httpapi.go 的 webAssets 嵌入清单，并验证镜像构建上下文。动态首页与 /ui/ SDK 保留各自的缓存策略。
+          confidence: inferred
+          at: 2026-12-28T17:54:02.254876Z
+          author: nbco-local
+      keywords:
+        - web assets
+        - 静态资源版本
+        - gzip
+        - 模块缓存
+        - ihtml 懒加载
+    - id: gateway/httpapi/assets.go#webBundle.ServeHTTP
+      level: function
+      anchor:
+        file: gateway/httpapi/assets.go
+        symbol: webBundle.ServeHTTP
+        hash: sha256:fa426a616841c0a4933e92b428d74c29ae28c5311414c51b3e35f3bab1c45e14
+        struct_hash: sha256:70fb6b889ad9c5819fa3b5d674e87e391fb1416228b6e77ed3936e539875ae94
+        doc_struct_hash: sha256:f58c4e0535e0853b72649b11331499c1fb609646239aef3063b7609405b720ca
+        lines: [62, 100]
+      status: fresh
+      since: 2026-12-28T17:54:01.391712Z

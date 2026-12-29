@@ -9,8 +9,12 @@ is an independent choice and is not required.
 - Build `tdlib/telegram-bot-api` from the official repository and install the
   binary at `/usr/local/bin/telegram-bot-api`.
 - Create an unprivileged `telegram-bot-api` system user.
-- Put `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` in
-  `/etc/nbco/telegram-bot-api.env` with mode `0600`. Never commit this file.
+- Install the [shared Python 3 launcher](../README.md) and check the existing
+  `~/.config/credentials` fields `/nbco/telegram/api_id` and
+  `/nbco/telegram/api_hash`. These are application credentials. The bot token
+  belongs in nbco's separate `telegram_token` reference. The sample systemd
+  unit reads the deployment account's JSON via standard input. Adjust the
+  absolute path in the unit when the deployment account differs.
 - Install `telegram-bot-api.service` in `/etc/systemd/system/` and the nbco
   drop-in as `/etc/systemd/system/nbco.service.d/local-api.conf`.
 - Set nbco's `telegram_api_url` to `http://127.0.0.1:8081`.

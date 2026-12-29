@@ -41,3 +41,14 @@ nodes:
         lines: [57, 78]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: cmd/nbco/main_test.go#TestCheckConfigParsesDSNWithoutMakingConnections
+      level: function
+      anchor:
+        file: cmd/nbco/main_test.go
+        symbol: TestCheckConfigParsesDSNWithoutMakingConnections
+        hash: sha256:ba297774d6aea65b2fd74c086450caaa42208e489c2f51a0b9ac588dd0509272
+        struct_hash: sha256:52f36a3bab3424b56e1df40dd9135c8661a11547c86e9afdba12671765223d08
+        doc_struct_hash: sha256:52f36a3bab3424b56e1df40dd9135c8661a11547c86e9afdba12671765223d08
+        lines: [15, 36]
+      status: fresh
+      since: 2026-12-28T17:42:36.811272Z

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/inbox.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/inbox.js
+        hash: sha256:968b9b42b0a9e424c5150627dcaffff1b18abb4011aa7224a4fdf2693fc5ac0c
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T16:42:31.296797Z

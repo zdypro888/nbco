@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: store/task_contribution_test.go
+      level: file
+      anchor:
+        file: store/task_contribution_test.go
+        hash: sha256:4691692644ee968c72d81a8a7e8503baae24a69111112aa24fa400219fafb549
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:05:52.231232Z
+    - id: store/task_contribution_test.go#TestContributeTaskGuardsAndAtomicDelivery
+      level: function
+      anchor:
+        file: store/task_contribution_test.go
+        symbol: TestContributeTaskGuardsAndAtomicDelivery
+        hash: sha256:245cd4d99b77e1a034731a1e8b18dc70d836ea2b1b63a452f0363293c3e6632c
+        struct_hash: sha256:1868c951a857c9de9b6d4c82a60bb84cd6e01e4e31617df4d5bf8b59c5e3894e
+        doc_struct_hash: sha256:1868c951a857c9de9b6d4c82a60bb84cd6e01e4e31617df4d5bf8b59c5e3894e
+        lines: [9, 79]
+      status: fresh
+      since: 2026-12-28T16:05:52.231221Z
+    - id: store/task_contribution_test.go#TestConcurrentDeliveryOnlyRecordsWinner
+      level: function
+      anchor:
+        file: store/task_contribution_test.go
+        symbol: TestConcurrentDeliveryOnlyRecordsWinner
+        hash: sha256:d7c0699e0703bf9abdb6b064c7e36b4aeb8778e9bc1a79baef6a7c2aaa8f0e8e
+        struct_hash: sha256:dace63f86eaf3a70e39201f92a841927b152518341f25ca2889e19a6b3da800c
+        doc_struct_hash: sha256:dace63f86eaf3a70e39201f92a841927b152518341f25ca2889e19a6b3da800c
+        lines: [81, 107]
+      status: fresh
+      since: 2026-12-28T16:05:52.231648Z

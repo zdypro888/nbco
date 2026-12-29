@@ -57,9 +57,9 @@ nodes:
       anchor:
         file: tools/materials.go
         symbol: startMaterialAnalysis
-        hash: sha256:af44f724cd757e30883fe383b812caf7994e8910811bf913d6862ec509c8366e
-        struct_hash: sha256:60d637915541c76eab5756f42bc150b63ecd8215356e967a1515de4b920fb566
-        doc_struct_hash: sha256:60d637915541c76eab5756f42bc150b63ecd8215356e967a1515de4b920fb566
+        hash: sha256:0404369aa8688714328a5e0bef01c4c0658942d336dacc3cebed152bfe2543ba
+        struct_hash: sha256:9d29295162fc78e91493df862ad4b940d88226e26c327324d5172aca6b0a683f
+        doc_struct_hash: sha256:9d29295162fc78e91493df862ad4b940d88226e26c327324d5172aca6b0a683f
         lines: [60, 111]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

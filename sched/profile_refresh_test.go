@@ -16,7 +16,8 @@ import (
 
 // Run serially with NBCO_TEST_PG_DSN; all fixtures and fault injection stay in
 // a private schema, leaving shared integration-test tables untouched.
-func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
+func openSchedulerTestStore(t testing.TB) *store.Store {
+	t.Helper()
 	dsn := os.Getenv("NBCO_TEST_PG_DSN")
 	if dsn == "" {
 		t.Skip("NBCO_TEST_PG_DSN is not set")
@@ -27,7 +28,7 @@ func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = conn.Close(context.Background()) })
-	schema := fmt.Sprintf("sched_profile_refresh_%d", time.Now().UnixNano())
+	schema := fmt.Sprintf("sched_fixture_%d", time.Now().UnixNano())
 	quotedSchema := pgx.Identifier{schema}.Sanitize()
 	if _, err := conn.Exec(ctx, "CREATE SCHEMA "+quotedSchema); err != nil {
 		t.Fatal(err)
@@ -54,6 +55,12 @@ func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(db.Close)
+	return db
+}
+
+func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
+	ctx := t.Context()
+	db := openSchedulerTestStore(t)
 	admin, err := db.CreateUser(ctx, "profile-admin", true, store.Identity{
 		Provider: "test", ExternalID: "profile-admin", ChatRef: "profile-admin",
 	})

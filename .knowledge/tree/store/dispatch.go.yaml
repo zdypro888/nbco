@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/dispatch.go
+      level: file
+      anchor:
+        file: store/dispatch.go
+        hash: sha256:ec1078d1391ac2b1a5c8084ab81991c35f932bbdf37918cae602253eb46e8800
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:18:56.171162Z
+    - id: store/dispatch.go#Store.ActiveAssignees
+      level: function
+      anchor:
+        file: store/dispatch.go
+        symbol: Store.ActiveAssignees
+        hash: sha256:0b853a3b113bc4727b8bb4fda980338034f32d957b242e12b6c51de0b8f2f90b
+        struct_hash: sha256:afe5d8ce6e968dfcfa74858499ac0bc4fcbbd922ffcd7cee57728f219ebc4107
+        doc_struct_hash: sha256:5d9a7be6383d61ae5c9402e6cfb01d90dd618aeea5568697ac28b8628d5c7e1d
+        lines: [54, 74]
+      status: fresh
+      since: 2026-12-28T15:00:05.780013Z

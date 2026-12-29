@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/skills.go
         symbol: skillTools
-        hash: sha256:204014ea37141219eda9e47666c9c655eabb29fb73509068d3df997d6c78cf45
-        struct_hash: sha256:db058ecb5c3024b93d4d74a704c4c393657157800bb3fb8d203e3111e22e7148
-        doc_struct_hash: sha256:74251849328a60182c9b9a65790053ee3266e65ff29322d462a23d62fc54d6f0
-        lines: [19, 283]
+        hash: sha256:dabf8a7d52a6b6760f97e1dc8289d9c2a231d9059327add215fe99bbc564a218
+        struct_hash: sha256:73646e857b3913739c437419a84e48d22b887e3174ee4bc37ab747948b3f5157
+        doc_struct_hash: sha256:8b12b85092c3490f9e0c3cce665ca71804ec0de581b3cce334f06faab3358d63
+        lines: [20, 293]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/skills.go#skillArgs
@@ -184,3 +184,25 @@ nodes:
         lines: [452, 457]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/skills.go#CanReadSkill
+      level: function
+      anchor:
+        file: tools/skills.go
+        symbol: CanReadSkill
+        hash: sha256:4a4c63d206c324e312e89ffa614de43a0d653912ed4cdcfbd3aa396e8cac5440
+        struct_hash: sha256:6519af8c550d508cb6726fba2f957b2daded1ee5961ea5e46db78e275b63ae1f
+        doc_struct_hash: sha256:0e25f0ff2f30049f829542e04ad9d3915516e0599e81035c99d854ed070f72c2
+        lines: [393, 404]
+      status: fresh
+      since: 2026-12-29T04:41:01.223475Z
+    - id: tools/skills.go#AutomaticWorkerSkill
+      level: function
+      anchor:
+        file: tools/skills.go
+        symbol: AutomaticWorkerSkill
+        hash: sha256:8357faf2dd5c2a5d160e0b94eb7ac11b6ccfef7190d7cb96b88228d309410d50
+        struct_hash: sha256:df2f1d46b1891debe59b1149d4a5002e79a7081615237cb8672acf4357800f24
+        doc_struct_hash: sha256:896c5a2f2490c7d464efc55070dc34c7b012b7a4b1b624a816efce1894985893
+        lines: [406, 411]
+      status: fresh
+      since: 2026-12-29T04:41:01.225891Z

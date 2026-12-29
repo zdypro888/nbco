@@ -9,12 +9,12 @@ Before=nbco.service
 Type=simple
 User=telegram-bot-api
 Group=telegram-bot-api
-EnvironmentFile=/etc/nbco/telegram-bot-api.env
+StandardInput=file:/root/.config/credentials
 StateDirectory=telegram-bot-api
 StateDirectoryMode=0750
 WorkingDirectory=/var/lib/telegram-bot-api
 ExecStartPre=/usr/bin/mkdir -p /var/lib/telegram-bot-api/tmp
-ExecStart=/usr/local/bin/telegram-bot-api --local --http-ip-address=127.0.0.1 --http-port=8081 --dir=/var/lib/telegram-bot-api --temp-dir=/var/lib/telegram-bot-api/tmp
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/nbco/service_credentials.py telegram-bot-api --local --http-ip-address=127.0.0.1 --http-port=8081 --dir=/var/lib/telegram-bot-api --temp-dir=/var/lib/telegram-bot-api/tmp
 Restart=always
 RestartSec=3
 LimitNOFILE=65535

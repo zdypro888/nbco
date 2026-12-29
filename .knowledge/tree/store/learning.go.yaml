@@ -211,12 +211,24 @@ nodes:
       anchor:
         file: store/learning.go
         symbol: Store.CreateLearningCandidate
-        hash: sha256:67533f2a2d03e2f635db6841d3dc945bc538b0aac34cb678bd2ac3f9eb50a8b5
-        struct_hash: sha256:489f389a7bf47b778bff24f0557889b1d8b91ef48fcdc8105ea6b3bf757cd9b8
-        doc_struct_hash: sha256:489f389a7bf47b778bff24f0557889b1d8b91ef48fcdc8105ea6b3bf757cd9b8
-        lines: [93, 127]
-      status: undigested
+        hash: sha256:678c518f4d12b7f8f5674a483550cf02cb22dba235002332df29936416d725b5
+        struct_hash: sha256:801efa4e29d2100b0fc19424bf1ab83bc60cc188410bfb049f7bff182ae31b0a
+        doc_struct_hash: sha256:801efa4e29d2100b0fc19424bf1ab83bc60cc188410bfb049f7bff182ae31b0a
+        lines: [173, 175]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_3c849a82
+          kind: pitfall
+          text: 候选唯一性依赖内容、类别和作用域，来源和运行 ID 不参与；同内容多次执行会折叠。重复候选及重新打分会变化的 review_note 都不能充当按次效果证据。
+          confidence: verified
+          at: 2026-12-29T04:28:22.452838Z
+          confirmed_at: 2026-12-29T05:21:23.416722Z
+          author: codex
+      keywords:
+        - 来源去重
+        - 执行证据
+        - 学习候选
     - id: store/learning.go#NormalizeLearningMemoryClass
       level: function
       anchor:
@@ -536,3 +548,25 @@ nodes:
         lines: [97, 158]
       status: fresh
       since: 2026-08-23T07:27:25.245062Z
+    - id: store/learning.go#Store.insertLearningCandidate
+      level: function
+      anchor:
+        file: store/learning.go
+        symbol: Store.insertLearningCandidate
+        hash: sha256:0f7d1e5d7c8cc6235918a1e91167f8910d0a7b81dca261f40cfe817a176c8128
+        struct_hash: sha256:6477d81c7ad8c8ab6a8b46da80f221ac4ed9a0ab8d805664fa5d091586e0f9b3
+        doc_struct_hash: sha256:6477d81c7ad8c8ab6a8b46da80f221ac4ed9a0ab8d805664fa5d091586e0f9b3
+        lines: [185, 219]
+      status: fresh
+      since: 2026-12-29T04:43:51.742034Z
+    - id: store/learning.go#Store.RecordPublishedLearning
+      level: function
+      anchor:
+        file: store/learning.go
+        symbol: Store.RecordPublishedLearning
+        hash: sha256:8161e891a65256bda1d72c6e40d8ff3ef28db9aca65040d3735bc64d21db072a
+        struct_hash: sha256:05b9374f3b7812a2d943a30c1fe6cd22adc399d48ea75ae175b3319db436ab03
+        doc_struct_hash: sha256:18444c7ac6a049ea6902632665d57c8bb898bbecebd96a14ce211221e8ae6cf1
+        lines: [177, 183]
+      status: fresh
+      since: 2026-12-29T04:43:51.743849Z

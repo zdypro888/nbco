@@ -624,3 +624,14 @@ nodes:
         lines: [1184, 1192]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: cmd/nbco-worker/worker_test.go#TestCLIPracticeReportIsExplicitAndStaysOutOfLessons
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker_test.go
+        symbol: TestCLIPracticeReportIsExplicitAndStaysOutOfLessons
+        hash: sha256:41c4e85fe3735a49585f737d22fd4ba8c60b488f8e61be58ac35f3c53b8d43ea
+        struct_hash: sha256:5514b76601cad245f68db42191fe033e605c403375bf1624cda12a172d1b3dc6
+        doc_struct_hash: sha256:5514b76601cad245f68db42191fe033e605c403375bf1624cda12a172d1b3dc6
+        lines: [1340, 1380]
+      status: fresh
+      since: 2026-12-29T05:04:34.333725Z

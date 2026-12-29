@@ -91,6 +91,9 @@ func (w *Worker) usesCentralModelRuntime() bool {
 }
 
 func effectiveModelSource(cfg Config) string {
+	if strings.TrimSpace(cfg.Engine) == engineBuiltin {
+		return modelSourceCentral
+	}
 	if !strings.EqualFold(strings.TrimSpace(cfg.Engine), "codex") || len(cfg.Args) > 0 {
 		return modelSourceLocal
 	}

@@ -70,7 +70,7 @@ func NewQdrant(cfg QdrantConfig) (*Qdrant, error) {
 		APIKey:                 strings.TrimSpace(cfg.APIKey),
 		UseTLS:                 parsed.Scheme == "https",
 		PoolSize:               1,
-		SkipCompatibilityCheck: true, // client v1.18.x cannot read its own module version under Go 1.26
+		SkipCompatibilityCheck: true, // Keep construction offline. Ping and reconciliation own the network timeout.
 		RetryConfig:            &qdrant.RetryConfig{MaxRetries: 2},
 	})
 	if err != nil {

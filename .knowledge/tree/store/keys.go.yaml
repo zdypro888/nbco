@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: store/keys.go
         symbol: Store.BindUserWithKey
-        hash: sha256:d60987d009cf4ddb091f2393374980eafcd2118603e7dd14a0de441315c3b05c
-        struct_hash: sha256:552faaa431a05fd25c175766594007bea4c296200dee4f1a68fd6b26a14ae132
-        doc_struct_hash: sha256:45872f91ffb744300405253a2e29c2fae7327ebf09597ed495bcebaca71a089e
-        lines: [55, 94]
+        hash: sha256:b50103e977d90a3ed8c94511c7ca37b49733b2f241c9dae8dc43601d6c55acbc
+        struct_hash: sha256:d8b16fb073df324ef699ffb02f6127d55291a0022b8342cb7278d618911d977e
+        doc_struct_hash: sha256:e9f4e1fac8b83c520ea4afc2ae5a2391e55ad1c4bc24294345edf44d571b98bc
+        lines: [120, 125]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/keys.go#quoteJSONString
@@ -151,3 +151,39 @@ nodes:
         lines: [167, 173]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/keys.go#Store.JoinWithAPIToken
+      level: function
+      anchor:
+        file: store/keys.go
+        symbol: Store.JoinWithAPIToken
+        hash: sha256:661d00446082785e28eba90688bf8fd7b93f0e38f72a27f65560499df856a221
+        struct_hash: sha256:4734e9da9b53027eb8e3f0222bec2c32d2b7d06748b27838906ea2d25e8a3d67
+        doc_struct_hash: sha256:36ea45830b83b029cf4ae37053d88898854e9c28c17df5b7b5f163cc483f29bd
+        lines: [127, 142]
+      status: fresh
+      since: 2026-12-28T15:39:46.859145Z
+      entries:
+        - id: e_0e4eba31
+          kind: contract
+          text: Web 和 Telegram 共享一次性真人邀请。Web 重试仅在原邀请对应同一活跃用户、有效凭据和 API 身份时读取既有结果，绝不能在已消费分支再次调用令牌签发逻辑。
+          confidence: inferred
+          at: 2026-12-28T15:39:47.41963Z
+          author: nbco-local
+      keywords:
+        - 员工入职
+        - web 注册
+        - 邀请码
+        - post /api/join
+        - joinwithapitoken
+        - binduserwithkey
+    - id: store/keys.go#Store.bindUserWithKey
+      level: function
+      anchor:
+        file: store/keys.go
+        symbol: Store.bindUserWithKey
+        hash: sha256:0355bec0227d31780164a0f649df61b0cdef9a07e800e4ddc2aec89c65adc6dc
+        struct_hash: sha256:064c49bcac704d4122c74c28b68a1e69c839c95740f6096a52a1b37b6849f0cd
+        doc_struct_hash: sha256:064c49bcac704d4122c74c28b68a1e69c839c95740f6096a52a1b37b6849f0cd
+        lines: [144, 198]
+      status: fresh
+      since: 2026-12-28T15:39:46.860291Z

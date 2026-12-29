@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 const (
@@ -41,13 +43,21 @@ func scanNotificationDelivery(row interface{ Scan(...any) error }) (*Notificatio
 // logical external notification. created=false means another attempt already
 // started or settled it; callers must inspect Status and must not send again.
 func (s *Store) BeginNotificationDelivery(ctx context.Context, key string, userID int64, contentHash string) (delivery *NotificationDelivery, created bool, err error) {
+	return beginNotificationDelivery(ctx, s.pool, key, userID, contentHash)
+}
+
+type deliveryQueryer interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+func beginNotificationDelivery(ctx context.Context, q deliveryQueryer, key string, userID int64, contentHash string) (delivery *NotificationDelivery, created bool, err error) {
 	key = strings.TrimSpace(key)
 	contentHash = strings.TrimSpace(contentHash)
 	if key == "" || userID <= 0 || contentHash == "" {
 		return nil, false, ErrNotFound
 	}
 
-	delivery, err = scanNotificationDelivery(s.pool.QueryRow(ctx,
+	delivery, err = scanNotificationDelivery(q.QueryRow(ctx,
 		`INSERT INTO notification_deliveries (delivery_key, user_id, content_hash)
 		 VALUES ($1,$2,$3) ON CONFLICT (delivery_key) DO NOTHING
 		 RETURNING `+notificationDeliveryCols, key, userID, contentHash))
@@ -57,7 +67,7 @@ func (s *Store) BeginNotificationDelivery(ctx context.Context, key string, userI
 	if err != ErrNotFound {
 		return nil, false, err
 	}
-	delivery, err = scanNotificationDelivery(s.pool.QueryRow(ctx,
+	delivery, err = scanNotificationDelivery(q.QueryRow(ctx,
 		`SELECT `+notificationDeliveryCols+` FROM notification_deliveries WHERE delivery_key=$1`, key))
 	if err != nil {
 		return nil, false, err

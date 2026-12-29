@@ -107,3 +107,25 @@ nodes:
         lines: [60, 80]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/kv.go#Store.RuntimeAISettings
+      level: function
+      anchor:
+        file: store/kv.go
+        symbol: Store.RuntimeAISettings
+        hash: sha256:498b96acfcd7517145d30e154451911dae04b05f07375e0d1b0f0e0fb7e64274
+        struct_hash: sha256:689fae0d1c8b353244358942702abf58bc56835e39c0346c7aaf80b441d05d51
+        doc_struct_hash: sha256:6c18300e1e688e730549a31bc4b8a6ab78ab7c2e77c2da9926b9fb2700464b94
+        lines: [82, 90]
+      status: fresh
+      since: 2026-12-28T15:19:31.854273Z
+    - id: store/kv.go#Store.SetRuntimeAISettings
+      level: function
+      anchor:
+        file: store/kv.go
+        symbol: Store.SetRuntimeAISettings
+        hash: sha256:c92d9b15892bb766f32daf49eb72ab495a724a8b28b1b0341b428dcb1ecc2235
+        struct_hash: sha256:ffb82fdbea1fa6633453a917adc1eda60265885e750bd74aafebbc743a660c62
+        doc_struct_hash: sha256:9e37a513e4f9685140f3bfd833397bd217a516e5eab769b3e1302457921eb460
+        lines: [92, 105]
+      status: fresh
+      since: 2026-12-28T15:19:31.85471Z

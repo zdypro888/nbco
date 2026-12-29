@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: store/knowledge.go
         symbol: Store.CreateKnowledge
-        hash: sha256:ba1cf0659be3cf8ae9407218b1fc6fa30fb9b38483c573b7e935b9a08ccd97b5
-        struct_hash: sha256:90d3b86e632814b7cfa4516ebde2133b5a3c761d56713a8ac7416a00c00e9e8d
-        doc_struct_hash: sha256:5d85fd0ab4df1957e91dde23fe3e6694a9b141405f647c8dfde1d0b7e55894e8
-        lines: [56, 64]
+        hash: sha256:b0b3f4b930a245eb6655040c24774a80c8abbbebc1519e86193d5f1d94885017
+        struct_hash: sha256:f6af2dc7e1eea5a3917b3f3b10d991ac39d5bdc1724d09a77295091196fd3168
+        doc_struct_hash: sha256:74647ff506167033c72d65824537913ceec736e5ca515adc6e02f558760f9c99
+        lines: [56, 59]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/knowledge.go#Store.CreateRule
@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: store/knowledge.go
         symbol: Store.UpsertRule
-        hash: sha256:17e68e08eef1e8ba2946ead4589218be02c0ae7f949a3a7cb18ced6b6496ff70
-        struct_hash: sha256:cbaea9e748956c2a1f733c6869f7829974b37b75d63ff82406d2706fe99df2f8
-        doc_struct_hash: sha256:04ec07ab23b03e6a84a6294f7456dc1acbb1481d49a1a68a977fbf87b5801589
-        lines: [72, 137]
+        hash: sha256:77ed8ccae56ae770f735903a519aca7228f4a5bbbab111eea3ccaba01ace2f19
+        struct_hash: sha256:0ffd23474bd8d44419e7bb02d2909178ff4f8691027624e690c709a073428640
+        doc_struct_hash: sha256:67da84f69c62dd3d1ce58ad5840a7c51d4b70e8f9aa3c6955587316a42f9df9e
+        lines: [78, 93]
       status: undigested
       since: 2026-07-20T12:14:00.004169Z
     - id: store/knowledge.go#Store.CreateSkill
@@ -156,10 +156,10 @@ nodes:
       anchor:
         file: store/knowledge.go
         symbol: Store.CreateSkill
-        hash: sha256:6e16d89f073be9c1f4a1611456a84b8890acd4a570eaea6177ee1ae5d7e29b7e
-        struct_hash: sha256:4cb1be9b74fb61a077d3dae6f1e629a60a70e9e1825cb7594320e3e15e668671
-        doc_struct_hash: sha256:c8b93e45edfadb550272c573b79df8144618c927b0fecd6e871feb0385408e06
-        lines: [139, 147]
+        hash: sha256:3813a223a5e2190fa60dbfef117bc6166ddfd509d2d4c25ee06759815462d2bb
+        struct_hash: sha256:0d72b9d4ff0a62f247e16428aa5a202750e87b5679f9f828043564a2e9a217ee
+        doc_struct_hash: sha256:240cb2c421494976b5422681622a8ec7871015bc9b6ab2960435864300bb44bf
+        lines: [153, 161]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/knowledge.go#Store.PinnedRules
@@ -569,3 +569,25 @@ nodes:
         lines: [160, 176]
       status: fresh
       since: 2026-08-22T04:47:34.389607Z
+    - id: store/knowledge.go#insertKnowledge
+      level: function
+      anchor:
+        file: store/knowledge.go
+        symbol: insertKnowledge
+        hash: sha256:f97af46894a14fe838174e69349819b249b2d72ca2bcdf6c00c8704aada9bb98
+        struct_hash: sha256:2beb9b0eff7ee5dd7a693c0eb6736d1c2da283ad30ce89e97ee8c83e08551d3b
+        doc_struct_hash: sha256:2beb9b0eff7ee5dd7a693c0eb6736d1c2da283ad30ce89e97ee8c83e08551d3b
+        lines: [61, 70]
+      status: fresh
+      since: 2026-12-29T04:43:51.749549Z
+    - id: store/knowledge.go#upsertRuleTx
+      level: function
+      anchor:
+        file: store/knowledge.go
+        symbol: upsertRuleTx
+        hash: sha256:9438b362d46bcf0893e4eae224f5b5bde5a5e67b2e9d8349485ccb6b6fdc93d2
+        struct_hash: sha256:699fd4752a8a32627cba51aaaddadc4fb41c20a17bdff11b4c812c12344b8b5b
+        doc_struct_hash: sha256:699fd4752a8a32627cba51aaaddadc4fb41c20a17bdff11b4c812c12344b8b5b
+        lines: [95, 151]
+      status: fresh
+      since: 2026-12-29T04:43:51.756149Z

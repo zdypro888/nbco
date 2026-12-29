@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: Server.handleAdminAISettings
-        hash: sha256:2fb8925c90809afc3fab0addca78265dd66614b68f90080aac2cf4b1811e93ec
-        struct_hash: sha256:7a5beb20dd32addb8394f2ea51c8ff0d05f4d73ec799d50f5e255a1d378be80e
-        doc_struct_hash: sha256:7a5beb20dd32addb8394f2ea51c8ff0d05f4d73ec799d50f5e255a1d378be80e
-        lines: [17, 23]
+        hash: sha256:dbff7cacb44dd54311f3b8c71e6d91dbc44059458bb351a849458f486bcbb376
+        struct_hash: sha256:87cb228ee9031612b869baf3fd2efeb7979bced182b8b5ca8e821d4f87e3072e
+        doc_struct_hash: sha256:87cb228ee9031612b869baf3fd2efeb7979bced182b8b5ca8e821d4f87e3072e
+        lines: [14, 20]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ai_settings.go#Server.handleAdminSetAISettings
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: Server.handleAdminSetAISettings
-        hash: sha256:df9f257b234abde7dcdd9ec2d5265708c2735c723af177f2be3e45cf6f8457ae
-        struct_hash: sha256:32a0916ec4d373302e4ebd56b798ea63f209baa223c888fad7d466014ead1ce5
-        doc_struct_hash: sha256:32a0916ec4d373302e4ebd56b798ea63f209baa223c888fad7d466014ead1ce5
-        lines: [25, 73]
+        hash: sha256:c6772fc2626a1c1dda603ee25b6bf15d16ee28b44bde77f2657de1240077a2c4
+        struct_hash: sha256:dd709c27ea15081c5132d46ea5dc77c4b6a42ae65b6ece1c9199cf45757c030d
+        doc_struct_hash: sha256:dd709c27ea15081c5132d46ea5dc77c4b6a42ae65b6ece1c9199cf45757c030d
+        lines: [22, 65]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ai_settings.go#Server.aiSettingsPayload
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: Server.aiSettingsPayload
-        hash: sha256:4e86caa2cb6097d85bfba92fd4fa56f4f214e942b11b888e99413d50d30fdfcc
-        struct_hash: sha256:5a4caf284a9d54d820e8e0244fcec084f54791e6dbab57604dda37f4a146bc97
-        doc_struct_hash: sha256:5a4caf284a9d54d820e8e0244fcec084f54791e6dbab57604dda37f4a146bc97
-        lines: [75, 109]
+        hash: sha256:e51a253c10ee057eb0c9337bf564f8317f748e184e68e8a3a90ad6876d63ba46
+        struct_hash: sha256:13fda3d4cf378a6c418a27c1bd6324be5510908e635f072dd81711259c5bd030
+        doc_struct_hash: sha256:13fda3d4cf378a6c418a27c1bd6324be5510908e635f072dd81711259c5bd030
+        lines: [76, 122]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ai_settings.go#Server.loadedRuntimeModels
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: Server.loadedRuntimeModels
-        hash: sha256:3c3204fe8622989af981dde83d68b82090c14cfd8c72512fdb054c2abcc323b9
-        struct_hash: sha256:96b5f07c1f406b78b035e8b9ae9e81aea9012ec7370f182d80f61a6a2e1c6326
-        doc_struct_hash: sha256:96b5f07c1f406b78b035e8b9ae9e81aea9012ec7370f182d80f61a6a2e1c6326
-        lines: [111, 164]
+        hash: sha256:5ddbe4506cfdcc65e722ed64cce2d791a37019697577d87e6eb9497c380f0376
+        struct_hash: sha256:70139e356d06418ae7ed83394394ce3aa4c025ca24e1273b1f8017839f8ac9b4
+        doc_struct_hash: sha256:70139e356d06418ae7ed83394394ce3aa4c025ca24e1273b1f8017839f8ac9b4
+        lines: [123, 125]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ai_settings.go#runtimeModelInList
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: runtimeModelInList
-        hash: sha256:ab3c95ee63c2acabbb1aea1150150aa4d838bf4eeff5d724ae1697944239af98
-        struct_hash: sha256:c986e6ed766949f678ae0ed0a00fb9d3baa2596dc969757dd61047b5542cd23a
-        doc_struct_hash: sha256:c986e6ed766949f678ae0ed0a00fb9d3baa2596dc969757dd61047b5542cd23a
-        lines: [166, 173]
+        hash: sha256:0225d657fdba628cad59f79100c141c6cf9d0a1404709642a4c9e3e0b956f0da
+        struct_hash: sha256:1213a359a70382a97b3c302849d8e7e986e6c0ffb623e810d8151410ce055995
+        doc_struct_hash: sha256:1213a359a70382a97b3c302849d8e7e986e6c0ffb623e810d8151410ce055995
+        lines: [127, 129]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ai_settings.go#validRuntimeModelName
@@ -68,9 +68,20 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: validRuntimeModelName
-        hash: sha256:1c64309d01c9d285625c9613745862856bf5a1bbedc8444ebea8bd27087521d9
-        struct_hash: sha256:fe3332b2a1af2e81b954797a09616d2c9b8b4991db2db0c40d6fea7fc4ee87fc
-        doc_struct_hash: sha256:fe3332b2a1af2e81b954797a09616d2c9b8b4991db2db0c40d6fea7fc4ee87fc
-        lines: [175, 186]
+        hash: sha256:39b131a1fe0067a1505055a224d82b8675d391a9568f045d94e2f3674613fc85
+        struct_hash: sha256:8f6a3b3d38693881ecc5794c3bf1b4cdcc201e18338100d82cfb54dd12255e91
+        doc_struct_hash: sha256:8f6a3b3d38693881ecc5794c3bf1b4cdcc201e18338100d82cfb54dd12255e91
+        lines: [131, 133]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: gateway/httpapi/ai_settings.go#Server.writeAISettings
+      level: function
+      anchor:
+        file: gateway/httpapi/ai_settings.go
+        symbol: Server.writeAISettings
+        hash: sha256:0ea033af9d90db8b7cb281cc3922711d4ca5da35ef4c8e226696e79b2eae867e
+        struct_hash: sha256:ef52fac3aac170790a5247d2929461b9872eae903b553a2acebd2b02d9216e18
+        doc_struct_hash: sha256:ef52fac3aac170790a5247d2929461b9872eae903b553a2acebd2b02d9216e18
+        lines: [67, 74]
+      status: fresh
+      since: 2026-12-28T15:19:31.849374Z

@@ -134,10 +134,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Load
-        hash: sha256:632660704acaa56b00230f090e222012ce98be061b080383a05ce185938abcf1
-        struct_hash: sha256:fca2544f7d99a0241429fc258fee0365b27670b5eb543bcc2639fcc0627d3ce1
-        doc_struct_hash: sha256:ff15c4efc9d6ca74a8f1ab3585b7992b8d9d404a59c02bf6a64e53c8142e901a
-        lines: [138, 153]
+        hash: sha256:1d71c2884f9178cc251a9ab766f4dd7a3a7955aaa8e462ce3faf1726288dbd8b
+        struct_hash: sha256:3b6b37ba7df0adf505df35eec44595d73b9e1b56e217a7c916f46085d5adc69c
+        doc_struct_hash: sha256:84ff2f948b624c8d14f01fffe946edf3bfbe973f24cfb96ba71fe07903c35d1d
+        lines: [173, 176]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#Config.applyDefaults
@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config.applyDefaults
-        hash: sha256:880aa8b43f67a8fa01c123adbc6d59268632d763e4ec96fdd4c1cd5315a1b554
-        struct_hash: sha256:53ea72f76e7ad8396023ee3c4275acd326ad60a863e3a2651c0e50a2a396bba7
-        doc_struct_hash: sha256:53ea72f76e7ad8396023ee3c4275acd326ad60a863e3a2651c0e50a2a396bba7
-        lines: [162, 230]
+        hash: sha256:6df381044037024a0882d44d6ade1e50d7d3aa6dbd9b1244a881d6adfddbfe48
+        struct_hash: sha256:29ddcd6774e856337ef2f99397294952f8ed2f10b4b223cf1b9287584f1579ba
+        doc_struct_hash: sha256:29ddcd6774e856337ef2f99397294952f8ed2f10b4b223cf1b9287584f1579ba
+        lines: [214, 317]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#Config.SlogLevel
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config.validate
-        hash: sha256:35f70b3d268c19b17b98c0ed7a47a5a66ae173a486388b4551088009b77aae12
-        struct_hash: sha256:890db45e406d6cec563c7507edf64cd01e113c50e2c5bc5b279b1db3e760e978
-        doc_struct_hash: sha256:890db45e406d6cec563c7507edf64cd01e113c50e2c5bc5b279b1db3e760e978
-        lines: [304, 467]
+        hash: sha256:6f79f0bb46091bd54a1335e287488f264de63182eccc6f5c20a1355a3046f427
+        struct_hash: sha256:c456f959c3000b8d782f770b720c1d51cd47f3d7f54b8fa15f10e4ba6726cd87
+        doc_struct_hash: sha256:c456f959c3000b8d782f770b720c1d51cd47f3d7f54b8fa15f10e4ba6726cd87
+        lines: [333, 529]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#invalidBrandRune
@@ -195,3 +195,28 @@ nodes:
         lines: [117, 127]
       status: fresh
       since: 2026-08-23T12:00:46.617487Z
+    - id: config/config.go#load
+      level: function
+      anchor:
+        file: config/config.go
+        symbol: load
+        hash: sha256:2803043ad88bc750a05b2eec424f49c53a184d09b8d2e67b8b04f72cddab4f37
+        struct_hash: sha256:ad292cbe8008fc01ebefbb54fa4edd73c4b8b59808df68febfeef3931f0116d5
+        doc_struct_hash: sha256:ad292cbe8008fc01ebefbb54fa4edd73c4b8b59808df68febfeef3931f0116d5
+        lines: [180, 212]
+      status: fresh
+      since: 2026-12-28T14:53:43.524388Z
+      entries:
+        - id: e_36b8212e
+          kind: contract
+          text: nbco.local.json.example 只面向本机 Compose，有意留空 ai.model，填一个可用模型后只需要解析一个统一凭据引用。完整 Compose 继承同一中枢与数据库定义，单独挂载 nbco.json 并保留 Qdrant。
+          confidence: inferred
+          at: 2026-12-28T17:42:37.399951Z
+          author: nbco-local
+      keywords:
+        - docker compose
+        - 精简版
+        - 首次启动
+        - -check-config
+        - 凭据引用
+        - config.load

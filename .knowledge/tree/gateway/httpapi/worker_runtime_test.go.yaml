@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/worker_runtime_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/worker_runtime_test.go
+        hash: sha256:6a2cc364d0c8e93f73a4e938bc84612ba7123f31f923d9acf1d846ae37cf1014
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:13:01.704366Z
+    - id: gateway/httpapi/worker_runtime_test.go#TestWorkerRoutesFollowRuntimeModel
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_runtime_test.go
+        symbol: TestWorkerRoutesFollowRuntimeModel
+        hash: sha256:d86b5d3e7faa303776ef76c7fe1fc7dd937492eba30304b62fcdc461b84255dd
+        struct_hash: sha256:07f75cf7c23213bff7c48e3c55219ef5fef4282b422ce87107e69df382e537af
+        doc_struct_hash: sha256:07f75cf7c23213bff7c48e3c55219ef5fef4282b422ce87107e69df382e537af
+        lines: [14, 90]
+      status: fresh
+      since: 2026-12-28T18:13:01.704344Z
+    - id: gateway/httpapi/worker_runtime_test.go#TestWorkerClaudeEndpoint
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_runtime_test.go
+        symbol: TestWorkerClaudeEndpoint
+        hash: sha256:bd310e461842eaed33ad87c2f07ca6ba7adda25d9042558f1a4c81bc036c5baa
+        struct_hash: sha256:c1d5327f52d58620506fc550e81e703b9f78cbdf95dabc9ad25e3098d59ac718
+        doc_struct_hash: sha256:c1d5327f52d58620506fc550e81e703b9f78cbdf95dabc9ad25e3098d59ac718
+        lines: [92, 107]
+      status: fresh
+      since: 2026-12-28T18:13:01.704855Z

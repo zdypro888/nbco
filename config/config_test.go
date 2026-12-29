@@ -8,6 +8,33 @@ import (
 	"testing"
 )
 
+func TestTelegramAdminConfiguration(t *testing.T) {
+	_, err := Load(writeConfig(t, `{"postgres_dsn":"d","telegram_token":"tok","superadmins":[1,-2],"ai":{"api_key":"k","model":"m"}}`))
+	if err == nil || !strings.Contains(err.Error(), "superadmins") {
+		t.Fatalf("invalid admin ID: %v", err)
+	}
+}
+
+func TestConfigPointsToLocalErrors(t *testing.T) {
+	for _, tc := range []struct{ body, want string }{
+		{"{\n  \"brand_name\":\"中\", \"ai\":\"private-example\", \n}", "第 3 行第 1 列"},
+		{"", "第 1 行第 1 列"},
+		{`{"ai":{"timeout_ms":"private-example"}}`, "ai.timeout_ms"},
+		{`{"listen":"localhost:100000"}`, "listen"},
+		{`{"listen":"http://localhost:8900"}`, "listen"},
+		{`{"daily_summary_hour":24}`, "daily_summary_hour"},
+		{`{"daily_summary_hour":-2}`, "daily_summary_hour"},
+		{`{"ai":{"base_url":"local-path/private-example"}}`, "ai.base_url"},
+		{`{"ai":{"stt_model":"w","stt_base_url":"https://private-example@example.org"}}`, "ai.stt_base_url"},
+		{`{"ai":{"embed_model":"b","embed_base_url":"https://"}}`, "ai.embed_base_url"},
+	} {
+		_, err := Load(writeConfig(t, tc.body))
+		if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), "private-example") {
+			t.Errorf("expected field %q, got %v", tc.want, err)
+		}
+	}
+}
+
 func TestLoadOpenAIAPI(t *testing.T) {
 	for _, api := range []string{"", "chat_completions", "responses", " RESPONSES "} {
 		t.Run(api, func(t *testing.T) {

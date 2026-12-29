@@ -2,6 +2,8 @@ package tools
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
@@ -51,5 +53,54 @@ func TestWorkerCandidateLessHasStableIdentityTieBreak(t *testing.T) {
 	b := workerCandidate{w: &store.User{ID: 3}, rank: 20, open: 1, online: true, accepted: 2}
 	if workerCandidateLess(a, b) || !workerCandidateLess(b, a) {
 		t.Fatalf("equal candidates must use stable worker ID order")
+	}
+}
+
+func TestDispatchBatchBoundsAndFallback(t *testing.T) {
+	workers := make([]*store.User, 101)
+	for i := range workers {
+		workers[i] = &store.User{ID: int64(i + 1), Status: store.UserActive}
+	}
+	calls := 0
+	d := Deps{SubcallAI: func(ctx context.Context, _ *store.User, req SubcallRequest) (string, error) {
+		calls++
+		var in struct {
+			Tasks   []dispatchJob
+			Workers []json.RawMessage
+		}
+		_, raw, ok := strings.Cut(req.Prompt, "\n{\"tasks\":")
+		if !ok || json.Unmarshal([]byte(`{"tasks":`+raw), &in) != nil || len(in.Tasks)*len(in.Workers) > 100 || len(in.Tasks) > 8 {
+			t.Fatalf("unexpected batch for call %d", calls)
+		}
+		if _, ok := ctx.Deadline(); !ok {
+			t.Fatal("unbounded matching")
+		}
+		if calls == 1 {
+			return `{"plans":[{"index":2,"task_kind":"review"},{"index":2,"task_kind":"research"},{"index":0,"task_kind":"research"}]}`, nil
+		}
+		if calls == 2 {
+			return "not JSON", nil
+		}
+		return "", errors.New("unavailable")
+	}}
+	u := &store.User{ID: 88}
+	jobs := make([]dispatchJob, 16)
+	jobs[1].Text = strings.Repeat("任", 3000)
+	jobs[15].Kind = "engineering"
+	got := planDispatchBatch(t.Context(), d, u, jobs, workers[:25], nil)
+	if calls != 3 || got[1].Kind != "review" || got[5].Kind != "general" || got[15].Kind != "engineering" || jobs[1].Text != strings.Repeat("任", 3000) {
+		t.Fatalf("fallback or batch indexing: %d, %+v", calls, got)
+	}
+	for _, tc := range []struct {
+		size int
+		kind string
+		caps map[int64]*store.WorkerCapability
+	}{
+		{101, "", nil}, {1, "review", nil}, {2, "", map[int64]*store.WorkerCapability{1: {Engine: strings.Repeat("a", 65536)}}},
+	} {
+		p := planDispatchBatch(t.Context(), d, u, []dispatchJob{{Kind: tc.kind}}, workers[:tc.size], tc.caps)
+		if calls != 3 || len(p) != 1 || p[0].Scores != nil {
+			t.Fatalf("unnecessary or over-budget call: %+v", p)
+		}
 	}
 }

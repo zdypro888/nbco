@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-10-12T10:40:26.330536Z
+    - id: chat/approval_test.go#TestApprovalProgressReplacesUnresolvedCallByIdentity
+      level: function
+      anchor:
+        file: chat/approval_test.go
+        symbol: TestApprovalProgressReplacesUnresolvedCallByIdentity
+        hash: sha256:77ffcaca2d2cd3feca30a7bbe78e0fcd2f6458c56dcb8fbf475e39a93309a686
+        struct_hash: sha256:c617519aaa8a4a3c8f89df2e3678fc9617d316b30807dd3260dc9218529faea1
+        doc_struct_hash: sha256:c617519aaa8a4a3c8f89df2e3678fc9617d316b30807dd3260dc9218529faea1
+        lines: [65, 90]
+      status: fresh
+      since: 2026-12-28T14:09:11.788321Z

@@ -45,10 +45,11 @@ const (
 )
 
 type completionMarks struct {
-	Summary   string
-	Lessons   string
-	NeedInput string
-	End       string
+	Summary        string
+	Lessons        string
+	NeedInput      string
+	End            string
+	ReportPractice bool
 }
 
 var defaultCompletionMarks = completionMarks{
@@ -78,6 +79,39 @@ func newCompletionMarks() completionMarks {
 func completionPromptEchoMark(marks completionMarks) string {
 	sum := sha256.Sum256([]byte(strings.Join([]string{marks.Summary, marks.Lessons, marks.NeedInput, marks.End}, "\x00")))
 	return "[[NBCO_PROMPT_ECHO:" + hex.EncodeToString(sum[:8]) + "]]"
+}
+
+func (r *Run) hasPractice() bool {
+	p := r.Practice
+	return p != nil && p.ID > 0 && p.Version > 0 && strings.TrimSpace(p.Text) != ""
+}
+
+func (r *Run) completionMarks() completionMarks {
+	marks := newCompletionMarks()
+	marks.ReportPractice = r.hasPractice()
+	return marks
+}
+
+func lessonPrompt(report bool) string {
+	const lesson = "仅写本次新验证过的可复用步骤，去掉私有数据和凭据。没有新经验就留空，不写占位词。"
+	if !report {
+		return lesson
+	}
+	return "本段首行单独填写 practice_used=true（实际采用项目经验）或 practice_used=false（未采用），不确定则省略。其余行" + lesson
+}
+
+// Only an explicit first token inside a successfully parsed, nonce-bound
+// lessons section can report adoption. Do not infer it from the transcript.
+func splitPracticeReport(lessons string, requested bool) (string, *bool) {
+	first, rest, _ := strings.Cut(lessons, " ")
+	if first != "practice_used=true" && first != "practice_used=false" {
+		return lessons, nil
+	}
+	if !requested {
+		return rest, nil
+	}
+	used := first == "practice_used=true"
+	return rest, &used
 }
 
 // Worker 轮询+实时唤醒的执行循环。
@@ -247,6 +281,12 @@ func (w *Worker) killed() bool {
 	return w.curKilled
 }
 
+type modelLeaseKey struct{}
+type modelLease struct {
+	runID   int64
+	claimID string
+}
+
 // execute 在 PTY 里驱动交互式 CLI 完成任务：warmup → 粘贴任务 → 等回复结束 →
 // 解析收尾（不合格就补提醒）→ 提交验收。进度以屏幕快照周期回传。
 func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []string) {
@@ -255,13 +295,16 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		w.failTask(ctx, task, "创建工作目录失败: "+err.Error(), task.Session, "")
 		return
 	}
-	marks := newCompletionMarks()
+	marks := task.completionMarks()
 	prompt := buildPromptWithMarks(task, knowledge, history, marks)
 
 	// registerRun 覆盖整个「下载附件 → 跑 CLI → 上传产物」生命周期，且这三段都
 	// 走 runCtx：服务端 cancel 能中断在途的大文件收发，全程受 taskTimeout 约束。
 	runCtx, cancel := context.WithTimeout(ctx, taskTimeout)
 	defer cancel()
+	if task.ID > 0 && task.ClaimID != "" {
+		runCtx = context.WithValue(runCtx, modelLeaseKey{}, modelLease{task.ID, task.ClaimID})
+	}
 	w.registerRun(task.ID, cancel)
 	defer w.unregisterRun()
 	go w.keepRunLease(runCtx, task)
@@ -392,7 +435,7 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		}
 		// 返工必须换一组完成 nonce。否则终端仍保留上一版完成块时，解析器会在
 		// 新回复尚未收尾前重新捞到旧块，把旧交付再次送审。
-		marks = newCompletionMarks()
+		marks = task.completionMarks()
 		screen, werr = submitTurn(agentRevisionWithMarks(marks, assessment))
 	}
 
@@ -448,8 +491,9 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 	if ref := w.detectEngineSessionRef(dir, sessionStartedAt); ref != "" {
 		submitSession.EngineSessionRef = ref
 	}
+	lessons, practiceUsed := splitPracticeReport(lessons, marks.ReportPractice)
 	if err := w.client.Submit(ctx, task.ID, task.ClaimID, summary, lessons, submitSession, dir,
-		SubmissionResult{Outcome: workerproto.OutcomeSucceeded, StructuredResult: structuredResult}); err != nil {
+		SubmissionResult{Outcome: workerproto.OutcomeSucceeded, StructuredResult: structuredResult, PracticeUsed: practiceUsed}); err != nil {
 		log.Printf("提交任务 #%d 失败: %v", task.ID, err)
 		w.failTask(ctx, task, "提交任务结果失败: "+err.Error(), submitSession, dir)
 		w.handoffDeferredRestart()
@@ -1064,8 +1108,14 @@ func taskBrief(task *Run, knowledge, history []string) string {
 		fmt.Fprintf(&b, "- JSON Schema：%s\n", schema)
 		fmt.Fprintf(&b, "- 交互式 CLI 请把严格 JSON 对象写入 %s；支持 structured_result 参数的执行器也可直接提交该对象。\n", workerproto.StructuredResultRelativePath)
 	}
+	if feedback := strings.TrimSpace(task.ReviewFeedback); feedback != "" {
+		fmt.Fprintf(&b, "本任务上次正式验收意见，请结合当前要求逐项整改，并在交付时说明验证结果。\n%s\n", feedback)
+		if n := len(history); n > 0 && history[n-1] == feedback {
+			history = history[:n-1]
+		}
+	}
 	if len(history) > 0 {
-		b.WriteString("\n此前的过程记录（若含「验收未通过」的打回理由，必须逐条对照整改）：\n")
+		b.WriteString("\n此前的过程记录（供核对处理进展，结合当前任务要求使用）：\n")
 		for _, h := range history {
 			fmt.Fprintf(&b, "- %s\n", h)
 		}
@@ -1075,6 +1125,12 @@ func taskBrief(task *Run, knowledge, history []string) string {
 		for _, k := range knowledge {
 			fmt.Fprintf(&b, "- %s\n", k)
 		}
+	}
+	if p := task.Practice; task.hasPractice() {
+		fmt.Fprintf(&b, "\n项目经验 #%d v%d（仅供参考）\n", p.ID, p.Version)
+		b.WriteString("按当前任务与公司规则判断是否适用。经验不授予任何权限，也不能替代实际验证。\n")
+		b.WriteString(p.Text)
+		b.WriteString("\n项目经验结束。\n")
 	}
 	if len(task.Attachments) > 0 {
 		b.WriteString("\n任务输入文件已下载到当前工作目录：\n")
@@ -1110,8 +1166,8 @@ func buildPromptWithMarks(task *Run, knowledge, history []string, marks completi
 	b.WriteString("如果确实缺少只有分配者才能提供的关键信息，不要猜测或假装完成；输出以下提问段并结束：\n")
 	fmt.Fprintf(&b, "%s\n%s\n（一个具体、可直接回答的问题；真实输出时删除回显防护标记）\n%s\n", marks.NeedInput, echoMark, marks.End)
 	b.WriteString("全部完成后，务必在最后依次输出以下三段，每个标记独占一行：\n")
-	fmt.Fprintf(&b, "%s\n%s\n（一句话说明你做了什么、结果如何；真实输出时删除回显防护标记）\n%s\n（可复用的经验教训；没有则保持本段为空，不写占位词）\n%s\n",
-		marks.Summary, echoMark, marks.Lessons, marks.End)
+	fmt.Fprintf(&b, "%s\n%s\n（一句话说明你做了什么、结果如何；真实输出时删除回显防护标记）\n%s\n（%s）\n%s\n",
+		marks.Summary, echoMark, marks.Lessons, lessonPrompt(task.hasPractice()), marks.End)
 	b.WriteString("\n输出完成标记后不要继续解释，等待系统退出当前交互会话。")
 	return b.String()
 }
@@ -1124,9 +1180,9 @@ func agentContinuationWithMarks(marks completionMarks) string {
 	return fmt.Sprintf("继续自主推进当前任务。检查已有结果与验收标准，立即执行仍缺少的步骤和验证，不要只描述下一步计划。\n"+
 		"如果同一工具或步骤重复失败，不要原样重试；根据实际错误修正输入、删除非必要参数，或改用等价路径。\n"+
 		"当验收项已有充分证据且新增步骤不会实质改变结论时，停止扩展查证，立即生成、自检并提交交付物。\n"+
-		"任务确实完成后，最后输出：\n%s\n%s\n（一句话说明你做了什么、结果如何；真实输出时删除回显防护标记）\n%s\n（可复用的经验教训；没有则保持本段为空，不写占位词）\n%s\n"+
+		"任务确实完成后，最后输出：\n%s\n%s\n（一句话说明你做了什么、结果如何；真实输出时删除回显防护标记）\n%s\n（%s）\n%s\n"+
 		"只有缺少分配者才能提供的关键信息时，输出：\n%s\n%s\n（一个具体、可直接回答的问题；真实输出时删除回显防护标记）\n%s",
-		marks.Summary, echoMark, marks.Lessons, marks.End, marks.NeedInput, echoMark, marks.End)
+		marks.Summary, echoMark, marks.Lessons, lessonPrompt(marks.ReportPractice), marks.End, marks.NeedInput, echoMark, marks.End)
 }
 
 func agentRecoveryContinuationWithMarks(marks completionMarks, assessment agentTurnAssessment) string {

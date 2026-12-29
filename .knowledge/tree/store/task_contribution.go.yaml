@@ -1,0 +1,46 @@
+schema: 1
+nodes:
+    - id: store/task_contribution.go
+      level: file
+      anchor:
+        file: store/task_contribution.go
+        hash: sha256:37836e7acea5c9eba6de21ba6d2eb6944fcc5693b2f0af5b4321d31db3fff6c1
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:05:52.162356Z
+    - id: store/task_contribution.go#Store.ContributeTask
+      level: function
+      anchor:
+        file: store/task_contribution.go
+        symbol: Store.ContributeTask
+        hash: sha256:7f0bd02daca71b06c910746c08facce4bff9c2c1d686673f2b1bf2372057bfad
+        struct_hash: sha256:e413d92c2c90c31037f833707747931bcfd68394215e7638b8bc94ab8a43cd9a
+        doc_struct_hash: sha256:9d79b1e7bd4dde1a0ad58620477b44c8e8267eb95bbd5a42ee3baef17152ed3b
+        lines: [13, 34]
+      status: fresh
+      since: 2026-12-28T16:05:52.162296Z
+    - id: store/task_contribution.go#Store.contributeTask
+      level: function
+      anchor:
+        file: store/task_contribution.go
+        symbol: Store.contributeTask
+        hash: sha256:2c48be7b50db897e203c4aa98312d45538101b26cc868e511a5a5e19880deae7
+        struct_hash: sha256:2e2c7c630f6569b78473e42098dd47bdaf13d84651091c40d23405a6f7c3da11
+        doc_struct_hash: sha256:2e2c7c630f6569b78473e42098dd47bdaf13d84651091c40d23405a6f7c3da11
+        lines: [36, 128]
+      status: fresh
+      since: 2026-12-28T16:05:52.162853Z
+      entries:
+        - id: e_40935535
+          kind: contract
+          text: 任务行锁后用新语句复核参与关系，避免等待期间移除的协作者继续提交。进度不递增版本，不应使 worker 失去正在执行的租约。交付文件是输出，和提交状态同事务写 task_artifacts，不走触发重新排队的输入附件通道。
+          confidence: inferred
+          at: 2026-12-28T16:06:01.41789Z
+          author: nbco-local
+      keywords:
+        - 任务交付
+        - 提交成果
+        - 协作者提交
+        - file_ids
+        - task_artifacts
+        - 任务进度

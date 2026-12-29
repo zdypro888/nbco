@@ -1,0 +1,65 @@
+schema: 1
+nodes:
+    - id: store/web_history.go
+      level: file
+      anchor:
+        file: store/web_history.go
+        hash: sha256:f6f39a880c5fe060ba3a97a672fa35d4a3604d4ad1468bb8fa98f031ada5f7ac
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:52:16.710562Z
+    - id: store/web_history.go#ConversationHistory
+      level: decl
+      anchor:
+        file: store/web_history.go
+        symbol: ConversationHistory
+        hash: sha256:fd812a2da79769c94fd9b4b3358b35fa837702972b955885a3c4d848b1067b47
+        struct_hash: sha256:ccd4838479010530cd5207f4bf2d5c1953621d0a0c85cd6dac4c6eea40da770e
+        doc_struct_hash: sha256:ccd4838479010530cd5207f4bf2d5c1953621d0a0c85cd6dac4c6eea40da770e
+        lines: [32, 38]
+      status: fresh
+      since: 2026-12-28T16:52:16.710487Z
+    - id: store/web_history.go#ConversationExcerpt
+      level: decl
+      anchor:
+        file: store/web_history.go
+        symbol: ConversationExcerpt
+        hash: sha256:1b594926de9dadb8e8a5f7088f23c6b6c0338c209310755c73351b537b59cd06
+        struct_hash: sha256:3586e620d57f07c9ef8aa87f580379527bec30bb4ff4eeca5f242b0f2bf92fdd
+        doc_struct_hash: sha256:9da22da14f2d34356565cb87e4036c8af2bfc89146a20bd45d642d62632370af
+        lines: [11, 19]
+      status: fresh
+      since: 2026-12-28T16:52:16.711006Z
+    - id: store/web_history.go#Store.ConversationHistoryPage
+      level: function
+      anchor:
+        file: store/web_history.go
+        symbol: Store.ConversationHistoryPage
+        hash: sha256:007148b5df6351b573be20bd3b9bebf5efd124835c15cbd4c6b9353255c44704
+        struct_hash: sha256:f52b5e4b73cf5f02cd97aaef5156e960bfec103eb9a322bf4072331bcb7f5af9
+        doc_struct_hash: sha256:3887be88f97c0e6b10730d40599028d0fefb524f7711d2763b9052cd690887e7
+        lines: [40, 106]
+      status: fresh
+      since: 2026-12-28T16:52:16.711435Z
+    - id: store/web_history.go#Store.StartNextTopic
+      level: function
+      anchor:
+        file: store/web_history.go
+        symbol: Store.StartNextTopic
+        hash: sha256:370cd918299b8de66e1b942aa5762aa9db6aeae5bbaf25acd7d06672f90a1946
+        struct_hash: sha256:df46e1152290a4b9a8b4455e4e439cdcf3c6cbdfb27b1b7f723db201f4d1d3b8
+        doc_struct_hash: sha256:d0faa7b4e38463788cb63dd6d000b9e7e93e27fae9348b00ff2d7bf75fe95a64
+        lines: [77, 121]
+      status: fresh
+      since: 2026-12-28T16:52:16.711843Z
+    - id: store/web_history.go#PendingTurnPreview
+      level: decl
+      anchor:
+        file: store/web_history.go
+        symbol: PendingTurnPreview
+        hash: sha256:71c136a4f4a9534a3fc2c135687abe60fccafa7e9875133c448fc84092519b54
+        struct_hash: sha256:0d4b7d47c2e6c7bb413978e2d501ff333f23d0e5b467fd176d13219b2f671dd4
+        doc_struct_hash: sha256:3fccde54f655ba0070356a782fde5d9ce43f89cc402c4e9fbfc174aa1ad03016
+        lines: [21, 30]
+      status: fresh
+      since: 2026-12-28T19:04:54.4262Z

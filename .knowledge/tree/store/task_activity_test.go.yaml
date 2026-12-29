@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/task_activity_test.go
+      level: file
+      anchor:
+        file: store/task_activity_test.go
+        hash: sha256:e709d228a59ae9a201a5031de4fa06121bd07961430e1c984f24ecb3d795ac1d
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:06:23.799978Z
+    - id: store/task_activity_test.go#TestTaskActivityChecksEachPageAndSeparatesFiles
+      level: function
+      anchor:
+        file: store/task_activity_test.go
+        symbol: TestTaskActivityChecksEachPageAndSeparatesFiles
+        hash: sha256:68139fe5ec14dfd15fb57b3971218b472607427bdf10eba53dd81e981cfc4006
+        struct_hash: sha256:6d87f0bda7b3b7c5b59a83c89ac2adf34bd514245a1a4fa926f518e73721bb3a
+        doc_struct_hash: sha256:6d87f0bda7b3b7c5b59a83c89ac2adf34bd514245a1a4fa926f518e73721bb3a
+        lines: [8, 54]
+      status: fresh
+      since: 2026-12-28T16:06:23.799969Z

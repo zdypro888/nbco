@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/uploads.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/uploads.js
+        hash: sha256:5ede09760c00760410792f5747ea19bc8b5bf5f3255f637951bb52a9246a1457
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T16:18:07.842977Z

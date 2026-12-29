@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/worker_history_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/worker_history_test.go
+        hash: sha256:fa0fbaea712b2310a23a02c7c64a9a159f60c694152e02f920ffb64d1c7c9d64
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:35:31.592852Z
+    - id: gateway/httpapi/worker_history_test.go#TestWorkerReceivesLatestReviewAfterLongLogs
+      level: function
+      anchor:
+        file: gateway/httpapi/worker_history_test.go
+        symbol: TestWorkerReceivesLatestReviewAfterLongLogs
+        hash: sha256:aeecd7c6b4ed5a4a18d2c16607e45bba4c049fce9bd370de2c5cbde63efcea88
+        struct_hash: sha256:7d77dfc752b90dfe51fcc3b3727a0ca70e80cb1385b3e4a60c4aa68ca6677ad6
+        doc_struct_hash: sha256:7d77dfc752b90dfe51fcc3b3727a0ca70e80cb1385b3e4a60c4aa68ca6677ad6
+        lines: [13, 119]
+      status: fresh
+      since: 2026-12-28T18:35:31.592835Z

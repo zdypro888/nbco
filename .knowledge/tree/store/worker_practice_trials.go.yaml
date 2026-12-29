@@ -1,0 +1,117 @@
+schema: 1
+nodes:
+    - id: store/worker_practice_trials.go
+      level: file
+      anchor:
+        file: store/worker_practice_trials.go
+        hash: sha256:cea0f0bd4082995df34f530dd2df199bbdaea37fb4bf4c3c8f04dc20bd2f92b8
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:34:42.436075Z
+    - id: store/worker_practice_trials.go#Store.AssignWorkerPractice
+      level: function
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: Store.AssignWorkerPractice
+        hash: sha256:bd9f341510d17e95b359e505d856cdf485c74117c8c46c3878390bfef8e45222
+        struct_hash: sha256:296b4e59c4316faa3addb69caaa1b56e73fe87df4a887d212cbfbb79e76af06e
+        doc_struct_hash: sha256:03b633d741aaf1a37531fb2a8346637fd4e873ea20aeea3ca15fd7fbd8891927
+        lines: [18, 90]
+      status: fresh
+      since: 2026-12-29T04:34:42.43606Z
+      entries:
+        - id: e_980cd292
+          kind: contract
+          text: 每个任务最多一条首审试验，绑定最后一次受支持的领取。只有原项目、任务类型、触发短语、活动版本与实际 claim 均匹配才能复用，重试不能换组或版本。control 不向 Worker 下发经验。自报使用、正式验收及可归因用量是不同证据。
+          confidence: verified
+          at: 2026-12-29T04:34:54.252887Z
+          confirmed_at: 2026-12-29T05:21:24.041574Z
+          author: codex
+      keywords:
+        - 策略复用
+        - 触发短语
+        - 经验评测
+        - 对照组
+        - 采纳率
+    - id: store/worker_practice_trials.go#Store.PreviewWorkerPractice
+      level: function
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: Store.PreviewWorkerPractice
+        hash: sha256:3935a8f56ec8405f4cf29fc99d0dfda0b952ed171d8a26a047c3080bfb3ea884
+        struct_hash: sha256:aea74229d8527d431c045ebc250b0b7ca9fa98dfa37c4efa53ac17a5eb66ba67
+        doc_struct_hash: sha256:08a3ad5c4085a811ec9f58e9f28aec5d8cfbdd7235ce442221c0a534f84a0918
+        lines: [112, 186]
+      status: fresh
+      since: 2026-12-29T06:34:10.605036Z
+      entries:
+        - id: e_75d39b5e
+          kind: contract
+          text: 试匹配与 AssignWorkerPractice 共用 PostgreSQL 输入字段、大小写折叠和字面子串规则。先取同项目、类型和范围内至多 20 个任务各自第一次完成的执行，再匹配，未命中也保留。须排除原起草任务、各版修正来源和正在合入的草稿来源，合入还要借助 practiceBase 校验目标与草稿的修订号。这里仅检查短语覆盖，不参与分组、写入试用或评判效果。
+          confidence: verified
+          at: 2026-12-29T06:36:28.512652Z
+          confirmed_at: 2026-12-29T06:36:38.112582Z
+          author: codex
+      keywords:
+        - 试匹配历史任务
+        - practicepreview
+        - trigger
+        - 触发短语
+        - 排除训练样本
+        - 历史命中
+        - 版本对比
+    - id: store/worker_practice_trials.go#practiceInputSQL
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: practiceInputSQL
+        hash: sha256:a186bc2974ae9413b0a6ba8e33ec6092c0a3ec894cf7d4c96a4dc137449c7f5d
+        struct_hash: sha256:ae04167901d64bdbe772b751d6277c45ac88c3b26f63ff0ab8e6a875e5914e6f
+        doc_struct_hash: sha256:e6124db8836a730d2922ca24655de8320fd53ae24017f4ad53d484c72f70b5f3
+        lines: [13, 15]
+      status: fresh
+      since: 2026-12-29T06:34:10.605912Z
+    - id: store/worker_practice_trials.go#practiceTermSQL
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: practiceTermSQL
+        hash: sha256:c368aec324ec980a9030697ec3b1da8c9daf64ccbb60cf1ac85fda32a1bcf116
+        struct_hash: sha256:d55e2ce266e6d4555c091c8a967dbce968688ff476abf624b3b71013a385bb5d
+        doc_struct_hash: sha256:d55e2ce266e6d4555c091c8a967dbce968688ff476abf624b3b71013a385bb5d
+        lines: [16, 16]
+      status: fresh
+      since: 2026-12-29T06:34:10.606381Z
+    - id: store/worker_practice_trials.go#PracticePreviewInput
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: PracticePreviewInput
+        hash: sha256:7424daac9db94c44c51c0155288540cb2ff8fc836dff4c1ec59cf2a8880cd599
+        struct_hash: sha256:e0371597f94c86cf7654af4c26a71c49c3b03e1868b1193585d42482b4211ca3
+        doc_struct_hash: sha256:e0371597f94c86cf7654af4c26a71c49c3b03e1868b1193585d42482b4211ca3
+        lines: [92, 97]
+      status: fresh
+      since: 2026-12-29T06:34:10.606833Z
+    - id: store/worker_practice_trials.go#PracticePreview
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: PracticePreview
+        hash: sha256:5cb7ee33cb09e801f1a87caaf6c6b6e38b312d4b8ed7f155c6965ec330d44cc8
+        struct_hash: sha256:b08c2876c00654687ee766b7e066e99c5401ec2aef0f5022b84796fca02ba7d0
+        doc_struct_hash: sha256:b08c2876c00654687ee766b7e066e99c5401ec2aef0f5022b84796fca02ba7d0
+        lines: [99, 103]
+      status: fresh
+      since: 2026-12-29T06:34:10.607292Z
+    - id: store/worker_practice_trials.go#PracticeSample
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: PracticeSample
+        hash: sha256:29e40ec5794a0637ca9aee1d81da29ed869d3be513e0bad4de94968f5de39242
+        struct_hash: sha256:2d0850caa684872167eeb892051406d9428582d2230e4abefca614e15c4ba92a
+        doc_struct_hash: sha256:2d0850caa684872167eeb892051406d9428582d2230e4abefca614e15c4ba92a
+        lines: [105, 110]
+      status: fresh
+      since: 2026-12-29T06:34:10.607738Z

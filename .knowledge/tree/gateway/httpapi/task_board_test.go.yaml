@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_board_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_board_test.go
+        hash: sha256:3257abe0a539d1803e982e590a9dbd99977eeadef7f1c81ebc7704368de1ac68
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:28:14.759876Z
+    - id: gateway/httpapi/task_board_test.go#TestTaskBoardHTTP
+      level: function
+      anchor:
+        file: gateway/httpapi/task_board_test.go
+        symbol: TestTaskBoardHTTP
+        hash: sha256:4207922e00dfbcf1523e29a53663f896aff520a14c06881d1f8d3e23438a694f
+        struct_hash: sha256:dfcbebda452b0299f0bd9bf56f3a93615347485792b897ef84212302c3d5890f
+        doc_struct_hash: sha256:dfcbebda452b0299f0bd9bf56f3a93615347485792b897ef84212302c3d5890f
+        lines: [19, 138]
+      status: fresh
+      since: 2026-12-28T14:40:39.772233Z
+    - id: gateway/httpapi/task_board_test.go#openAdminAPIFixture
+      level: function
+      anchor:
+        file: gateway/httpapi/task_board_test.go
+        symbol: openAdminAPIFixture
+        hash: sha256:474b79f9e6890a7789f71923fe9e48ee830635c2d884b1a36acac5bfd16864e7
+        struct_hash: sha256:e7ee1e68376ab26449018108ca3553909a9f20aa7a2ca8f654fb48c397cbb6e6
+        doc_struct_hash: sha256:e7ee1e68376ab26449018108ca3553909a9f20aa7a2ca8f654fb48c397cbb6e6
+        lines: [19, 50]
+      status: fresh
+      since: 2026-12-28T16:06:23.798522Z

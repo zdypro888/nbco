@@ -121,24 +121,58 @@ func (s *Store) BindInviteByRequest(ctx context.Context, createdBy int64, reques
 // 返回新用户与邀请人 ID（事件总线据此让邀请人的 AI 决定要不要通知/安排入职）。
 // Key 无效/已用/过期返回 ErrNotFound，且不会留下任何半开账号。
 func (s *Store) BindUserWithKey(ctx context.Context, key, name string, ident Identity) (*User, int64, error) {
+	return s.bindUserWithKey(ctx, key, name, ident, "")
+}
+
+// JoinWithAPIToken redeems the same one-use employee invitation as Telegram.
+// A lost HTTP response may be retried with the original identity and candidate.
+// A used code can never issue a new token, even after a rotation or revocation.
+func (s *Store) JoinWithAPIToken(ctx context.Context, key, name, requestID, candidate string) (*User, int64, error) {
+	key = strings.ToLower(strings.TrimSpace(key))
+	name = strings.TrimSpace(name)
+	candidate = strings.TrimSpace(candidate)
+	decoded, err := hex.DecodeString(candidate)
+	if err != nil || len(decoded) != 24 || name == "" || requestID == "" {
+		return nil, 0, ErrNotFound
+	}
+	externalID := "join:" + requestID
+	return s.bindUserWithKey(ctx, key, name, Identity{
+		Provider: "api", ExternalID: externalID, ChatRef: "api:" + externalID,
+	}, candidate)
+}
+
+func (s *Store) bindUserWithKey(ctx context.Context, key, name string, ident Identity, candidate string) (*User, int64, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	var createdBy int64
-	var invitedName, invitedRole string
-	if err := tx.QueryRow(ctx,
-		`SELECT created_by, invited_name, invited_role FROM bind_keys
-		 WHERE key = $1 AND used_by IS NULL AND expires_at > now() FOR UPDATE`, key).
-		Scan(&createdBy, &invitedName, &invitedRole); err != nil {
-		return nil, 0, wrapErr(err)
+	invite, err := scanBindKey(tx.QueryRow(ctx,
+		`SELECT `+bindKeyCols+` FROM bind_keys
+		 WHERE key = $1 AND (expires_at > now() OR used_by IS NOT NULL) FOR UPDATE`, key))
+	if err != nil {
+		return nil, 0, err
 	}
-	if invitedName = strings.TrimSpace(invitedName); invitedName != "" {
+	if invitedName := strings.TrimSpace(invite.InvitedName); invitedName != "" {
 		name = invitedName
 	}
+	if invite.UsedBy != nil {
+		if candidate == "" {
+			return nil, 0, ErrNotFound
+		}
+		u, err := scanUser(tx.QueryRow(ctx,
+			`SELECT `+userCols+` FROM users
+			 WHERE id=$1 AND name=$2 AND status='active' AND NOT is_worker
+			   AND EXISTS (SELECT 1 FROM identities WHERE user_id=$1 AND provider=$3 AND external_id=$4)
+			   AND EXISTS (SELECT 1 FROM api_tokens WHERE user_id=$1 AND token_hash=$5)`,
+			*invite.UsedBy, name, ident.Provider, ident.ExternalID, hashToken(candidate)))
+		if err != nil {
+			return nil, 0, err
+		}
+		return u, invite.CreatedBy, tx.Commit(ctx)
+	}
 	info := "{}"
-	if invitedRole = strings.TrimSpace(invitedRole); invitedRole != "" {
+	if invitedRole := strings.TrimSpace(invite.InvitedRole); invitedRole != "" {
 		info = `{"role": ` + quoteJSONString(invitedRole) + `}`
 	}
 	u, err := scanUser(tx.QueryRow(ctx,
@@ -151,11 +185,16 @@ func (s *Store) BindUserWithKey(ctx context.Context, key, name string, ident Ide
 		ident.Provider, ident.ExternalID, u.ID, ident.ChatRef); err != nil {
 		return nil, 0, wrapErr(err)
 	}
+	if candidate != "" {
+		if err := issueAPITokenCandidateTx(ctx, tx, u.ID, candidate); err != nil {
+			return nil, 0, err
+		}
+	}
 	if _, err := tx.Exec(ctx,
 		`UPDATE bind_keys SET used_by = $2, used_at = now() WHERE key = $1`, key, u.ID); err != nil {
 		return nil, 0, err
 	}
-	return u, createdBy, tx.Commit(ctx)
+	return u, invite.CreatedBy, tx.Commit(ctx)
 }
 
 func quoteJSONString(s string) string {

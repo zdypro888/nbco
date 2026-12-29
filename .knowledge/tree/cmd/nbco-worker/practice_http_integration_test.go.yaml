@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/practice_http_integration_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/practice_http_integration_test.go
+        hash: sha256:1c6a6a5ca0231f4b9da0a7c25c5c913d6252e35fd87566b513cf785e73d4cc0b
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:41:01.269387Z
+    - id: cmd/nbco-worker/practice_http_integration_test.go#TestBuiltinPracticeDeliveryThroughHTTP
+      level: function
+      anchor:
+        file: cmd/nbco-worker/practice_http_integration_test.go
+        symbol: TestBuiltinPracticeDeliveryThroughHTTP
+        hash: sha256:e3777c1bb495c77c56f335876716c2743f37374d3ce2392092a5c42cbe34f40a
+        struct_hash: sha256:c75ef8678eb29b83d2b204bafc5919fd0a43def1b3c5c2e69dac0879d9e0be5c
+        doc_struct_hash: sha256:fefbf4e50e5a795092644924f54d6e3051d33e11ef3bfb14a2f7ffa60924e394
+        lines: [20, 133]
+      status: fresh
+      since: 2026-12-29T04:41:01.269352Z

@@ -81,6 +81,19 @@ func ToolDeliveryKey(ctx context.Context, scope string, userID int64) string {
 // crossing the boundary, an interrupted or ambiguous send is recorded for
 // audit and never replayed blindly.
 func SendOnce(ctx context.Context, st *store.Store, n Notifier, key string, userID int64, text string) (DeliveryResult, error) {
+	if hub, ok := n.(*Hub); ok {
+		var err error
+		n, err = hub.channelFor(ctx, userID)
+		if err != nil {
+			return DeliveryResult{}, err
+		}
+	}
+	if local, ok := n.(*webInbox); ok {
+		if st == nil || st != local.db || strings.TrimSpace(key) == "" {
+			return DeliveryResult{}, errors.New("通知投递参数不完整")
+		}
+		return local.deliver(ctx, strings.TrimSpace(key), userID, 0, text, text)
+	}
 	return deliverOnce(ctx, st, n, key, userID, text, func(sendCtx context.Context) error {
 		return n.Send(sendCtx, userID, text)
 	})
@@ -107,6 +120,19 @@ func SendForToolInvocation(ctx context.Context, st *store.Store, n Notifier, sco
 // content identity covers the stable file record and its visible caption.
 func SendFileOnce(ctx context.Context, st *store.Store, n FileNotifier, key string, userID, fileID int64, caption string) (DeliveryResult, error) {
 	identity := fmt.Sprintf("file:%d\x00%s", fileID, caption)
+	if hub, ok := n.(*Hub); ok {
+		var err error
+		n, err = hub.fileChannelFor(ctx, userID)
+		if err != nil {
+			return DeliveryResult{}, err
+		}
+	}
+	if local, ok := n.(*webInbox); ok {
+		if st == nil || st != local.db || strings.TrimSpace(key) == "" || fileID <= 0 {
+			return DeliveryResult{}, errors.New("通知投递参数不完整")
+		}
+		return local.deliver(ctx, strings.TrimSpace(key), userID, fileID, caption, identity)
+	}
 	return deliverOnce(ctx, st, n, key, userID, identity, func(sendCtx context.Context) error {
 		return n.SendFile(sendCtx, userID, fileID, caption)
 	})
@@ -183,8 +209,10 @@ func (f Func) Send(ctx context.Context, userID int64, text string) error { retur
 // Hub 是可后期注入的 Notifier 容器，用于解决装配期的循环依赖
 // （工具层需要 Notifier，而 Notifier 由入口网关实现）。
 type Hub struct {
-	mu sync.RWMutex
-	n  Notifier
+	mu       sync.RWMutex
+	n        Notifier
+	inbox    *webInbox
+	provider string
 }
 
 // Set 注入实际实现。
@@ -201,7 +229,7 @@ func (h *Hub) Ready() bool {
 	n := h.n
 	h.mu.RUnlock()
 	if n == nil {
-		return false
+		return h.inbox != nil && h.provider == ""
 	}
 	if r, ok := n.(interface{ Ready() bool }); ok {
 		return r.Ready()
@@ -211,25 +239,17 @@ func (h *Hub) Ready() bool {
 
 // Send 实现 Notifier；未注入时报错。
 func (h *Hub) Send(ctx context.Context, userID int64, text string) error {
-	h.mu.RLock()
-	n := h.n
-	h.mu.RUnlock()
-	if n == nil {
-		return errors.New("通知通道尚未就绪")
+	n, err := h.channelFor(ctx, userID)
+	if err != nil {
+		return err
 	}
 	return n.Send(ctx, userID, text)
 }
 
 func (h *Hub) SendFile(ctx context.Context, userID int64, fileID int64, caption string) error {
-	h.mu.RLock()
-	n := h.n
-	h.mu.RUnlock()
-	if n == nil {
-		return errors.New("通知通道尚未就绪")
-	}
-	fn, ok := n.(FileNotifier)
-	if !ok {
-		return errors.New("当前通知通道不支持发送文件")
+	fn, err := h.fileChannelFor(ctx, userID)
+	if err != nil {
+		return err
 	}
 	return fn.SendFile(ctx, userID, fileID, caption)
 }

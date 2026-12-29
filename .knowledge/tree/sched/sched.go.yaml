@@ -288,11 +288,11 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.runAIReplyWithOptions
-        hash: sha256:99b66448893577b05be740630e4008679869f12a3bd831c8d666760f03055fb8
-        struct_hash: sha256:9afdb251a4663fa18a590b3e7dbe9bb14bc86d4bc77f96d7b81591fdf9aa69de
-        doc_struct_hash: sha256:9afdb251a4663fa18a590b3e7dbe9bb14bc86d4bc77f96d7b81591fdf9aa69de
-        lines: [106, 109]
-      status: suspect
+        hash: sha256:5838d0502bbfb3183ead1c7c9663e8442eec8d458659680c2e71db988b6e2876
+        struct_hash: sha256:d86622dc9cb566ba143d6f481ded2120f9335006f1595f6af8617c2147c88ff5
+        doc_struct_hash: sha256:d86622dc9cb566ba143d6f481ded2120f9335006f1595f6af8617c2147c88ff5
+        lines: [102, 105]
+      status: fresh
       since: 2026-07-23T14:08:26.565063Z
     - id: sched/sched.go#Scheduler.runAutomationTurn
       level: function
@@ -343,10 +343,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.dispatchAutomationAction
-        hash: sha256:ee43ceadfa386a7368fc04c90868de8960383d363dea7cf00674dc4d2e6bd6dd
-        struct_hash: sha256:936ccc5262029c92bf2412da128fefc4ac1b19048ccc30184b1f85ddfde728cd
-        doc_struct_hash: sha256:68acd28939eb59f69dfc528bf4a098294522ee4b986be57742dbe6f77749a522
-        lines: [194, 278]
+        hash: sha256:2433c07a496c8fae0d026ee2bdaea41b154cef0222fb66b44b10a9bfb8fbc1a3
+        struct_hash: sha256:b519a89d3101ef3a3d8ef2ceebdf50ed9d55c8afd45d8b2ad72253c8a25499c2
+        doc_struct_hash: sha256:5dd85a102ea3cdbee75e50427411d59b81d61141a74839ffc1daf47417ce8e3b
+        lines: [190, 274]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -382,11 +382,11 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.handleCompletedAutomationAction
-        hash: sha256:1e2bc5b4ebe51a0105d908622a0a0014c8ce1c72631cef397c2605e8d93c25b7
-        struct_hash: sha256:37bb3f5d2b6e66d2934e50a150c54b4a239ad6856f048f7a8c0e1946319708e0
-        doc_struct_hash: sha256:37bb3f5d2b6e66d2934e50a150c54b4a239ad6856f048f7a8c0e1946319708e0
-        lines: [280, 331]
-      status: suspect
+        hash: sha256:c26f69d6c2c2a6545547d51b80ce053da26d45d4549a3125817ce2b4db7bde40
+        struct_hash: sha256:f0be48fa6fd184aa4722f52d6a51e67199f1718a9684abef1140a3985cf90700
+        doc_struct_hash: sha256:f0be48fa6fd184aa4722f52d6a51e67199f1718a9684abef1140a3985cf90700
+        lines: [276, 327]
+      status: fresh
       since: 2026-08-05T08:18:56.690541Z
     - id: sched/sched.go#Scheduler.prepareAutomationResult
       level: function
@@ -481,21 +481,32 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.Run
-        hash: sha256:30b69e18dd9937dff05999d641b252baf3f4e1706a7c80d5b51f0f7098eeeea7
-        struct_hash: sha256:5fa101a87e745b18926986db0e33a4526ac2e0717c15c7841892108b423637c1
-        doc_struct_hash: sha256:1b535848fd18bbc474b62d4dcefc16fde84038e8d2e5fdfd44bf7f021ee4633f
-        lines: [393, 411]
-      status: undigested
+        hash: sha256:65e2d214b9fb395ac48263670b53257eeeef217829f2e67463b25e06dc64d87e
+        struct_hash: sha256:b16158a5cee0379c534538cb2808bd0ea378be9268b5df6fb03fbc280fa97e48
+        doc_struct_hash: sha256:1be3e4ae2253bd1f0702233201194a4776fe5466aaa78638d139f925ea735000
+        lines: [389, 428]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_b00ef463
+          kind: contract
+          text: ScheduleChanges 是当前进程的合并唤醒信号，时间和归属始终查 PG，保留固定周期扫描以覆盖其他实例写入、到期租约和失败重试。短定时器只跑日程一轮。
+          confidence: inferred
+          at: 2026-12-28T17:34:01.318728Z
+          author: nbco-local
+      keywords:
+        - schedule wakeup
+        - 短时提醒
+        - 到点唤醒
     - id: sched/sched.go#Scheduler.tick
       level: function
       anchor:
         file: sched/sched.go
         symbol: Scheduler.tick
-        hash: sha256:295002b9680816c031acbb633f1f7ab5709542b70c135b8bd7a3bfca038b55be
-        struct_hash: sha256:62c42c72abc37e3aa5beba2159d22473bbfeff2cbc61f6e9b80cb3d0f362a5fa
-        doc_struct_hash: sha256:62c42c72abc37e3aa5beba2159d22473bbfeff2cbc61f6e9b80cb3d0f362a5fa
-        lines: [408, 441]
+        hash: sha256:b5e485b1c60cc4e560b5953cee5ea2910c465fe4cc9017fd79bd5f5f7f60b424
+        struct_hash: sha256:b1f406de3c497d59c2ba1a8f8185504ef0ae048a76518728ee7bab7bc5a3a7f6
+        doc_struct_hash: sha256:b1f406de3c497d59c2ba1a8f8185504ef0ae048a76518728ee7bab7bc5a3a7f6
+        lines: [450, 467]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.fireSchedule
@@ -547,10 +558,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.deliverScheduleRecipient
-        hash: sha256:593e8ff6e6952851f2256ec8c3149f60056a97ce0ee4bfce7ea1351b7b833e86
-        struct_hash: sha256:367182eaaa5da47967d3e9075fb91e0924b134304d8d7d2752d0e516647093b6
-        doc_struct_hash: sha256:367182eaaa5da47967d3e9075fb91e0924b134304d8d7d2752d0e516647093b6
-        lines: [571, 656]
+        hash: sha256:abfc1d7a17f42ea11f892ef855ff4cdc74982a94ad4da137f0d74f26cb88f2ee
+        struct_hash: sha256:6b361be29409977e039003c9d6f2ccb93e5f68b62cd3fd8c166b30e36cea4785
+        doc_struct_hash: sha256:6b361be29409977e039003c9d6f2ccb93e5f68b62cd3fd8c166b30e36cea4785
+        lines: [525, 610]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.recordScheduleWorkEvidence
@@ -580,11 +591,11 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.prepareScheduleAI
-        hash: sha256:6819faa5c8fa12dad2c9324fc8122736055fbb704fa3de7bad6b8e7dfd81865f
-        struct_hash: sha256:eee643b202b732454bff5606cae45a74e8be2cfdf64bd0d00f5bb8040aa99558
-        doc_struct_hash: sha256:eee643b202b732454bff5606cae45a74e8be2cfdf64bd0d00f5bb8040aa99558
-        lines: [721, 751]
-      status: suspect
+        hash: sha256:f39cb1623d1013e9efe30601697684e563c6f9fe9d46a6043e4a78fcb9afad96
+        struct_hash: sha256:9b11cae96d812e51c264fa2bf5146968ece3e2c7ee92031e1f0c5cf68a5df81d
+        doc_struct_hash: sha256:9b11cae96d812e51c264fa2bf5146968ece3e2c7ee92031e1f0c5cf68a5df81d
+        lines: [675, 705]
+      status: fresh
       since: 2026-07-23T14:08:26.547315Z
     - id: sched/sched.go#telegramGroupDigestMessage
       level: decl
@@ -613,10 +624,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.prepareTelegramGroupDigest
-        hash: sha256:8d067772cbee68538178c369b805f6d0ae652c4c69f1e84f5b8df7f5a9cd9df5
-        struct_hash: sha256:29014a873e138771830a72ca82f973e6c8843bb84e4a124ee9d936858c1be2ca
-        doc_struct_hash: sha256:29014a873e138771830a72ca82f973e6c8843bb84e4a124ee9d936858c1be2ca
-        lines: [771, 817]
+        hash: sha256:1a5457031ecc7aef45798a7f902e55c7305f6b0fad99aa9c31348cbf373f5b84
+        struct_hash: sha256:a3b8b0f1f9189d1ed35fa374216eebdcd59cac584853005581c0e8dfbf0eb381
+        doc_struct_hash: sha256:a3b8b0f1f9189d1ed35fa374216eebdcd59cac584853005581c0e8dfbf0eb381
+        lines: [725, 771]
       status: fresh
       since: 2026-07-23T14:08:26.551685Z
       entries:
@@ -932,21 +943,21 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: knowledgeRefreshDirective
-        hash: sha256:dce7d13115bc5fe511794bd79d5de99542a1c11e14aaec105bc23107fd3b1126
-        struct_hash: sha256:cd0aa167a73099a30f4d6bef7796ca59561d2116c6dfb0b91ab9fed60cd89f1b
-        doc_struct_hash: sha256:cd0aa167a73099a30f4d6bef7796ca59561d2116c6dfb0b91ab9fed60cd89f1b
-        lines: [1423, 1458]
-      status: suspect
+        hash: sha256:414875868e84874d138080f92c55c538443a76d7b037eadc84c9be5fcc2bdc4e
+        struct_hash: sha256:e8cdb208891310e7098a77d905a643f5e24e1370ed934ff83776391c207a2a2e
+        doc_struct_hash: sha256:e8cdb208891310e7098a77d905a643f5e24e1370ed934ff83776391c207a2a2e
+        lines: [1379, 1415]
+      status: fresh
       since: 2026-08-05T08:18:56.725633Z
     - id: sched/sched.go#Scheduler.maybeWeeklyReport
       level: function
       anchor:
         file: sched/sched.go
         symbol: Scheduler.maybeWeeklyReport
-        hash: sha256:68761b0b2c2ce0952a55df26a57270d206b042747d1fb72b325372a52dfe0b9f
-        struct_hash: sha256:13eb02fec6fe21c9780b0046a0b114040e53c0a34f2b541c5f70dc52e3d3c8d8
-        doc_struct_hash: sha256:d3db1a13e663674de7222bdb341238a2a3778b8015c4d30652155e4b0d99cf7b
-        lines: [1460, 1515]
+        hash: sha256:5754b0069a3d9ff7e73d08a2afb6487169ab0359acc92e341dc91df0667cea41
+        struct_hash: sha256:26a951d57d9ddeca80c98c68ad16d44c41ad02c8f349fc7aef6d5cba79070b20
+        doc_struct_hash: sha256:dd93324dcae04585771f32c2131dea0bdcc515a15c6a4206193d0f0136dfecf5
+        lines: [1417, 1472]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.nudgeDirective
@@ -976,10 +987,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.deadlinePass
-        hash: sha256:0d5a782a7f86eef40b6d0d7a78e988e0ab841388d660cab2a1cbf4885cf24aef
-        struct_hash: sha256:c287536b3fa8839ac7a3180b117b5ae96fa0097aa9e8bb9d89b4e2c92d5836bf
-        doc_struct_hash: sha256:2131aeba0b752edfa4fc665f34a160a5238e77b4a01b2ddc324f2128bbedf3a8
-        lines: [1563, 1629]
+        hash: sha256:8691d1e34c98bb4790a0735e38c33b3449e5cc0c6022e7ea697ca4fc38cf959b
+        struct_hash: sha256:76afd28472cd0179cdfe4d95350deba1bda4c81504cb7996ae4f6871ddf77465
+        doc_struct_hash: sha256:fdb5d4bcf78fedb058a3cc9b62541936f5cd6fd75e7faf13cc19dd45501c4cf9
+        lines: [1527, 1610]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.goalDeadlinePass
@@ -1009,10 +1020,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.maybeDailySummary
-        hash: sha256:366f06017d0ddadde9bc0e387522586653ad22dc65f7f3a8ee4ac8a5b7fdfaaf
-        struct_hash: sha256:a2678dae8d0bcec7032eb013c42580fa6761331ae274bc1e8c0f158fc931a49d
-        doc_struct_hash: sha256:c572906c9790821ac1fd41881b5631b6c32c1413aad0e1afe25b6e4ab7a9a533
-        lines: [1784, 1848]
+        hash: sha256:da8fdf380888ebc233e2597f86200631ded4d9aa9a3e38364ccccdae22faf052
+        struct_hash: sha256:b650d3c59446046510b1629f166dffa066130b82eeb2dc6d7d52ed7be8d35206
+        doc_struct_hash: sha256:5e0b8f34eef5d31061166ad6c64841a3b7a3fefdbdc8b738ace56177d4d94d7e
+        lines: [1765, 1837]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.buildDigest
@@ -1020,10 +1031,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.buildDigest
-        hash: sha256:fb5ca00abd02f28740354b35a9a1d51fffa81541496e1d45d48255ac5eb96fb0
-        struct_hash: sha256:72d671995b7c35e96300cd165f37a696b42110d08ffbed6bbeeb0bb16425a06f
-        doc_struct_hash: sha256:67a13e3fa9a8afb31fb3ba11562e5b4d2b95e7faca447ed0f87d5f970b04aae0
-        lines: [1858, 1897]
+        hash: sha256:006144ef43e15dacb0b63af8042c434b598022ec29047e4b78a57c00d998a516
+        struct_hash: sha256:7fc504c87f02ab611b36048992581450c6dff75f8daa59c56c5e9b8e7678bb73
+        doc_struct_hash: sha256:b15a527f13461dab8a3e37e2f5842332d85461476ef89948528e452fdb094ea7
+        lines: [1839, 1880]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#renderWorkEvidenceDigest
@@ -1042,10 +1053,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: renderTodos
-        hash: sha256:304bc0931d207fb5967789670207311c40a875d952cc76a6508d31902e6ae15c
-        struct_hash: sha256:9a8833270d8f12830af6853801628f5f4c241ef359af38f0bace0a440603ffa8
-        doc_struct_hash: sha256:179468bf9edd1fcdb054f733656362436af5b589f956c69e57a0ade7ba5f3520
-        lines: [1907, 1923]
+        hash: sha256:605e65b84b4dae4caa10768e562c737df18bd7eed6befda8fff052c48055cbf9
+        struct_hash: sha256:45ef43d57f7ae7375acdefcc71b48ee4b5712911b9a56d1a1adb64d177a5097c
+        doc_struct_hash: sha256:9d1c8f2d4339f13040b83280ab60b3699349aa1ccfe2b32b18e83a4a041468a5
+        lines: [1909, 1950]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#renderDigest
@@ -1108,9 +1119,20 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: hasDailyDigestContent
-        hash: sha256:6534d31a169820fed1ca9877080fdb2605defb91fbafe22a7f4f84433bb9b3e5
-        struct_hash: sha256:e464243a96a72037c656507c4e859453d3af9b45587a51f2cc7fb1c057f6ae08
-        doc_struct_hash: sha256:e464243a96a72037c656507c4e859453d3af9b45587a51f2cc7fb1c057f6ae08
-        lines: [1899, 1902]
+        hash: sha256:49560c51ae69c43f134d5dd29214613fb312d12dcdd1f84f19c856fd50fee999
+        struct_hash: sha256:46c93621a1acfbb73caad3455a2e4616f1a1e5291398ca362d2239a94a439bda
+        doc_struct_hash: sha256:46c93621a1acfbb73caad3455a2e4616f1a1e5291398ca362d2239a94a439bda
+        lines: [1882, 1885]
       status: fresh
       since: 2026-08-22T04:47:34.378426Z
+    - id: sched/sched.go#Scheduler.schedulePass
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.schedulePass
+        hash: sha256:24ced56b8d4f900a241b0576f7244cf41c2b45881ec439dd949433bee2511038
+        struct_hash: sha256:b97e458e4677eca267af87bac6b0e1943016eff9d3a8666d11d89a15e76ff43d
+        doc_struct_hash: sha256:b97e458e4677eca267af87bac6b0e1943016eff9d3a8666d11d89a15e76ff43d
+        lines: [430, 448]
+      status: fresh
+      since: 2026-12-28T17:34:00.723915Z

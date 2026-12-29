@@ -262,22 +262,24 @@ func (c *Client) RegisterCapabilities(ctx context.Context, report CapabilityRepo
 // Run is one claimed execution. TaskID is present only for delegated business
 // work; direct commands have an independent execution lifecycle.
 type Run struct {
-	ID             int64                `json:"id"`
-	TaskID         *int64               `json:"task_id,omitempty"`
-	Executor       workerproto.Executor `json:"executor"`
-	ClaimID        string               `json:"claim_id"`
-	Title          string               `json:"title"`
-	Goal           string               `json:"goal"`
-	Description    string               `json:"description"`
-	Acceptance     string               `json:"acceptance"`
-	Kind           string               `json:"kind,omitempty"`
-	ResultRequired bool                 `json:"result_required"`
-	ResultSchema   json.RawMessage      `json:"result_schema,omitempty"`
-	ResultHandler  string               `json:"result_handler,omitempty"`
-	Command        string               `json:"command"`
-	CommandPTY     bool                 `json:"command_pty"`
-	Attachments    []Attachment         `json:"attachments"`
-	Session        SessionInfo          `json:"session"`
+	ID             int64                 `json:"id"`
+	TaskID         *int64                `json:"task_id,omitempty"`
+	Executor       workerproto.Executor  `json:"executor"`
+	ClaimID        string                `json:"claim_id"`
+	Title          string                `json:"title"`
+	Goal           string                `json:"goal"`
+	Description    string                `json:"description"`
+	Acceptance     string                `json:"acceptance"`
+	ReviewFeedback string                `json:"review_feedback,omitempty"`
+	Practice       *workerproto.Practice `json:"practice,omitempty"`
+	Kind           string                `json:"kind,omitempty"`
+	ResultRequired bool                  `json:"result_required"`
+	ResultSchema   json.RawMessage       `json:"result_schema,omitempty"`
+	ResultHandler  string                `json:"result_handler,omitempty"`
+	Command        string                `json:"command"`
+	CommandPTY     bool                  `json:"command_pty"`
+	Attachments    []Attachment          `json:"attachments"`
+	Session        SessionInfo           `json:"session"`
 }
 
 // SessionInfo is the server-owned topic context this run belongs to.
@@ -307,11 +309,11 @@ type Attachment struct {
 }
 
 // Next 认领下一个执行；无待执行项时返回全 nil。knowledge 是相关历史经验，
-// history 是关联业务任务已有的过程记录（返工时含验收打回理由）。
+// 新中枢单独提供验收意见，旧中枢仍通过 history 附带。
 func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []string, error) {
-	u := c.base + "/api/worker/next"
+	u := c.base + "/api/worker/next?feedback=separate&practice=v1"
 	if strings.TrimSpace(engine) != "" {
-		u += "?engine=" + url.QueryEscape(strings.TrimSpace(engine))
+		u += "&engine=" + url.QueryEscape(strings.TrimSpace(engine))
 	}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	c.auth(req)
@@ -370,6 +372,10 @@ func (c *Client) LLMWithRequestID(ctx context.Context, requestID string, message
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, c.base+"/api/worker/llm", bytes.NewReader(buf))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Idempotency-Key", requestID)
+	if lease, ok := ctx.Value(modelLeaseKey{}).(modelLease); ok {
+		req.Header.Set("X-Nbco-Run-Id", fmt.Sprint(lease.runID))
+		req.Header.Set("X-Nbco-Claim-Id", lease.claimID)
+	}
 	c.auth(req)
 	resp, err := c.files.Do(req)
 	if err != nil {
@@ -458,6 +464,7 @@ type SubmissionResult struct {
 	Outcome          workerproto.Outcome
 	ExitCode         *int
 	StructuredResult json.RawMessage
+	PracticeUsed     *bool
 }
 
 // Submit reports an execution-neutral outcome. ExitCode is optional evidence;
@@ -482,6 +489,9 @@ func (c *Client) Submit(ctx context.Context, runID int64, claimID, summary, less
 	}
 	if result.ExitCode != nil {
 		payload["exit_code"] = *result.ExitCode
+	}
+	if result.PracticeUsed != nil {
+		payload["practice_used"] = *result.PracticeUsed
 	}
 	return c.postFinal(ctx, "/api/worker/submit", payload)
 }

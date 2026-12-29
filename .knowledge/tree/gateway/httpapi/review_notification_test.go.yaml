@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/review_notification_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/review_notification_test.go
+        hash: sha256:d01a9bcde6338a3139dcdaa88a2fd4be99aecab55c6d95d4eaa59fe0722534cf
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:57:37.284637Z
+    - id: gateway/httpapi/review_notification_test.go#drainReviewEvents
+      level: function
+      anchor:
+        file: gateway/httpapi/review_notification_test.go
+        symbol: drainReviewEvents
+        hash: sha256:2f65c6234bd0c4f3c71fb8ec3b700235b491a38f5cb8d24ecbaec5ca924416b9
+        struct_hash: sha256:8d2a2484c39aa8ff1a1e6b027eb2ef58552027a1d8a8bdea2f627ea1a97263dd
+        doc_struct_hash: sha256:8d2a2484c39aa8ff1a1e6b027eb2ef58552027a1d8a8bdea2f627ea1a97263dd
+        lines: [15, 35]
+      status: fresh
+      since: 2026-12-28T16:57:37.284579Z
+    - id: gateway/httpapi/review_notification_test.go#TestWorkerReviewNotifications
+      level: function
+      anchor:
+        file: gateway/httpapi/review_notification_test.go
+        symbol: TestWorkerReviewNotifications
+        hash: sha256:5d1c4e52b7238f358722966606bc447f176e23e5304d776fae6c40353b9c637f
+        struct_hash: sha256:051fe5a19d90e365518f012da9a35e4349e4f2d7f0d93b1a9a30de385f0a510a
+        doc_struct_hash: sha256:051fe5a19d90e365518f012da9a35e4349e4f2d7f0d93b1a9a30de385f0a510a
+        lines: [37, 84]
+      status: fresh
+      since: 2026-12-28T16:57:37.285111Z
+    - id: gateway/httpapi/review_notification_test.go#TestReviewNotificationDropsStaleSubmissions
+      level: function
+      anchor:
+        file: gateway/httpapi/review_notification_test.go
+        symbol: TestReviewNotificationDropsStaleSubmissions
+        hash: sha256:d0947f8a4bbc5b5b1477542130594a6eeee3cc775818c160322f65884c3fe893
+        struct_hash: sha256:596bb638af45d69737cbe1fcef1409cea99484a4b436114a4ffe77cea73fafe1
+        doc_struct_hash: sha256:596bb638af45d69737cbe1fcef1409cea99484a4b436114a4ffe77cea73fafe1
+        lines: [86, 150]
+      status: fresh
+      since: 2026-12-28T16:57:37.285567Z

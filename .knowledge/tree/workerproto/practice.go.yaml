@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: workerproto/practice.go
+      level: file
+      anchor:
+        file: workerproto/practice.go
+        hash: sha256:d83f8a40403e6fc93b176860a2eb62a050ea60bace363b97295b1a79e6db68e7
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:34:42.438819Z
+    - id: workerproto/practice.go#Practice
+      level: decl
+      anchor:
+        file: workerproto/practice.go
+        symbol: Practice
+        hash: sha256:7fcc9169bce85c549fc9bbaabc194db1ceac3c4a539d531a1228d5f385b5e1a5
+        struct_hash: sha256:5e64275df5749fdda1cae0fd9f194e73386f35dd0a383572792321bab37ecfe6
+        doc_struct_hash: sha256:91354b0bf59c6e92625051cc2cfa5574d8fa085360f4402015c183b078bba827
+        lines: [3, 9]
+      status: fresh
+      since: 2026-12-29T04:34:42.438805Z
+    - id: workerproto/practice.go#EngineBuiltin
+      level: decl
+      anchor:
+        file: workerproto/practice.go
+        symbol: EngineBuiltin
+        hash: sha256:bdffd072f0cd694d58abcd5d3e7f465ebb0b9904ecee549a62bbafed7d4d84fb
+        struct_hash: sha256:e21e2977d0a80390e0d0cbff8097159f362f67c1f10857e4d33e06e3392cc40c
+        doc_struct_hash: sha256:400c069d29895cc7b0a1d197fea65eaa20ad0207c4e3587afea80a83ee3fc810
+        lines: [3, 5]
+      status: fresh
+      since: 2026-12-29T05:14:39.49134Z

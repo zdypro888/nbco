@@ -1,0 +1,19 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/learning.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/learning.js
+        hash: sha256:cb979add35e262da1fb3962f7f2a1c785494f4a6a6748adda9c9b1e7608395b2
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-29T04:51:48.807267Z
+      keywords:
+        - practicemetrics
+        - practicecoverage
+        - practicepreview
+        - bindpracticepreview
+        - 试匹配历史任务
+        - 交付覆盖
+        - 验收覆盖
+        - 项目经验

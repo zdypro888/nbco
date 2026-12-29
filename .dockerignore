@@ -1,0 +1,18 @@
+# Only build inputs belong in the context. Keep instance data and local settings out.
+**
+!go.mod
+!go.sum
+!**/*.go
+!store/migrations/*.sql
+!gateway/httpapi/web/index.html
+!gateway/httpapi/web/app.css
+!gateway/httpapi/web/icons.svg
+!gateway/httpapi/web/*.js
+!scripts/build-worker-releases.sh
+!deploy/worker-sandbox/entrypoint.sh
+gateway/httpapi/web/*.test.js
+**/*_test.go
+.git
+.knowledge
+files
+downloads

@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestRenderTodos
-        hash: sha256:592f690ecc2e949a90e454df9140e684fe3e080632061c5b8d922f833194fa79
-        struct_hash: sha256:66b394c7ab8f670b217fbd62aa6833be3222098f4b28efbe6bfc1cb74f8a2e55
-        doc_struct_hash: sha256:66b394c7ab8f670b217fbd62aa6833be3222098f4b28efbe6bfc1cb74f8a2e55
-        lines: [19, 34]
+        hash: sha256:8ea765d63be627fd4df8d4832233ec0b00fa7c501ee0fc643ac51a009241c6f9
+        struct_hash: sha256:cb9ab19ea8d911746cfaffd3f655f5a380dc3e1a7438c6aac86e4cc099265279
+        doc_struct_hash: sha256:cb9ab19ea8d911746cfaffd3f655f5a380dc3e1a7438c6aac86e4cc099265279
+        lines: [19, 35]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched_test.go#TestRenderTodosTruncated
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestRenderTodosTruncated
-        hash: sha256:582136f6aaa7a7b123af3bb2c7a84058c93db0d91197cba67830af34ec255340
-        struct_hash: sha256:9fb020877d841c253084f2a8cea598597029d67d2640bca903bdac41f608916d
-        doc_struct_hash: sha256:9fb020877d841c253084f2a8cea598597029d67d2640bca903bdac41f608916d
-        lines: [36, 45]
+        hash: sha256:3b0aa08778ed0d6cd8aeac918980de4ccd05e1191f3b8c1b2961790a3bf85509
+        struct_hash: sha256:edd146ea6d47974464b7b04a2222f7a7cb23a9edd4a060b74f0526d19e52e858
+        doc_struct_hash: sha256:edd146ea6d47974464b7b04a2222f7a7cb23a9edd4a060b74f0526d19e52e858
+        lines: [37, 46]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched_test.go#TestRenderDigest
@@ -134,22 +134,22 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestAutomationWindowsRemainOpenForRetries
-        hash: sha256:9dbf665c4a2863a043b3086de5d793e9004074efb7c246b62ac6b25c5ee8945b
-        struct_hash: sha256:364e56566ad28be32d939686b725ad4b3cb3642d65e6a5a0d4db3c003752112d
-        doc_struct_hash: sha256:364e56566ad28be32d939686b725ad4b3cb3642d65e6a5a0d4db3c003752112d
-        lines: [139, 164]
-      status: suspect
+        hash: sha256:5e03ab51ed5f3fdf542cfdf88e7e427ec63d0a3ebafb41d71a54599c586a32e6
+        struct_hash: sha256:ba775c1c4d2b6fc97f43d70525a8fbc998747455c54f91ab8c2e43543afd35c3
+        doc_struct_hash: sha256:ba775c1c4d2b6fc97f43d70525a8fbc998747455c54f91ab8c2e43543afd35c3
+        lines: [159, 184]
+      status: fresh
       since: 2026-08-05T08:18:56.753335Z
     - id: sched/sched_test.go#TestKnowledgeBatchOccurrenceTracksExactCandidateSet
       level: function
       anchor:
         file: sched/sched_test.go
         symbol: TestKnowledgeBatchOccurrenceTracksExactCandidateSet
-        hash: sha256:9677371b25ea822f43a8825b0935b3f09bcdb90072a486e6cde68512ce7a85df
-        struct_hash: sha256:fcdee6af84b7b08f996eef6e1729307893d26ed2c027bb0fc3e760ec16d858b9
-        doc_struct_hash: sha256:fcdee6af84b7b08f996eef6e1729307893d26ed2c027bb0fc3e760ec16d858b9
-        lines: [166, 173]
-      status: suspect
+        hash: sha256:ce524951ee79a4fc6d0ccf967f0b349a29a550286e1859418013cc459d0c718a
+        struct_hash: sha256:5d6f600f25e41a03108371ac7b4846949198bc6e1eac5c1598f375f46a5e6d68
+        doc_struct_hash: sha256:5d6f600f25e41a03108371ac7b4846949198bc6e1eac5c1598f375f46a5e6d68
+        lines: [186, 193]
+      status: fresh
       since: 2026-08-05T08:30:45.982315Z
     - id: sched/sched_test.go#TestActionableLearningCandidatesRequireDurableAuthority
       level: function
@@ -167,22 +167,22 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestKnowledgeRefreshDirectiveBoundsCandidatePayload
-        hash: sha256:e49bb7211ad36bd21fa1c7ccf1e1d65c18c308fbbebb669043660fca5a488108
-        struct_hash: sha256:ed85d4315cd5d001aeacb7dea428ae27ace0a35b5deccfd6d9b48f6baad64b38
-        doc_struct_hash: sha256:ed85d4315cd5d001aeacb7dea428ae27ace0a35b5deccfd6d9b48f6baad64b38
-        lines: [188, 200]
-      status: suspect
+        hash: sha256:fc42752ab9aa409f469f46939e97618b026eba14eab2917078ed3c3f40c5b797
+        struct_hash: sha256:f56a2e2329c8720ac58231b9c0210b6bec8fffabf0fa67248067ef0266b708cd
+        doc_struct_hash: sha256:f56a2e2329c8720ac58231b9c0210b6bec8fffabf0fa67248067ef0266b708cd
+        lines: [210, 222]
+      status: fresh
       since: 2026-08-05T09:09:41.731301Z
     - id: sched/sched_test.go#TestAutomationExecutionKeySeparatesOccurrences
       level: function
       anchor:
         file: sched/sched_test.go
         symbol: TestAutomationExecutionKeySeparatesOccurrences
-        hash: sha256:a0afe514faa26d5c3f2374289de51d7963e5f4488ec7bf3b241dfc8b76c9af7c
-        struct_hash: sha256:eda1879055c0b9e2ff634ea32aa9dc8a0b617398f23f76714488d2ad9fe10f38
-        doc_struct_hash: sha256:eda1879055c0b9e2ff634ea32aa9dc8a0b617398f23f76714488d2ad9fe10f38
-        lines: [202, 208]
-      status: suspect
+        hash: sha256:ef1d235f6c7e0a98dcb2319f6411361ba83d8206549546227423f566cec32ba6
+        struct_hash: sha256:e739736184206607e84abb0cefd1ecccbfb660285ddb0f2a56583fb856bea5e6
+        doc_struct_hash: sha256:e739736184206607e84abb0cefd1ecccbfb660285ddb0f2a56583fb856bea5e6
+        lines: [224, 230]
+      status: fresh
       since: 2026-08-05T09:00:26.887047Z
     - id: sched/sched_test.go#TestAutomationRecoveryOptionsAreBoundedReadOnly
       level: function
@@ -200,11 +200,11 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestWeeklyReportDirectiveUsesExplicitPeriodAndPreloadedFacts
-        hash: sha256:ad8d71af7880018d7525d33f1180ecab7747912f23df806de054da71ed079bdc
-        struct_hash: sha256:14caee6bceeaead9326ff9ce61da3bc436ed97ba8ef0dbdf3585d35620249290
-        doc_struct_hash: sha256:14caee6bceeaead9326ff9ce61da3bc436ed97ba8ef0dbdf3585d35620249290
-        lines: [219, 235]
-      status: suspect
+        hash: sha256:a125fbb4c06dd738c4e3cab4ae98d8a75322cf296c7876a03637ec1a633c3651
+        struct_hash: sha256:2b4c88b7c8c286996a006e306de6a0d4ca4b5cc442442399d8e0fbe8f9ed53fa
+        doc_struct_hash: sha256:2b4c88b7c8c286996a006e306de6a0d4ca4b5cc442442399d8e0fbe8f9ed53fa
+        lines: [241, 257]
+      status: fresh
       since: 2026-08-05T08:43:28.625122Z
     - id: sched/sched_test.go#TestHumanRecipientSkipsWorkers
       level: function
@@ -255,9 +255,9 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestDailyDigestRequiresTasksOrStructuredEvidence
-        hash: sha256:012291318f75df58f58896c21cfdf3ef42388c32e5ea30c2f323fd8e42fa847d
-        struct_hash: sha256:8435d727428684bff572c4ec251f9560d6657879d9219832c1688cad23231ffd
-        doc_struct_hash: sha256:8435d727428684bff572c4ec251f9560d6657879d9219832c1688cad23231ffd
-        lines: [80, 91]
+        hash: sha256:44e6c27a495c8dab295e174b9062875b77f38d064b1cf9bffa890ce9ca100d50
+        struct_hash: sha256:de5c0d7a5d8208a9de0a3ccb50d57e7143d38e18fc661890be0ecad0acd67529
+        doc_struct_hash: sha256:de5c0d7a5d8208a9de0a3ccb50d57e7143d38e18fc661890be0ecad0acd67529
+        lines: [81, 95]
       status: fresh
       since: 2026-08-22T04:47:34.415642Z

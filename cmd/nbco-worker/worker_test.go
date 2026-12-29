@@ -1336,3 +1336,45 @@ func TestDenoise(t *testing.T) {
 		t.Error("实质文本变化去噪后不应相等")
 	}
 }
+
+func TestCLIPracticeReportIsExplicitAndStaysOutOfLessons(t *testing.T) {
+	task := &Run{Title: "整理月报", Practice: &workerproto.Practice{ID: 12, Version: 2, Text: "核对上月和本月明细"}}
+	marks := task.completionMarks()
+	for _, prompt := range []string{buildPromptWithMarks(task, nil, nil, marks), agentContinuationWithMarks(marks),
+		agentRevisionWithMarks(marks, agentTurnAssessment{}), agentRecoveryContinuationWithMarks(marks, agentTurnAssessment{})} {
+		if !strings.Contains(prompt, "practice_used=true") || !strings.Contains(prompt, "practice_used=false") {
+			t.Fatalf("missing option in prompt: %s", prompt)
+		}
+		if _, _, ok := parseCompletionWithMarks(prompt, marks); ok {
+			t.Error("accepted an echoed prompt")
+		}
+	}
+	for _, tc := range []struct{ section, lesson, report string }{
+		{"practice_used=true\r\n   按币种汇总", "按币种汇总", "true"},
+		{"practice_used=false", "", "false"},
+		{"已采用经验", "已采用经验", ""},
+		{"说明 practice_used=true", "说明 practice_used=true", ""},
+		{"", "", ""},
+	} {
+		screen := "practice_used=true\n" + marks.Summary + "\n已检查 practice_used=true\n" + marks.Lessons + "\n" + tc.section + "\n" + marks.End
+		_, section, ok := parseCompletionWithMarks(screen, marks)
+		if !ok {
+			t.Fatal("valid completion was dropped")
+		}
+		lesson, used := splitPracticeReport(section, marks.ReportPractice)
+		got := ""
+		if used != nil {
+			got = fmt.Sprint(*used)
+		}
+		if got != tc.report || lesson != tc.lesson {
+			t.Errorf("section %q: lesson=%q report=%q", tc.section, lesson, got)
+		}
+	}
+	task.Practice = nil
+	if task.completionMarks().ReportPractice || strings.Contains(buildPrompt(task, nil, nil), "practice_used=") {
+		t.Fatal("requested a report in the control arm")
+	}
+	if lesson, used := splitPracticeReport("practice_used=true", false); used != nil || lesson != "" {
+		t.Fatalf("accepted unsolicited adoption: %v %q", used, lesson)
+	}
+}

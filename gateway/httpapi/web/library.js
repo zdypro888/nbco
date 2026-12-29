@@ -1,0 +1,170 @@
+const pageSize = 25;
+
+export function newDirectory(filters = {}) {
+  return { filters, cursor: 0, previous: [], next: 0 };
+}
+
+export function moveDirectory(page, direction) {
+  if (direction === "next" && page.next) {
+    return { ...page, cursor: page.next, previous: [...page.previous, page.cursor], next: 0 };
+  }
+  if (direction === "previous" && page.previous.length) {
+    return { ...page, cursor: page.previous.at(-1), previous: page.previous.slice(0, -1), next: 0 };
+  }
+  return page;
+}
+
+export async function readDirectory(route, page, api) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(page.filters)) {
+    if (value) params.set(key, value);
+  }
+  if (route === "files") {
+    params.set("scope", "library");
+    params.set("limit", pageSize);
+    if (page.cursor) params.set("before", page.cursor);
+    const data = await api(`/api/files?${params}`);
+    return { page: { ...page, next: data.next_before || 0 }, files: data.files || [], intakes: data.intakes || [] };
+  }
+  // The member API returns the offset immediately after the page even at EOF.
+  // Ask for one extra row to know whether the user can advance.
+  params.set("limit", pageSize + 1);
+  params.set("offset", page.cursor);
+  const data = await api(`/api/users?${params}`);
+  const rows = data.users || [];
+  const next = rows.length > pageSize && page.cursor < 10000 ? page.cursor + pageSize : 0;
+  return { page: { ...page, next }, users: rows.slice(0, pageSize) };
+}
+
+export function directorySearch(route, page, esc) {
+  const files = route === "files";
+  const { filters } = page;
+  const hint = files ? "文件名或 #编号" : "搜索成员";
+  const select = (name, label, choices) => `<select name="${name}" aria-label="${label}">
+    ${choices.map(([value, title]) => `<option value="${value}" ${value === filters[name] ? "selected" : ""}>${title}</option>`).join("")}
+  </select>`;
+  return `<form class="board-search directory-search" id="directory-search" tabindex="-1" role="search" aria-label="${files ? "查找文件" : "查找成员"}">
+    <input type="search" aria-label="${hint}" name="q" placeholder="${hint}" maxlength="200" value="${esc(filters.q || "")}">
+    ${files ? "" : select("kind", "成员类型", [["", "全部类型"], ["human", "员工"], ["worker", "AI 员工"]]) +
+      select("status", "成员状态", [["", "全部状态"], ["active", "活跃"], ["disabled", "已停用"]])}
+    <button type="submit" class="btn">查找</button>
+    ${Object.values(filters).some(Boolean) ? '<button type="button" class="btn subtle" data-action="directory-reset">重置</button>' : ""}
+  </form>`;
+}
+
+export function directoryPager(page, size) {
+  if (!page.previous.length && !page.next) return "";
+  return `<footer class="board-pager" aria-label="列表翻页">
+    <span role="status">第 ${page.previous.length + 1} 页 · ${size} 项</span>
+    <button class="btn" data-action="directory-previous" ${page.previous.length ? "" : "disabled"}>上一页</button>
+    <button class="btn" data-action="directory-next" ${page.next ? "" : "disabled"}>下一页</button>
+  </footer>`;
+}
+
+function taskLink(key, id, label, name, esc) {
+  return `<a href="?view=tasks&amp;${key}=${id}" class="task-link" data-action="${key === "task" ? "open-task" : "open-scope"}"
+    data-id="${id}" data-name="${esc(name)}">${esc(label)}</a>`;
+}
+
+function downloadButton(id, name, { esc, icon }) {
+  return `<button class="icon-btn" aria-label="下载 ${esc(name)}" title="下载" data-action="download-file" data-id="${id}" data-filename="${esc(name)}">${icon("download")}</button>`;
+}
+
+export function memberRows(users, { esc, statusPill, fmtTime }) {
+  if (!users.length) return '<div class="empty" role="status">没有符合条件的可见成员。</div>';
+  return users.map(user => {
+    const info = user.info || {};
+    const details = [`#${user.user_id}`, user.is_worker ? "AI 员工" : "员工", user.is_superadmin ? "超级管理员" : "",
+      info.position || info.role, info.group || info.department].filter(Boolean);
+    return `<div class="directory-row">
+      <div class="directory-main"><strong>${esc(user.name)}</strong>
+        <span class="task-caption">${esc(details.join(" · "))}</span>
+      </div>
+      <div class="directory-side">${statusPill(user.status)}<span class="task-caption">${fmtTime(user.created_at)}</span></div>
+      ${taskLink("assignee_id", user.user_id, "负责任务", user.name, esc)}
+    </div>`;
+  }).join("");
+}
+
+export function resourceRows(items, ui) {
+  if (!items.length) return '<div class="empty" role="status">没有匹配的任务、文件或项目。</div>';
+  const { esc, statusPill, fmtTime } = ui;
+  return items.map(({ kind, id, name, state, created_at }) => {
+    const type = { task: "任务", file: "文件", project: "项目" }[kind] || kind;
+    const label = kind === "task" ? taskLink("task", id, name, name, esc) : esc(name);
+    return `<div class="directory-row">
+      <div class="directory-main"><strong>${label}</strong>
+        <span class="task-caption">${esc(type)} #${id} · ${fmtTime(created_at)}</span>
+      </div>
+      ${state && kind !== "file" ? statusPill(state) : ""}
+      ${kind === "file" ? downloadButton(id, name, ui) : ""}
+      ${kind === "project" ? taskLink("project_id", id, "项目任务", name, esc) : ""}
+    </div>`;
+  }).join("");
+}
+
+export function fileRows(state, allowSelect, ui) {
+  const { esc, fmtTime, fmtBytes, typeLabel } = ui;
+  if (!state.files.length) return `<div class="empty" role="status">${state.directory.files.filters.q ?
+    "没有找到匹配的文件，请换个文件名或输入 #编号。" : "你还没有上传文件。可在这里上传资料，任务交付的附件也会出现在这里。"}</div>`;
+  return state.files.map(file => {
+    const current = state.selected?.kind === "file" && Number(state.selected.id) === file.id;
+    const type = file.purpose === "task_delivery" ? "任务交付" : typeLabel(file);
+    return `<div class="directory-row">
+      ${allowSelect ? `<input type="checkbox" aria-label="选择 ${esc(file.original_name)}" data-action="toggle-file" data-id="${file.id}" ${state.selectedFiles.has(file.id) ? "checked" : ""}>` : ""}
+      <button class="directory-main" data-select-kind="file" data-id="${file.id}" aria-pressed="${current}" aria-controls="inspector">
+        <strong>${esc(file.original_name)}</strong>
+        <span class="task-caption">#${file.id} · ${esc(type)} · ${fmtBytes(file.size_bytes)} · ${fmtTime(file.created_at)}</span>
+      </button>
+      ${downloadButton(file.id, file.original_name, ui)}
+    </div>`;
+  }).join("");
+}
+
+export function ownMaterial(item, userID) {
+  return item.source !== "workflow" && !item.task_id && item.owner_id === userID && item.files?.length > 0;
+}
+
+export function visibleMaterials(state) {
+  const rows = state.me.is_superadmin ? state.ops?.materials?.active : null;
+  return (rows || state.materials).slice(0, 12);
+}
+
+export function materialRows(state, allowSelect, { esc, fmtTime, materialStatusPill }) {
+  return visibleMaterials(state).map(item => {
+    const files = item.files || [];
+    const title = item.title || files.map(f => f.original_name).join("、") || "未命名材料";
+    const own = ownMaterial(item, state.me.id);
+    const selected = own && files.every(f => state.selectedFiles.has(f.id));
+    const tag = own ? "button" : "div";
+    const active = state.selected?.kind === "file" && Number(state.selected.id) === files[0]?.id;
+    return `<div class="directory-row">
+      ${allowSelect && own ? `<input type="checkbox" aria-label="选择 ${esc(title)}" data-action="toggle-material" data-id="${item.id}" ${selected ? "checked" : ""}>` : ""}
+      <${tag} class="directory-main" ${own ? `data-select-kind="file" data-id="${files[0].id}" aria-pressed="${active}" aria-controls="inspector"` : ""}>
+        <strong>${esc(title)}</strong>
+        ${item.instruction ? `<span class="task-caption">${esc(item.instruction)}</span>` : ""}
+        <span class="task-caption">#${item.id} · ${esc(item.owner_name || state.me.name)} · ${files.length} 个文件 · ${fmtTime(item.created_at)}</span>
+      </${tag}>
+      <div class="directory-side">${materialStatusPill(item.status)}
+      ${item.task_id ? taskLink("task", item.task_id, `任务 #${item.task_id}`, "", esc) : ""}</div>
+    </div>`;
+  }).join("");
+}
+
+export function findFile(state, id) {
+  id = Number(id);
+  return state.files.find(f => f.id === id) || state.selectedFiles.get(id) ||
+    visibleMaterials(state).filter(item => ownMaterial(item, state.me.id)).flatMap(item => item.files).find(f => f.id === id);
+}
+
+export function setFileSelection(selection, files, checked) {
+  for (const file of files) {
+    if (checked) selection.set(file.id, file);
+    else selection.delete(file.id);
+  }
+}
+
+export function selectionList(selection, esc) {
+  return [...selection.values()].map(file =>
+    `<li><span>#${file.id} ${esc(file.original_name)}</span><button type="button" data-action="remove-analysis-file" data-id="${file.id}" aria-label="移除 ${esc(file.original_name)}">移除</button></li>`).join("");
+}

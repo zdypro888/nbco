@@ -1,0 +1,76 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/practices_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        hash: sha256:7f27e4c81842935d52a546c1cdf174d8bdb5b06910c2f3284f9554a7d01a657c
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:41:01.216844Z
+    - id: gateway/httpapi/practices_test.go#TestWorkerReferenceLines
+      level: function
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        symbol: TestWorkerReferenceLines
+        hash: sha256:7df5fe949e7ab94e8cdb6460cdda96108ba192474411d445fb7f87187c858cde
+        struct_hash: sha256:b087e206eda0f7651ec1ccb80291f363d11b787278230ad8e82a27911d9e2831
+        doc_struct_hash: sha256:b087e206eda0f7651ec1ccb80291f363d11b787278230ad8e82a27911d9e2831
+        lines: [86, 107]
+      status: fresh
+      since: 2026-12-29T04:41:01.216827Z
+    - id: gateway/httpapi/practices_test.go#TestPracticeAdminLifecycleAndLegacyClients
+      level: function
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        symbol: TestPracticeAdminLifecycleAndLegacyClients
+        hash: sha256:98656d58a356e469e305da81c003f70931185aa6f70804ee56baccba4aa43562
+        struct_hash: sha256:26d0e86b8fa626ed4c711bfb5841d83f2a6154f455448816c0594d8099f89833
+        doc_struct_hash: sha256:26d0e86b8fa626ed4c711bfb5841d83f2a6154f455448816c0594d8099f89833
+        lines: [18, 109]
+      status: fresh
+      since: 2026-12-29T04:41:01.217304Z
+    - id: gateway/httpapi/practices_test.go#TestLearningAdminReadAndDecisions
+      level: function
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        symbol: TestLearningAdminReadAndDecisions
+        hash: sha256:cec042aeb159c676fd3eda2f8cc4db349fd9ce82c57375c474f4cbbd43ccbe12
+        struct_hash: sha256:821c21bba41444199a11756f5d774a2e4dec0bf4cb177c5ce894e716b32af279
+        doc_struct_hash: sha256:821c21bba41444199a11756f5d774a2e4dec0bf4cb177c5ce894e716b32af279
+        lines: [109, 142]
+      status: fresh
+      since: 2026-12-29T04:43:51.783588Z
+    - id: gateway/httpapi/practices_test.go#practiceSuggestionEngine.Name
+      level: function
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        symbol: practiceSuggestionEngine.Name
+        hash: sha256:c4cf7fb94a0fbab1becb561ef8be84f8338a40e5a78186cfcf734141d086fcfa
+        struct_hash: sha256:50913137e8d6ca6625d48ecd46f8e0b088cea5199136d2624a6d5ab8298d8426
+        doc_struct_hash: sha256:50913137e8d6ca6625d48ecd46f8e0b088cea5199136d2624a6d5ab8298d8426
+        lines: [158, 158]
+      status: fresh
+      since: 2026-12-29T05:10:51.885488Z
+    - id: gateway/httpapi/practices_test.go#practiceSuggestionEngine.RunTurn
+      level: function
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        symbol: practiceSuggestionEngine.RunTurn
+        hash: sha256:42bf4bc443fd64df2e4ec6b0fb08c99766024a5269bd2d4cf190762b3224627d
+        struct_hash: sha256:840735b85344813452512c4ec2644cb8d916f39cea6300270fc6f49ddf30515c
+        doc_struct_hash: sha256:840735b85344813452512c4ec2644cb8d916f39cea6300270fc6f49ddf30515c
+        lines: [160, 163]
+      status: fresh
+      since: 2026-12-29T05:10:51.886333Z
+    - id: gateway/httpapi/practices_test.go#checkPracticeSuggestion
+      level: function
+      anchor:
+        file: gateway/httpapi/practices_test.go
+        symbol: checkPracticeSuggestion
+        hash: sha256:c058afa7dcabf3a73b320383aa443bfeebf352e2c0604313eed0a81dc8a2e762
+        struct_hash: sha256:c186559b68c35f52c2a85cc4300ddaf23036a3853a54eb5021856c407e694ac2
+        doc_struct_hash: sha256:c186559b68c35f52c2a85cc4300ddaf23036a3853a54eb5021856c407e694ac2
+        lines: [165, 208]
+      status: fresh
+      since: 2026-12-29T05:10:51.887132Z

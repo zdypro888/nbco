@@ -1,0 +1,274 @@
+schema: 1
+nodes:
+    - id: store/worker_practices_test.go
+      level: file
+      anchor:
+        file: store/worker_practices_test.go
+        hash: sha256:a48921d914b404a09f0edd6bd21347dcedea7d21e775c0423594bb9f75e8edb6
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:34:42.439775Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeCompareStableAndMeasured
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeCompareStableAndMeasured
+        hash: sha256:8e0dcafb4fce93ad236faa670c4208b7e0e0a91a5605a561d140d3c7a048d056
+        struct_hash: sha256:04c2cfd2a54f60f7fe784d851acc800301335ee871d083f23910b3534a37f815
+        doc_struct_hash: sha256:04c2cfd2a54f60f7fe784d851acc800301335ee871d083f23910b3534a37f815
+        lines: [277, 316]
+      status: fresh
+      since: 2026-12-29T04:34:42.439752Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeReviewAndFirstPass
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeReviewAndFirstPass
+        hash: sha256:80bf22874edf770e2b83ab0803e35ce9cac252f532fcf1288474e527d7f9ae28
+        struct_hash: sha256:9978ccb50258de3ef40c7794f82162d4569f05636a16c723e3af9b07b5b4a105
+        doc_struct_hash: sha256:9978ccb50258de3ef40c7794f82162d4569f05636a16c723e3af9b07b5b4a105
+        lines: [91, 205]
+      status: fresh
+      since: 2026-12-29T04:34:42.440689Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeScopeAndRollback
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeScopeAndRollback
+        hash: sha256:9169ba6250272493480e7b4173317e41db46367fbf5443c45ce33bf51de57a0e
+        struct_hash: sha256:d476bcd2242882da409969a9fd341f37dcc6ace9b4a65892afeb4e9e992acd35
+        doc_struct_hash: sha256:d476bcd2242882da409969a9fd341f37dcc6ace9b4a65892afeb4e9e992acd35
+        lines: [210, 261]
+      status: fresh
+      since: 2026-12-29T04:34:42.44163Z
+    - id: store/worker_practices_test.go#TestValidatePracticeContent
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestValidatePracticeContent
+        hash: sha256:2074221f720513d57b7cbfbfabe69762a50e8a12d95c126f20abe6f86b63fd27
+        struct_hash: sha256:0960d5a68f529aa296657da3aad4f1cdd4088bf3eb467fd954c1015ec1bfabbb
+        doc_struct_hash: sha256:0960d5a68f529aa296657da3aad4f1cdd4088bf3eb467fd954c1015ec1bfabbb
+        lines: [195, 207]
+      status: fresh
+      since: 2026-12-29T04:34:42.44255Z
+    - id: store/worker_practices_test.go#newPracticeFixture
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: newPracticeFixture
+        hash: sha256:37c295cab88605c1800c4ae01ae0b1c794f7c83ca109ca40e53903242d177fbe
+        struct_hash: sha256:243687473809ce1a08c8930832c846138f830bc7e852f14d40fdefe5cd9041b2
+        doc_struct_hash: sha256:243687473809ce1a08c8930832c846138f830bc7e852f14d40fdefe5cd9041b2
+        lines: [18, 26]
+      status: fresh
+      since: 2026-12-29T04:34:42.44345Z
+    - id: store/worker_practices_test.go#practiceFixture.claim
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.claim
+        hash: sha256:52684a8ed415b20f53bd5e0bc703c379cf5843efe1540c935ab948aa4beac16e
+        struct_hash: sha256:11e3f651accfb07cb28e77bdc21a5a98375f9548ff97179934ec19a2330c81cd
+        doc_struct_hash: sha256:11e3f651accfb07cb28e77bdc21a5a98375f9548ff97179934ec19a2330c81cd
+        lines: [28, 35]
+      status: fresh
+      since: 2026-12-29T04:34:42.444324Z
+    - id: store/worker_practices_test.go#practiceFixture.start
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.start
+        hash: sha256:c55b5b9610c011df9246122c15d82f1e13f0f0ceae0afe90a8f367fb15951025
+        struct_hash: sha256:c1dad326b5d2445c86e7f70577869ede5bf473b3b8efc7e31b298e2402d8f6e1
+        doc_struct_hash: sha256:c1dad326b5d2445c86e7f70577869ede5bf473b3b8efc7e31b298e2402d8f6e1
+        lines: [37, 41]
+      status: fresh
+      since: 2026-12-29T04:34:42.445156Z
+    - id: store/worker_practices_test.go#practiceFixture.deliver
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.deliver
+        hash: sha256:b6e5a8a8bad0ca67e75664f16dddaaf31e3c490a39f8ecfd1d099cef99badea8
+        struct_hash: sha256:769a5a07a446797139342feef3799feb5dcf1b6d938881534129f911bdb9e80c
+        doc_struct_hash: sha256:769a5a07a446797139342feef3799feb5dcf1b6d938881534129f911bdb9e80c
+        lines: [43, 53]
+      status: fresh
+      since: 2026-12-29T04:34:42.446061Z
+    - id: store/worker_practices_test.go#practiceFixture.review
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.review
+        hash: sha256:0d8e73a518615b5d340912eda1826cd6a75ed04af28424558ec8072c07377557
+        struct_hash: sha256:bdaabd0b1344979d085086f035c9d9c93491cb8a3ca85fe061065b3f73fb645a
+        doc_struct_hash: sha256:bdaabd0b1344979d085086f035c9d9c93491cb8a3ca85fe061065b3f73fb645a
+        lines: [55, 60]
+      status: fresh
+      since: 2026-12-29T04:34:42.447122Z
+    - id: store/worker_practices_test.go#practiceFixture.draft
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.draft
+        hash: sha256:39ea3b3446b4504d5e073e31af36efe9e8d3df58fd1940ce8da0de4752b4f860
+        struct_hash: sha256:4fb23d88f27c619de3323d9b28e1a9657b7ee8a49a95c20c27557f840dbb5108
+        doc_struct_hash: sha256:4fb23d88f27c619de3323d9b28e1a9657b7ee8a49a95c20c27557f840dbb5108
+        lines: [62, 71]
+      status: fresh
+      since: 2026-12-29T04:34:42.448079Z
+    - id: store/worker_practices_test.go#practiceFixture.publish
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.publish
+        hash: sha256:5238e766badd4b8afe915ed2c334d28970b8d20e3f20f79c033bd6e7a0c1908e
+        struct_hash: sha256:b1e6fbee65c4813ecca5a9572989c739ba6eb2d978a77ada86588f8f306350f9
+        doc_struct_hash: sha256:b1e6fbee65c4813ecca5a9572989c739ba6eb2d978a77ada86588f8f306350f9
+        lines: [73, 81]
+      status: fresh
+      since: 2026-12-29T04:34:42.44901Z
+    - id: store/worker_practices_test.go#practiceFixture.count
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: practiceFixture.count
+        hash: sha256:0937f50e84212547819861a3ea5ab40d0f08aeb7f0a0bde84a2999a93d5faea2
+        struct_hash: sha256:5f29633e75026c9b9f34c285bb1fae7eebff52d20e9b55362880e9a0d587912e
+        doc_struct_hash: sha256:5f29633e75026c9b9f34c285bb1fae7eebff52d20e9b55362880e9a0d587912e
+        lines: [83, 89]
+      status: fresh
+      since: 2026-12-29T04:34:42.449912Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeScopedDelegation
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeScopedDelegation
+        hash: sha256:02ddfbce8deed964fa8ccd7ee6f34f47f9e796df47e9b4fbc82563ab17d6953c
+        struct_hash: sha256:fa761c456f6701f88f81426b8c7171b60015c4d1df2b737c35c041e828e7dc94
+        doc_struct_hash: sha256:fa761c456f6701f88f81426b8c7171b60015c4d1df2b737c35c041e828e7dc94
+        lines: [318, 350]
+      status: fresh
+      since: 2026-12-29T04:54:31.328543Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeRevisionRequiresReportedUse
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeRevisionRequiresReportedUse
+        hash: sha256:add51e7e0e33bb99cd471d60b3bcadd2a02b947f27a802dad7ad7ca60811e99d
+        struct_hash: sha256:f48c21ab1f3dc767ac63979cae860761a26dffc176375e0da1c5982fb57026a1
+        doc_struct_hash: sha256:f48c21ab1f3dc767ac63979cae860761a26dffc176375e0da1c5982fb57026a1
+        lines: [182, 208]
+      status: fresh
+      since: 2026-12-29T05:02:49.115867Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeRanksSpecificityThenFirstPass
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeRanksSpecificityThenFirstPass
+        hash: sha256:5f527c859abfa2101c21e37444f6a59459562d96171884afc86e1e1b9779f451
+        struct_hash: sha256:fb03651c4c0f8d4f0ed8c1a1babd74b51d7f586265531731db0be0e29801616e
+        doc_struct_hash: sha256:fb03651c4c0f8d4f0ed8c1a1babd74b51d7f586265531731db0be0e29801616e
+        lines: [352, 379]
+      status: fresh
+      since: 2026-12-29T05:06:27.112429Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeAutomaticAcceptanceHasNoReviewEvidence
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeAutomaticAcceptanceHasNoReviewEvidence
+        hash: sha256:5cbfa20e5aa51bd312449f02b99303ea104c2c517d52f49d7af9556585dd8c3b
+        struct_hash: sha256:a3ddc5daccb67866965110335f06f81a1ad067eccbee6a2a3463f9c55221cdc8
+        doc_struct_hash: sha256:a3ddc5daccb67866965110335f06f81a1ad067eccbee6a2a3463f9c55221cdc8
+        lines: [381, 401]
+      status: fresh
+      since: 2026-12-29T05:06:27.114416Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeExcludesPartialCLITokens
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeExcludesPartialCLITokens
+        hash: sha256:fd3709e7a43f4f245130f411be732aa9dd95b8d5bbc9368030d2e495e10eb020
+        struct_hash: sha256:ef0bcb7d7924ce7497dfe79dd6dd821a47afd958328a9f5677c4ea8d43e04f42
+        doc_struct_hash: sha256:ef0bcb7d7924ce7497dfe79dd6dd821a47afd958328a9f5677c4ea8d43e04f42
+        lines: [403, 426]
+      status: fresh
+      since: 2026-12-29T05:14:39.49514Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeUnusedAdviceDoesNotEarnCredit
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeUnusedAdviceDoesNotEarnCredit
+        hash: sha256:abc8d4291e3f3b631ba41e8bb3b0a41d2eac2bac58b2d0fe03773ec6f05cd976
+        struct_hash: sha256:7144bea973c2403afc6a073a215eccbaa95749a8c3aa5663ca2dd620c6b894d4
+        doc_struct_hash: sha256:7144bea973c2403afc6a073a215eccbaa95749a8c3aa5663ca2dd620c6b894d4
+        lines: [428, 458]
+      status: fresh
+      since: 2026-12-29T05:14:39.496768Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeRepeatedStepsStillCountWithoutNewDraft
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeRepeatedStepsStillCountWithoutNewDraft
+        hash: sha256:a8264ce2ceb752c93e146e2d56a75e089fbfe53be17875a86870c0e534156c7a
+        struct_hash: sha256:03c6a7a422985af1647606380821c9e834805c01ede575ff8bb8e4a34e3970fe
+        doc_struct_hash: sha256:03c6a7a422985af1647606380821c9e834805c01ede575ff8bb8e4a34e3970fe
+        lines: [460, 485]
+      status: fresh
+      since: 2026-12-29T05:19:36.594279Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeFailedSubmissionIsNotDelivery
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeFailedSubmissionIsNotDelivery
+        hash: sha256:929d14244d52241a9a4aa3683d1f9918f36a6ed4cde3ca6bee53b1a6c9223400
+        struct_hash: sha256:ed40cb882fd1c9bae78911cc746be26d2adde80189660aeb1fe38ae6416489ef
+        doc_struct_hash: sha256:ed40cb882fd1c9bae78911cc746be26d2adde80189660aeb1fe38ae6416489ef
+        lines: [277, 304]
+      status: fresh
+      since: 2026-12-29T06:21:34.979414Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeLatestMatchedAttempt
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeLatestMatchedAttempt
+        hash: sha256:7b2ce15c95c02b6acecbc6cf401612d2a256d46bcd472c1b541e10c87795ecc4
+        struct_hash: sha256:65fbafca75ba3c19a596dec9f492796737aea223217d28b5e28c6dc71ce0071a
+        doc_struct_hash: sha256:65fbafca75ba3c19a596dec9f492796737aea223217d28b5e28c6dc71ce0071a
+        lines: [306, 350]
+      status: fresh
+      since: 2026-12-29T06:21:34.981578Z
+    - id: store/worker_practices_test.go#TestWorkerPracticeUndeliveredAttempts
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticeUndeliveredAttempts
+        hash: sha256:cb689dbed509ddfe652871a15f05fdd8a594d92d5760b4f176f9fd17c1493c54
+        struct_hash: sha256:4d444b2bfc592bce60feb047bd2fa8cd6e8c8bcab37ce9095b3c93605bbf2fe5
+        doc_struct_hash: sha256:4d444b2bfc592bce60feb047bd2fa8cd6e8c8bcab37ce9095b3c93605bbf2fe5
+        lines: [352, 388]
+      status: fresh
+      since: 2026-12-29T06:21:34.983535Z
+    - id: store/worker_practices_test.go#TestWorkerPracticePreviewMatchesOriginalInputsWithinScope
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticePreviewMatchesOriginalInputsWithinScope
+        hash: sha256:7084baed5dab9600af0ce26f330545e1bfc5621c9c20b28ad7c6e33020e396c0
+        struct_hash: sha256:bf0b9364ce4ce84625eac818fefa021179bac7f167e53f58a71ddd91292efdfa
+        doc_struct_hash: sha256:bf0b9364ce4ce84625eac818fefa021179bac7f167e53f58a71ddd91292efdfa
+        lines: [490, 547]
+      status: fresh
+      since: 2026-12-29T06:34:10.615735Z
+    - id: store/worker_practices_test.go#TestWorkerPracticePreviewSamplesBeforeFiltering
+      level: function
+      anchor:
+        file: store/worker_practices_test.go
+        symbol: TestWorkerPracticePreviewSamplesBeforeFiltering
+        hash: sha256:ba8da36536ba2275ccf4662fd3a50a2d9a8b7a92d5adbd87a717015eb9e6c5f9
+        struct_hash: sha256:20a02473f4d317454af3d2d8a34cb3feeda736a658d6eca8ebaabc8b2b472fa3
+        doc_struct_hash: sha256:20a02473f4d317454af3d2d8a34cb3feeda736a658d6eca8ebaabc8b2b472fa3
+        lines: [549, 571]
+      status: fresh
+      since: 2026-12-29T06:34:10.618238Z

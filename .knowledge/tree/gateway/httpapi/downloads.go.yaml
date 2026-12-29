@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/downloads.go
         symbol: workerDownloadNames
-        hash: sha256:0b565ba7589b78a5911565acc190c98bdd2a3a039c951e8639bd6f8160874ed1
-        struct_hash: sha256:cb365fc8eaa3a81af548f3ac82039fba269cef0f983babf226698e1eb59fde7d
-        doc_struct_hash: sha256:cb365fc8eaa3a81af548f3ac82039fba269cef0f983babf226698e1eb59fde7d
-        lines: [13, 22]
+        hash: sha256:224f00f8bf0a8c06a7da3bb68141e3d3fbf4c00672c4e40a8890f7bbb371b590
+        struct_hash: sha256:614a6a83df9fc151e4012e951d4cb7ce6bf61dc8a36451e6a98d18bbace5d9d9
+        doc_struct_hash: sha256:614a6a83df9fc151e4012e951d4cb7ce6bf61dc8a36451e6a98d18bbace5d9d9
+        lines: [14, 18]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/downloads.go#Server.handleWorkerDownloadBinary
@@ -24,9 +24,43 @@ nodes:
       anchor:
         file: gateway/httpapi/downloads.go
         symbol: Server.handleWorkerDownloadBinary
-        hash: sha256:21cd84bce29af51d51af326a73ab5a36e2e09c59b0f4fac13632e646094659e1
-        struct_hash: sha256:7cb1b2a90ff86de2efdac46be3869fbfd9aba06c357d5745a563710ecf552ae9
-        doc_struct_hash: sha256:7cb1b2a90ff86de2efdac46be3869fbfd9aba06c357d5745a563710ecf552ae9
-        lines: [24, 57]
+        hash: sha256:0bbb66fa623b1ce1a60046ab2fdb888663efa732d39be1102a7cd823f96fdd1a
+        struct_hash: sha256:fe9a3206bf550fbdc1bddd0b2f8f6144902c7c38bba54b6a37cbb6468efe463c
+        doc_struct_hash: sha256:fe9a3206bf550fbdc1bddd0b2f8f6144902c7c38bba54b6a37cbb6468efe463c
+        lines: [49, 78]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: gateway/httpapi/downloads.go#Server.workerDownloads
+      level: function
+      anchor:
+        file: gateway/httpapi/downloads.go
+        symbol: Server.workerDownloads
+        hash: sha256:e67832e1f9d19ecf664edbbce68bee441e9a94b3b72a4055a8cfbbce011a2bdc
+        struct_hash: sha256:61de516f4afc895a93d3168150346b52e39301f0aa712c2d2fd5f556563c78c2
+        doc_struct_hash: sha256:0ce14ecc2553423ff698d7a6476a361cf15e8c47fa15569b6094b5f290cf6ba9
+        lines: [28, 47]
+      status: fresh
+      since: 2026-12-28T18:20:25.37365Z
+      entries:
+        - id: e_15419b86
+          kind: contract
+          text: 网页下载清单仅在 workers?downloads=1 读取并筛选完整二进制和校验文件对。已知文件名的单独下载仍可用，不能因缺校验文件打断旧客户端。默认容器不包含发行物，另选 docker-compose.workers.yml。
+          confidence: inferred
+          at: 2026-12-28T18:20:32.809994Z
+          author: nbco-local
+      keywords:
+        - 下载发行
+        - build-worker-releases.sh
+        - dockerfile
+        - workerdownloadpath
+    - id: gateway/httpapi/downloads.go#Server.openWorkerRelease
+      level: function
+      anchor:
+        file: gateway/httpapi/downloads.go
+        symbol: Server.openWorkerRelease
+        hash: sha256:fbd873899fdd29910b06cd040468f080a46408e909dd9b3a1a6137fec4a1295a
+        struct_hash: sha256:0f1d35df41201de7541203d36bac2a8f36b05c41f2c4a2b64783dacc54045235
+        doc_struct_hash: sha256:0f1d35df41201de7541203d36bac2a8f36b05c41f2c4a2b64783dacc54045235
+        lines: [20, 26]
+      status: fresh
+      since: 2026-12-28T18:20:25.373987Z

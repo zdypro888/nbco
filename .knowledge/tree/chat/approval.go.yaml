@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-10-12T10:40:26.290716Z
+    - id: chat/approval.go#mergeApprovalProgress
+      level: function
+      anchor:
+        file: chat/approval.go
+        symbol: mergeApprovalProgress
+        hash: sha256:1bd64009042a32ce2280f0b106eb5568727ccd12483ece12d5c6449ca0b08c2e
+        struct_hash: sha256:fbe8bf87a1291bc8b0e9d35d1cbcd3d26555eff6fa4cebfe6a66cfb9c6737f12
+        doc_struct_hash: sha256:fbe8bf87a1291bc8b0e9d35d1cbcd3d26555eff6fa4cebfe6a66cfb9c6737f12
+        lines: [129, 164]
+      status: fresh
+      since: 2026-12-28T14:09:11.787075Z

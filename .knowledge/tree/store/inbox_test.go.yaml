@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/inbox_test.go
+      level: file
+      anchor:
+        file: store/inbox_test.go
+        hash: sha256:11fcbf178f59b0a3ab5756bc87697e2ee4b3f19cbd09da7cdc09147ecac70d80
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T17:50:02.57007Z
+    - id: store/inbox_test.go#TestInboxWatchIsPersonalAndReleasesWaiters
+      level: function
+      anchor:
+        file: store/inbox_test.go
+        symbol: TestInboxWatchIsPersonalAndReleasesWaiters
+        hash: sha256:1d5daee11d78e8d251c49b4a72cbe56e01fc818dec4b040e656bdbf31c6d1fbe
+        struct_hash: sha256:850104f22d0f6178b836f6a9347b7bffb593ea89e76c91f955f4b027a4f651a8
+        doc_struct_hash: sha256:850104f22d0f6178b836f6a9347b7bffb593ea89e76c91f955f4b027a4f651a8
+        lines: [5, 44]
+      status: fresh
+      since: 2026-12-28T17:50:02.570055Z

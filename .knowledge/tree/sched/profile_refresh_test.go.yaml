@@ -13,9 +13,20 @@ nodes:
       anchor:
         file: sched/profile_refresh_test.go
         symbol: TestProfileRefreshReclaimedRunPreservesActionState
-        hash: sha256:eaf20bae10958906e445101a1c34938699d5028da9594ec2d044a7f228f78cac
-        struct_hash: sha256:13c1b403e0cd405ffb04095fe3c33c7c8679f3b0ecbeb5e55ba795b02ff6e52d
-        doc_struct_hash: sha256:f75a8c48c43c05768d5cb532abe9fd8c8d64afa18e9a6b5effe87b38771d53e2
-        lines: [17, 134]
+        hash: sha256:ef7be53a2ea1c64feb0d66168087ad32c301a971c3a68b7df120e036bfcd256a
+        struct_hash: sha256:f9ce3b83e2be03524eeb08352f88f323d4691a9e433f39128bbca8c5b7123081
+        doc_struct_hash: sha256:f9ce3b83e2be03524eeb08352f88f323d4691a9e433f39128bbca8c5b7123081
+        lines: [61, 141]
       status: fresh
       since: 2026-10-08T18:10:22.724814Z
+    - id: sched/profile_refresh_test.go#openSchedulerTestStore
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: openSchedulerTestStore
+        hash: sha256:91fc3c50bc4470340bf59228c7bf13c6b6035e32787755cccc108612063d85e0
+        struct_hash: sha256:d3a6b0fa4c4eac41d7ee967f112770d573805981d9ac486b4a4fcf92ae024bbf
+        doc_struct_hash: sha256:1917ccee83f04885013f250759bf1d3f23161d6b0f5b292289c10dc67beb6812
+        lines: [17, 59]
+      status: fresh
+      since: 2026-12-28T15:30:09.722064Z

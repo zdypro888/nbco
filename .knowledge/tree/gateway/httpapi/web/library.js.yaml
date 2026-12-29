@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/library.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/library.js
+        hash: sha256:55672cd578c6456dcfc5a4e585468708f7b26cd6d0364c48dfa110799d4d2114
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T17:14:20.571981Z

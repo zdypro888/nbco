@@ -10,11 +10,46 @@ import (
 	"testing"
 	"time"
 
+	"github.com/zdypro888/nbco/ai/embed"
+	"github.com/zdypro888/nbco/config"
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/vectorstore"
 )
 
 const testDBLockKey = 7767002
+
+func TestNoEmbeddingModelUsesLexicalSearch(t *testing.T) {
+	// Mirror cmd/nbco's production wiring. Passing an untyped nil directly
+	// to New would miss the typed-nil panic on the first background event.
+	client, err := embed.New(config.AIConfig{EmbedModel: " "})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if New(nil, client, nil).embedder != nil {
+		t.Fatal("disabled embedder was boxed into a non-nil interface")
+	}
+	db, ctx := openKnowledgeTestStore(t)
+	svc := New(db, client, nil)
+	user, err := db.CreateUser(ctx, "test", true, store.Identity{Provider: "test", ExternalID: "kb"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const query = "lexicalonboarding"
+	rule, err := svc.SaveRule(ctx, query, "欢迎入职", nil, user.ID, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules, err := svc.SearchRules(ctx, query, 5)
+	if err != nil || len(rules) != 1 || rules[0].ID != rule.ID {
+		t.Fatal("lexical rule not found", rules, err)
+	}
+	if _, err := svc.SearchSkills(ctx, query, 5); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Search(ctx, query, 5); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func openKnowledgeTestStore(t *testing.T) (*store.Store, context.Context) {
 	t.Helper()

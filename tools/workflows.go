@@ -150,16 +150,24 @@ func StartWorkflow(ctx context.Context, d Deps, u *store.User, name string, args
 	if len(args) == 0 {
 		args = json.RawMessage("{}")
 	}
+	var out string
+	var err error
 	switch name {
 	case "material_intake":
-		return startMaterialWorkflow(ctx, d, u, args)
+		out, err = startMaterialWorkflow(ctx, d, u, args)
 	case "nbco_upgrade":
-		return startNBCOUpgradeWorkflow(ctx, d, u, args)
+		out, err = startNBCOUpgradeWorkflow(ctx, d, u, args)
 	case "nbco_code_change":
-		return startNBCOCodeChangeWorkflow(ctx, d, u, args)
+		out, err = startNBCOCodeChangeWorkflow(ctx, d, u, args)
 	default:
-		return "未知工作流。请先调用 list_workflows 查看可用模板。", nil
+		return rejectedToolResult("unknown_workflow", "未知工作流。请先调用 list_workflows 查看可用模板。"), nil
 	}
+	// Every workflow returns an explicit receipt after enqueueing. A plain
+	// validation message must never be mistaken for a committed action.
+	if _, ok := ParseToolResult(out); err == nil && !ok {
+		return rejectedToolResult("workflow_rejected", out), nil
+	}
+	return out, err
 }
 
 func workflowRequiresSuperadmin(name string) bool {
@@ -217,7 +225,8 @@ func startMaterialWorkflow(ctx context.Context, d Deps, u *store.User, raw json.
 		return out, err
 	}
 	result, _ := ParseToolResult(out)
-	return asynchronousAcceptedResult("已启动工作流「资料分析入库」。\n" + result.Message), nil
+	result.Message = "已启动工作流「资料分析入库」。\n" + result.Message
+	return encodeToolResult(result), nil
 }
 
 func startNBCOUpgradeWorkflow(ctx context.Context, d Deps, u *store.User, raw json.RawMessage) (string, error) {

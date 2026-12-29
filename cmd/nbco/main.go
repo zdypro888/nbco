@@ -79,14 +79,15 @@ func resolveVersion(linked string, info *debug.BuildInfo) string {
 
 func main() {
 	configPath := flag.String("config", "nbco.json", "配置文件路径")
+	checkConfig := flag.Bool("check-config", false, "校验配置、凭据引用、数据库连接串和时区后退出，不连接外部服务")
 	flag.Parse()
-	if err := run(*configPath); err != nil {
+	if err := run(*configPath, *checkConfig); err != nil {
 		slog.Error("退出", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(configPath string) error {
+func run(configPath string, checkConfig bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
@@ -101,6 +102,14 @@ func run(configPath string) error {
 		return fmt.Errorf("时区 %q: %w", cfg.Timezone, err)
 	}
 
+	if checkConfig {
+		if _, err := store.ParsePostgresConfig(cfg.PostgresDSN); err != nil {
+			return err
+		}
+		fmt.Println("配置、凭据引用、数据库连接串与时区校验通过。未连接外部服务。")
+		return nil
+	}
+
 	st, err := store.Open(ctx, cfg.PostgresDSN)
 	if err != nil {
 		return err
@@ -113,7 +122,11 @@ func run(configPath string) error {
 		slog.Warn("已关闭失联对话轮次，禁止自动重放未知副作用", "count", count)
 	}
 
-	hub := &notify.Hub{}
+	provider := ""
+	if strings.TrimSpace(cfg.TelegramToken) != "" {
+		provider = telegram.Provider
+	}
+	hub := notify.NewHubWithInbox(st, provider)
 	tgGroups := &tools.TelegramGroupHub{}
 	eventHub := &tools.EventHub{} // 事件总线后注入容器（bus 依赖 orch，orch 依赖 deps）
 
@@ -208,15 +221,22 @@ func run(configPath string) error {
 		if purpose == "" {
 			purpose = "internal"
 		}
-		model := strings.TrimSpace(cfg.AI.Model)
-		if runtimeModel, err := st.GetKV(actx, store.KVAIModel); err == nil && strings.TrimSpace(runtimeModel) != "" {
-			model = strings.TrimSpace(runtimeModel)
+		model := strings.TrimSpace(call.Model)
+		if model == "" {
+			model = strings.TrimSpace(cfg.AI.Model)
+			if runtimeModel, err := st.GetKV(actx, store.KVAIModel); err == nil && strings.TrimSpace(runtimeModel) != "" {
+				model = strings.TrimSpace(runtimeModel)
+			}
+		}
+		prompt := call.Prompt
+		if name != "" {
+			prompt = fmt.Sprintf("调用者：%s\n\n%s", name, prompt)
 		}
 		res, err := engine.RunTurn(actx, &ai.TurnRequest{
 			Mode:            ai.TurnModeOneShot,
 			SessionID:       "subcall:" + purpose,
 			System:          "你是公司运营系统内部的受控 AI 子调用。只完成指定的单一分析任务，不调用工具，不输出无关解释。",
-			UserText:        fmt.Sprintf("调用者：%s\n\n%s", name, call.Prompt),
+			UserText:        prompt,
 			Model:           model,
 			MaxOutputTokens: call.MaxOutputTokens,
 			Reasoning:       call.Reasoning,
@@ -224,6 +244,9 @@ func run(configPath string) error {
 		})
 		if err != nil {
 			return "", err
+		}
+		if res == nil {
+			return "", errors.New("AI 子调用没有返回结果")
 		}
 		if userID > 0 && (res.Usage.InputTokens > 0 || res.Usage.OutputTokens > 0) {
 			if err := st.RecordAIUsage(actx, store.AIUsage{
@@ -241,18 +264,17 @@ func run(configPath string) error {
 
 	// AI 催办/周报/事件轮次挂在可用入口渠道上；没有 Telegram 时用 HTTP/API 会话。
 	systemChannel := httpapi.Channel
-	if strings.TrimSpace(cfg.TelegramToken) != "" {
-		systemChannel = telegram.Provider
+	if provider != "" {
+		systemChannel = provider
 	}
 	// 系统事件总线：领域事件交 AI 分析决定通知与行动（与调度器共用渠道与并发上限）。
 	bus := events.New(st, orch, hub, systemChannel, cfg.SchedAIConcurrency)
 	eventHub.Set(bus)
-	go bus.Run(ctx)
 
 	// worker 内置智能体的模型管道：与中枢对话共用模型配置，HTTP 层按 provider
 	// 适配 OpenAI 或 Claude/Anthropic 兼容协议。
 	llm := httpapi.LLMConfig{
-		Provider: cfg.AI.Provider, BaseURL: cfg.AI.BaseURL, APIKey: cfg.AI.APIKey,
+		Provider: cfg.AI.Provider, BaseURL: cfg.AI.BaseURL, APIKey: cfg.AI.APIKey, OpenAIAPI: cfg.AI.OpenAIAPI,
 		Model: cfg.AI.Model, MaxTokens: cfg.AI.MaxTokens,
 		MaxCompletionTokens: cfg.AI.MaxCompletionTokens, ReasoningEffort: cfg.AI.ReasoningEffort,
 		TimeoutMS: cfg.AI.TimeoutMS,
@@ -262,6 +284,7 @@ func run(configPath string) error {
 		return fmt.Errorf("配置数据生命周期维护: %w", err)
 	}
 	api := httpapi.New(st, orch, deps, bus, llm, cfg.FileStorePath, cfg.WorkerDownloadPath, cfg.TelegramToken, lifecycle)
+	api.UseTelegramAdmins(len(cfg.Superadmins) > 0)
 	if err := api.EnableIHTML(); err != nil {
 		return fmt.Errorf("启用 ihtml 动态工作台: %w", err)
 	}
@@ -279,7 +302,7 @@ func run(configPath string) error {
 		if sttClient != nil {
 			slog.Info("语音转写已启用", "stt_model", cfg.AI.STTModel)
 		}
-		tg, err = telegram.New(cfg.TelegramToken, cfg.TelegramAPIURL, cfg.TelegramWebhookURL, st, orch, bus, cfg.Superadmins, cfg.AI.Model, cfg.AI.BaseURL, cfg.AI.APIKey, sttClient, cfg.FileStorePath, cfg.PublicBaseURL, cfg.BrandName, tz)
+		tg, err = telegram.New(cfg.TelegramToken, cfg.TelegramAPIURL, cfg.TelegramWebhookURL, st, orch, bus, cfg.Superadmins, cfg.AI.Model, cfg.AI.BaseURL, cfg.AI.APIKey, sttClient, cfg.FileStorePath, cfg.PublicBaseURL, cfg.BrandName, tz, telegram.WithModelProvider(cfg.AI.Provider))
 		if err != nil {
 			return err
 		}
@@ -291,7 +314,7 @@ func run(configPath string) error {
 		hub.Set(tg)
 		tgGroups.Set(tg)
 	} else {
-		slog.Info("未配置 telegram_token，跳过 Telegram 网关；HTTP/API/MCP/worker 仍可用")
+		slog.Info("未配置 telegram_token，网页成员使用站内通知")
 	}
 	scheduler := sched.New(st, hub, orch, bus, systemChannel, tz, *cfg.DailySummaryHour, cfg.SchedAIConcurrency)
 
@@ -303,6 +326,7 @@ func run(configPath string) error {
 
 	errCh := make(chan error, 2)
 	go func() { errCh <- api.Serve(ctx, cfg.Listen, cfg.TLSCertFile, cfg.TLSKeyFile) }()
+	go bus.Run(ctx)
 	go scheduler.Run(ctx)
 	go lifecycle.Run(ctx)
 	if tg != nil {

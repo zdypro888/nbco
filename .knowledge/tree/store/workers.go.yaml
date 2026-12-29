@@ -173,3 +173,14 @@ nodes:
         lines: [243, 325]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/workers.go#Store.NewWorkerBindCodeForRequest
+      level: function
+      anchor:
+        file: store/workers.go
+        symbol: Store.NewWorkerBindCodeForRequest
+        hash: sha256:da3065d9e327080e1bee5ca32806721a94646cb40c78804e6b033adc4df05b16
+        struct_hash: sha256:cb3e03050b964b059d39277f1f0936c0f5055792e2d90c22b876832ef6b6cb98
+        doc_struct_hash: sha256:cb3e03050b964b059d39277f1f0936c0f5055792e2d90c22b876832ef6b6cb98
+        lines: [105, 163]
+      status: fresh
+      since: 2026-12-28T19:30:50.992375Z

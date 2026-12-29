@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/assistant.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/assistant.test.js
+        hash: sha256:363919d5ada9683258c5b9bb0ef033845ba9a0ef48ee9795c99b2c6848f37ea1
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T16:52:16.735282Z

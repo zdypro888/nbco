@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: tools/milestone_plan.go
+      level: file
+      anchor:
+        file: tools/milestone_plan.go
+        hash: sha256:6ca047d7f1f4ebfb0a915a523806fcee296916cf45ab56d690d4159045fd8d8b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:18:56.169405Z
+    - id: tools/milestone_plan.go#planMilestone
+      level: function
+      anchor:
+        file: tools/milestone_plan.go
+        symbol: planMilestone
+        hash: sha256:30fbea6c73c6567d569ea7b64805bab409ad49f3038105269123ef3299aa59d5
+        struct_hash: sha256:3c5ce6b0d7a3286bd873623c88e70cc46bbd8d7ec360f6427763bc6341516a20
+        doc_struct_hash: sha256:0b9efeec7466811d2a7a4b3443db09d562f637ee9be58a0766df96c1c3d61542
+        lines: [66, 220]
+      status: fresh
+      since: 2026-12-28T15:00:05.77819Z

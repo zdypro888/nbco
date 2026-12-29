@@ -70,6 +70,9 @@ func TestDelegateReviewCarriesExecutionScopeAndEvidence(t *testing.T) {
 	if err != nil || len(reviews) != 1 {
 		t.Fatalf("review tasks = %+v err=%v", reviews, err)
 	}
+	if reviews[0].Kind != store.TaskKindReview {
+		t.Fatalf("review and implementation must not share practice selection: %q", reviews[0].Kind)
+	}
 	reviewRun, err := s.LatestWorkerRunForTask(ctx, reviews[0].ID)
 	if err != nil {
 		t.Fatal(err)
@@ -87,5 +90,45 @@ func TestDelegateReviewCarriesExecutionScopeAndEvidence(t *testing.T) {
 	}
 	if !seen[input.ID] || !seen[artifact.ID] {
 		t.Fatalf("review evidence incomplete: files=%+v", files)
+	}
+}
+
+func TestDelegateReviewIncludesLongFeedbackDespiteNewerLogs(t *testing.T) {
+	db, ctx := openToolsTestStore(t), t.Context()
+	boss := mkToolsUser(t, db, "boss", true)
+	member := mkToolsUser(t, db, "member", false)
+	reviewer := mkToolsUser(t, db, "reviewer", false)
+	project := mkToolsProject(t, db, boss.ID)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	task, err := db.CreateTask(ctx, &store.Task{ProjectID: project.ID, AssignerID: boss.ID, AssigneeID: member.ID, Title: "整理资料"})
+	must(err)
+	submitted, _, err := db.SubmitTaskBy(ctx, task.ID, member.ID)
+	must(err)
+	note := strings.Repeat("核", 11994) + "\n请核对链接"
+	_, _, err = db.ReviewTask(ctx, task.ID, submitted.Revision, boss.ID, store.TaskOutcomeRejected, note)
+	must(err)
+	must(db.AddProgress(ctx, task.ID, member.ID, "很早的记录不应占用窗口"))
+	_, err = db.Pool().Exec(ctx, `INSERT INTO task_progress (task_id,author_id,content)
+		SELECT $1,$2,'一般进度' FROM generate_series(1,50)`, task.ID, member.ID)
+	must(err)
+	must(db.AddProgress(ctx, task.ID, member.ID, "最新完成汇报"))
+	_, _, err = db.SubmitTaskBy(ctx, task.ID, member.ID)
+	must(err)
+	result := callToolByName(t, reviewTools(Deps{Store: db, TZ: time.UTC}, boss), "delegate_review", map[string]any{
+		"task_id": task.ID, "reviewer_id": reviewer.ID,
+	})
+	reviews, err := db.TasksOfAssignee(ctx, reviewer.ID, true)
+	must(err)
+	if len(reviews) != 1 {
+		t.Fatalf("missing delegated task: %.80s", result)
+	}
+	brief := reviews[0].Description
+	if !strings.Contains(brief, note) || !strings.Contains(brief, "最新完成汇报") || strings.Contains(brief, "很早的记录") || strings.Count(brief, "一般进度") != reviewBriefMaxProgress-1 {
+		t.Fatal("expected an intact decision and the most recent progress only")
 	}
 }

@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/downloads_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/downloads_test.go
+        hash: sha256:e7920de2271d0c0fa96669ae40c835434c31592c47412bee9acaf1ba18f88ab4
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:20:25.395671Z
+    - id: gateway/httpapi/downloads_test.go#TestWorkerReleasePairs
+      level: function
+      anchor:
+        file: gateway/httpapi/downloads_test.go
+        symbol: TestWorkerReleasePairs
+        hash: sha256:49098df2f947894b57d14caee8d7e8a678583254eeb12aa4a626b150b80a7f0a
+        struct_hash: sha256:67bcb0d0951bb93d9c36108e8afee269f156b4676d3d4c05505f4f76012a45c6
+        doc_struct_hash: sha256:67bcb0d0951bb93d9c36108e8afee269f156b4676d3d4c05505f4f76012a45c6
+        lines: [12, 53]
+      status: fresh
+      since: 2026-12-28T18:20:25.395598Z

@@ -20,9 +20,10 @@ trap 'rm -f "${tmp_nbco}" "${tmp_worker}"' EXIT
 
 go build -ldflags="-X main.version=${VERSION}" -o "${tmp_nbco}" "${ROOT}/cmd/nbco"
 go build -o "${tmp_worker}" "${ROOT}/cmd/nbco-worker"
+"${tmp_nbco}" -config "${ROOT}/nbco.json" -check-config
 install -m 0755 "${tmp_nbco}" "${BIN_DIR}/nbco"
 install -m 0755 "${tmp_worker}" "${BIN_DIR}/nbco-worker"
-install -m 0644 "${ROOT}/nbco.json" "${APP_DIR}/nbco.json"
+install -m 0600 "${ROOT}/nbco.json" "${APP_DIR}/nbco.json"
 
 xattr -c "${BIN_DIR}/nbco" "${BIN_DIR}/nbco-worker" "${APP_DIR}/nbco.json" 2>/dev/null || true
 codesign --force --sign - "${BIN_DIR}/nbco" "${BIN_DIR}/nbco-worker" >/dev/null 2>&1 || true

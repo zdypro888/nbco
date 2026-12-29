@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -87,6 +88,7 @@ type ScheduleView struct {
 	CreatorName     string
 	TargetsViewer   bool
 	DeliveryEnabled bool
+	LastDelivery    string
 }
 
 // ScheduleDelivery 是一次日程触发对一个接收人的独立投递。日程本身只负责
@@ -140,9 +142,36 @@ func scanSchedule(row interface{ Scan(...any) error }) (*Schedule, error) {
 	return &sc, nil
 }
 
+// ScheduleChanges only asks the local scheduler to re-read the next deadline.
+// Notifications can coalesce. Durable claims and recovery stay in PostgreSQL.
+func (s *Store) ScheduleChanges() <-chan struct{} { return s.scheduleChanges }
+
+func (s *Store) scheduleWritten(row interface{ Scan(...any) error }) (*Schedule, error) {
+	sc, err := scanSchedule(row)
+	if err == nil {
+		select {
+		case s.scheduleChanges <- struct{}{}:
+		default:
+		}
+	}
+	return sc, err
+}
+
+// NextUnclaimedSchedule uses the partial index on active fire times. The
+// regular sweep handles expired leases and changes made by another instance.
+func (s *Store) NextUnclaimedSchedule(ctx context.Context) (time.Time, error) {
+	var at *time.Time
+	err := s.pool.QueryRow(ctx, `SELECT min(fire_at) FROM schedules
+		WHERE status = 'active' AND delivery_claimed_at IS NULL`).Scan(&at)
+	if err != nil || at == nil {
+		return time.Time{}, err
+	}
+	return *at, nil
+}
+
 // CreateSchedule 建定时任务（Target/Mode 空值归一为 self/message）。
 func (s *Store) CreateSchedule(ctx context.Context, sc *Schedule) (*Schedule, error) {
-	return scanSchedule(s.pool.QueryRow(ctx,
+	return s.scheduleWritten(s.pool.QueryRow(ctx,
 		`INSERT INTO schedules (user_id, kind, message, fire_at, interval_s, target, mode, daily_at, weekdays, created_by, source_kind, source_key, title, source_message_id, recipient_policy)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING `+scheduleCols,
 		sc.UserID, sc.Kind, sc.Message, sc.FireAt, sc.IntervalS,
@@ -157,7 +186,7 @@ func (s *Store) UpsertAutomationSchedule(ctx context.Context, sc *Schedule) (*Sc
 	if sc == nil || strings.TrimSpace(sc.SourceKind) == "" || strings.TrimSpace(sc.SourceKey) == "" {
 		return nil, fmt.Errorf("automation schedule requires source_kind and source_key")
 	}
-	return scanSchedule(s.pool.QueryRow(ctx,
+	return s.scheduleWritten(s.pool.QueryRow(ctx,
 		`INSERT INTO schedules
 		   (user_id, kind, message, fire_at, interval_s, target, mode, daily_at, weekdays, created_by, source_kind, source_key, title, source_message_id, recipient_policy)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, COALESCE(NULLIF($15, ''), 'optional'))
@@ -252,6 +281,12 @@ func (s *Store) SchedulesOf(ctx context.Context, userID int64) ([]*Schedule, err
 // SchedulesVisible 返回定时/自动化队列。superadmin 可看全局；普通用户只能看
 // “发给我/我创建”的条目。status=active 默认只看活跃，all 包含 cancelled/done。
 func (s *Store) SchedulesVisible(ctx context.Context, userID int64, superadmin bool, status string, limit int) ([]ScheduleView, error) {
+	return s.SchedulePage(ctx, userID, superadmin, status, "", limit, 0)
+}
+
+// SchedulePage resolves #id within the same scope as browsing. LastDelivery
+// describes only the viewer's own last receipt, even for a broadcast creator.
+func (s *Store) SchedulePage(ctx context.Context, userID int64, superadmin bool, status, search string, limit, offset int) ([]ScheduleView, error) {
 	if limit <= 0 || limit > 500 {
 		limit = 200
 	}
@@ -260,7 +295,19 @@ func (s *Store) SchedulesVisible(ctx context.Context, userID int64, superadmin b
 		(s.target = '_all' AND (s.status = 'active' OR EXISTS (
 		  SELECT 1 FROM schedule_deliveries vd WHERE vd.schedule_id = s.id AND vd.user_id = $2
 		))))`}
-	args := []any{limit, userID, superadmin}
+	args := []any{limit, userID, superadmin, max(0, offset)}
+	if search = strings.TrimSpace(search); search != "" {
+		id, err := strconv.ParseInt(strings.TrimPrefix(search, "#"), 10, 64)
+		if strings.HasPrefix(search, "#") && err == nil && id > 0 {
+			where = append(where, "s.id = $5")
+			args = append(args, id)
+		} else {
+			where = append(where, `(strpos(lower(s.title), lower($5)) > 0
+			    OR (s.source_kind = '' AND strpos(lower(s.message), lower($5)) > 0)
+			    OR strpos(lower(cu.name), lower($5)) > 0)`)
+			args = append(args, search)
+		}
+	}
 	switch status {
 	case "", ScheduleActive:
 		args = append(args, ScheduleActive)
@@ -281,7 +328,10 @@ func (s *Store) SchedulesVisible(ctx context.Context, userID int64, superadmin b
 		            WHERE p.user_id = $2 AND p.schedule_id = s.id),
 		          (SELECT p.enabled FROM schedule_delivery_preferences p
 		            WHERE p.user_id = $2 AND p.schedule_id = 0),
-		          true) END
+		          true) END,
+		        coalesce((SELECT d.status FROM schedule_deliveries d
+		                  WHERE d.schedule_id=s.id AND d.user_id=$2
+		                  ORDER BY d.occurrence_generation DESC LIMIT 1), '')
 		   FROM schedules s
 		   LEFT JOIN users u ON u.id = s.user_id
 		   LEFT JOIN users cu ON cu.id = s.created_by
@@ -291,7 +341,7 @@ func (s *Store) SchedulesVisible(ctx context.Context, userID int64, superadmin b
 		    CASE WHEN s.status = 'active' THEN s.fire_at END ASC,
 		    CASE WHEN s.status <> 'active' THEN COALESCE(s.last_fired, s.updated_at, s.fire_at) END DESC,
 		    s.id DESC
-		  LIMIT $1`, args...)
+		  LIMIT $1 OFFSET $4`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -305,7 +355,7 @@ func (s *Store) SchedulesVisible(ctx context.Context, userID int64, superadmin b
 			&v.Target, &v.Mode, &v.DailyAt, &v.Weekdays, &v.CreatedBy, &v.DeliveryClaimedAt,
 			&v.SourceKind, &v.SourceKey, &v.Title, &sourceMessageID, &v.RecipientPolicy,
 			&v.OccurrenceGeneration,
-			&v.ReceiverName, &v.CreatorName, &v.TargetsViewer, &v.DeliveryEnabled); err != nil {
+			&v.ReceiverName, &v.CreatorName, &v.TargetsViewer, &v.DeliveryEnabled, &v.LastDelivery); err != nil {
 			return nil, wrapErr(err)
 		}
 		if sourceMessageID.Valid {
@@ -336,7 +386,8 @@ func (s *Store) SetScheduleDeliveryPreference(ctx context.Context, userID, sched
 		if err := tx.QueryRow(ctx,
 			`SELECT recipient_policy FROM schedules
 			  WHERE id = $1 AND status = 'active'
-			    AND (target = '_all' OR user_id = $2 OR target = $2::text)`, scheduleID, userID).Scan(&recipientPolicy); err != nil {
+			    AND (target = '_all' OR user_id = $2 OR target = $2::text)
+			  FOR SHARE`, scheduleID, userID).Scan(&recipientPolicy); err != nil {
 			return wrapErr(err)
 		}
 		if !enabled && recipientPolicy == ScheduleRecipientMandatory {
@@ -361,6 +412,8 @@ func (s *Store) SetScheduleDeliveryPreference(ctx context.Context, userID, sched
 			  SELECT 1 FROM schedules s
 			   WHERE s.id = schedule_deliveries.schedule_id
 			     AND s.recipient_policy = 'optional'
+			     AND NOT EXISTS (SELECT 1 FROM schedule_delivery_preferences pref
+			       WHERE pref.schedule_id=s.id AND pref.user_id=$1 AND pref.enabled)
 			)`
 		}
 		if _, err := tx.Exec(ctx,
@@ -374,19 +427,36 @@ func (s *Store) SetScheduleDeliveryPreference(ctx context.Context, userID, sched
 	return tx.Commit(ctx)
 }
 
-// ScheduleDeliveryAllowed first enforces the schedule's mandatory policy, then
-// resolves a concrete override and the user's all-schedules default.
-func (s *Store) ScheduleDeliveryAllowed(ctx context.Context, userID, scheduleID int64) (bool, error) {
-	var enabled bool
-	err := s.pool.QueryRow(ctx,
-		`SELECT CASE WHEN s.recipient_policy = 'mandatory' THEN true ELSE coalesce(
+const scheduleDeliveryAllowedSQL = `CASE WHEN s.recipient_policy = 'mandatory' THEN true ELSE coalesce(
 		   (SELECT p.enabled FROM schedule_delivery_preferences p
 		     WHERE p.user_id = $1 AND p.schedule_id = s.id),
 		   (SELECT p.enabled FROM schedule_delivery_preferences p
 		     WHERE p.user_id = $1 AND p.schedule_id = 0),
-		   true) END
-		 FROM schedules s WHERE s.id = $2`, userID, scheduleID).Scan(&enabled)
+		   true) END`
+
+// ScheduleDeliveryAllowed first enforces the schedule's mandatory policy, then
+// resolves a concrete override and the user's all-schedules default.
+func (s *Store) ScheduleDeliveryAllowed(ctx context.Context, userID, scheduleID int64) (bool, error) {
+	var enabled bool
+	err := s.pool.QueryRow(ctx, `SELECT `+scheduleDeliveryAllowedSQL+`
+		FROM schedules s WHERE s.id = $2`, userID, scheduleID).Scan(&enabled)
 	return enabled, wrapErr(err)
+}
+
+// ScheduleDeliveryCurrent rejects stale claims, cancellations and opt-outs
+// before generation and again before transport. A one-shot schedule is
+// already "done" after fan-out and can still have a valid pending delivery.
+func (s *Store) ScheduleDeliveryCurrent(ctx context.Context, d *ScheduleDelivery) (bool, error) {
+	if d == nil || d.ClaimedAt == nil {
+		return false, nil
+	}
+	var ok bool
+	err := s.pool.QueryRow(ctx, `SELECT EXISTS (
+	    SELECT 1 FROM schedule_deliveries d JOIN schedules s ON s.id=d.schedule_id
+	    WHERE d.user_id=$1 AND d.schedule_id=$2 AND d.id=$3 AND d.claimed_at=$4
+	     AND d.status='processing' AND s.status<>'cancelled' AND `+scheduleDeliveryAllowedSQL+`)`,
+		d.UserID, d.ScheduleID, d.ID, *d.ClaimedAt).Scan(&ok)
+	return ok, wrapErr(err)
 }
 
 func scheduleColsWithAlias(alias string) string {
@@ -407,6 +477,10 @@ func (s *Store) CancelSchedule(ctx context.Context, id, userID int64) error {
 // ordinary recipients change optional delivery through preferences instead of
 // mutating another creator's schedule.
 func (s *Store) CancelScheduleVisible(ctx context.Context, id, userID int64, superadmin bool) error {
+	return s.CancelScheduleAtGeneration(ctx, id, userID, superadmin, 0)
+}
+
+func (s *Store) CancelScheduleAtGeneration(ctx context.Context, id, userID int64, superadmin bool, generation int64) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
@@ -414,7 +488,8 @@ func (s *Store) CancelScheduleVisible(ctx context.Context, id, userID int64, sup
 	defer func() { _ = tx.Rollback(ctx) }()
 	tag, err := tx.Exec(ctx,
 		`UPDATE schedules SET status = 'cancelled', delivery_claimed_at = NULL, updated_at = now()
-		 WHERE id = $1 AND ($3 OR created_by = $2) AND status = 'active'`, id, userID, superadmin)
+		 WHERE id = $1 AND ($3 OR created_by = $2) AND status = 'active'
+		   AND ($4::bigint=0 OR occurrence_generation=$4)`, id, userID, superadmin, generation)
 	if err != nil {
 		return wrapErr(err)
 	}
@@ -453,10 +528,17 @@ func (s *Store) UpdateScheduleVisible(
 	sourceMessageID *int64,
 	recipientPolicy *string,
 ) (*Schedule, error) {
+	return s.UpdateScheduleAtGeneration(ctx, id, userID, superadmin, fireAt, intervalS, dailyAt, weekdays, sourceMessageID, recipientPolicy, 0)
+}
+
+func (s *Store) UpdateScheduleAtGeneration(
+	ctx context.Context, id, userID int64, superadmin bool, fireAt time.Time, intervalS int64,
+	dailyAt, weekdays string, sourceMessageID *int64, recipientPolicy *string, generation int64,
+) (*Schedule, error) {
 	if recipientPolicy != nil && *recipientPolicy != ScheduleRecipientOptional && *recipientPolicy != ScheduleRecipientMandatory {
 		return nil, fmt.Errorf("invalid schedule recipient policy")
 	}
-	return scanSchedule(s.pool.QueryRow(ctx,
+	return s.scheduleWritten(s.pool.QueryRow(ctx,
 		`UPDATE schedules SET
 		   fire_at = $4,
 		   interval_s = $5,
@@ -467,8 +549,9 @@ func (s *Store) UpdateScheduleVisible(
 		   delivery_claimed_at = NULL,
 		   updated_at = now()
 		 WHERE id = $1 AND ($3 OR created_by = $2) AND status = 'active'
+		   AND ($10::bigint=0 OR occurrence_generation=$10)
 		 RETURNING `+scheduleCols,
-		id, userID, superadmin, fireAt, intervalS, dailyAt, weekdays, sourceMessageID, recipientPolicy))
+		id, userID, superadmin, fireAt, intervalS, dailyAt, weekdays, sourceMessageID, recipientPolicy, generation))
 }
 
 // DueSchedules 原子认领到期任务。这里只写短租约，不推进 fire_at/状态；
@@ -755,15 +838,29 @@ func NextDailyFire(after time.Time, dailyAt, weekdays string, tz *time.Location)
 	if _, err := fmt.Sscanf(dailyAt, "%d:%d", &hh, &mm); err != nil || hh < 0 || hh > 23 || mm < 0 || mm > 59 {
 		return after.Add(24 * time.Hour).UTC()
 	}
-	local := after.In(tz)
-	cand := time.Date(local.Year(), local.Month(), local.Day(), hh, mm, 0, 0, tz)
-	for i := 0; !cand.After(local) || !WeekdayAllowed(cand.Weekday(), weekdays); i++ {
-		if i > 8 { // weekdays 全非法（如 "8,9"）：兜底，不死循环
-			return after.Add(24 * time.Hour).UTC()
-		}
-		cand = cand.AddDate(0, 0, 1)
+	if tz == nil {
+		tz = time.UTC
 	}
-	return cand.UTC()
+	local := after.In(tz)
+	// Iterate calendar dates and rebuild the requested wall time each day.
+	// A skipped hour may normalize backwards. Advance it through the gap
+	// for this occurrence only, without changing the following day's hour.
+	date := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, time.UTC)
+	for range 9 {
+		y, m, d := date.Date()
+		date = date.AddDate(0, 0, 1)
+		cand := time.Date(y, m, d, hh, mm, 0, 0, tz)
+		if cand.Day() != d || !WeekdayAllowed(cand.Weekday(), weekdays) {
+			continue
+		}
+		if gap := (hh-cand.Hour())*60 + mm - cand.Minute(); gap > 0 {
+			cand = cand.Add(time.Duration(gap) * time.Minute)
+		}
+		if cand.After(after) {
+			return cand.UTC()
+		}
+	}
+	return after.Add(24 * time.Hour).UTC()
 }
 
 // WeekdayAllowed weekdays 形如 "1,2,3,4,5"（1=周一…7=周日），空=每天。

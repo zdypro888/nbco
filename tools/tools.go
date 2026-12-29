@@ -69,6 +69,7 @@ func instanceBrand(d Deps) string { return branding.Name(d.BrandName) }
 // SubcallRequest lets internal selectors bound cost and disable expensive model
 // reasoning without coupling them to a specific provider API.
 type SubcallRequest struct {
+	Model           string // 仅由服务端指定已校验的当前模型，留空按运行时配置选择。
 	Purpose         string
 	Prompt          string
 	MaxOutputTokens int
@@ -332,6 +333,7 @@ var toolPerm = map[string]string{
 	"create_goal":         perm.ActCreateProject,
 	"add_milestone":       perm.ActCreateProject,
 	"decompose_milestone": perm.ActCreateProject,
+	"preview_milestone":   perm.ActCreateProject,
 	// 人事/沟通能力
 	"invite_employee":                 perm.ActGenerateKey,
 	"send_message":                    perm.ActSendMsg,

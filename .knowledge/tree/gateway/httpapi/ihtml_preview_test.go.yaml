@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/ihtml_preview_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/ihtml_preview_test.go
+        hash: sha256:0b2daafdcc645de64d4d76fbf5ec3eee73b7eb2d32883f6debbed831cb556e6a
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T19:04:54.451868Z
+    - id: gateway/httpapi/ihtml_preview_test.go#TestIHTMLLazyApprovalReview
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_preview_test.go
+        symbol: TestIHTMLLazyApprovalReview
+        hash: sha256:4b27be63fe742d1d0813cc195fe369892de642e198bac7d5902dad96392fb045
+        struct_hash: sha256:eba60347bec013eed7b46ca2f5792d16838d9ec5d58e7675463418222470cd42
+        doc_struct_hash: sha256:8d4d2e51117af738f678ec31d4941800564496e1494877b9bc67d96797a431f5
+        lines: [16, 107]
+      status: fresh
+      since: 2026-12-28T19:04:54.451788Z

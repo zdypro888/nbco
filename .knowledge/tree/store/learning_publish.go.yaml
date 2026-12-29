@@ -1,0 +1,24 @@
+schema: 1
+nodes:
+    - id: store/learning_publish.go
+      level: file
+      anchor:
+        file: store/learning_publish.go
+        hash: sha256:a356eb83c5da7becb8da683e0da9e1c8e37451841fb9405574ef33eaa9fb3585
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-29T04:43:51.737614Z
+    - id: store/learning_publish.go#Store.PublishLearningCandidate
+      level: function
+      anchor:
+        file: store/learning_publish.go
+        symbol: Store.PublishLearningCandidate
+        hash: sha256:d51195ccddd481603fde46d13ef35a8d729477b9e93c581c18e119a8973e2596
+        struct_hash: sha256:e366151e0139f55d5b2a534e5aa778fc57b14a21859c5d0c982032156d53ee16
+        doc_struct_hash: sha256:98fcef9d21e3d71323c6aa0a19082eb9f72243efa3a4aeb6649d97b35053883f
+        lines: [13, 69]
+      status: fresh
+      since: 2026-12-29T04:43:51.737562Z
+      lineage:
+        - tools/learning.go#publishableLearningKind
+        - tools/learning.go#ensureTag

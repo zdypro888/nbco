@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: taskTools
-        hash: sha256:df521f3f67d053a5f70c87fd301594ae4bcfbb78f93d63acb05bf650ab8f5e2a
-        struct_hash: sha256:cecdbf356c6b76e1970209bc43007c831d2144c8c921c3d370373b86c500e950
-        doc_struct_hash: sha256:7b4b47ea343bb7721973b95178a4184235fc6f92e98973827a08ff822233651f
-        lines: [19, 1143]
+        hash: sha256:93f0f6ad8596f48ef18bd44630447d0c2d9d0b2d200c23f41c9ea9eda4654c32
+        struct_hash: sha256:8da67d7ffbc3a0fe6bcd214a988d2d3a03eb0ae8ec1042bf4d30264989621afb
+        doc_struct_hash: sha256:48c03b75472edf618179e896c3f2dcf3d2b33bbcc669f3f6d4455f0fa8e83114
+        lines: [20, 1101]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#setProjectStatus
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: resolveTaskParticipantInputs
-        hash: sha256:8db3f7af6bfdcc5df6b87f1b4d57417fb12f954d8e12cadd7c3ce7443e06a038
-        struct_hash: sha256:7b9e1274271ae3092260b8f07b4e0359c32aacb6cc2e3eb5fa10238a8b36968d
-        doc_struct_hash: sha256:7b9e1274271ae3092260b8f07b4e0359c32aacb6cc2e3eb5fa10238a8b36968d
-        lines: [1174, 1239]
+        hash: sha256:bf5bee515198866d6f4975e9b8273ee49fb4494b23a4d16cde15fc63b560d165
+        struct_hash: sha256:93de62a51fe964dd1cd4b66cdb9da4671047929ac603880cf71b6f8d866ac01c
+        doc_struct_hash: sha256:93de62a51fe964dd1cd4b66cdb9da4671047929ac603880cf71b6f8d866ac01c
+        lines: [1132, 1194]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#taskParticipantRoleLabel
@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: notifyChain
-        hash: sha256:7fa19c81cef921c5add8ec72f828e4334e848d88835daf7a36b90cbc85904fb8
-        struct_hash: sha256:90f846fc4dee4bc28422aa8f66380012c40b0ad666560b827b3cb6fee4b9a731
-        doc_struct_hash: sha256:b0081e5196293e9bb5a95e51f5cec27acd8bce347c838471dce1b69d7b9d9f0b
-        lines: [1271, 1282]
+        hash: sha256:d110665383e76b71dbf4268baf6f12b9c60a35dcff900706d97c9bd194fcc8dd
+        struct_hash: sha256:af8468418f353ab604e888d0a01056f8f4cf1631b6fc72e86a9501954eab64d2
+        doc_struct_hash: sha256:af8468418f353ab604e888d0a01056f8f4cf1631b6fc72e86a9501954eab64d2
+        lines: [1265, 1269]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#notifyQuiet
@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: notifyQuiet
-        hash: sha256:9b3d85352b35f3f711d8465fd5554eb1bb2d0ff81566cbc528dce7cbcbee5be8
-        struct_hash: sha256:0263c35c00125cb704db4f530bdcd1f5487a1cc24f0669cb8ab57520da4ca6a6
-        doc_struct_hash: sha256:0263c35c00125cb704db4f530bdcd1f5487a1cc24f0669cb8ab57520da4ca6a6
-        lines: [1284, 1291]
+        hash: sha256:b21707d8541fa858f198c6a3c6a96912336465fdc0ac8e6ede7ebed15fa33e97
+        struct_hash: sha256:cee29adfd63b97963c24ded42d80f61f9869bbdc667daa190a3c840e72f767bf
+        doc_struct_hash: sha256:cee29adfd63b97963c24ded42d80f61f9869bbdc667daa190a3c840e72f767bf
+        lines: [1271, 1281]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#notifyTaskParticipants
@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: notifyTaskParticipants
-        hash: sha256:0e82462daaa4ba48845c25482c23c3d7ecbc1780b3568a2c66f239e01a3bdea0
-        struct_hash: sha256:38ba42231ec94bb029ac78cfc08f43da253c0caf97632f27f2372dc1e2781e78
-        doc_struct_hash: sha256:38ba42231ec94bb029ac78cfc08f43da253c0caf97632f27f2372dc1e2781e78
-        lines: [1293, 1307]
+        hash: sha256:b20769e30579e124a8ea17368e239b6ebc3ff1b605d974147d7bc32ae3d3258e
+        struct_hash: sha256:c2f50d217ef7c32bf4c63b5cb67cba7bc9add064472c2a6b9b3c525829546473
+        doc_struct_hash: sha256:c2f50d217ef7c32bf4c63b5cb67cba7bc9add064472c2a6b9b3c525829546473
+        lines: [1249, 1263]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#recordTaskOutcome
@@ -156,10 +156,10 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: taskLine
-        hash: sha256:03b2a972af7246020a6e88b03f0af59905255efba089480c1e39363fe7aafc91
-        struct_hash: sha256:9b7c65017f4dd00f191592602b4dc690863a8fa1d6932466decc864f5db244bd
-        doc_struct_hash: sha256:9b7c65017f4dd00f191592602b4dc690863a8fa1d6932466decc864f5db244bd
-        lines: [1370, 1379]
+        hash: sha256:7e6ffcbf78fc53ecaea614f4de7c86ab7b9530eb5fe8ffe66bd1f29b41868e6e
+        struct_hash: sha256:caf5b2b7151395b816065a74a9fa6d328f5ea8f437284966fcb6acd1bfdedeaf
+        doc_struct_hash: sha256:caf5b2b7151395b816065a74a9fa6d328f5ea8f437284966fcb6acd1bfdedeaf
+        lines: [1359, 1371]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tasks.go#renderTaskDetail
@@ -266,9 +266,97 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: FireReadyDependents
-        hash: sha256:fb44dc6eafa9226519e93030104936237f70906dff3779c8f11987d7bca627d1
-        struct_hash: sha256:7dd8e7524cdc100c64b843330867bea10b12e298c01f8c0bf27d9423d3c59152
-        doc_struct_hash: sha256:384657f15100b2aa2e7238a05ade4fffb3ba38329ed6c52232b2755623d9c21c
-        lines: [1743, 1764]
+        hash: sha256:818459ac640bc526e1551f3e890534dc731dcc05b958c1eb492c4b02d349b495
+        struct_hash: sha256:81097466cdc628383acd2d9c5ab451f75be3f1e84ec0226152549235e0772cd7
+        doc_struct_hash: sha256:194727d10ce9d040fccfd61c500fd0b568aa370d48c1e6925503aaea77276454
+        lines: [1527, 1561]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/tasks.go#reviewSubmission
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: reviewSubmission
+        hash: sha256:2808ce42403885aa77f6b3d2086151ab626de77b8b1e23322e2118c1ab8a6970
+        struct_hash: sha256:86e09540ab7fe05d99ddfe81eb81a49ddb4ed5210679ebd407248da573f38167
+        doc_struct_hash: sha256:86e09540ab7fe05d99ddfe81eb81a49ddb4ed5210679ebd407248da573f38167
+        lines: [1290, 1300]
+      status: fresh
+      since: 2026-12-28T14:13:29.1738Z
+    - id: tools/tasks.go#taskReviewError
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: taskReviewError
+        hash: sha256:12828f2d32a935f6b34d3a9a89fb701e7fc7e170c5f89d8094c2bb4982fd948e
+        struct_hash: sha256:e1a79f9b98a7ceffd10a41714c89814b9897e133d40f58a7a20aac00adec0ab7
+        doc_struct_hash: sha256:e1a79f9b98a7ceffd10a41714c89814b9897e133d40f58a7a20aac00adec0ab7
+        lines: [1302, 1313]
+      status: fresh
+      since: 2026-12-28T14:13:29.183274Z
+    - id: tools/tasks.go#publishReadyTasks
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: publishReadyTasks
+        hash: sha256:e1874c3e521d726cbc48193d8ff4d24143a46fed20cae948d92dc3c71ad10bf2
+        struct_hash: sha256:873d267f6860d023e8ee433d5928756ebbd60697ecc539e6a04332c0adb07b80
+        doc_struct_hash: sha256:e561ccb83a4450631374298b4193326bc7a45495f4c02e3a90c4180bca1e4743
+        lines: [1514, 1525]
+      status: fresh
+      since: 2026-12-28T14:40:39.761559Z
+    - id: tools/tasks.go#staleTaskResult
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: staleTaskResult
+        hash: sha256:24fc8edb0bedc3d13231ce7fc054eb9205be53c567bf4cd950dd8910d9d63f4d
+        struct_hash: sha256:3f7c537db0fc46cd0a6dcbfb8340df073727e4f83c37e8f2d63c82485025bc86
+        doc_struct_hash: sha256:3f7c537db0fc46cd0a6dcbfb8340df073727e4f83c37e8f2d63c82485025bc86
+        lines: [1277, 1279]
+      status: fresh
+      since: 2026-12-28T16:05:52.229766Z
+    - id: tools/tasks.go#EnqueueReview
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: EnqueueReview
+        hash: sha256:59299f8355db6373a86a772869b87a27c5477c83ed6d5f1647fff7d5a8cb4b8b
+        struct_hash: sha256:1ba4ba8ff1d4c59794a2ca98d45d612148c8fd8a523d3180b7e6287e6ade88ba
+        doc_struct_hash: sha256:8a311c222eafd8988e5ade1a9eb44e7044988fbdbf8f1901b29c542aa3e5efab
+        lines: [1226, 1247]
+      status: fresh
+      since: 2026-12-28T16:57:37.264021Z
+    - id: tools/tasks.go#EnqueueChainReviews
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: EnqueueChainReviews
+        hash: sha256:10663af1e11d747b9f4ce0b997febbad7d63e7aa79b76b84f51f1b2e5e7e8271
+        struct_hash: sha256:f5dd6fd2e9181d1b87757911c70fba701a5683f2c6e6e682a0d9db31e341841f
+        doc_struct_hash: sha256:e2be3e3cecc910e7e123d23226c7ad4f18c00e9158218b12e571bd62d5ddce19
+        lines: [1249, 1263]
+      status: fresh
+      since: 2026-12-28T16:57:37.272841Z
+    - id: tools/tasks.go#notifyTaskUser
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: notifyTaskUser
+        hash: sha256:b11687e8b7e86bac17c7dd23b67d901c30a903158e8b99f1ea987096885e8b43
+        struct_hash: sha256:7c009f0c55bf922bf889cc37ec7fe0a5d2fda5d710f72dcb01a5bbf07333e302
+        doc_struct_hash: sha256:7c009f0c55bf922bf889cc37ec7fe0a5d2fda5d710f72dcb01a5bbf07333e302
+        lines: [1283, 1294]
+      status: fresh
+      since: 2026-12-28T18:13:01.723501Z
+      entries:
+        - id: e_8dfc436e
+          kind: contract
+          text: 工作机接收任务与返工通过队列和执行上下文，工作机账号不投个人提醒；只对已激活的真人按事件幂等投递。
+          confidence: inferred
+          at: 2026-12-28T18:13:14.57838Z
+          author: nbco-local
+      keywords:
+        - 通知
+        - 工作机
+        - 投递失败

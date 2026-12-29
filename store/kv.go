@@ -78,3 +78,28 @@ func (s *Store) ListKVPrefix(ctx context.Context, prefix string, limit int) ([]K
 	}
 	return out, rows.Err()
 }
+
+// RuntimeAISettings reads both overrides in the same snapshot. A missing
+// setting inherits the deployment default. A query error is not a reset.
+func (s *Store) RuntimeAISettings(ctx context.Context) (model, stream string, err error) {
+	err = s.pool.QueryRow(ctx, `SELECT
+	    coalesce((SELECT value FROM kv_state WHERE key=$1), ''),
+	    coalesce((SELECT value FROM kv_state WHERE key=$2), '')`,
+		KVAIModel, KVAIStreamReasoning).Scan(&model, &stream)
+	return
+}
+
+// SetRuntimeAISettings applies a partial settings form in one statement.
+// Nil means leave that key alone. An explicit empty model resets the override.
+func (s *Store) SetRuntimeAISettings(ctx context.Context, model *string, stream *bool) error {
+	if model == nil && stream == nil {
+		return nil
+	}
+	_, err := s.pool.Exec(ctx, `INSERT INTO kv_state (key, value)
+	    SELECT k, v FROM (VALUES ($1::text, $2::text),
+	        ($3::text, CASE $4::boolean WHEN TRUE THEN '1' WHEN FALSE THEN '0' END)) settings(k,v)
+	    WHERE v IS NOT NULL ORDER BY k
+	    ON CONFLICT (key) DO UPDATE SET value=excluded.value
+	    WHERE kv_state.value IS DISTINCT FROM excluded.value`, KVAIModel, model, KVAIStreamReasoning, stream)
+	return err
+}

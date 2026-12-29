@@ -1,0 +1,28 @@
+schema: 1
+nodes:
+    - id: tools/worker_dispatch.go
+      level: file
+      anchor:
+        file: tools/worker_dispatch.go
+        hash: sha256:97b092e4e5f760f0596e91e57d8a77490ffa05d448a001ed3ef18f124d656382
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:18:56.170181Z
+      entries:
+        - id: e_2a072e3d
+          kind: contract
+          text: 模型匹配在已授权的候选池内打分，不决定权限。整批先预留明确人选，再对自动分配逐项计入预计负载。预览不会预留资源，执行时仍须重新检查权限与依赖。
+          confidence: inferred
+          at: 2026-12-28T14:28:15.620459Z
+          author: nbco-local
+    - id: tools/worker_dispatch.go#planDispatchBatch
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: planDispatchBatch
+        hash: sha256:7cc6b0744355cc8c80de410fe126f3ef9f8991c847d615f2be1b4a3316823716
+        struct_hash: sha256:061efd7e1b153d07d05435d0a204efde8e772ddc7c266ab7802279993a1d3204
+        doc_struct_hash: sha256:061efd7e1b153d07d05435d0a204efde8e772ddc7c266ab7802279993a1d3204
+        lines: [188, 260]
+      status: fresh
+      since: 2026-12-28T15:00:05.781564Z

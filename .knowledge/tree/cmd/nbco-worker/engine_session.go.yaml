@@ -305,3 +305,26 @@ nodes:
         lines: [457, 464]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: cmd/nbco-worker/engine_session.go#effectiveModelSource
+      level: function
+      anchor:
+        file: cmd/nbco-worker/engine_session.go
+        symbol: effectiveModelSource
+        hash: sha256:f42cb99a661880c9f24855e3f334307a772b905c3f57742a2b25d277b3ed248a
+        struct_hash: sha256:94cc3924b942f1453ad0f710c02225a25c88ff14e78eecd708391950b5851bda
+        doc_struct_hash: sha256:94cc3924b942f1453ad0f710c02225a25c88ff14e78eecd708391950b5851bda
+        lines: [93, 104]
+      status: fresh
+      since: 2026-12-28T18:13:01.59044Z
+      entries:
+        - id: e_e60214cc
+          kind: contract
+          text: 先看实际执行引擎再看本地 CLI 选项。CLI 不存在时会回退 builtin，始终走中枢，不沿用原 local 或自定义参数的来源。
+          confidence: inferred
+          at: 2026-12-28T18:13:14.326086Z
+          author: nbco-local
+      keywords:
+        - doctor
+        - central
+        - builtin
+        - model_source

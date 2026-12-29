@@ -2,15 +2,12 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
-	"time"
 
+	"github.com/zdypro888/nbco/gateway/internal/modelcatalog"
 	"github.com/zdypro888/nbco/store"
 )
 
@@ -19,7 +16,7 @@ func (s *Server) handleAdminAISettings(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	writeJSON(w, http.StatusOK, s.aiSettingsPayload(r.Context()))
+	s.writeAISettings(w, r, nil)
 }
 
 func (s *Server) handleAdminSetAISettings(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +32,7 @@ func (s *Server) handleAdminSetAISettings(w http.ResponseWriter, r *http.Request
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON 无效"})
 		return
 	}
+	var checked *modelcatalog.List
 	if req.Model != nil {
 		model := strings.TrimSpace(*req.Model)
 		if model != "" {
@@ -44,51 +42,60 @@ func (s *Server) handleAdminSetAISettings(w http.ResponseWriter, r *http.Request
 			}
 			loaded, err := s.loadedRuntimeModels(r.Context())
 			if err != nil {
-				slog.Warn("HTTP 查询已加载模型失败，拒绝切换", "user", u.ID, "err", err)
-				writeJSON(w, http.StatusBadGateway, map[string]string{"error": "暂时无法读取已加载模型列表，未切换"})
+				slog.Warn("HTTP 查询可选模型失败，拒绝切换", "user", u.ID, "err", err)
+				writeJSON(w, http.StatusBadGateway, map[string]string{"error": "暂时无法读取可选模型列表，未切换"})
 				return
 			}
-			if !runtimeModelInList(model, loaded) {
-				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "这个模型当前没有加载，未切换"})
+			checked = &loaded
+			if !runtimeModelInList(model, loaded.Models) {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "模型已不在可选列表中，未切换"})
 				return
 			}
 		}
-		if err := s.store.SetKV(r.Context(), store.KVAIModel, model); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "保存模型设置失败"})
-			return
-		}
-		slog.Info("HTTP 超管切换运行时模型", "user", u.ID, "model", model)
+		req.Model = &model
 	}
-	if req.StreamReasoning != nil {
-		value := "0"
-		if *req.StreamReasoning {
-			value = "1"
-		}
-		if err := s.store.SetKV(r.Context(), store.KVAIStreamReasoning, value); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "保存推理展示设置失败"})
-			return
-		}
+	if err := s.store.SetRuntimeAISettings(r.Context(), req.Model, req.StreamReasoning); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "保存模型设置失败"})
+		return
 	}
-	writeJSON(w, http.StatusOK, s.aiSettingsPayload(r.Context()))
+	if req.Model != nil {
+		slog.Info("HTTP 超管切换运行时模型", "user", u.ID, "model", *req.Model)
+	}
+	s.writeAISettings(w, r, checked)
 }
 
-func (s *Server) aiSettingsPayload(ctx context.Context) map[string]any {
-	runtimeModel, err := s.store.GetKV(ctx, store.KVAIModel)
+func (s *Server) writeAISettings(w http.ResponseWriter, r *http.Request, checked *modelcatalog.List) {
+	payload, err := s.aiSettingsPayload(r.Context(), checked)
 	if err != nil {
-		slog.Warn("读取运行时模型失败", "err", err)
-		runtimeModel = ""
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取模型设置失败，请刷新确认当前状态"})
+		return
 	}
-	streamRaw, err := s.store.GetKV(ctx, store.KVAIStreamReasoning)
+	writeJSON(w, http.StatusOK, payload)
+}
+
+func (s *Server) aiSettingsPayload(ctx context.Context, checked *modelcatalog.List) (map[string]any, error) {
+	runtimeModel, streamRaw, err := s.store.RuntimeAISettings(ctx)
 	if err != nil {
-		slog.Warn("读取推理展示设置失败", "err", err)
-		streamRaw = ""
+		slog.Warn("读取运行时模型设置失败", "err", err)
+		return nil, err
 	}
-	loaded, loadedErr := s.loadedRuntimeModels(ctx)
+	// Reuse the exact list checked by a switch, never request it twice.
+	var loadedErr error
+	if checked == nil {
+		var list modelcatalog.List
+		list, loadedErr = s.loadedRuntimeModels(ctx)
+		checked = &list
+	}
+	current := strings.TrimSpace(runtimeModel)
+	if current == "" {
+		current = strings.TrimSpace(s.llm.Model)
+	}
 	budget, budgetField := s.llmOutputBudget()
 	out := map[string]any{
 		"default_model":           strings.TrimSpace(s.llm.Model),
 		"runtime_model":           strings.TrimSpace(runtimeModel),
-		"current_model":           s.runtimeLLMModel(ctx),
+		"current_model":           current,
+		"model_observation":       s.modelObservation(current),
 		"output_budget_tokens":    budget,
 		"output_budget_api_field": budgetField,
 		"max_tokens":              s.llm.MaxTokens,
@@ -96,91 +103,32 @@ func (s *Server) aiSettingsPayload(ctx context.Context) map[string]any {
 		"reasoning_effort":        strings.TrimSpace(s.llm.ReasoningEffort),
 		"stream_reasoning":        store.BoolSetting(streamRaw, s.deps.AIStreamReasoningDefault),
 		"stream_reasoning_source": "default",
-		"loaded_models":           loaded,
+		"loaded_models":           []string{},
+		"available_models":        checked.Models,
+		"model_list_source":       checked.Source,
+		"provider":                s.llmProvider(),
 		"model_base_configured":   strings.TrimSpace(s.llm.BaseURL) != "",
 	}
 	if strings.TrimSpace(streamRaw) != "" {
 		out["stream_reasoning_source"] = "runtime"
 	}
+	if checked.Source == modelcatalog.Runtime {
+		out["loaded_models"] = checked.Models
+	}
 	if loadedErr != nil {
 		out["loaded_models_error"] = loadedErr.Error()
-	}
-	return out
-}
-
-func (s *Server) loadedRuntimeModels(ctx context.Context) ([]string, error) {
-	base := strings.TrimRight(strings.TrimSpace(s.llm.BaseURL), "/")
-	if base == "" {
-		return nil, errors.New("ai base_url 未配置")
-	}
-	base = strings.TrimSuffix(base, "/v1")
-	if _, ok := ctx.Deadline(); !ok {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, 8*time.Second)
-		defer cancel()
-	}
-	// /v1/models 是“可用模型目录”，不是当前已 launch/loaded 的模型。
-	// ai.im.app（exo）暴露 Ollama-compatible /ollama/api/ps 作为运行态模型列表：
-	// 这里使用的是稳定兼容 API 面，不表示中枢依赖 Ollama 实现，也不读取 /state 私有接口。
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/ollama/api/ps", nil)
-	if err != nil {
-		return nil, err
-	}
-	if key := strings.TrimSpace(s.llm.APIKey); key != "" {
-		req.Header.Set("Authorization", "Bearer "+key)
-	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return nil, fmt.Errorf("loaded models status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-	var body struct {
-		Models []struct {
-			Name  string `json:"name"`
-			Model string `json:"model"`
-		} `json:"models"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return nil, err
-	}
-	seen := map[string]bool{}
-	out := make([]string, 0, len(body.Models))
-	for _, m := range body.Models {
-		name := strings.TrimSpace(m.Model)
-		if name == "" {
-			name = strings.TrimSpace(m.Name)
-		}
-		if name == "" || seen[name] || !validRuntimeModelName(name) {
-			continue
-		}
-		seen[name] = true
-		out = append(out, name)
 	}
 	return out, nil
 }
 
+func (s *Server) loadedRuntimeModels(ctx context.Context) (modelcatalog.List, error) {
+	return (modelcatalog.Client{Provider: s.llm.Provider, BaseURL: s.llm.BaseURL, APIKey: s.llm.APIKey}).Discover(ctx)
+}
+
 func runtimeModelInList(name string, models []string) bool {
-	for _, m := range models {
-		if name == m {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(models, name)
 }
 
 func validRuntimeModelName(s string) bool {
-	s = strings.TrimSpace(s)
-	if s == "" || len(s) > 160 || len(strings.Fields(s)) != 1 {
-		return false
-	}
-	for _, r := range s {
-		if r < 0x20 || r == '<' || r == '>' || r == '&' {
-			return false
-		}
-	}
-	return true
+	return modelcatalog.ValidName(s)
 }

@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"sort"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -31,15 +30,31 @@ var (
 
 // Store 持有连接池。
 type Store struct {
-	pool *pgxpool.Pool
+	pool            *pgxpool.Pool
+	scheduleChanges chan struct{}
+	inboxChanges    inboxChanges
 }
 
 // Pool 暴露底层连接池，供跨包的健康检查、高级查询与集成测试使用。
 func (s *Store) Pool() *pgxpool.Pool { return s.pool }
 
+// ParsePostgresConfig uses the same local parser for preflight and startup.
+// Malformed connection strings can appear verbatim in parser errors.
+func ParsePostgresConfig(dsn string) (*pgxpool.Config, error) {
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		return nil, errors.New("postgres_dsn 无法解析，请检查连接串、端口及 TLS 参数")
+	}
+	return cfg, nil
+}
+
 // Open 连接数据库并执行迁移。
 func Open(ctx context.Context, dsn string) (*Store, error) {
-	pool, err := pgxpool.New(ctx, dsn)
+	cfg, err := ParsePostgresConfig(dsn)
+	if err != nil {
+		return nil, err
+	}
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("连接数据库: %w", err)
 	}
@@ -47,7 +62,7 @@ func Open(ctx context.Context, dsn string) (*Store, error) {
 		pool.Close()
 		return nil, fmt.Errorf("数据库不可达: %w", err)
 	}
-	s := &Store{pool: pool}
+	s := &Store{pool: pool, scheduleChanges: make(chan struct{}, 1)}
 	if err := s.migrate(ctx); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("迁移: %w", err)
@@ -66,47 +81,63 @@ func (s *Store) Ping(ctx context.Context) error {
 }
 
 func (s *Store) migrate(ctx context.Context) error {
-	if _, err := s.pool.Exec(ctx,
-		`CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`); err != nil {
+	return s.applyMigrations(ctx, migrationsFS)
+}
+
+func (s *Store) applyMigrations(ctx context.Context, files fs.FS) error {
+	// Only first boot needs DDL. Concurrent CREATE TABLE IF NOT EXISTS can
+	// still race on the underlying PostgreSQL catalog, so serialize bootstrap.
+	var exists bool
+	if err := s.pool.QueryRow(ctx, `SELECT to_regclass('schema_migrations') IS NOT NULL`).Scan(&exists); err != nil {
 		return err
 	}
-	entries, err := fs.ReadDir(migrationsFS, "migrations")
+	if !exists {
+		if err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+			if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('nbco:schema:' || current_schema(), 0))`); err != nil {
+				return err
+			}
+			_, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (
+				version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`)
+			return err
+		}); err != nil {
+			return err
+		}
+	}
+	// Read the whole ledger, including installations with gaps in the history.
+	var versions []string
+	if err := s.pool.QueryRow(ctx, `SELECT ARRAY(SELECT version FROM schema_migrations)`).Scan(&versions); err != nil {
+		return err
+	}
+	applied := make(map[string]bool, len(versions))
+	for _, version := range versions {
+		applied[version] = true
+	}
+	entries, err := fs.ReadDir(files, "migrations") // fs.ReadDir returns entries in filename order.
 	if err != nil {
 		return err
 	}
-	names := make([]string, 0, len(entries))
-	for _, e := range entries {
-		names = append(names, e.Name())
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		var done bool
-		if err := s.pool.QueryRow(ctx,
-			`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = $1)`, name).Scan(&done); err != nil {
-			return err
-		}
-		if done {
+	for _, entry := range entries {
+		name := entry.Name()
+		if applied[name] {
 			continue
 		}
-		sql, err := migrationsFS.ReadFile("migrations/" + name)
+		sql, err := fs.ReadFile(files, "migrations/"+name)
 		if err != nil {
 			return err
 		}
-		// 单迁移单事务：要么全部生效要么全部回滚。
-		tx, err := s.pool.Begin(ctx)
-		if err != nil {
+		// The unique version row is both a claim and a receipt. Another
+		// process waits for this transaction before skipping the same file.
+		// If any statement fails, the claim and all DDL roll back together.
+		err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+			tag, err := tx.Exec(ctx, `INSERT INTO schema_migrations (version) VALUES ($1) ON CONFLICT DO NOTHING`, name)
+			if err != nil || tag.RowsAffected() == 0 {
+				return err
+			}
+			_, err = tx.Exec(ctx, string(sql))
 			return err
-		}
-		if _, err := tx.Exec(ctx, string(sql)); err != nil {
-			_ = tx.Rollback(ctx)
+		})
+		if err != nil {
 			return fmt.Errorf("执行 %s: %w", name, err)
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, name); err != nil {
-			_ = tx.Rollback(ctx)
-			return err
-		}
-		if err := tx.Commit(ctx); err != nil {
-			return err
 		}
 	}
 	return nil

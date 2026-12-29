@@ -11,6 +11,9 @@ import (
 	"github.com/zdypro888/nbco/textfmt"
 )
 
+// WebChatChannel uses the control center to deliver private, one-time setup information.
+const WebChatChannel = "web:ihtml"
+
 type interactionChannelKey struct{}
 
 // WithInteractionChannel binds tools to the current transport scope. It lets a

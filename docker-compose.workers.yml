@@ -1,0 +1,5 @@
+# Optional image target with Worker installers and their checksums.
+services:
+  nbco:
+    build:
+      target: with-workers

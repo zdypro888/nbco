@@ -57,12 +57,28 @@ nodes:
       anchor:
         file: ai/embed/embed.go
         symbol: New
-        hash: sha256:8fd20c71698e7716a4ca8906bbb894e15bdf18c1dd9e91ce7a12fd591d93a79c
-        struct_hash: sha256:237dfe01a668e24ae7aba530031867e93cf99df90e0f11eca441eb423dfc808e
-        doc_struct_hash: sha256:1f59f5b5f3c73f5ea3675e0dcc93c84521176cda19ee25761fcc6e1f5c0e877c
-        lines: [36, 75]
-      status: undigested
+        hash: sha256:27d056306ced4cc36853c8757f0c5164678630110e30595a120627642e19021c
+        struct_hash: sha256:e37f45e4334722eecc23187bdaab539155377200adfdce916557e7075a7fc5ca
+        doc_struct_hash: sha256:038bb789c0a74d60dcfdfc767c60fc48825d4d76741771e77808490540b46aa8
+        lines: [37, 77]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_a4c63a4a
+          kind: contract
+          text: 未配置 embed_model 时，交给 knowledge.New / semantic.New 的 ai.Embedder 接口必须等于 nil。仅断言具体指针为 nil 无法覆盖生产路径，首个后台事件会触发并行检索。
+          confidence: inferred
+          at: 2026-12-28T15:50:05.624951Z
+          author: nbco-local
+      keywords:
+        - 未配置向量
+        - queryvector
+        - typed nil
+        - embedding
+        - embed_model
+        - 词法检索
+        - 空指针
+        - panic
     - id: ai/embed/embed.go#Client.Model
       level: function
       anchor:

@@ -171,6 +171,18 @@ func scanLearningCandidate(row interface{ Scan(...any) error }) (*LearningCandid
 }
 
 func (s *Store) CreateLearningCandidate(ctx context.Context, in LearningCandidateInput) (*LearningCandidate, error) {
+	return s.insertLearningCandidate(ctx, in, nil, nil)
+}
+
+// RecordPublishedLearning is the audit-only path when the memory miner
+// already wrote a formal asset. Never expose a pending row in between.
+func (s *Store) RecordPublishedLearning(ctx context.Context, in LearningCandidateInput, reviewerID, knowledgeID int64) error {
+	in.Status = LearningStatusPublished
+	_, err := s.insertLearningCandidate(ctx, in, &reviewerID, &knowledgeID)
+	return err
+}
+
+func (s *Store) insertLearningCandidate(ctx context.Context, in LearningCandidateInput, reviewerID, knowledgeID *int64) (*LearningCandidate, error) {
 	if len(in.Evidence) == 0 {
 		in.Evidence = json.RawMessage(`{}`)
 	}
@@ -199,11 +211,11 @@ func (s *Store) CreateLearningCandidate(ctx context.Context, in LearningCandidat
 	contentIdentity := learningContentIdentity(in.Title, in.Content)
 	return scanLearningCandidate(s.pool.QueryRow(ctx,
 		`INSERT INTO learning_candidates
-		   (kind, scope, title, content, tags, evidence, confidence, status, source_type, source_ref, created_by, memory_class, content_identity)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+		   (kind, scope, title, content, tags, evidence, confidence, status, source_type, source_ref, created_by, memory_class, content_identity, reviewed_by, published_knowledge_id, reviewed_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,$14,$15,CASE WHEN $14::bigint IS NOT NULL THEN now() END)
 		 RETURNING `+learningCandidateCols,
 		in.Kind, in.Scope, in.Title, in.Content, in.Tags, in.Evidence, in.Confidence,
-		in.Status, in.SourceType, in.SourceRef, in.CreatedBy, in.MemoryClass, contentIdentity))
+		in.Status, in.SourceType, in.SourceRef, in.CreatedBy, in.MemoryClass, contentIdentity, reviewerID, knowledgeID))
 }
 
 func learningContentIdentity(title, content string) string {

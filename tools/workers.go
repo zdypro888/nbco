@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"strings"
 
 	"github.com/zdypro888/nbco/ai"
@@ -20,25 +21,50 @@ type issueWorkerBindCodeArgs struct {
 	WorkerID int64 `json:"worker_id"`
 }
 
-func createWorkerToolResult(d Deps, w *store.User, code string) string {
-	base := strings.TrimSpace(d.PublicBaseURL)
-	if base == "" {
-		base = "<服务器地址>"
+// Select direct delivery using the host-provided channel only. A Web code
+// never enters the tool result, including during recovery.
+func workerBindingRequestKey(ctx context.Context, u *store.User, name string) (string, error) {
+	key := toolInvocationRequestKey(ctx, u.ID, name)
+	if interactionChannel(ctx) != WebChatChannel {
+		return key, nil
 	}
-	return fmt.Sprintf("已创建 AI worker「%s」（%s）。一次性绑定码（24小时内有效，兑换即失效）：\n<code>%s</code>\n"+
-		"工作机绑定时会自动用它兑换 Worker Access Token；token 不会在对话里出现。\n\n"+
-		"macOS Apple Silicon 一键安装示例：\n"+
-		"<pre>curl -fsSL -o nbco-worker %s/downloads/worker/nbco-worker-darwin-arm64\n"+
-		"chmod +x nbco-worker\n"+
-		"./nbco-worker bootstrap -install-service=true %s %s</pre>\n"+
-		"Linux/Windows 也可从 /downloads/worker/ 下载对应平台二进制；bootstrap 会绑定并安装为系统服务。\n"+
-		"绑定码过期或遗失时用 issue_worker_bind_code 补发。",
-		w.Name, internalRef("worker", w.ID), code, base, base, code)
+	if key == "" || u.IsWorker {
+		return "", store.ErrForbidden
+	}
+	return store.WebWorkerBindingPrefix + key, nil
+}
+
+func bindingResult(key string, d Deps, worker *store.User, code string, created bool) string {
+	if strings.HasPrefix(key, store.WebWorkerBindingPrefix) {
+		action := "已为以下 AI 员工补发绑定码"
+		if created {
+			action = "已创建 AI 员工"
+		}
+		return fmt.Sprintf("%s「%s」（#%d）。请本人在网页「AI 员工」中点开该员工，选择「查看绑定码」。绑定码在 24 小时内有效，仅可兑换一次。", action, html.EscapeString(worker.Name), worker.ID)
+	}
+	if created {
+		return createWorkerToolResult(d, worker, code)
+	}
+	return workerBindCodeToolResult(code)
+}
+
+func createWorkerToolResult(d Deps, w *store.User, code string) string {
+	address := "将“服务地址”替换为这台工作机能访问的中枢地址。"
+	if base := strings.TrimRight(strings.TrimSpace(d.PublicBaseURL), "/"); base != "" {
+		address = "将“服务地址”替换为 <code>" + html.EscapeString(base) + "</code>。"
+	}
+	return fmt.Sprintf("已创建 AI 员工「%s」（%s）。一次性绑定码在 24 小时内有效，请勿转发。\n<code>%s</code>\n\n"+
+		"在网页「AI 员工」中下载对应平台的客户端，或向管理员获取。%s\n"+
+		"使用新版客户端时，保留末尾的短横线，按提示输入上方绑定码。\n"+
+		"<pre>./nbco-worker bootstrap -install-service=false 服务地址 -</pre>\n"+
+		"绑定后运行 nbco-worker doctor 检查配置，再用 nbco-worker run 启动。绑定码过期或遗失可用 issue_worker_bind_code 补发。",
+		html.EscapeString(w.Name), internalRef("worker", w.ID), html.EscapeString(code), address)
 }
 
 func workerBindCodeToolResult(code string) string {
-	return fmt.Sprintf("已补发绑定码（24小时内有效，兑换即失效）：\n<code>%s</code>\n"+
-		"在工作机上运行 nbco-worker bind &lt;server&gt; %s 即可重绑；新码兑换后旧 token 自动作废。", code, code)
+	return fmt.Sprintf("已补发一次性绑定码，24 小时内有效。\n<code>%s</code>\n"+
+		"使用新版客户端时，把“服务地址”替换成中枢地址，保留末尾的短横线，按提示输入绑定码。\n"+
+		"<pre>./nbco-worker bind 服务地址 -</pre>\n新码兑换后旧 Token 自动作废。", html.EscapeString(code))
 }
 
 // workerTools AI 员工管理：列出对所有人开放（只看自己名下）；创建/绑定码/命令/
@@ -102,19 +128,26 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 			if strings.TrimSpace(args.Name) == "" {
 				return "AI worker 名不能为空。", nil
 			}
-			w, code, err := d.Store.CreateWorkerForRequest(ctx, args.Name, u.ID,
-				toolInvocationRequestKey(ctx, u.ID, "create_worker"))
+			key, err := workerBindingRequestKey(ctx, u, "create_worker")
 			if err != nil {
 				return "", err
 			}
-			return createWorkerToolResult(d, w, code), nil
+			w, code, err := d.Store.CreateWorkerForRequest(ctx, args.Name, u.ID, key)
+			if err != nil {
+				return "", err
+			}
+			return bindingResult(key, d, w, code, true), nil
 		})
 	createWorker.RecoverResult = func(ctx context.Context, raw json.RawMessage) (string, bool, error) {
 		var args createWorkerArgs
 		if err := decode(raw, &args); err != nil {
 			return "", false, nil
 		}
-		w, code, err := d.Store.WorkerBindCodeByRequest(ctx, u.ID, toolInvocationRequestKey(ctx, u.ID, "create_worker"))
+		key, err := workerBindingRequestKey(ctx, u, "create_worker")
+		if err != nil {
+			return "", false, err
+		}
+		w, code, err := d.Store.WorkerBindCodeByRequest(ctx, u.ID, key)
 		if errors.Is(err, store.ErrNotFound) {
 			return "", false, nil
 		}
@@ -124,9 +157,12 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 		if strings.TrimSpace(w.Name) != strings.TrimSpace(args.Name) {
 			return "", false, store.ErrConflict
 		}
-		return createWorkerToolResult(d, w, code), true, nil
+		return bindingResult(key, d, w, code, true), true, nil
 	}
 	createWorker.ResultPersisted = func(ctx context.Context, _ json.RawMessage, _ string) error {
+		if interactionChannel(ctx) == WebChatChannel {
+			return nil
+		}
 		return d.Store.ClearWorkerBindCodeRecovery(ctx, u.ID, toolInvocationRequestKey(ctx, u.ID, "create_worker"))
 	}
 
@@ -137,25 +173,33 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 			if err := decode(raw, &args); err != nil {
 				return err.Error(), nil
 			}
-			if _, msg := mustOwnWorker(ctx, d, u, args.WorkerID); msg != "" {
+			w, msg := mustOwnWorker(ctx, d, u, args.WorkerID)
+			if msg != "" {
 				return msg, nil
 			}
-			code, err := d.Store.NewWorkerBindCodeForRequest(ctx, args.WorkerID, u.ID,
-				toolInvocationRequestKey(ctx, u.ID, "issue_worker_bind_code"))
+			key, err := workerBindingRequestKey(ctx, u, "issue_worker_bind_code")
+			if err != nil {
+				return "", err
+			}
+			code, err := d.Store.NewWorkerBindCodeForRequest(ctx, args.WorkerID, u.ID, key)
 			if err != nil {
 				if errors.Is(err, store.ErrNotFound) {
 					return "该 AI worker 不存在或已停用。", nil
 				}
 				return "", err
 			}
-			return workerBindCodeToolResult(code), nil
+			return bindingResult(key, d, w, code, false), nil
 		})
 	issueBindCode.RecoverResult = func(ctx context.Context, raw json.RawMessage) (string, bool, error) {
 		var args issueWorkerBindCodeArgs
 		if err := decode(raw, &args); err != nil {
 			return "", false, nil
 		}
-		w, code, err := d.Store.WorkerBindCodeByRequest(ctx, u.ID, toolInvocationRequestKey(ctx, u.ID, "issue_worker_bind_code"))
+		key, err := workerBindingRequestKey(ctx, u, "issue_worker_bind_code")
+		if err != nil {
+			return "", false, err
+		}
+		w, code, err := d.Store.WorkerBindCodeByRequest(ctx, u.ID, key)
 		if errors.Is(err, store.ErrNotFound) {
 			return "", false, nil
 		}
@@ -165,9 +209,12 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 		if w.ID != args.WorkerID {
 			return "", false, store.ErrConflict
 		}
-		return workerBindCodeToolResult(code), true, nil
+		return bindingResult(key, d, w, code, false), true, nil
 	}
 	issueBindCode.ResultPersisted = func(ctx context.Context, _ json.RawMessage, _ string) error {
+		if interactionChannel(ctx) == WebChatChannel {
+			return nil
+		}
 		return d.Store.ClearWorkerBindCodeRecovery(ctx, u.ID, toolInvocationRequestKey(ctx, u.ID, "issue_worker_bind_code"))
 	}
 

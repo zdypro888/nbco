@@ -1,0 +1,95 @@
+schema: 1
+nodes:
+    - id: store/daily_work.go
+      level: file
+      anchor:
+        file: store/daily_work.go
+        hash: sha256:0066969c4e6aa1c5eb5a8b5d3d14d302e512af36aaca8162fceb8224fc548121
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:30:09.726546Z
+    - id: store/daily_work.go#DailyWork
+      level: decl
+      anchor:
+        file: store/daily_work.go
+        symbol: DailyWork
+        hash: sha256:a12baac5cf53883e0e9d7bef23e671afef090eec90e09d9b336e5882ea3d7c7e
+        struct_hash: sha256:a46616590b74109538ccc12f827c234dfcef7569798dec838b01b3763149d590
+        doc_struct_hash: sha256:a46616590b74109538ccc12f827c234dfcef7569798dec838b01b3763149d590
+        lines: [29, 32]
+      status: fresh
+      since: 2026-12-28T15:30:09.727102Z
+    - id: store/daily_work.go#DailyWorkItem
+      level: decl
+      anchor:
+        file: store/daily_work.go
+        symbol: DailyWorkItem
+        hash: sha256:bdbbdf01a571fc464759457b37f96e70c0f81d2cec0f2c2a27aa2d9e14667edc
+        struct_hash: sha256:0eddd2d0da27e4b8f957c8b81e6c4b425c298e38081a5c0ef1a9bc34b2f4ee28
+        doc_struct_hash: sha256:0eddd2d0da27e4b8f957c8b81e6c4b425c298e38081a5c0ef1a9bc34b2f4ee28
+        lines: [57, 63]
+      status: fresh
+      since: 2026-12-28T15:30:09.727724Z
+    - id: store/daily_work.go#Store.DailyWorkFor
+      level: function
+      anchor:
+        file: store/daily_work.go
+        symbol: Store.DailyWorkFor
+        hash: sha256:d2ae075cf6b1b79b8bcfd42672509446d40fc745f25c65e5466c5c353b3d1747
+        struct_hash: sha256:9dc956158075d06797fa6550ce1ebca12a7580ed87045d0b8937d28d413d54d3
+        doc_struct_hash: sha256:6fcd3797f11ad63e73420495781c35dd3c59b2edb13d7bb5dc5278ac2da79962
+        lines: [65, 111]
+      status: fresh
+      since: 2026-12-28T15:30:09.728263Z
+      entries:
+        - id: e_ac17310b
+          kind: contract
+          text: 个人日报包括参与执行、需要本人补充信息及由本人验收的工作，即便是超管也如此。手动关闭仅屏蔽当前提交版本的验收，绝不能把仅关注者加入协作者集合。阻塞项只可显示数量。
+          confidence: inferred
+          at: 2026-12-28T15:31:07.086012Z
+          author: nbco-local
+      keywords:
+        - 每日待办
+        - 验收
+        - 提醒
+        - 补充信息
+        - 优先级
+        - 前置阻塞
+        - rendertodos
+    - id: store/daily_work.go#Store.DueReportUsers
+      level: function
+      anchor:
+        file: store/daily_work.go
+        symbol: Store.DueReportUsers
+        hash: sha256:3342df344572858bbdceddc188557c3ab899598018617f59ae4cf96f9381d2d5
+        struct_hash: sha256:b5799dbe864c383918a25f88bf781523bab77c044ae8b8e6f452c087105a656a
+        doc_struct_hash: sha256:0f376f61f1bf54387fea45854fd9b189fcc5fa1525e00cae9c15ff049a8c0b77
+        lines: [10, 27]
+      status: fresh
+      since: 2026-12-28T15:30:09.728717Z
+      entries:
+        - id: e_460f7819
+          kind: contract
+          text: 这里只筛选本周期可能需要发送、可重试或需回收的活跃真人。不是租约，发送前必须成功 ClaimAutomationRunUntil。日报应先保留发送槽位再认领，防止队列满载空耗重试次数。
+          confidence: inferred
+          at: 2026-12-28T15:31:06.834004Z
+          author: nbco-local
+      keywords:
+        - 日报
+        - 周报
+        - 认领
+        - 调度
+        - 截止时间
+        - 重试
+        - daily summary
+    - id: store/daily_work.go#Store.UnmetTaskCounts
+      level: function
+      anchor:
+        file: store/daily_work.go
+        symbol: Store.UnmetTaskCounts
+        hash: sha256:6add83bef07fa71a69b62c51923a42e94b0777477b3f858ee814321c9efa343e
+        struct_hash: sha256:35049746a1178285e51e0805ecc5ca69c53bdf2295aef26af21941dbfc3d7c35
+        doc_struct_hash: sha256:8a7d0aa10a5b616c775672ac17cf25e48843a797b3f927ede0cb9bc0ff941d3e
+        lines: [34, 55]
+      status: fresh
+      since: 2026-12-28T15:30:10.485245Z

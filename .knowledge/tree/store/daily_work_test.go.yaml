@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/daily_work_test.go
+      level: file
+      anchor:
+        file: store/daily_work_test.go
+        hash: sha256:a56d7a2fedfa65a9894bd1ff7c23f524df4ad78d958a79e5cf0aa0be14f28b84
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:30:09.729354Z
+    - id: store/daily_work_test.go#TestNudgesWaitForAllPrerequisitesAndQuietPeriod
+      level: function
+      anchor:
+        file: store/daily_work_test.go
+        symbol: TestNudgesWaitForAllPrerequisitesAndQuietPeriod
+        hash: sha256:56caabb8ae2dc7741d0b6a1013adebcf9536a3846fe2086c5d5b4c9b129b2943
+        struct_hash: sha256:0b031c318e89849aaf7c6d113857351b95ba1bf37402ecac55cb533918f0b797
+        doc_struct_hash: sha256:0b031c318e89849aaf7c6d113857351b95ba1bf37402ecac55cb533918f0b797
+        lines: [76, 105]
+      status: fresh
+      since: 2026-12-28T15:30:10.485994Z

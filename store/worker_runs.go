@@ -102,6 +102,8 @@ type WorkerRunProgress struct {
 type WorkerRunFinalization struct {
 	ID   string
 	Hash string
+	// Optional self-report. The server resolves the release from the lease.
+	PracticeUsed *bool
 }
 
 const (
@@ -1092,6 +1094,13 @@ func (s *Store) completeWorkerRun(ctx context.Context, runID, workerID int64, cl
 		WorkerRunCompleted, workerFinalizationComplete, finalization, outcome, exitCode, "",
 		strings.TrimSpace(summary), strings.TrimSpace(lessons), structuredResult); err != nil {
 		return nil, nil, nil, false, err
+	}
+	if finalization.PracticeUsed != nil {
+		if _, err := tx.Exec(ctx, `UPDATE worker_practice_trials x SET used=$3
+			FROM worker_run_attempts a WHERE x.attempt_id=a.id AND a.run_id=$1 AND a.claim_id=$2
+			AND x.arm<>'control'`, runID, claimID, *finalization.PracticeUsed); err != nil {
+			return nil, nil, nil, false, err
+		}
 	}
 	run, err := scanWorkerRun(tx.QueryRow(ctx,
 		`UPDATE worker_runs SET status = 'completed', outcome = $4, exit_code = $5,

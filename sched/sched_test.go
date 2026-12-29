@@ -18,28 +18,29 @@ func task(id int64, title string, assignee int64, deadline *time.Time) *store.Ta
 
 func TestRenderTodos(t *testing.T) {
 	dl := time.Date(2026, 7, 5, 10, 0, 0, 0, time.UTC)
-	out := renderTodos([]*store.Task{
-		task(1, "写方案", 2, &dl),
-		task(2, "对接客户", 2, nil),
-	}, tz)
-	if !strings.Contains(out, "2 个待办") {
-		t.Errorf("缺待办总数: %q", out)
+	out := renderTodos(&store.DailyWork{Total: 4, Input: 1, Review: 1, Overdue: 1, Blocked: 1, Items: []store.DailyWorkItem{
+		{ID: 1, Title: "写方案", Status: store.TaskInProgress, Deadline: &dl, Overdue: true},
+		{ID: 2, Title: "对接\n客户", Status: store.TaskPending, Remaining: 2},
+		{ID: 3, Title: "验收", Status: store.TaskDone, Deadline: &dl},
+		{ID: 4, Title: "补资料", Status: store.TaskAwaitingInput, NeedsInput: true},
+	}}, tz)
+	for _, want := range []string{"4 个待办", "待验收 1", "已逾期 1", "#1 [进行中] 写方案", "07-05 18:00", "对接 客户 · 等待 2 项前置", "#3 [待你验收]", "#4 [需你补充]"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %s: %q", want, out)
+		}
 	}
-	if !strings.Contains(out, "#1") || !strings.Contains(out, "写方案") {
-		t.Errorf("缺任务行: %q", out)
-	}
-	if !strings.Contains(out, "07-05 18:00") { // UTC+8
-		t.Errorf("截止时间应按公司时区: %q", out)
+	if strings.Count(out, "07-05") != 1 {
+		t.Fatalf("submitted task was marked as due: %q", out)
 	}
 }
 
 func TestRenderTodosTruncated(t *testing.T) {
-	var ts []*store.Task
-	for i := range int64(25) {
-		ts = append(ts, task(i+1, "任务", 2, nil))
+	work := &store.DailyWork{Total: summaryMaxTasks + 5}
+	for i := range int64(summaryMaxTasks) {
+		work.Items = append(work.Items, store.DailyWorkItem{ID: i + 1, Title: strings.Repeat("长", 120)})
 	}
-	out := renderTodos(ts, tz)
-	if !strings.Contains(out, "…等共 25 个") {
+	out := renderTodos(work, tz)
+	if !strings.Contains(out, "另有 5 个待办") || strings.Contains(out, strings.Repeat("长", 80)) {
 		t.Errorf("超过 %d 条应截断: %q", summaryMaxTasks, out)
 	}
 }
@@ -84,6 +85,9 @@ func TestDailyDigestRequiresTasksOrStructuredEvidence(t *testing.T) {
 	}
 	if !hasDailyDigestContent(&store.TaskStats{Open: 1}, rawOnly) {
 		t.Fatal("open tasks should trigger a digest")
+	}
+	if !hasDailyDigestContent(&store.TaskStats{Awaiting: 1}, rawOnly) {
+		t.Fatal("reviews alone should trigger a digest")
 	}
 	if !hasDailyDigestContent(&store.TaskStats{}, &store.WorkEvidenceStats{StructuredItems: 1}) {
 		t.Fatal("structured evidence should trigger a digest")

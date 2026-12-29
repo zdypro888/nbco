@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: store/task_participants.go
         symbol: Store.CreateOrMergeTask
-        hash: sha256:011e7ae2f1a5162a3449b43a700cb19bb4ba84b5d1758756012d51a301fc7b74
-        struct_hash: sha256:ea50d5583f9c2589872f89902d576a5049a4c47a5944d88569c5badfcd895310
-        doc_struct_hash: sha256:ead04c158f5e6eede02bd4341b7041687f61e7bb56d89aaef2a5cab9b638b15c
-        lines: [51, 145]
+        hash: sha256:0591ae4d78fac482c62e5c37f75c1a9f761f13c641fac5eb67d9ee62ee07f8ed
+        struct_hash: sha256:19768c89dd8e697064dc76922af150b4abb941d940d103d724a2475fa6a4c349
+        doc_struct_hash: sha256:0e16b26b5da52fd69ae8de36c05652d929bb5507f1e9f5213884768eddc24614
+        lines: [51, 160]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/task_participants.go#mergeTaskConstraintsTx

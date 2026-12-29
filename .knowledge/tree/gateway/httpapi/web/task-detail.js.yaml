@@ -1,0 +1,24 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/task-detail.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/task-detail.js
+        hash: sha256:84facf53f1cb4b00ee982b392ff2591406bae473eb21a7a68a0c9207d30b6c5f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T16:18:07.842879Z
+      entries:
+        - id: e_7cacf2a4
+          kind: contract
+          text: 一个任务草稿可横跨待处理、待验收等多个任务版本。取消或合并原因和验收评语要分开存取，提交使用显示的版本，不能把取消草稿当作验收意见发送。
+          confidence: inferred
+          at: 2026-12-28T18:44:54.85128Z
+          author: nbco-local
+      keywords:
+        - 取消原因
+        - 验收评语
+        - 草稿
+        - 串填
+        - taskactionshtml
+        - actioninput

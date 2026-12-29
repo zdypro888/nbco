@@ -597,15 +597,18 @@ func TestMemoryClassRequiresDurableConsensus(t *testing.T) {
 
 func TestEngineHealthAccounting(t *testing.T) {
 	o := &Orchestrator{}
-	o.noteEngineResult(false, context.Canceled)
+	o.noteEngineResult("first", false, context.Canceled)
 	if fails, last := o.EngineHealth(); fails != 0 || last != "" {
 		t.Fatalf("取消请求不应计引擎故障，fails=%d last=%q", fails, last)
 	}
 
+	if !o.LastEngineCall().At.IsZero() {
+		t.Fatal("取消不应产生观测记录")
+	}
 	bearer := "sk-" + strings.Repeat("x", 20)
 	apiKey := strings.Repeat("a", 12)
 	err := errors.New("upstream failed: Authorization: Bearer " + bearer + " api_key=" + apiKey)
-	o.noteEngineResult(false, err)
+	o.noteEngineResult("first", false, err)
 	fails, last := o.EngineHealth()
 	if fails != 1 {
 		t.Fatalf("失败计数 = %d, want 1", fails)
@@ -619,14 +622,22 @@ func TestEngineHealthAccounting(t *testing.T) {
 		t.Fatalf("脱敏后应保留可诊断标记: %s", last)
 	}
 
-	o.noteEngineResult(true, nil)
+	failed := o.LastEngineCall()
+	if failed.Model != "first" || failed.At.IsZero() || failed.OK {
+		t.Fatalf("失败记录不正确 %+v", failed)
+	}
+	o.noteEngineResult("second", true, nil)
+	o.noteEngineResult("third", false, context.Canceled)
+	if got := o.LastEngineCall(); got.Model != "second" || got.At.Before(failed.At) || !got.OK {
+		t.Fatalf("新模型成功后记录不正确 %+v", got)
+	}
 	if fails, last := o.EngineHealth(); fails != 0 || last != "" {
 		t.Fatalf("成功后应清空健康错误，fails=%d last=%q", fails, last)
 	}
 
 	o.deps.Notifier = notify.Func(func(context.Context, int64, string) error { return nil })
 	for range engineAlertThreshold {
-		o.noteEngineResult(false, errors.New("still down"))
+		o.noteEngineResult("first", false, errors.New("still down"))
 	}
 	if fails, _ := o.EngineHealth(); fails != int64(engineAlertThreshold) {
 		t.Fatalf("无 Store 告警路径不应影响失败计数，fails=%d", fails)

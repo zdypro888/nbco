@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: gateway/httpapi/files.go
         symbol: fileJSON
-        hash: sha256:07a4893f5f2dd2d54b8d7a80bc03ace106aa3a41d192f7a16f42006cbad10aa7
-        struct_hash: sha256:1e92fdc80224766de2ef20d7010a6d88fd416144963fd94ea3a5394b83c2111c
-        doc_struct_hash: sha256:1e92fdc80224766de2ef20d7010a6d88fd416144963fd94ea3a5394b83c2111c
-        lines: [30, 38]
+        hash: sha256:1d9f6be0f4da239c8e5a09987f1eca5f490d262d28ad0742e68310b7858a3066
+        struct_hash: sha256:5fe495eb1135bb4e73c82164be39e4b0483a8ea9142d5afa8ba8adf1306f4801
+        doc_struct_hash: sha256:5fe495eb1135bb4e73c82164be39e4b0483a8ea9142d5afa8ba8adf1306f4801
+        lines: [29, 38]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/files.go#fileIntakeJSON
@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: gateway/httpapi/files.go
         symbol: toFileJSON
-        hash: sha256:d0a1729256d91be5eff9784db3b993991cdaa7d3a6b736644ce8075a4c6c1b24
-        struct_hash: sha256:37620adb10695002bccb8aa16b0f008d2f328fd2109a450f7a6237f341fdaea5
-        doc_struct_hash: sha256:37620adb10695002bccb8aa16b0f008d2f328fd2109a450f7a6237f341fdaea5
-        lines: [51, 57]
+        hash: sha256:95e61950a58b925b8ecad0ac0516dc354c57227b4f80ea40cf18cac20478f89d
+        struct_hash: sha256:c6ac80af78bfdf9e2e5fcb22150914a8aeb28970b46b7d0fdd8346bbc350dbcd
+        doc_struct_hash: sha256:c6ac80af78bfdf9e2e5fcb22150914a8aeb28970b46b7d0fdd8346bbc350dbcd
+        lines: [51, 61]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/files.go#parseID
@@ -101,10 +101,10 @@ nodes:
       anchor:
         file: gateway/httpapi/files.go
         symbol: Server.handleListFiles
-        hash: sha256:50ad9ccaaeaf63771bbc0bc14351e5b8c681e8a226b88e9b47ab6702819f0cc7
-        struct_hash: sha256:51b6f1277c749313733b0777f9808d4ce6d0b14bae247b70f494a49c5ed782b2
-        doc_struct_hash: sha256:51b6f1277c749313733b0777f9808d4ce6d0b14bae247b70f494a49c5ed782b2
-        lines: [67, 127]
+        hash: sha256:dbff3d3c26a86e0a0fed8d16ff4193bfe593dac3dd20e034249c8aa5e4eb6cdb
+        struct_hash: sha256:85f762055e216bee2a5d2432662537b0131c5fa71675ceef4b919806499eed31
+        doc_struct_hash: sha256:85f762055e216bee2a5d2432662537b0131c5fa71675ceef4b919806499eed31
+        lines: [71, 158]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/files.go#Server.handleUploadFile
@@ -112,10 +112,10 @@ nodes:
       anchor:
         file: gateway/httpapi/files.go
         symbol: Server.handleUploadFile
-        hash: sha256:2a1fbb21db3d51164e8e7d7caec646a6628a825c887164b22e5ab8cdb5959b68
-        struct_hash: sha256:4827e72530f29d1b34f1ba81c6ed87abbeb99aeffd3eeba6e87350e295837354
-        doc_struct_hash: sha256:4827e72530f29d1b34f1ba81c6ed87abbeb99aeffd3eeba6e87350e295837354
-        lines: [129, 141]
+        hash: sha256:6c0e1db1dce1aaccf8465d8e2f31974807e02ad4e139e26ffbc27cd489b7931a
+        struct_hash: sha256:0500b34a367356e45fa5ad1e9919b071a46f0bb82db2ebe0b637e907f0f5d714
+        doc_struct_hash: sha256:0500b34a367356e45fa5ad1e9919b071a46f0bb82db2ebe0b637e907f0f5d714
+        lines: [127, 159]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/files.go#Server.handleDownloadFile
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: gateway/httpapi/files.go
         symbol: Server.saveMultipartFile
-        hash: sha256:ca267edcb3fa7eb748acb4f2514d840fd5d4afb2f32851d183c072187d632a51
-        struct_hash: sha256:53f9e76196b945f2c815d0aa9c5a8cb2e700798ca3067081a38485f6523e7381
-        doc_struct_hash: sha256:789bb8491d93f33afc78f0f426c8f6fbcc7534fcfe88255d6b9c85a2deb04a02
-        lines: [299, 366]
+        hash: sha256:0e91a7aad3469d373e0097dc6c363c8bf8efddb679f710263840f1c1f9df8fbb
+        struct_hash: sha256:40f5fe2aa0f971e8aff5a42db5bb8597972274f693b38d277824dd50ddb18b94
+        doc_struct_hash: sha256:9e7f00a6bcff7e08262d075f05eb9c6b8f1319f63140ad0cb44ab5079724ca85
+        lines: [335, 416]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/files.go#Server.serveFile
@@ -228,3 +228,14 @@ nodes:
         lines: [416, 461]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: gateway/httpapi/files.go#Server.publishAPIUpload
+      level: function
+      anchor:
+        file: gateway/httpapi/files.go
+        symbol: Server.publishAPIUpload
+        hash: sha256:c4310ecdad5c69d84f6431fe2d0ea1d44fa90583dc9f730ff27fed3e20c9144b
+        struct_hash: sha256:79651aff41918e8d301a17b718dff6fde1f3186f1af13960ace0c4597050c6dc
+        doc_struct_hash: sha256:79651aff41918e8d301a17b718dff6fde1f3186f1af13960ace0c4597050c6dc
+        lines: [418, 489]
+      status: fresh
+      since: 2026-12-28T16:42:18.877032Z

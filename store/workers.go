@@ -14,8 +14,8 @@ const (
 	workerMaxFailures          = 5
 )
 
-// Worker 绑定码：create_worker 只把这个短时效一次性码带回对话，真正的
-// Worker Access Token 由工作机兑换时才签发——长期凭据永不进入聊天与会话历史。
+// Worker 绑定码由工作机一次性兑换。Web 通过独立界面交给签发人，
+// 长期 Worker Access Token 永不进入聊天与会话历史。
 const (
 	WorkerBindCodePrefix = "wbc_"
 	workerBindCodeTTL    = 24 * time.Hour
@@ -109,6 +109,11 @@ func (s *Store) NewWorkerBindCodeForRequest(ctx context.Context, workerID, creat
 		return "", err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	// Serialize different approved requests for the same worker. A pair of
+	// concurrent DELETE/INSERT operations must not leave two valid codes.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('worker-rotation:' || $1::bigint::text, 0))`, workerID); err != nil {
+		return "", err
+	}
 	if requestKey != "" {
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, "worker-bind-code:"+requestKey); err != nil {
 			return "", err

@@ -1,0 +1,54 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/model_check.go
+      level: file
+      anchor:
+        file: gateway/httpapi/model_check.go
+        hash: sha256:3a0d6804e99ec9a296ce1b8aa4cf89d1f54a325eaa27476a6e092d3f290f20b6
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:43:30.377474Z
+    - id: gateway/httpapi/model_check.go#modelObservation
+      level: decl
+      anchor:
+        file: gateway/httpapi/model_check.go
+        symbol: modelObservation
+        hash: sha256:170173aee4751e87016429bbb8bcb6e922490ee3884674cc32cf80ad432abb0e
+        struct_hash: sha256:0e10af732fa6e44245a0bc332deab9abce77ba0ccdec1da8d6fb4eb9ad4500f5
+        doc_struct_hash: sha256:93ac3c2fef3bd0fe081d9e609b177e5154971a21525c3f11bcd9a3b110a3fad0
+        lines: [17, 25]
+      status: fresh
+      since: 2026-12-28T16:43:30.377356Z
+    - id: gateway/httpapi/model_check.go#Server.modelObservation
+      level: function
+      anchor:
+        file: gateway/httpapi/model_check.go
+        symbol: Server.modelObservation
+        hash: sha256:eaf1c6b3038abf6f771b69748444be7905d8a75be379d61409ff73896bb0fb45
+        struct_hash: sha256:3c09d8eca36a6529bbeb70451d8b4bcfe400622ef00d86dc72afffffe6c2351c
+        doc_struct_hash: sha256:3c09d8eca36a6529bbeb70451d8b4bcfe400622ef00d86dc72afffffe6c2351c
+        lines: [27, 46]
+      status: fresh
+      since: 2026-12-28T16:43:30.37888Z
+    - id: gateway/httpapi/model_check.go#Server.handleTestAIModel
+      level: function
+      anchor:
+        file: gateway/httpapi/model_check.go
+        symbol: Server.handleTestAIModel
+        hash: sha256:17c4569f432747d890d7de371c8b2cc5debd3d464247a01f75724e7269427208
+        struct_hash: sha256:c435712cf5111830c11fe792a2cbb86d3c492d261dcefd555c062b7841aca952
+        doc_struct_hash: sha256:c435712cf5111830c11fe792a2cbb86d3c492d261dcefd555c062b7841aca952
+        lines: [48, 117]
+      status: fresh
+      since: 2026-12-28T16:43:30.379849Z
+    - id: gateway/httpapi/model_check.go#modelFailureHint
+      level: function
+      anchor:
+        file: gateway/httpapi/model_check.go
+        symbol: modelFailureHint
+        hash: sha256:b02d3d7cd4ec74a845c9c134102189a0939f2d14822a42ff0b125ef40e873ef5
+        struct_hash: sha256:8ee6ba1dd597004f283f5ff97efe238c93b866bcacfeff5d0e9fb6d3caba0876
+        doc_struct_hash: sha256:798479e1227597b4b433840ca60126a22c656a80bbbfbf9cffae9cc42ccdead4
+        lines: [119, 147]
+      status: fresh
+      since: 2026-12-28T16:43:30.380412Z

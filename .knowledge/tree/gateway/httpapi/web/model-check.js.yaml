@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/model-check.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/model-check.js
+        hash: sha256:5bfe7286df691ead6006e830b2382f1e247954d82672873c4cd454ea75560fa4
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T16:43:30.382814Z

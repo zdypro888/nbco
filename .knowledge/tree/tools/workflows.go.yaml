@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: tools/workflows.go
         symbol: StartWorkflow
-        hash: sha256:9ae561e20fb2d13a6cbadd0f5bbedd1ee7087ec4076274ff69c595f6407614d4
-        struct_hash: sha256:95e8de79cd9ec920285c76fdc5a944e6f909a0b1e2bf9b9dc4ffd3b467779321
-        doc_struct_hash: sha256:95e8de79cd9ec920285c76fdc5a944e6f909a0b1e2bf9b9dc4ffd3b467779321
-        lines: [148, 163]
+        hash: sha256:cf45b4d4684876120a188a464a48b727e2b7cc516debe3e9a9a5e373068940eb
+        struct_hash: sha256:2f72a0efe4b6c39508db36fee5d53fd39067941c5606651333ca93d28d753bfa
+        doc_struct_hash: sha256:2f72a0efe4b6c39508db36fee5d53fd39067941c5606651333ca93d28d753bfa
+        lines: [148, 171]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/workflows.go#workflowRequiresSuperadmin
@@ -112,10 +112,10 @@ nodes:
       anchor:
         file: tools/workflows.go
         symbol: startMaterialWorkflow
-        hash: sha256:323932f88c8eeefd7d751eadd223c9fa9f1abbc1c394e4095790a0c6ef2dcc28
-        struct_hash: sha256:c4fb2ced488a5e9eba5fb5fd0633bde062b6ab72fa29e22c51473fda021374b0
-        doc_struct_hash: sha256:c4fb2ced488a5e9eba5fb5fd0633bde062b6ab72fa29e22c51473fda021374b0
-        lines: [210, 221]
+        hash: sha256:79e707ae0fbfb79ff8cc61ae9092755d293a19bf2471fc62ff933849a9f583d4
+        struct_hash: sha256:335e0ed6229c5b97f7b2534149ee420007b3ff34ab79031e2b29688be1e8ca12
+        doc_struct_hash: sha256:335e0ed6229c5b97f7b2534149ee420007b3ff34ab79031e2b29688be1e8ca12
+        lines: [218, 230]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/workflows.go#startNBCOUpgradeWorkflow

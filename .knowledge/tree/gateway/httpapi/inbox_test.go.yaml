@@ -1,0 +1,54 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/inbox_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/inbox_test.go
+        hash: sha256:af7ca831f33bfe9427223f5a9d39f37ee5b8c847d3a4d1e447410744780cdfe4
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:25:17.536401Z
+    - id: gateway/httpapi/inbox_test.go#teamClient.inbox
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox_test.go
+        symbol: teamClient.inbox
+        hash: sha256:ec3ccb3791860d491163b50cda1e205f262249c1e29beeaa8e104226311a1d6f
+        struct_hash: sha256:54a1996dcbd2b0ddbaa4230e366b45b53d31a322f8dbcfcbbd910017a4e1b479
+        doc_struct_hash: sha256:54a1996dcbd2b0ddbaa4230e366b45b53d31a322f8dbcfcbbd910017a4e1b479
+        lines: [17, 25]
+      status: fresh
+      since: 2026-12-28T16:25:17.536387Z
+    - id: gateway/httpapi/inbox_test.go#TestInboxDeliveryAndReadScope
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox_test.go
+        symbol: TestInboxDeliveryAndReadScope
+        hash: sha256:30ef4f65c7e63ec16e831acbe2781ef4499efd74d2935d1246916900c655b753
+        struct_hash: sha256:f779d38dd66cb58d283b771462c42c6bdc77e0496b1906fbe511fe6604285ce1
+        doc_struct_hash: sha256:f779d38dd66cb58d283b771462c42c6bdc77e0496b1906fbe511fe6604285ce1
+        lines: [27, 115]
+      status: fresh
+      since: 2026-12-28T16:25:17.536961Z
+    - id: gateway/httpapi/inbox_test.go#TestInboxReceiptAtomicityAndPrimaryChannel
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox_test.go
+        symbol: TestInboxReceiptAtomicityAndPrimaryChannel
+        hash: sha256:c77e095e91cb265cb826e9eecfa5db9b61061f72485f5442d95f8179597383c8
+        struct_hash: sha256:8a6ac5596ea849ae21092f6c977b9247ea2ad05b2a5faf9463c2ee84892d6cb2
+        doc_struct_hash: sha256:8a6ac5596ea849ae21092f6c977b9247ea2ad05b2a5faf9463c2ee84892d6cb2
+        lines: [117, 199]
+      status: fresh
+      since: 2026-12-28T16:25:17.537515Z
+    - id: gateway/httpapi/inbox_test.go#TestInboxWatchDeliveryAndRead
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox_test.go
+        symbol: TestInboxWatchDeliveryAndRead
+        hash: sha256:5713d1b728ac1ae6c0806508609508864808e3cb0fb4983b703568a900bed19f
+        struct_hash: sha256:5015c7dec39e8827412d1ceac050bf73c4c661c91cde1c3f9f569a69edd6dca6
+        doc_struct_hash: sha256:5015c7dec39e8827412d1ceac050bf73c4c661c91cde1c3f9f569a69edd6dca6
+        lines: [18, 99]
+      status: fresh
+      since: 2026-12-28T17:50:02.595297Z

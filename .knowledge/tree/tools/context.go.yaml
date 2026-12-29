@@ -50,3 +50,14 @@ nodes:
         lines: [31, 36]
       status: fresh
       since: 2026-09-03T17:04:42.912243Z
+    - id: tools/context.go#WithInteractionChannel
+      level: function
+      anchor:
+        file: tools/context.go
+        symbol: WithInteractionChannel
+        hash: sha256:e8a89a0b85c357ace5b74c8bac692fbce37e5db3d81e2f9bb4f473fd8a00d66c
+        struct_hash: sha256:81d6af2f642c1e0ca5a827276825734faf6f02ce451826bdb84b3ca0f8a95f21
+        doc_struct_hash: sha256:ca832f5a5949ee4150414794e4a1e22ccc9e16d74fd5c3ec2ddbad2ad2b2b37d
+        lines: [19, 27]
+      status: fresh
+      since: 2026-12-28T19:30:50.99393Z

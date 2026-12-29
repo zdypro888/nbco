@@ -1,0 +1,65 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/inbox.go
+      level: file
+      anchor:
+        file: gateway/httpapi/inbox.go
+        hash: sha256:9463d0f1192b528a1ff1bfc60f70d8d812a9166ee468b2cbf3e9911828723636
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:25:17.534718Z
+    - id: gateway/httpapi/inbox.go#Server.handleInbox
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox.go
+        symbol: Server.handleInbox
+        hash: sha256:876779820ec55147a7074e2e0844cdf98568dd18e3a1bc9cf2f7f7977d7c55cc
+        struct_hash: sha256:8e627222cab2163e9f6e82ac92cb131ff4e5758f8e25c57c08d0d6cfd116e46d
+        doc_struct_hash: sha256:8e627222cab2163e9f6e82ac92cb131ff4e5758f8e25c57c08d0d6cfd116e46d
+        lines: [12, 47]
+      status: fresh
+      since: 2026-12-28T16:25:17.53466Z
+    - id: gateway/httpapi/inbox.go#Server.handleInboxFile
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox.go
+        symbol: Server.handleInboxFile
+        hash: sha256:33714f9c810d030074e959b0e9c90334c6732e218262149e35273ff323bbe7e2
+        struct_hash: sha256:4768fcf22585dcbf013da4e361a0017e6fb34d661b1ee0d5aab82c9dc5381a5d
+        doc_struct_hash: sha256:d818ba7b256196a52f2908028391372be2f2655a4d6faf475dc858746db5f5df
+        lines: [75, 98]
+      status: fresh
+      since: 2026-12-28T16:25:17.535065Z
+    - id: gateway/httpapi/inbox.go#Server.writeUnread
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox.go
+        symbol: Server.writeUnread
+        hash: sha256:579545d27f5a6919e4a0025a237d0746f289cd0dfd4efc3d69d53ddf9bfe232a
+        struct_hash: sha256:b4abedd1f7b10ba8c155937755d3164da00c9270c782da0a709cb3df2a318073
+        doc_struct_hash: sha256:b4abedd1f7b10ba8c155937755d3164da00c9270c782da0a709cb3df2a318073
+        lines: [38, 45]
+      status: fresh
+      since: 2026-12-28T16:25:17.535427Z
+    - id: gateway/httpapi/inbox.go#Server.handleReadInbox
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox.go
+        symbol: Server.handleReadInbox
+        hash: sha256:9bb9e55a76dde716bc007fe267b7d3941872396f82880978a6fa71a627bb8bee
+        struct_hash: sha256:8225f205be5620e344a036bafdb8ff92d262edd92589bdfb06e1dfb8af66e7ef
+        doc_struct_hash: sha256:af8a153737cf725eb90dde5dc492bb79243bfa289c694e84ea2a6a67f9a62903
+        lines: [47, 73]
+      status: fresh
+      since: 2026-12-28T16:25:17.53576Z
+    - id: gateway/httpapi/inbox.go#Server.watchUnread
+      level: function
+      anchor:
+        file: gateway/httpapi/inbox.go
+        symbol: Server.watchUnread
+        hash: sha256:7eff80930183adf2931854c27e333335a4c3b9eb1201be5e8c61c602c0eec8a9
+        struct_hash: sha256:6a7b4af84a6c14f9b94765c8ce12d2cbe1bb23d7c29835d8201f8f17a6804eaa
+        doc_struct_hash: sha256:88946c67369f00fea21bdc7394488103fcf9bfb209373fbb66bc67630ee1c74d
+        lines: [49, 82]
+      status: fresh
+      since: 2026-12-28T17:50:02.594282Z

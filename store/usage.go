@@ -8,6 +8,7 @@ import (
 // AIUsage 一次模型调用的用量流水。
 type AIUsage struct {
 	ConversationTurnID *int64
+	WorkerAttemptID    *int64
 	UserID             int64
 	SessionID          *int64
 	Kind               string // telegram / api / worker_llm / compact / summarize …
@@ -21,11 +22,30 @@ type AIUsage struct {
 func (s *Store) RecordAIUsage(ctx context.Context, u AIUsage) error {
 	_, err := s.pool.Exec(ctx,
 		`INSERT INTO ai_usage
-		   (user_id, session_id, kind, model, input_tokens, output_tokens, goal_id, conversation_turn_id)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+		   (user_id, session_id, kind, model, input_tokens, output_tokens, goal_id, conversation_turn_id, worker_attempt_id)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
 		u.UserID, u.SessionID, u.Kind, u.Model, u.InputTokens, u.OutputTokens, u.GoalID,
-		u.ConversationTurnID)
+		u.ConversationTurnID, u.WorkerAttemptID)
 	return err
+}
+
+// Resolve before the model request. Looking up the latest session in the
+// asynchronous accounting goroutine can point to a different assignment.
+type WorkerModelLease struct {
+	AttemptID int64
+	TaskID    *int64
+}
+
+func (s *Store) ActiveWorkerModelLease(ctx context.Context, runID, workerID int64, claimID string) (*WorkerModelLease, error) {
+	var lease WorkerModelLease
+	err := s.pool.QueryRow(ctx, `SELECT a.id,r.task_id
+		FROM worker_run_attempts a JOIN worker_runs r ON r.id=a.run_id AND r.worker_id=a.worker_id
+		WHERE r.id=$1 AND r.worker_id=$2 AND r.claim_id=$3 AND a.claim_id=r.claim_id
+		  AND r.status='claimed' AND a.status='claimed'`, runID, workerID, claimID).Scan(&lease.AttemptID, &lease.TaskID)
+	if err != nil {
+		return nil, wrapErr(err)
+	}
+	return &lease, nil
 }
 
 // AIUsageTotal 时间段内的用量合计。

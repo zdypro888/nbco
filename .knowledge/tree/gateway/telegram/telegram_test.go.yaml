@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram_test.go
         symbol: TestBotServiceMembershipDoesNotOwnLifecycle
-        hash: sha256:fe6c652409e27d5d82291282d22676f4c321d76347135b1768f93bb1fe4266d4
-        struct_hash: sha256:41208aed5f0bf9f227e19159230f32dbec71c4295cef25c1ba430510d0a2a950
-        doc_struct_hash: sha256:41208aed5f0bf9f227e19159230f32dbec71c4295cef25c1ba430510d0a2a950
-        lines: [70, 87]
+        hash: sha256:fa82d4b515ed014a16197bb6ec38f7859700201f2ddbfdbd2ff050b347abd2ff
+        struct_hash: sha256:a1f61dff55e4e97802f8263a9f817c21af1ab3316e9eb82023ba019bac4675a9
+        doc_struct_hash: sha256:a1f61dff55e4e97802f8263a9f817c21af1ab3316e9eb82023ba019bac4675a9
+        lines: [140, 157]
       status: fresh
       since: 2026-08-20T13:18:38.764632Z
     - id: gateway/telegram/telegram_test.go#domainOutboxLedgerStub
@@ -178,10 +178,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram_test.go
         symbol: TestTelegramMediaGroupRecognizesMentionOutsideFirstMessage
-        hash: sha256:f30a75ecb8573a03f1303b1a978cad023fdfd38640db048e06031c387cdfdb78
-        struct_hash: sha256:1f4d8cd1d098c0d531d55a6fd10f4044ee712e7c164799f813fc44b39814d73e
-        doc_struct_hash: sha256:1f4d8cd1d098c0d531d55a6fd10f4044ee712e7c164799f813fc44b39814d73e
-        lines: [295, 307]
+        hash: sha256:570f33d27ad10be230d4ba530e456a61c3f5540f7ed9c6dcf851cebc209b5518
+        struct_hash: sha256:adb36e880d5ef12b1a6f6c7cc86cdae9d2f128ccc01833fbcdf20d83edf9dee0
+        doc_struct_hash: sha256:adb36e880d5ef12b1a6f6c7cc86cdae9d2f128ccc01833fbcdf20d83edf9dee0
+        lines: [365, 377]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram_test.go#TestDisplayNameFromMessageWithoutFrom
@@ -442,10 +442,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram_test.go
         symbol: TestLoadedModelsUsesOllamaCompatiblePS
-        hash: sha256:c8b84cb8f850eac958385c076fb530c628dc834f7f768bec602aa22af7d4a153
-        struct_hash: sha256:9df2bb8999fa04b28fe79907d9f7a3ce96e5bd50e011952a91a76e7275498155
-        doc_struct_hash: sha256:9df2bb8999fa04b28fe79907d9f7a3ce96e5bd50e011952a91a76e7275498155
-        lines: [665, 687]
+        hash: sha256:096febb57d22a600fb531df44e8bf044571db34b2d8c3fee5a34eca64492b15f
+        struct_hash: sha256:c7281fc25a7ebb0498ee3cf7fc3cd19469c994508c6a94a7be45aa80a0d48308
+        doc_struct_hash: sha256:c7281fc25a7ebb0498ee3cf7fc3cd19469c994508c6a94a7be45aa80a0d48308
+        lines: [764, 786]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/telegram/telegram_test.go#TestLoadedModelsFallsBackToOpenAICatalog
@@ -453,11 +453,11 @@ nodes:
       anchor:
         file: gateway/telegram/telegram_test.go
         symbol: TestLoadedModelsFallsBackToOpenAICatalog
-        hash: sha256:77b5d3ef5379f1830f222d9add77d8097c7f7093aea46b29ea016659e19cf798
-        struct_hash: sha256:b4926672ba6ee3f72839073e8d2d87acf937d12cbc076b58d432ecf43a731a15
-        doc_struct_hash: sha256:b4926672ba6ee3f72839073e8d2d87acf937d12cbc076b58d432ecf43a731a15
-        lines: [689, 719]
-      status: suspect
+        hash: sha256:663fd0aaf53a7d687e0fb6534d052964fda5cbe782d85903076ad4eaa7c5a1df
+        struct_hash: sha256:e7555ea07fb2d581a915a6f2a774db2f69809035e9a2ab259317062011bf5387
+        doc_struct_hash: sha256:e7555ea07fb2d581a915a6f2a774db2f69809035e9a2ab259317062011bf5387
+        lines: [788, 818]
+      status: fresh
       since: 2026-08-05T09:56:14.427793Z
     - id: gateway/telegram/telegram_test.go#TestLoadedModelsHelpAndMembership
       level: function
@@ -569,3 +569,14 @@ nodes:
         lines: [887, 928]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: gateway/telegram/telegram_test.go#TestDesignatedTelegramAdminOnboarding
+      level: function
+      anchor:
+        file: gateway/telegram/telegram_test.go
+        symbol: TestDesignatedTelegramAdminOnboarding
+        hash: sha256:88bbab985ac55f93095ebaa2b0dfb2d9841680d567eec5c02db4b2573a77fa14
+        struct_hash: sha256:baab2f0140c8f4767cb77183eada2f700cfec6ed5d4a62af20ea1574b7de708a
+        doc_struct_hash: sha256:baab2f0140c8f4767cb77183eada2f700cfec6ed5d4a62af20ea1574b7de708a
+        lines: [91, 128]
+      status: fresh
+      since: 2026-12-28T17:38:27.515845Z

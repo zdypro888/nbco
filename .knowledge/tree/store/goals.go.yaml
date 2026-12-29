@@ -431,10 +431,10 @@ nodes:
       anchor:
         file: store/goals.go
         symbol: Store.CreateMilestoneTasks
-        hash: sha256:6dec174d836bd76bc130b11cbeb661b7448c29d682dc2a03770a07af8abe07b3
-        struct_hash: sha256:8eea83b3b0b839f50d577f8267f601d7830e0e4ec147c9dd697741fa59646e97
-        doc_struct_hash: sha256:c94e5c880e332c76a8bb27f9af24ec0dec2ff86a562de5cabd098fc9468cabb9
-        lines: [414, 468]
+        hash: sha256:ccc184f91da302788f35b9bf4f311c8a0e7e43fe218175a46a61d7b87863d7ef
+        struct_hash: sha256:698dd99c9fed56bc25418a4c6da5a8a9540a55351c7f333591e7a0e01356a47d
+        doc_struct_hash: sha256:698dd99c9fed56bc25418a4c6da5a8a9540a55351c7f333591e7a0e01356a47d
+        lines: [441, 447]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/goals.go#Store.MarkGoalDeadlineReminderAttempt
@@ -448,3 +448,25 @@ nodes:
         lines: [343, 350]
       status: fresh
       since: 2026-08-20T12:58:22.020706Z
+    - id: store/goals.go#Store.CreateMilestonePlan
+      level: function
+      anchor:
+        file: store/goals.go
+        symbol: Store.CreateMilestonePlan
+        hash: sha256:12932a9035cffe4ebce89df34282054b0b1dfea273ce783a07473e0ab5d31a83
+        struct_hash: sha256:0c3ab806332a2431f867c5db270d0d334856c7ec93b550906c045d73d78e93d4
+        doc_struct_hash: sha256:558b5f712f528c567c2f6314c5ea9b6ef568081b2d8fe247b8f4ac0d3061539c
+        lines: [469, 550]
+      status: fresh
+      since: 2026-12-28T14:18:56.17778Z
+    - id: store/goals.go#Store.CheckTaskDependencies
+      level: function
+      anchor:
+        file: store/goals.go
+        symbol: Store.CheckTaskDependencies
+        hash: sha256:0618b276e218f16a1c7407dfe4964c9dbb133c5386525d686bf7e6d1a7058daa
+        struct_hash: sha256:4aae39d86b5132415d7eb2f9d0fa8133704bb522904cf5745ec757aec2e33def
+        doc_struct_hash: sha256:270e4507d6f745764047bc7a9ab88aff821a5e8aeee7942512bb3ef580aa001c
+        lines: [449, 467]
+      status: fresh
+      since: 2026-12-28T14:18:56.179331Z

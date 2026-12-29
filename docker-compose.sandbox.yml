@@ -1,0 +1,17 @@
+# Optional local Worker. Only the hub joins both networks.
+services:
+  nbco:
+    networks: [default, sandbox]
+  worker-xiaoma:
+    extends:
+      file: deploy/worker-sandbox/docker-compose.yml
+      service: worker-xiaoma
+    profiles: [sandbox]
+    networks: [sandbox]
+
+networks:
+  sandbox:
+
+volumes:
+  worker-xiaoma-config:
+  worker-xiaoma-work:

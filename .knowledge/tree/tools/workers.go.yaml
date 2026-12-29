@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/workers.go
         symbol: workerTools
-        hash: sha256:8d49d462b86aeb91726abb4864bbf87102ec1e3afe89225df3ee2e55500d5587
-        struct_hash: sha256:f38c72aa634d5977ab9198d36dc0ce88936998ceb725863e3118ece1807d72b2
-        doc_struct_hash: sha256:fad1a754aeb0facece03c635e1104cd6ddc28a7391d6dbe2d760913edb96c24f
-        lines: [44, 428]
+        hash: sha256:ae922f09e48979a6e4420476feb6b48e031541cdb5313c12da8b4459fb50a235
+        struct_hash: sha256:44b219b2f5ebccd295ccb35bcdba0cc2a28f011fa101cf199b4faea39eff9f5a
+        doc_struct_hash: sha256:0dd7c3e543ed0605e07570b853ad9e52009a60bfd59ba74587082d44aebba732
+        lines: [70, 475]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -25,12 +25,23 @@ nodes:
           text: Choose run_worker_command only when the command's own exit status completely expresses the technical result. Any goal requiring stdout interpretation, external-data verification, iterative decisions, repository initialization/modification, research, or deployment belongs to delegate_worker_agent/workflow; command outcomes remain process evidence even when exit=0.
           confidence: verified
           at: 2026-07-20T15:05:04.950375Z
-          confirmed_at: 2026-09-03T17:04:59.122403Z
+          confirmed_at: 2026-12-28T18:21:15.539323Z
           author: codex-mcp-client
+        - id: e_48854b06
+          kind: contract
+          text: Worker 创建、补发都需审批。仅 WebChatChannel 以 host 注入的渠道和已验证调用键交给本人，不把码给模型，成功、恢复、重放须一致。此路径保留原工作机码短期 recovery_code 至兑换、轮换、停用或过期清理。其他渠道回执成功照常清空短期恢复值，避免改变原有领取方式。
+          confidence: inferred
+          at: 2026-12-28T19:31:00.792047Z
+          author: nbco-local
       keywords:
-        - run_worker_command boundary
-        - delegate worker research
-        - atomic command versus agent
+        - 工作机绑定码
+        - 领取绑定码
+        - 网页绑定
+        - web-worker
+        - worker_bind_codes
+        - issue_worker_bind_code
+        - create_worker
+        - recovery_code
     - id: tools/workers.go#workerCommandRunArgs
       level: decl
       anchor:
@@ -86,3 +97,47 @@ nodes:
         lines: [468, 479]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/workers.go#createWorkerToolResult
+      level: function
+      anchor:
+        file: tools/workers.go
+        symbol: createWorkerToolResult
+        hash: sha256:ef6a4d0cda93120b8ebe868f9661a7297b171145982111eb4929d47298a6478f
+        struct_hash: sha256:f6588106a45408a1343540866e25ee2f2ace4826ef7ad7a8ea243d61d2d48074
+        doc_struct_hash: sha256:f6588106a45408a1343540866e25ee2f2ace4826ef7ad7a8ea243d61d2d48074
+        lines: [24, 35]
+      status: fresh
+      since: 2026-12-28T18:20:25.406825Z
+    - id: tools/workers.go#workerBindCodeToolResult
+      level: function
+      anchor:
+        file: tools/workers.go
+        symbol: workerBindCodeToolResult
+        hash: sha256:6b5983a34fc9c8429a85e4b7e7ebee48c469181dfe963046168e62b5a1e95069
+        struct_hash: sha256:0ea3904a1c6e3d58d33c24f79fc714bf0981713542ff47ab1437aacc30105730
+        doc_struct_hash: sha256:0ea3904a1c6e3d58d33c24f79fc714bf0981713542ff47ab1437aacc30105730
+        lines: [37, 41]
+      status: fresh
+      since: 2026-12-28T18:20:25.409802Z
+    - id: tools/workers.go#workerBindingRequestKey
+      level: function
+      anchor:
+        file: tools/workers.go
+        symbol: workerBindingRequestKey
+        hash: sha256:0e63792b1b7ece649802c466d5b0de2d0262e15e135bbe8e0a45a897e6150ba7
+        struct_hash: sha256:311c8829e2275e19eff2894287d6000fb21b05fc8da72d1d7595681048901e9d
+        doc_struct_hash: sha256:ddfde3e8734b3c6a855d729c09ed66db220302b3b1e493deff3c68b6c7b3da03
+        lines: [24, 35]
+      status: fresh
+      since: 2026-12-28T19:30:50.997487Z
+    - id: tools/workers.go#bindingResult
+      level: function
+      anchor:
+        file: tools/workers.go
+        symbol: bindingResult
+        hash: sha256:53d320a0d3ed3efcf097c1e54e8ab148010e2b2c1da43745b5c7d1b5e6c83804
+        struct_hash: sha256:dcc53f8891195d17cff97090f54213af18e0c56b5a2b4de53aff9a14d304f33c
+        doc_struct_hash: sha256:dcc53f8891195d17cff97090f54213af18e0c56b5a2b4de53aff9a14d304f33c
+        lines: [37, 49]
+      status: fresh
+      since: 2026-12-28T19:30:51.001088Z

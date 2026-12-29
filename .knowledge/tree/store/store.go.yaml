@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: store/store.go
         symbol: Store
-        hash: sha256:e3e258acc99427652cbc39b241842342ca5f998533f93d7563b8913fef80926c
-        struct_hash: sha256:a5888336ed8989b85b6498ebadedadd50f4930f99b527da9b627ded6275db5a7
-        doc_struct_hash: sha256:ff8b18e58b23768352688db1e443ec4dca0f2e3e9431e46b36e256dcc3cab69d
-        lines: [32, 35]
+        hash: sha256:099221eafc9e7538c5e9cf817d85619b9dec50e5b2e2d4f0cae2cddd2f2130e6
+        struct_hash: sha256:d8363818b1cd5531d05a3d9139c3086fcae4e8a052fface8bad17f2464a3b8ff
+        doc_struct_hash: sha256:8116cce29e46fbc7559738768b831a26a559ccd9cc496da652eed6f985e9963e
+        lines: [31, 36]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/store.go#Store.Pool
@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: store/store.go
         symbol: Open
-        hash: sha256:2f4003d41176a64de037a1bdd9bdd6f90645f006b8f346befab363131ac9ed11
-        struct_hash: sha256:fc1781a5f3040f235c15a47412cbe3abc5a818b4168d9a9f776b9c037707d5e6
-        doc_struct_hash: sha256:9c93147243ded26438bdbf5383cb8ee811498f1326c36e912eeeac428cdeba70
-        lines: [40, 56]
+        hash: sha256:36357e56f6f1504d2b6c028046721b467b057d221e9cf03722206b291ab48737
+        struct_hash: sha256:da8e7f05eed2610e303a9e221652d3ed2c7d51c407bdcaaf409110621274dfb1
+        doc_struct_hash: sha256:cf1512cbdccd313ab1c98ca364b5d91e709df2382a161e4c34c373acac4ae479
+        lines: [50, 70]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/store.go#Store.Close
@@ -112,10 +112,10 @@ nodes:
       anchor:
         file: store/store.go
         symbol: Store.migrate
-        hash: sha256:251869495c2e0182d133b6bd6329b44397a285e3a33d12c91438a1464141d32f
-        struct_hash: sha256:dd35bd29ae797f33c7e51c97ee28a37645b55bbb420e000fa2f495d7e1f12a59
-        doc_struct_hash: sha256:dd35bd29ae797f33c7e51c97ee28a37645b55bbb420e000fa2f495d7e1f12a59
-        lines: [68, 113]
+        hash: sha256:aef2ecf88eb3fcaddcc56c1fdd87f3b7360cfe54fa462e271d46ecc66d566d38
+        struct_hash: sha256:3392475cff88f41ee58fbdf08b24ebd2bee143afd26e199460611a80ae36c180
+        doc_struct_hash: sha256:3392475cff88f41ee58fbdf08b24ebd2bee143afd26e199460611a80ae36c180
+        lines: [67, 69]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
       keywords:
@@ -146,3 +146,25 @@ nodes:
         lines: [135, 148]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/store.go#Store.applyMigrations
+      level: function
+      anchor:
+        file: store/store.go
+        symbol: Store.applyMigrations
+        hash: sha256:b80cf4d86e596149d6d7c991c61718f2f164a34725d51345d49ab04e84734160
+        struct_hash: sha256:22a907f991ea8bec4f9aa34256c9ae49ad99e35d9f618f010ef3bd5e49af0110
+        doc_struct_hash: sha256:22a907f991ea8bec4f9aa34256c9ae49ad99e35d9f618f010ef3bd5e49af0110
+        lines: [87, 144]
+      status: fresh
+      since: 2026-12-28T14:45:10.614389Z
+    - id: store/store.go#ParsePostgresConfig
+      level: function
+      anchor:
+        file: store/store.go
+        symbol: ParsePostgresConfig
+        hash: sha256:f5ecaf6b7a8557122dd32374b952948bc5be899f8bde522337021b18e47100d2
+        struct_hash: sha256:9aa4a5e04a072fdbd87f5ffb160e997e52c8f28baf5c24ee60c187c75e7fae93
+        doc_struct_hash: sha256:f6d5b37f2e8781aea0f903377dfe775d2841730fc6a1d3dc65e28e203052b986
+        lines: [40, 48]
+      status: fresh
+      since: 2026-12-28T17:42:36.806873Z

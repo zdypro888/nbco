@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/task_board_test.go
+      level: file
+      anchor:
+        file: store/task_board_test.go
+        hash: sha256:bb77d213e0ce4c056c5ee0202195a392d97adafc9a327fa769e55b95824cd973
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:28:14.758105Z
+    - id: store/task_board_test.go#TestTaskBoardScopesCountsAndFilters
+      level: function
+      anchor:
+        file: store/task_board_test.go
+        symbol: TestTaskBoardScopesCountsAndFilters
+        hash: sha256:abd5bcc8b705c2729febbf52f554b9d1fba41e296d1d6c847e0eafa3af8e5440
+        struct_hash: sha256:421af6a0eb4e2b8640ea4a3e707edb444074961148a8fde4d16183dd0f5af5b8
+        doc_struct_hash: sha256:421af6a0eb4e2b8640ea4a3e707edb444074961148a8fde4d16183dd0f5af5b8
+        lines: [11, 86]
+      status: fresh
+      since: 2026-12-28T16:06:23.763314Z

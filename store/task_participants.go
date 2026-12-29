@@ -77,6 +77,17 @@ func (s *Store) CreateOrMergeTask(ctx context.Context, t *Task, participants []T
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
+	// A project may have been archived or a member disabled since the picker
+	// was opened. Hold both rows through creation or a duplicate merge.
+	var allowed bool
+	if err := tx.QueryRow(ctx, `SELECT p.status='active' AND u.status='active'
+		FROM projects p CROSS JOIN users u WHERE p.id=$1 AND u.id=$2 FOR SHARE OF p,u`,
+		t.ProjectID, t.AssigneeID).Scan(&allowed); err != nil {
+		return nil, wrapErr(err)
+	}
+	if !allowed {
+		return nil, ErrNotFound
+	}
 	var task *Task
 	var updatedFields []string
 	created := false

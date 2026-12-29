@@ -17,6 +17,7 @@ import (
 	einoembed "github.com/cloudwego/eino-ext/components/embedding/openai"
 	openai "github.com/meguminnnnnnnnn/go-openai"
 
+	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/config"
 )
 
@@ -36,8 +37,9 @@ type Client struct {
 // New 按配置建 embedder。主引擎为 OpenAI 兼容时，embed_base_url / embed_api_key
 // 为空可回退主引擎配置；主引擎为 Claude/Anthropic 兼容时必须显式配置
 // embed_base_url，避免把 /embeddings 打到 Anthropic 兼容接口。
-// model 为空返回 (nil, nil) —— 表示未启用语义检索，调用方按 nil 处理。
-func New(cfg config.AIConfig) (*Client, error) {
+// 返回接口以保证未配置时传给 knowledge 和 semantic 的是真正的 nil。
+// 返回 (*Client)(nil) 再转为接口会让词法检索误走向量路径。
+func New(cfg config.AIConfig) (ai.Embedder, error) {
 	model := strings.TrimSpace(cfg.EmbedModel)
 	if model == "" {
 		return nil, nil

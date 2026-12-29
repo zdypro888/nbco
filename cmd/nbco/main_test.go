@@ -2,12 +2,38 @@ package main
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 )
+
+func TestCheckConfigParsesDSNWithoutMakingConnections(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "nbco.json")
+	for _, tc := range []struct {
+		dsn   string
+		valid bool
+	}{
+		{"postgres://local@127.0.0.1:1/nbco?sslmode=disable", true},
+		{"postgres://user:private-example@localhost:bad/db", false},
+	} {
+		b := []byte(`{"postgres_dsn":"` + tc.dsn + `","ai":{"model":"test","api_key":"offline","base_url":"http://127.0.0.1:1"}}`)
+		if err := os.WriteFile(path, b, 0600); err != nil {
+			t.Fatal(err)
+		}
+		err := run(path, true)
+		if tc.valid && err != nil {
+			t.Fatal(err)
+		}
+		if !tc.valid && (err == nil || !strings.Contains(err.Error(), "postgres_dsn") || strings.Contains(err.Error(), "private-example")) {
+			t.Fatal("missing or unsanitized connection error")
+		}
+	}
+}
 
 func TestRunBackfillLoopRepeatsRecoversAndStops(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())

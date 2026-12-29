@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 
@@ -15,6 +16,26 @@ type ToolResultEnvelope struct {
 	ErrorType  string            `json:"error_type,omitempty"`
 	Completion ai.ToolCompletion `json:"completion,omitempty"`
 	Message    string            `json:"message"`
+	Data       json.RawMessage   `json:"data,omitempty"`
+}
+
+type resultDataKey struct{}
+
+// WithResultData requests machine-readable references in the same result
+// that is persisted for retries. Chat clients keep their existing prose.
+func WithResultData(ctx context.Context) context.Context {
+	return context.WithValue(ctx, resultDataKey{}, true)
+}
+
+func completedToolResult(ctx context.Context, message string, data map[string]any) string {
+	if ctx.Value(resultDataKey{}) != true {
+		return message
+	}
+	raw, err := json.Marshal(data)
+	if err != nil {
+		return message
+	}
+	return encodeToolResult(ToolResultEnvelope{Status: "succeeded", Message: message, Data: raw})
 }
 
 const toolResultStatusPendingApproval = "pending_approval"
@@ -32,6 +53,17 @@ func asynchronousAcceptedResult(message string) string {
 		Status:     "accepted",
 		Completion: ai.ToolCompletionAsynchronous,
 		Message:    strings.TrimSpace(message),
+	})
+}
+
+func acceptedTaskResult(ctx context.Context, taskID int64, message string) string {
+	if ctx.Value(resultDataKey{}) != true {
+		return asynchronousAcceptedResult(message)
+	}
+	data, _ := json.Marshal(map[string]int64{"task_id": taskID})
+	return encodeToolResult(ToolResultEnvelope{
+		Status: "accepted", Completion: ai.ToolCompletionAsynchronous,
+		Message: strings.TrimSpace(message), Data: data,
 	})
 }
 

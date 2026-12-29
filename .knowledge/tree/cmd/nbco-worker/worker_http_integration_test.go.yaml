@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/worker_http_integration_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/worker_http_integration_test.go
+        hash: sha256:92aef3bb48bb35214a545f6f84bd5988d95ed7495705ede63df8a89d4faf3ecd
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:13:01.591843Z
+    - id: cmd/nbco-worker/worker_http_integration_test.go#TestBuiltinMaterialDeliveryThroughHTTP
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker_http_integration_test.go
+        symbol: TestBuiltinMaterialDeliveryThroughHTTP
+        hash: sha256:e963430ecdd7b8ff003b899169b2e1823435164ffb79a5a63adef557f9a04ad8
+        struct_hash: sha256:ceb5f5fb05229136afb9e35f77aa7310cc902fb5e085425f10d9f47f250a3cd6
+        doc_struct_hash: sha256:bce0d78c42b9f37f221d9f54d8395edb96df99a547400ae96377a5853175a4e6
+        lines: [66, 188]
+      status: fresh
+      since: 2026-12-28T18:13:01.591826Z
+    - id: cmd/nbco-worker/worker_http_integration_test.go#TestReworkBriefForWorkerAndSupervisor
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker_http_integration_test.go
+        symbol: TestReworkBriefForWorkerAndSupervisor
+        hash: sha256:16e55e0df6689987ba335608f3e3a8a134d1d7a7f21a400ba678d9926ddfce5e
+        struct_hash: sha256:7add8931bb97c3414159e3ce768acd8a9cd5a82c9577c23ddd7975e089a9ca41
+        doc_struct_hash: sha256:7add8931bb97c3414159e3ce768acd8a9cd5a82c9577c23ddd7975e089a9ca41
+        lines: [178, 190]
+      status: fresh
+      since: 2026-12-28T18:35:31.602551Z
+    - id: cmd/nbco-worker/worker_http_integration_test.go#openWorkerHTTPStore
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker_http_integration_test.go
+        symbol: openWorkerHTTPStore
+        hash: sha256:c3f8a9eb2843769c3fe0a1e6cf0eca88da770b5f0d3ea4511fbf27d6846d79b2
+        struct_hash: sha256:ffe28c5a16d75d05f73f9de29a6633d1650896d31ac799a1032077aae142d3aa
+        doc_struct_hash: sha256:ffe28c5a16d75d05f73f9de29a6633d1650896d31ac799a1032077aae142d3aa
+        lines: [26, 64]
+      status: fresh
+      since: 2026-12-29T04:41:01.26804Z

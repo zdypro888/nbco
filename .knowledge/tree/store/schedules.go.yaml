@@ -233,10 +233,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: ScheduleView
-        hash: sha256:6b9d3bd3a7811810f89e794cd5012da47eb21bd7b554151807f5924fb612d25e
-        struct_hash: sha256:3921a17074fd769408cbc53b15487e69b4ac268d6a047d1a7ea1e9d67d031487
-        doc_struct_hash: sha256:3921a17074fd769408cbc53b15487e69b4ac268d6a047d1a7ea1e9d67d031487
-        lines: [81, 87]
+        hash: sha256:760388b83d23ada9c899af71d9687dc1e93bdf72a5a1e98c205fd38b5e9a8ac3
+        struct_hash: sha256:3aa927218bb60598799e963090cd9f837e892526c806b52c864625ca7876e5ad
+        doc_struct_hash: sha256:3aa927218bb60598799e963090cd9f837e892526c806b52c864625ca7876e5ad
+        lines: [85, 92]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#ScheduleDelivery
@@ -299,10 +299,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.CreateSchedule
-        hash: sha256:f733d4921a5af82e13532df0c53f7a14aeda4ded1a06a1ade3645f527235a8b4
-        struct_hash: sha256:dea1199eb0315b40e2e43aca0763da2f39d219846b5fb638231e8981baa9f682
-        doc_struct_hash: sha256:c089ab9a5e8845c79cecabe7b5b48dc899a8b011e3bbff78c316fa8b16cfe468
-        lines: [139, 148]
+        hash: sha256:414577b4d17d496f1a7b29049a6826fda0761009dd92cb6b6f92c48520e61053
+        struct_hash: sha256:01fae432a8e19373af01f67fa7e20e2f7771283f466a206b42890a8e4d398833
+        doc_struct_hash: sha256:d72b629afd98366174a3df8fa6ef445c1c03bc003ffe9f831f2bcac523c5c08d
+        lines: [172, 181]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#Store.UpsertAutomationSchedule
@@ -310,10 +310,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.UpsertAutomationSchedule
-        hash: sha256:ba60b9effa2bf0adc07d74f5af5853ccb4bc756b1576b6a3a057e26ff74f01cb
-        struct_hash: sha256:4e1b52d759fbb1e5bad5f8ecce12af40e96f46618266e13d89d1295dc9534f13
-        doc_struct_hash: sha256:b81011a5705817ba11bf21740efc484762e524984293432a111bfc0a43c34897
-        lines: [150, 183]
+        hash: sha256:a4f742b1d2293017718a9553341eda53270cfdf278a6e1a18dda562dcefc3366
+        struct_hash: sha256:7336a3157c47406154bb6e8b61c771c115d5e05127b1ec34e39714faa3b93edd
+        doc_struct_hash: sha256:7c052d9e38bf4242b9cf2f1c77f0f01b1369551e0fb786f758ee4d15f1970305
+        lines: [183, 216]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#Store.ScheduleByID
@@ -376,10 +376,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.SchedulesVisible
-        hash: sha256:9dfcd4218880e51dbd835cb66f958ca2b4d13cb4f706b0c0cda44e79405668d5
-        struct_hash: sha256:538769dffa79541673958392932f87e6e10fdd87aebbff0976f36f0fa5b9e91e
-        doc_struct_hash: sha256:5806c1db1b49fe780e88da19bb3278bd20e5872a8d6b0fdc86991d53d2ea8f8a
-        lines: [248, 313]
+        hash: sha256:94bc2c0bbf386b88022555071e1dac31210dc2884f3b2d06c7560a5e1d0c7e98
+        struct_hash: sha256:6f9759a1844058863dda8025f31e8e59e29501fda035c82e9669e058529f94f6
+        doc_struct_hash: sha256:45069a90fd309f983208e497c12fd301bbee112489efb0a200ed5cc3b0f34364
+        lines: [254, 258]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#Store.SetScheduleDeliveryPreference
@@ -387,10 +387,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.SetScheduleDeliveryPreference
-        hash: sha256:f5ffaa3b0ef450a709824afed00a0d6645481d89188a1c4993382f95d800cb91
-        struct_hash: sha256:25bcaf715b717cabdf2aa2c4ccb7af4fcf67d16546c5df57eb8587c7714e2208
-        doc_struct_hash: sha256:9a16cab6b4fa99feff39afdf9860bfcdbba03077d54e4cbc8a2ed23ef76b7b20
-        lines: [315, 370]
+        hash: sha256:a3a25c6d368f67d45790363a0b5f611fbe285c7fb6d8d5cef6af30351ff89025
+        struct_hash: sha256:5e66029cc5ee6d8de9ec07ee4108c2865b4055945f1182e20b7f85119535c262
+        doc_struct_hash: sha256:216c5c83a03ba599d98e90dc8849d6693fa0e5477dd7b726e0db7e3c21aaab60
+        lines: [343, 401]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: store/schedules.go#Store.ScheduleDeliveryAllowed
@@ -398,10 +398,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.ScheduleDeliveryAllowed
-        hash: sha256:968b687057737a9e7256ea30ced767c4a4a67a100c1cb18b876d9ca4aac624a4
-        struct_hash: sha256:e85049c23fd36ac17faacd12ed095befd32ced9922f3c1661af4397be9d99c8a
-        doc_struct_hash: sha256:37d1fd4ec1b419fc4a93f3ca02b9fda4f90e9251bb3373f970ea1ad190aa90ff
-        lines: [372, 385]
+        hash: sha256:e5a5b93b9c6cdb45323b0e44872635e55713e1cf7af96f5a56cbec0f15fd6e2c
+        struct_hash: sha256:72953c70f8c83f8352af4dcb475da2ffe9993245ac2851ab02bdec04a0e38543
+        doc_struct_hash: sha256:20f7bf58c83b2bd93f73a834016c9dad252840787a3f3c6f86c5d4893ecc1f0d
+        lines: [410, 417]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: store/schedules.go#scheduleColsWithAlias
@@ -431,10 +431,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.CancelScheduleVisible
-        hash: sha256:486cabaa9d79e39dbe8710817f4c3c3771b0f5b502644190d7c88b5920318919
-        struct_hash: sha256:ff20922d31f50e89349a4be3035256f6b2b77c113cb81dcf87d0397419bd84ef
-        doc_struct_hash: sha256:2c65633d070d9f49c344964d65649e480314bad652b13196b3d98442d48ca693
-        lines: [400, 423]
+        hash: sha256:a7093b8c5b68c3beef330bb8767e98ba27e603d19141e0f32814e6c1e41eed48
+        struct_hash: sha256:d53396c788b750375ff1f27e72644992c7cbb58b8b0a5c2ce118a42bc8b2abc1
+        doc_struct_hash: sha256:8e4b69fabd157573fba0367112f72421afd3ea79b066e8646c61c1ce84b8a356
+        lines: [448, 454]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#Store.UpdateScheduleTimingVisible
@@ -442,21 +442,21 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: Store.UpdateScheduleTimingVisible
-        hash: sha256:5978452a88698ba5e39b7a63013077161d6ba318ca9692253f244cf4c7a59ca5
-        struct_hash: sha256:74f00d4daf04f7b2c4f03c11eefd8218d90f3ba24199a00fa127f9017adb7635
-        doc_struct_hash: sha256:2902f4a78de0124ded3ee0e132bde57f24932a5ac4a5f231b68f60d085a3da51
-        lines: [425, 436]
-      status: suspect
+        hash: sha256:ec1e53c5fcd699b60b1edffb3db168f7d2b3438f0ebcc2e545181fd1b74e3cf0
+        struct_hash: sha256:2d11a355f9470441b95a0c3a32bd5df9070d53f8a0aa4767ef5448565d546761
+        doc_struct_hash: sha256:aef1aa3f4b2a6023491e029489c49fbe53cea69880adfec3adf2bb3a1dbfb68b
+        lines: [505, 516]
+      status: fresh
       since: 2026-07-23T14:41:23.066695Z
     - id: store/schedules.go#Store.UpdateScheduleVisible
       level: function
       anchor:
         file: store/schedules.go
         symbol: Store.UpdateScheduleVisible
-        hash: sha256:5fbb83121a7b86629feb7631c08bcc24a7e6d2dfdcaeaf6e80199d2f5d785375
-        struct_hash: sha256:4058b31e0f960a36bf2755ba2166c98d0739de7458c3a4082d94a155c7b74fac
-        doc_struct_hash: sha256:2ff9d73e0f83eb567d6454141b38bc57aade72d26da4aa1f4fb0bcdcf7d5786d
-        lines: [438, 467]
+        hash: sha256:5e033785d27e364162cec69114b3c6eab620850275f9963c8a7f19b4db53dafe
+        struct_hash: sha256:39e1abcf927b23793e113babeb7a048bfb3118cf4be2cfb0394ec3e1ebd22cd4
+        doc_struct_hash: sha256:1ef39b776b0b116c9dc87d5250d3e6a907602196b5732d75f4d81381ea116598
+        lines: [491, 505]
       status: fresh
       since: 2026-08-19T16:26:50.718484Z
     - id: store/schedules.go#Store.DueSchedules
@@ -618,10 +618,10 @@ nodes:
       anchor:
         file: store/schedules.go
         symbol: NextDailyFire
-        hash: sha256:43d605ca254b13f4ce4481a9f4e6d3831999ae1447b61383910fe9fbcfe6dcc4
-        struct_hash: sha256:e10ff74de69ab6440aa588c36e6f1ab3c126275d6daee8dd4ee657bcb62142e3
-        doc_struct_hash: sha256:10bb12ee2587a56c025873d9a9ee5190f9e2f2aab0228610a300cb28a9c33fd7
-        lines: [742, 759]
+        hash: sha256:acf3e434ba39208a4205d0d38abc045c9a0e1a0904899bb68d193756e781e89a
+        struct_hash: sha256:e5af0ab84afd74f5c8e9b468547e260c644c20d6218ed85faee8c5b2589342dd
+        doc_struct_hash: sha256:df17f3f85c1d9d0e43cc7934e097d657ec68000dd4bb679679403c40ac825ceb
+        lines: [806, 837]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/schedules.go#WeekdayAllowed
@@ -646,3 +646,101 @@ nodes:
         lines: [778, 784]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/schedules.go#Store.SchedulePage
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.SchedulePage
+        hash: sha256:7e713b80d6543ae4bec9282b4d2b933a66ab488830a14af410d2835e699d8f33
+        struct_hash: sha256:69ef9a0aab59f1d8ad807764f83e184a47b054229e1034c98eae6514603d09d0
+        doc_struct_hash: sha256:985aa00ae29d245af117f4468c5e6c26d81dfa81745bb7eea0ca30378ff9c925
+        lines: [260, 341]
+      status: fresh
+      since: 2026-12-28T17:23:44.648415Z
+    - id: store/schedules.go#Store.ScheduleDeliveryCurrent
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.ScheduleDeliveryCurrent
+        hash: sha256:c7c35923c232db0ea3abbc09edd715ecb546a069d78ebc0e7559efba94fd0541
+        struct_hash: sha256:656754bb60a42a673277c5c35e4209f065a91c0a9ff2a6f80d2b076f5cbb3181
+        doc_struct_hash: sha256:34d1a68beaaac545ca0eb70f28e2e63cb1184814fd6fbc996ac2c180ffa7b78f
+        lines: [419, 433]
+      status: fresh
+      since: 2026-12-28T17:23:44.655982Z
+      entries:
+        - id: e_835cb04d
+          kind: contract
+          text: 单次日程完成扇出后父记录可以已经 done，发送资格需以逐收件人 processing 认领、父日程未被取消和最新个人偏好三项为准。
+          confidence: inferred
+          at: 2026-12-28T17:34:01.556149Z
+          author: nbco-local
+      keywords:
+        - 提醒投递
+        - 日程退订
+    - id: store/schedules.go#scheduleDeliveryAllowedSQL
+      level: decl
+      anchor:
+        file: store/schedules.go
+        symbol: scheduleDeliveryAllowedSQL
+        hash: sha256:4161ffe7beafd26a5a30fe6f37a1cff55188bb63a0d8c9da75645967fce3f9b7
+        struct_hash: sha256:2e1befcf96a2ce2dae3ae0efb5e4219539cb6d34510a5b8e1f269c6207dc549f
+        doc_struct_hash: sha256:2e1befcf96a2ce2dae3ae0efb5e4219539cb6d34510a5b8e1f269c6207dc549f
+        lines: [403, 408]
+      status: fresh
+      since: 2026-12-28T17:23:44.658479Z
+    - id: store/schedules.go#Store.CancelScheduleAtGeneration
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.CancelScheduleAtGeneration
+        hash: sha256:730afd17a387091a9042c243991883dc03c24499e65eafc60d170d703703895f
+        struct_hash: sha256:543e5ffe999560477553a8b4b9a99078328ab29fec61818156b6f49e5d98704c
+        doc_struct_hash: sha256:543e5ffe999560477553a8b4b9a99078328ab29fec61818156b6f49e5d98704c
+        lines: [456, 476]
+      status: fresh
+      since: 2026-12-28T17:23:44.663319Z
+    - id: store/schedules.go#Store.UpdateScheduleAtGeneration
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.UpdateScheduleAtGeneration
+        hash: sha256:992574b4eaf8dc3322edf0a8f9aa250789acb27bb4fb32188611561c97623197
+        struct_hash: sha256:f2266e8f579408f381b26a9cdb071e856693ca02ae6dc15a74f4897b77e6346d
+        doc_struct_hash: sha256:f2266e8f579408f381b26a9cdb071e856693ca02ae6dc15a74f4897b77e6346d
+        lines: [534, 555]
+      status: fresh
+      since: 2026-12-28T17:23:44.668533Z
+    - id: store/schedules.go#Store.ScheduleChanges
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.ScheduleChanges
+        hash: sha256:875928501f2dea8b1b7ca4b3343d578584f230e97555334594a726f2ea6273a2
+        struct_hash: sha256:68db3c28363ed40b88646c1ca7ba087b790f03b3c22fff6fd0534f0334dea176
+        doc_struct_hash: sha256:d58125183843c1fe9eb7d2e9915613c09cef49cb5c0ea43b5ff21181518c1419
+        lines: [145, 147]
+      status: fresh
+      since: 2026-12-28T17:34:00.692154Z
+    - id: store/schedules.go#Store.scheduleWritten
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.scheduleWritten
+        hash: sha256:f51520d4a76200575f12c859a85608b5902496e6071186e0ce7a02195ce967e0
+        struct_hash: sha256:79742e1f1a24b4ca2dcf201e522a2949e389d3ef63ef2befff73a45302fc306c
+        doc_struct_hash: sha256:79742e1f1a24b4ca2dcf201e522a2949e389d3ef63ef2befff73a45302fc306c
+        lines: [149, 158]
+      status: fresh
+      since: 2026-12-28T17:34:00.694729Z
+    - id: store/schedules.go#Store.NextUnclaimedSchedule
+      level: function
+      anchor:
+        file: store/schedules.go
+        symbol: Store.NextUnclaimedSchedule
+        hash: sha256:d4ec7f8218293acd73bc696b13365cc8214483ccaa0b936e926dbe35030b13c8
+        struct_hash: sha256:d66c6aa61504b15f0f43db99f8a5a98603254a78b6b77b6fda1f2d78f6c44d14
+        doc_struct_hash: sha256:084881046786671eef0b0bf6a7de277ceac4d27b1810fb94003a0160fc312464
+        lines: [160, 170]
+      status: fresh
+      since: 2026-12-28T17:34:00.697785Z

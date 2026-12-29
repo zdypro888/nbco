@@ -128,33 +128,10 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 				var args struct {
 					ID int64 `json:"id"`
 				}
-				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+				if err := decode(raw, &args); err != nil || args.ID <= 0 {
+					return rejectedToolResult("invalid_arguments", "请选择有效的学习候选。"), nil
 				}
-				c, err := d.Store.LearningCandidateByID(ctx, args.ID)
-				if err != nil {
-					if errors.Is(err, store.ErrNotFound) {
-						return "学习候选不存在。", nil
-					}
-					return "", err
-				}
-				if c.Status != store.LearningStatusPending {
-					return "这条候选已经结束审核，不能重复发布。", nil
-				}
-				if c.MemoryClass != store.LearningMemoryDurable {
-					return "该候选尚未被分类为 durable，不能发布到语义记忆。先核实权威来源并调用 classify_learning_candidate。", nil
-				}
-				if !publishableLearningKind(c.Kind) {
-					return "该候选类型不能发布到语义记忆，请使用对应专用工具落地。", nil
-				}
-				kid, msg, err := publishLearningCandidate(ctx, d, u, c)
-				if err != nil {
-					return "", err
-				}
-				if err := d.Store.MarkLearningCandidatePublished(ctx, c.ID, u.ID, kid); err != nil {
-					return "", err
-				}
-				return msg, nil
+				return publishLearningCandidate(ctx, d, u, args.ID)
 			}),
 
 		tool("classify_learning_candidate", "设置学习候选的信息权威归属。durable 可进入语义记忆；canonical 由业务表和专用工具维护；transient 不长期保存。canonical/transient 会退出待审队列；已误发布的正式知识会保留版本后停用。",
@@ -167,22 +144,24 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 					ID          int64  `json:"id"`
 					MemoryClass string `json:"memory_class"`
 				}
-				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+				if err := decode(raw, &args); err != nil || args.ID <= 0 || store.NormalizeLearningMemoryClass("", args.MemoryClass) == store.LearningMemoryUnclassified {
+					return rejectedToolResult("invalid_arguments", "请选择有效的候选和信息归属。"), nil
 				}
+				args.MemoryClass = strings.TrimSpace(args.MemoryClass)
 				if err := d.Store.SetLearningCandidateMemoryClass(ctx, args.ID, u.ID, args.MemoryClass); err != nil {
 					if errors.Is(err, store.ErrNotFound) {
-						return "学习候选不存在或已结束审核。", nil
+						return rejectedToolResult("conflict", "学习候选不存在或已结束审核。"), nil
 					}
 					if errors.Is(err, store.ErrConflict) {
-						return "相同作用域和权威类别中已有内容完全一致的有效候选；请审核现有候选，本条保持原状态。", nil
+						return rejectedToolResult("conflict", "相同作用域和类别中已有相同候选，本条保持原状态。"), nil
 					}
 					return "", err
 				}
+				msg := "已确认不属于长期知识，候选已退出待审队列。"
 				if args.MemoryClass == store.LearningMemoryDurable {
-					return "已分类为 durable，可继续审核发布。", nil
+					msg = "已确认为长期知识，可以继续审核发布。"
 				}
-				return "已确认不属于语义记忆，候选已退出待审队列。", nil
+				return completedToolResult(ctx, msg, map[string]any{"candidate_id": args.ID, "memory_class": args.MemoryClass}), nil
 			}),
 
 		tool("reject_learning_candidate", "拒绝一条学习候选。用于清理误归纳、过时或重复的学习结果。",
@@ -191,16 +170,16 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 				var args struct {
 					ID int64 `json:"id"`
 				}
-				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+				if err := decode(raw, &args); err != nil || args.ID <= 0 {
+					return rejectedToolResult("invalid_arguments", "请选择有效的学习候选。"), nil
 				}
 				if err := d.Store.RejectLearningCandidate(ctx, args.ID, u.ID); err != nil {
 					if errors.Is(err, store.ErrNotFound) {
-						return "学习候选不存在。", nil
+						return rejectedToolResult("conflict", "学习候选不存在或已结束审核。"), nil
 					}
 					return "", err
 				}
-				return "已拒绝。", nil
+				return completedToolResult(ctx, "已拒绝。", map[string]any{"candidate_id": args.ID}), nil
 			}),
 	}
 }
@@ -227,68 +206,24 @@ func normalizeLearningTags(tags []string, scope string) []string {
 	return textfmt.NormalizeScopeTags(tags, scope)
 }
 
-func publishLearningCandidate(ctx context.Context, d Deps, u *store.User, c *store.LearningCandidate) (*int64, string, error) {
-	if c.MemoryClass != store.LearningMemoryDurable {
-		return nil, "该候选不属于 durable 语义记忆，不能发布。", nil
+func publishLearningCandidate(ctx context.Context, d Deps, u *store.User, id int64) (string, error) {
+	k, err := d.Store.PublishLearningCandidate(ctx, id, u.ID)
+	switch {
+	case errors.Is(err, store.ErrNotFound), errors.Is(err, store.ErrConflict):
+		return rejectedToolResult("conflict", "候选不存在或状态已变化，请刷新后核对。"), nil
+	case errors.Is(err, store.ErrLearningNotPublishable):
+		return rejectedToolResult("not_publishable", "仅可发布已确认为长期有效的知识、规则或技能。其他类型请使用对应工具。"), nil
+	case errors.Is(err, store.ErrInvalidSkillContent):
+		return rejectedToolResult("invalid_skill", "技能步骤格式无效，无法发布。"), nil
+	case err != nil:
+		return "", err
 	}
-	title := strings.TrimSpace(c.Title)
-	content := strings.TrimSpace(c.Content)
-	if title == "" || content == "" {
-		return nil, "候选标题或内容为空，不能发布。", nil
+	if d.Knowledge != nil {
+		d.Knowledge.Reembed(ctx, k)
 	}
-	tags := append([]string{}, c.Tags...)
-	switch c.Kind {
-	case store.LearningKindKnowledge:
-		k, err := d.saveKnowledge(ctx, title, content, tags, u.ID)
-		if err != nil {
-			return nil, "", err
-		}
-		return &k.ID, fmt.Sprintf("已发布为知识（%s）。", internalRef("知识", k.ID)), nil
-	case store.LearningKindRule:
-		scope := strings.TrimSpace(c.Scope)
-		if scope == "" {
-			scope = "global"
-		}
-		tags = ensureTag(tags, "scope:"+scope)
-		k, err := d.Store.CreateRule(ctx, title, content, tags, u.ID, false)
-		if err != nil {
-			return nil, "", err
-		}
-		if d.Knowledge != nil {
-			d.Knowledge.Reembed(ctx, k)
-		}
-		return &k.ID, fmt.Sprintf("已发布为行为规则（%s）。", internalRef("规则", k.ID)), nil
-	case store.LearningKindSkill:
-		skill, err := store.DecodeSkillContent(content)
-		if err != nil {
-			return nil, "skill 候选内容格式无效，不能发布。", nil
-		}
-		k, err := d.saveSkill(ctx, title, skill, tags, u.ID)
-		if err != nil {
-			return nil, "", err
-		}
-		return &k.ID, fmt.Sprintf("已发布为 skill（%s）。", internalRef("skill", k.ID)), nil
-	default:
-		return nil, "该候选类型不能发布到语义记忆，请使用对应专用工具落地。", nil
-	}
-}
-
-func publishableLearningKind(kind string) bool {
-	switch kind {
-	case store.LearningKindKnowledge, store.LearningKindRule, store.LearningKindSkill:
-		return true
-	default:
-		return false
-	}
-}
-
-func ensureTag(tags []string, want string) []string {
-	for _, t := range tags {
-		if t == want {
-			return tags
-		}
-	}
-	return append(tags, want)
+	kind := map[string]string{store.KnowledgeKindFact: "知识", store.KnowledgeKindPolicy: "规则", store.KnowledgeKindSkill: "技能"}[k.Kind]
+	return completedToolResult(ctx, fmt.Sprintf("已发布为%s（%s）。", kind, internalRef(kind, k.ID)),
+		map[string]any{"candidate_id": id, "knowledge_id": k.ID, "kind": k.Kind}), nil
 }
 
 func renderLearningCandidates(items []*store.LearningCandidate) string {

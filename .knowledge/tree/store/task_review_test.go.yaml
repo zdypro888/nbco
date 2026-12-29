@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/task_review_test.go
+      level: file
+      anchor:
+        file: store/task_review_test.go
+        hash: sha256:f93864c57e05afa39dffbe1997a0aa717d0d4740fafb0392c15ef3e9dbfa3a9f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T14:13:29.184856Z

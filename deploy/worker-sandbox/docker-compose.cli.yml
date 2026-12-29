@@ -1,0 +1,10 @@
+# Overlay for a standalone CLI worker connected to an existing hub.
+services:
+  worker-xiaoma:
+    build:
+      context: .
+      target: cli
+      args:
+        SERVER: ${NBCO_SERVER:?Set NBCO_SERVER to the hub URL}
+    environment:
+      NBCO_ENGINE: ${NBCO_ENGINE:-claude}

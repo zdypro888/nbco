@@ -1,0 +1,45 @@
+# 仅启用中枢和数据库。见 README 的本机快速启动。
+name: nbco-local
+services:
+  postgres:
+    # Keep the major version stable. Major upgrades require pg_upgrade/dump-restore.
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: nbco
+      POSTGRES_PASSWORD: nbco
+      POSTGRES_DB: nbco
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nbco"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  nbco:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ./nbco.local.json
+        target: /etc/nbco/nbco.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - files:/files
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8900/readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    ports:
+      - "127.0.0.1:8900:8900"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  files:

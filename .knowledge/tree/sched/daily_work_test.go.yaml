@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: sched/daily_work_test.go
+      level: file
+      anchor:
+        file: sched/daily_work_test.go
+        hash: sha256:0d6bc1b918df3bf7e429ebf17515a5e67d0e1e909252fa05154cd201509c90d3
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:30:09.724056Z
+    - id: sched/daily_work_test.go#TestDailyReportsAndBlockedNoticesSurviveRestart
+      level: function
+      anchor:
+        file: sched/daily_work_test.go
+        symbol: TestDailyReportsAndBlockedNoticesSurviveRestart
+        hash: sha256:315828da82bb03c3cdd7bbcedc58c337543912f916e66088709d545fc5d0dfc4
+        struct_hash: sha256:a1a3c4f5d4e59bcbb6627c5adb13618221556ece528107d098921d57cd7a347c
+        doc_struct_hash: sha256:a1a3c4f5d4e59bcbb6627c5adb13618221556ece528107d098921d57cd7a347c
+        lines: [14, 98]
+      status: fresh
+      since: 2026-12-28T15:30:09.725346Z
+    - id: sched/daily_work_test.go#BenchmarkDailySummarySettled
+      level: function
+      anchor:
+        file: sched/daily_work_test.go
+        symbol: BenchmarkDailySummarySettled
+        hash: sha256:3b0b2e28f3e0a58d7c7043c1a51093c5a1631a2f8d11aad6abc11a25281d8444
+        struct_hash: sha256:f547da72b79d66bf23265ea04dfb0b21d4f14fd9cd1f8acac151d33ca5eb96d9
+        doc_struct_hash: sha256:111cef56d8f57f70fc106a0c2ffb671baf317a39e4b803bc67abd53fa912e0ac
+        lines: [100, 121]
+      status: fresh
+      since: 2026-12-28T15:30:09.726094Z

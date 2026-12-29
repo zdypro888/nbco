@@ -456,6 +456,7 @@ type actionTurnDetails struct {
 		Tools                []string `json:"tools"`
 		AgentIterations      int      `json:"agent_iterations"`
 		ModelCalls           int      `json:"model_calls"`
+		ContextCompactions   int      `json:"context_compactions"`
 		ModelPeakToolCount   int      `json:"model_peak_tool_count"`
 		ModelPeakSchemaChars int      `json:"model_peak_schema_chars"`
 		ModelPeakTools       []string `json:"model_peak_tools"`
@@ -520,6 +521,9 @@ func renderActionTurns(ctx context.Context, s *store.Store, tz *time.Location, i
 				fmt.Fprintf(&b, " model_peak=%d/%d agent_iterations=%d model_calls=%d",
 					details.TurnContext.ModelPeakToolCount, details.TurnContext.ModelPeakSchemaChars,
 					details.TurnContext.AgentIterations, details.TurnContext.ModelCalls)
+			}
+			if details.TurnContext.ContextCompactions > 0 {
+				fmt.Fprintf(&b, " context_compactions=%d", details.TurnContext.ContextCompactions)
 			}
 			b.WriteByte('\n')
 		}

@@ -90,12 +90,23 @@ nodes:
       anchor:
         file: store/conversation_turns.go
         symbol: Store.BeginConversationTurn
-        hash: sha256:d4116607fafc1e5fafe61efa83e619f85188ef689a44a3e99892640acd73692e
-        struct_hash: sha256:e4b9cef48613ebed328fba3a5d4843dc3c73dac31f6069a5df16f9488a9783f2
-        doc_struct_hash: sha256:2b36aa03ac02d5ad96b5fcdf4d0b6f093563f534b49c572e4dcc1cda5d88fd18
-        lines: [82, 159]
+        hash: sha256:a4d85855c41e342faf7a3a221537be9720bf15cc834e7df27294e1a65de1166a
+        struct_hash: sha256:74c868fb51e08100f088805c3fb084a4d6f31f4dd11f2ef33fec1c3d074d21e9
+        doc_struct_hash: sha256:8e1990f9ddd31aff1728934e14d26b6627815d58d2eaf86ec3d6f9f73ed3648e
+        lines: [92, 175]
       status: fresh
       since: 2026-07-25T10:14:40.505234Z
+      entries:
+        - id: e_9010c7b1
+          kind: contract
+          text: 新增轮次外键锁定会话后插入用户消息时复查 active，配合切换话题的 FOR UPDATE 阻止旧页在已归档会话追加。已有幂等轮次的重放先返回原记录，不受当前话题变化影响。
+          confidence: inferred
+          at: 2026-12-28T16:52:17.3545Z
+          author: nbco-local
+      keywords:
+        - 旧会话
+        - 新话题
+        - 迟到请求
     - id: store/conversation_turns.go#Store.CompleteConversationTurn
       level: function
       anchor:

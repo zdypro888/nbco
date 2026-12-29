@@ -1,0 +1,65 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/assistant.go
+      level: file
+      anchor:
+        file: gateway/httpapi/assistant.go
+        hash: sha256:3bdf74c382aca887e501850fec3f3fd2caa99dc76a6f22ee38febcbd979b7d41
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:52:16.732915Z
+    - id: gateway/httpapi/assistant.go#Server.handleAssistantHistory
+      level: function
+      anchor:
+        file: gateway/httpapi/assistant.go
+        symbol: Server.handleAssistantHistory
+        hash: sha256:851efb76955ed23af74e1c8e144049b4d47c75aeae76ab16156b688bcc81e39d
+        struct_hash: sha256:bdb78433145f2751d83ed27cde2a68383bbd2b36db35fa5d117fe515a8603833
+        doc_struct_hash: sha256:bdb78433145f2751d83ed27cde2a68383bbd2b36db35fa5d117fe515a8603833
+        lines: [15, 45]
+      status: fresh
+      since: 2026-12-28T16:52:16.732864Z
+    - id: gateway/httpapi/assistant.go#Server.handleNewTopic
+      level: function
+      anchor:
+        file: gateway/httpapi/assistant.go
+        symbol: Server.handleNewTopic
+        hash: sha256:fb04b9c468337551d3bd58b9ad35181fd23f663e72182b4c97eb8fd250c0452e
+        struct_hash: sha256:56c22ca4c3dd2775651246813c83d28aeec45ad039f7e477082c387760bd4a69
+        doc_struct_hash: sha256:56c22ca4c3dd2775651246813c83d28aeec45ad039f7e477082c387760bd4a69
+        lines: [41, 85]
+      status: fresh
+      since: 2026-12-28T16:52:16.733234Z
+    - id: gateway/httpapi/assistant.go#ihtmlApprovalPreview
+      level: decl
+      anchor:
+        file: gateway/httpapi/assistant.go
+        symbol: ihtmlApprovalPreview
+        hash: sha256:0c42a116f0983e5de5bda6ca25f6405c94e26ec834ebb742a723dbed60fb28b6
+        struct_hash: sha256:c9f98264d53049adce9e8b7348d2612a1ab0dec5e4a716ea6c6b0efbe3024a86
+        doc_struct_hash: sha256:8d13be4c9e0910df3f76cee46fffb1d342c15e7fb1e942612ac1d94e145a63c6
+        lines: [93, 99]
+      status: fresh
+      since: 2026-12-28T19:04:54.428448Z
+    - id: gateway/httpapi/assistant.go#ihtmlOperationPreview
+      level: decl
+      anchor:
+        file: gateway/httpapi/assistant.go
+        symbol: ihtmlOperationPreview
+        hash: sha256:fcd2ba5a91cbf9f6ad888cd83d388acbdc4b41af603f5f6d65752992d85d3bf0
+        struct_hash: sha256:18c1cafa8631123754feb7dafa0068289cddfdece3aceb440bf0906c1d0c5d00
+        doc_struct_hash: sha256:18c1cafa8631123754feb7dafa0068289cddfdece3aceb440bf0906c1d0c5d00
+        lines: [101, 107]
+      status: fresh
+      since: 2026-12-28T19:04:54.42911Z
+    - id: gateway/httpapi/assistant.go#ihtmlHistoryPreview
+      level: function
+      anchor:
+        file: gateway/httpapi/assistant.go
+        symbol: ihtmlHistoryPreview
+        hash: sha256:b81b8d54e856b23b63fbc37ae7691d4e2215ec24408775b3134316722f72ca63
+        struct_hash: sha256:3d1bc81823764cf20b2d8a445f468c9cad3b49c5f0503f507a157f83a12edfa7
+        doc_struct_hash: sha256:3d1bc81823764cf20b2d8a445f468c9cad3b49c5f0503f507a157f83a12edfa7
+        lines: [109, 138]
+      status: fresh
+      since: 2026-12-28T19:04:54.429669Z

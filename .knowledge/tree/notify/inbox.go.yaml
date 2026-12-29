@@ -1,0 +1,133 @@
+schema: 1
+nodes:
+    - id: notify/inbox.go
+      level: file
+      anchor:
+        file: notify/inbox.go
+        hash: sha256:9bb0670954d94b4b1cd7d661fb8e86d01394df1b0d77eacda439b2710853f993
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T16:25:17.464587Z
+    - id: notify/inbox.go#NewHubWithInbox
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: NewHubWithInbox
+        hash: sha256:8dc440adb47dcda931d189f17fab409d333c17e370c8e37a6769287d590970f0
+        struct_hash: sha256:35feee878fd5f7298b2b8214b3a0e6cb84c919300349ea8afd505034bb90e026
+        doc_struct_hash: sha256:03d2d94a6d90974dfb5f66917e83b7d64f992239505bb22c16725a92d3f51989
+        lines: [23, 27]
+      status: fresh
+      since: 2026-12-28T16:25:17.464551Z
+    - id: notify/inbox.go#Hub.channelFor
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: Hub.channelFor
+        hash: sha256:6f53b9aa42d59fa9d8e6fe676cc8bff557de42aeaffcbfaa05da0a8ead4b2fe2
+        struct_hash: sha256:49452d9e8b06470695a9cf957f24f5818445f392bfdd55277a6b1aa1917c1014
+        doc_struct_hash: sha256:3cffd1090e3d2a9b08c64a3599f2864794a81636943fb0c6a30abd3412d1273d
+        lines: [41, 65]
+      status: fresh
+      since: 2026-12-28T16:25:17.464959Z
+      entries:
+        - id: e_afd151d7
+          kind: contract
+          text: 发送前根据外部绑定选唯一渠道。外部发送已开始后不能因结果不明再补发站内信。站内与 IM 共享跨绑定的 notification_deliveries 发生键，站内正文和成功状态可同事务提交。/readyz 仍要等待已配置 Telegram 网关的握手。
+          confidence: inferred
+          at: 2026-12-28T16:25:18.214455Z
+          author: nbco-local
+      keywords:
+        - 站内通知
+        - 收件箱
+        - 纯 api 派单
+        - 通知通道尚未就绪
+        - web inbox
+    - id: notify/inbox.go#Hub.fileChannelFor
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: Hub.fileChannelFor
+        hash: sha256:d3030b8a573aa335abd8fdb5028992a86f7dada2fdf2e4cc98afbf177635b5ff
+        struct_hash: sha256:98e777bcd3fce96e9adf55cea9fd15bcb34fec8f73a48cc4ed5c9b21ea73bdcf
+        doc_struct_hash: sha256:98e777bcd3fce96e9adf55cea9fd15bcb34fec8f73a48cc4ed5c9b21ea73bdcf
+        lines: [55, 65]
+      status: fresh
+      since: 2026-12-28T16:25:17.465357Z
+    - id: notify/inbox.go#WithTaskRef
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: WithTaskRef
+        hash: sha256:51309a7a8be2deef4a87a0e54fd391e3f3c51cd57a5f8d78c23c2fb994fd7f5e
+        struct_hash: sha256:645735ef7913144190b418e7609ece486b916aabd2c9df638678f4ceb8330052
+        doc_struct_hash: sha256:3668922eee412fb4a70a48203f663343a0cc37b29179d879e6806e431c9c63e8
+        lines: [15, 19]
+      status: fresh
+      since: 2026-12-28T16:25:17.465729Z
+    - id: notify/inbox.go#webInbox.Send
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: webInbox.Send
+        hash: sha256:f2f170331c16836e53791f556e4b4c1377ecd7445db8537524ebde0a653ec7c7
+        struct_hash: sha256:ef5f2b6818683d4aabc974d9e53bf54ff1deb97910eaa5c056dd929f43a41569
+        doc_struct_hash: sha256:ef5f2b6818683d4aabc974d9e53bf54ff1deb97910eaa5c056dd929f43a41569
+        lines: [67, 70]
+      status: fresh
+      since: 2026-12-28T16:25:17.466083Z
+    - id: notify/inbox.go#webInbox.SendFile
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: webInbox.SendFile
+        hash: sha256:345c3ce04b2e94023d052708012451cb1de1a150b5887d88486aa7a872e97643
+        struct_hash: sha256:64b373c00c9f37fdf2c96e3f471c0831a2dbaf33404c699add400dca10179c7e
+        doc_struct_hash: sha256:64b373c00c9f37fdf2c96e3f471c0831a2dbaf33404c699add400dca10179c7e
+        lines: [72, 78]
+      status: fresh
+      since: 2026-12-28T16:25:17.466446Z
+    - id: notify/inbox.go#webInbox.deliver
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: webInbox.deliver
+        hash: sha256:2febf2df8a7964c0463eb4ffc700c581ebe7616224bf28ba345c77fae6c44ac6
+        struct_hash: sha256:7c45dfe7a0d40cf80c5592d06ed59bde58fceb706c57841ce4e5a5c69d346bcd
+        doc_struct_hash: sha256:7c45dfe7a0d40cf80c5592d06ed59bde58fceb706c57841ce4e5a5c69d346bcd
+        lines: [92, 114]
+      status: fresh
+      since: 2026-12-28T16:25:17.466786Z
+    - id: notify/inbox.go#eventOriginKey
+      level: decl
+      anchor:
+        file: notify/inbox.go
+        symbol: eventOriginKey
+        hash: sha256:bc972877e70c331eba2a31ac405a599b81e5c6f90b7986c087a3d898bccefbcd
+        struct_hash: sha256:599c0293a6f77abc0db380341befa6bbf84082acb82302dff94d33607637bdfc
+        doc_struct_hash: sha256:599c0293a6f77abc0db380341befa6bbf84082acb82302dff94d33607637bdfc
+        lines: [15, 15]
+      status: fresh
+      since: 2026-12-28T16:57:37.243565Z
+    - id: notify/inbox.go#eventOrigin
+      level: decl
+      anchor:
+        file: notify/inbox.go
+        symbol: eventOrigin
+        hash: sha256:48768d27f18b89b1e6fb79fc1c9cbc426f3ce6ba52f18f399794d3c92aeabb88
+        struct_hash: sha256:1719f71d20c2c96681df268a0195783382edd1b4acb0cf43b1946c7288720fa8
+        doc_struct_hash: sha256:1719f71d20c2c96681df268a0195783382edd1b4acb0cf43b1946c7288720fa8
+        lines: [16, 19]
+      status: fresh
+      since: 2026-12-28T16:57:37.244042Z
+    - id: notify/inbox.go#WithEventOrigin
+      level: function
+      anchor:
+        file: notify/inbox.go
+        symbol: WithEventOrigin
+        hash: sha256:1305065cb6f54c2e1c42165325632a00873007c76afa656988b042dec3e9c31a
+        struct_hash: sha256:68e2bc6f686edc54a9dfdb4bd090f67c1e2f119b30152fdad3930c75ca7537d4
+        doc_struct_hash: sha256:b032efde71d3d96daac8ff088d154de9b0ffec2c9ec83fd18da4e962e2b50e42
+        lines: [21, 25]
+      status: fresh
+      since: 2026-12-28T16:57:37.244435Z

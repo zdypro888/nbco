@@ -16,7 +16,7 @@ import (
 // 智能体——中枢模型当大脑（经 /api/worker/llm 透传管道，API key 不出中枢），
 // 本机 shell 当手脚。能力弱于 claude/codex，但「能执行命令」已足以完成大量
 // 运维/脚本/数据/构建类任务。与 PTY 铁律无关：这里不驱动任何 AI CLI。
-const engineBuiltin = "builtin"
+const engineBuiltin = workerproto.EngineBuiltin
 
 const (
 	agentCmdTimeout    = 10 * time.Minute // run_command 默认时限
@@ -81,7 +81,8 @@ var agentTools = []map[string]any{
 		"description": "任务全部完成且自我验证通过后调用：提交验收总结。交付文件必须已放入 " + taskArtifactRelDir() + "/ 目录（系统自动上传）。",
 		"parameters": map[string]any{"type": "object", "properties": map[string]any{
 			"summary":           map[string]any{"type": "string", "description": "一句话说明做了什么、结果如何"},
-			"lessons":           map[string]any{"type": "string", "description": "可复用的经验教训，没有就留空"},
+			"lessons":           map[string]any{"type": "string", "description": "仅记录本次新验证过、可迁移的具体步骤与检查方法，去掉任务私有数据和凭据，没有新经验就留空"},
+			"practice_used":     map[string]any{"type": "boolean", "description": "仅当收到项目经验时填写。实际采用其中步骤为 true，未采用为 false"},
 			"structured_result": map[string]any{"type": "object", "description": "任务下发了机器结果契约时提交符合其 JSON Schema 的对象；没有契约时省略"},
 		}, "required": []string{"summary"}},
 	}},
@@ -164,6 +165,7 @@ func (w *Worker) executeBuiltin(ctx, runCtx context.Context, task *Run, knowledg
 				var args struct {
 					Summary          string          `json:"summary"`
 					Lessons          string          `json:"lessons"`
+					PracticeUsed     *bool           `json:"practice_used"`
 					StructuredResult json.RawMessage `json:"structured_result"`
 				}
 				if err := json.Unmarshal([]byte(tc.Function.Arguments), &args); err != nil {
@@ -201,7 +203,10 @@ func (w *Worker) executeBuiltin(ctx, runCtx context.Context, task *Run, knowledg
 					continueAgent = true
 					continue
 				}
-				w.submitAgent(ctx, runCtx, task, dir, summary, strings.TrimSpace(args.Lessons), structuredResult)
+				if !task.hasPractice() {
+					args.PracticeUsed = nil
+				}
+				w.submitAgent(ctx, runCtx, task, dir, summary, strings.TrimSpace(args.Lessons), structuredResult, args.PracticeUsed)
 				return
 			case "request_input":
 				var args struct {
@@ -369,14 +374,14 @@ func (w *Worker) agentRunCommand(ctx, runCtx context.Context, task *Run, dir, ra
 }
 
 // submitAgent 收尾：上传产物、拼报告、提交结果（与 CLI 路径同一套约定）。
-func (w *Worker) submitAgent(ctx, runCtx context.Context, task *Run, dir, summary, lessons string, structuredResult json.RawMessage) {
+func (w *Worker) submitAgent(ctx, runCtx context.Context, task *Run, dir, summary, lessons string, structuredResult json.RawMessage, practiceUsed *bool) {
 	summary = w.appendArtifactReport(runCtx, task, dir, summary)
 	if w.killed() {
 		log.Printf("执行 #%d 在上传产物时被取消", task.ID)
 		return
 	}
 	if err := w.client.Submit(ctx, task.ID, task.ClaimID, summary, lessons, task.Session, dir,
-		SubmissionResult{Outcome: workerproto.OutcomeSucceeded, StructuredResult: structuredResult}); err != nil {
+		SubmissionResult{Outcome: workerproto.OutcomeSucceeded, StructuredResult: structuredResult, PracticeUsed: practiceUsed}); err != nil {
 		log.Printf("提交任务 #%d 失败: %v", task.ID, err)
 		w.failTask(ctx, task, "提交内置智能体任务结果失败: "+err.Error(), task.Session, dir)
 		w.handoffDeferredRestart()

@@ -1,0 +1,22 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/http-client.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/http-client.js
+        hash: sha256:c3b1383ce4f08ca0b2d675d977521d27e63895450269e2f0e25ced3664268cd2
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-28T15:50:59.484367Z
+    - id: gateway/httpapi/web/http-client.js#newRequestID
+      level: function
+      anchor:
+        file: gateway/httpapi/web/http-client.js
+        symbol: newRequestID
+        hash: sha256:34f9d280b9d5ff58696acab8846a9978d8ea524a801e99b53e8d27b00751adfd
+        struct_hash: sha256:5cd9e8a029af8f87b19cc627714ab18384990c31478fd01d98824c1345773cfc
+        lines: [27, 29]
+      status: fresh
+      since: 2026-12-28T15:50:59.484788Z
+      lineage:
+        - gateway/httpapi/web/app.js#newRequestID

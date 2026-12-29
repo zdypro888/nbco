@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Build and exercise an isolated install, then remove only that project."""
+
+import argparse
+import hashlib
+import http.client
+import json
+import secrets
+import subprocess
+import tempfile
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def require(condition, problem):
+    if not condition:
+        raise RuntimeError(problem)
+
+
+class Client:
+    def __init__(self, endpoint):
+        self.endpoint = endpoint
+        self.token = ""
+
+    def request(self, path, data=None, content_type="application/json"):
+        headers = {}
+        if self.token:
+            headers["Authorization"] = "Bearer " + self.token
+        if data is not None:
+            headers["Idempotency-Key"] = secrets.token_hex(16)
+            headers["Content-Type"] = content_type
+            if not isinstance(data, bytes):
+                data = json.dumps(data).encode()
+        connection = http.client.HTTPConnection(self.endpoint, timeout=12)
+        try:
+            connection.request("GET" if data is None else "POST", path, data, headers)
+            response = connection.getresponse()
+            require(response.status == 200, f"{path} returned HTTP {response.status}")
+            body = response.read()
+            if response.getheader("Content-Type", "").startswith("application/json"):
+                return json.loads(body)
+            return body
+        finally:
+            connection.close()
+
+    def register(self, name, invite=""):
+        candidate = secrets.token_hex(24)
+        data = {"name": name, "access_token": candidate}
+        if invite:
+            data["code"] = invite
+        result = self.request("/api/join" if invite else "/api/bootstrap", data)
+        self.token = candidate
+        return result["user"]["id"]
+
+    def tool(self, name, /, **args):
+        result = self.request("/api/tools/" + name, args)
+        require(result["status"] == "succeeded", f"{name} failed ({result.get('error_type')})")
+        return result.get("data", {})
+
+    def upload(self, content):
+        boundary = secrets.token_hex(12)
+        body = (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="purpose"\r\n\r\ntask_delivery\r\n'
+            f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="draft.txt"\r\n'
+            'Content-Type: text/plain\r\n\r\n'
+        ).encode() + content + f"\r\n--{boundary}--\r\n".encode()
+        result = self.request("/api/files", body, "multipart/form-data; boundary=" + boundary)
+        return result["file"]["id"]
+
+
+def exercise_sandbox(compose, admin, owner):
+    service = "worker-xiaoma"
+    services = json.loads(compose("--profile", "sandbox", "config", "--format", "json", capture=True))["services"]
+    networks = set(services[service]["networks"])
+    require(networks & set(services["nbco"]["networks"]) and networks.isdisjoint(services["postgres"]["networks"]),
+            "The sandbox must share a network with the hub only")
+    # Only seed the invitation in this run's empty test database. Creating a
+    # Worker via the public assistant requires an explicit human approval.
+    code = "wbc_" + secrets.token_hex(12)
+    digest = hashlib.sha256(code.encode()).hexdigest()
+    compose("exec", "-T", "postgres", "psql", "-U", "nbco", "-v", "ON_ERROR_STOP=1", "-c", f"""
+        WITH new_worker AS (
+            INSERT INTO users (name, is_worker, owner_id)
+            VALUES ('样稿助手', true, {int(owner)}) RETURNING id
+        )
+        INSERT INTO worker_bind_codes (code_hash, worker_id, created_by, expires_at)
+        SELECT '{digest}', id, {int(owner)}, now() + interval '5 minutes' FROM new_worker
+    """)
+    compose("run", "--rm", "--no-deps", "-T", "-e", "NBCO_SERVER=http://nbco:8900",
+            service, "bind", stdin=code + "\n")
+    result = compose("run", "--rm", "--no-deps", "-T", service, "doctor", capture=True)
+    require("model_runtime: central (smoke" in result and "doctor: ok" in result,
+            "Worker cannot use the test model via the hub")
+
+    def wait_online(expected):
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            rows = admin.request("/api/admin/workers")["workers"]
+            if len(rows) == 1 and rows[0]["online"] is expected:
+                return rows[0]["id"]
+            time.sleep(0.25)
+        raise RuntimeError(f"Timed out waiting for Worker online={expected}")
+
+    compose("up", "-d", "--no-build", service)
+    worker = wait_online(True)
+    compose("exec", "-T", service, "sh", "-ec", """
+        test "$(id -u)" = 10001
+        test -w "$HOME/.config/nbco"
+        test -w "$HOME/nbco-work"
+        test ! -e "$HOME/.config/credentials"
+        test -z "${NBCO_BIND_CODE:-}"
+        touch "$HOME/nbco-work/smoke-marker"
+    """)
+    compose("stop", service)
+    require(wait_online(False) == worker, "Lost worker identity after shutdown")
+    compose("up", "-d", "--no-build", "--force-recreate", service)
+    require(wait_online(True) == worker, "Worker changed identity after recreation")
+    compose("exec", "-T", service, "test", "-f", "/home/worker/nbco-work/smoke-marker")
+    print("工作机绑定、通道检查、下线、容器重建和原身份重连通过", flush=True)
+
+    content = b"Smoke test input " + secrets.token_hex(8).encode() + b"\n"
+    file_id = admin.upload(content)
+    queued = admin.request("/api/admin/workflows/start", {
+        "name": "material_intake",
+        "args": {"instruction": "整理成报告", "file_ids": [file_id], "worker_id": worker},
+    })
+    require(queued["status"] == "accepted", "Worker task not queued")
+    task = queued["data"]["task_id"]
+    deadline = time.monotonic() + 40
+
+    def review_messages():
+        return [row for row in admin.request("/api/inbox")["messages"]
+                if row.get("task_id") == task and "任务提交待验收" in row["text"]]
+
+    while time.monotonic() < deadline:
+        pending = admin.request("/api/task-board?filter=review")["tasks"]
+        reviews = review_messages()
+        if reviews and any(row["id"] == task and row["status"] == "done" for row in pending):
+            require(len(reviews) == 1 and not reviews[0].get("superseded"), "Expected one current review")
+            activity = admin.request(f"/api/tasks/{task}/activity")
+            outputs = [row for row in activity["files"] if row["output"]]
+            require(len(outputs) == 1 and admin.request(f"/api/files/{outputs[0]['id']}") == content,
+                    "Worker delivered a different file")
+            admin.tool("accept_task", task_id=task, expected_revision=activity["revision"], comment="核对通过")
+            require(any(row["id"] == reviews[0]["id"] and row.get("superseded") for row in review_messages()),
+                    "Completed review is still actionable")
+            print("重连后交付、文件逐字节比对、模型异常时通知降级和验收状态更新通过", flush=True)
+            return
+        time.sleep(0.5)
+    raise RuntimeError("Timed out waiting for Worker delivery or the review notification")
+
+
+def exercise(compose, workers):
+    def endpoint():
+        address = compose("port", "nbco", "8900", capture=True)
+        require(address.startswith("127.0.0.1:"), "Expected a private Docker port")
+        return address
+
+    admin = Client(endpoint())
+    member = Client(admin.endpoint)
+    require(admin.request("/api/bootstrap")["required"], "Expected an empty database")
+    require(b"app.js" in admin.request("/"), "Missing Web entry point")
+    owner = admin.register("负责人")
+    downloads = admin.request("/api/admin/workers?downloads=1")["downloads"]
+    expected = {
+        f"nbco-worker-{system}-{arch}" + (".exe" if system == "windows" else "")
+        for system in ("darwin", "linux", "windows") for arch in ("amd64", "arm64")
+    } if workers else set()
+    require(set(downloads) == expected, "Unexpected Worker downloads")
+    for filename in downloads:
+        url = "/downloads/worker/" + filename
+        digest = hashlib.sha256(admin.request(url)).hexdigest()
+        require(admin.request(url + ".sha256").decode().split() == [digest, filename],
+                f"Checksum mismatch for {filename}")
+    if workers:
+        print("六种工作机客户端实际下载和 SHA-256 校验通过", flush=True)
+    invitation = admin.tool("invite_employee", name="成员", role="设计师")
+    uid = member.register("成员", invitation["invite_code"])
+    project = admin.tool("create_project", name="试用项目")
+    task = admin.tool("assign_task", project_id=project["project_id"], title="交付样稿",
+                      description="提供可供审阅的文字稿", assignee_id=uid, acceptance="附样稿文件")
+    task_id = task["task_id"]
+    started = member.tool("update_my_task_status", task_id=task_id, status="in_progress",
+                          expected_revision=task["revision"])
+    content = "第一版样稿\n".encode()
+    file_id = member.upload(content)
+    delivery = member.tool("update_my_task_status", task_id=task_id, status="done",
+                           expected_revision=started["revision"], note="请验收", file_ids=[file_id])
+    print("Web 注册、邀请、任务派发和带附件交付通过", flush=True)
+
+    # The published port can change when Docker replaces a container.
+    compose("up", "--no-build", "--force-recreate", "--wait", "--wait-timeout", "120", "-d")
+    admin.endpoint = member.endpoint = endpoint()
+    require(not admin.request("/api/bootstrap")["required"], "Lost team after recreation")
+    require(admin.request(f"/api/files/{file_id}") == content, "File changed after recreation")
+    admin.tool("accept_task", task_id=task_id, expected_revision=delivery["revision"], comment="通过")
+    history = member.request("/api/task-board?filter=history")["tasks"]
+    require(any(row["id"] == task_id and row["status"] == "accepted" for row in history),
+            "Missing accepted task")
+    print("容器重建后，已有账号、附件、验收和归档通过", flush=True)
+
+    message = "验收后复盘"
+    known = member.request("/api/inbox?count=1")["unread"]
+    when = datetime.now(timezone.utc) + timedelta(seconds=2)
+    member.tool("schedule_once", at=when.isoformat(), message=message)
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        update = member.request(f"/api/inbox?count=1&known={known}")
+        require(update.get("watch"), "Expected a live unread counter")
+        known = update["unread"]
+        if any(message in row["text"] for row in member.request("/api/inbox")["messages"]):
+            print("单次提醒送达站内通知，前台未读数同步更新", flush=True)
+            if workers:
+                exercise_sandbox(compose, admin, owner)
+            return
+    raise RuntimeError("Timed out waiting for the scheduled reminder")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", action="store_true", help="verify all Worker releases and a sandbox delivery")
+    options = parser.parse_args()
+    # No host credential file, existing instance, named user volume or fixed port.
+    project = "nbco-smoke-" + secrets.token_hex(8)
+    with tempfile.TemporaryDirectory(prefix=project) as work:
+        config = json.loads((ROOT / "nbco.local.json.example").read_text(encoding="utf-8"))
+        model_url = "http://model:8000/v1" if options.workers else "http://127.0.0.1:1/v1"
+        config["ai"].update(model="smoke", base_url=model_url, timeout_ms=3000)
+        config["daily_summary_hour"] = -1
+        path = Path(work) / "local.json"
+        path.write_text(json.dumps(config), encoding="utf-8")
+        model = ""
+        if options.workers:
+            model = f"""
+  model:
+    image: {project}-worker-xiaoma
+    pull_policy: never
+    init: true
+    entrypoint: ["python3", "/worker_model.py"]
+    volumes:
+      - ./scripts/testdata/worker_model.py:/worker_model.py:ro
+  worker-xiaoma:
+    environment:
+      NBCO_SERVER: http://nbco:8900"""
+        override = """
+services:%s
+  nbco:
+    ports: !override ["127.0.0.1:0:8900"]
+    volumes:
+      - type: bind
+        source: %s
+        target: /etc/nbco/nbco.json
+        read_only: true
+    configs:
+      - source: fixture
+        target: /root/.config/credentials
+configs:
+  fixture:
+    content: '{"nbco":{"ai":{"api_key":"offline-fixture"}}}'
+""" % (model, json.dumps(str(path)))
+
+        def compose(*args, capture=False, stdin=None):
+            command = ["docker", "compose", "-p", project, "-f", "docker-compose.local.yml"]
+            if options.workers:
+                command.extend(["-f", "docker-compose.workers.yml", "-f", "docker-compose.sandbox.yml"])
+            # Only the Worker bind command needs stdin. It mounts no hub configuration.
+            if stdin is None:
+                command.extend(["-f", "-"])
+                stdin = override
+            command.extend(args)
+            result = subprocess.run(command, cwd=ROOT, input=stdin, text=True, check=True,
+                                    stdout=subprocess.PIPE if capture else None)
+            if capture:
+                return result.stdout.strip()
+
+        compose("config", "--quiet")
+        try:
+            if options.workers:
+                compose("build", "worker-xiaoma")
+            compose("build", "nbco")
+            compose("run", "--no-deps", "--rm", "nbco", "-config", "/etc/nbco/nbco.json", "-check-config")
+            compose("up", "--no-build", "--wait", "--wait-timeout", "120", "-d")
+            exercise(compose, options.workers)
+        finally:
+            compose("--profile", "sandbox", "down", "--volumes", "--rmi", "local")
+
+
+if __name__ == "__main__":
+    main()

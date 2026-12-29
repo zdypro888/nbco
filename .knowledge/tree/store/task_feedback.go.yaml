@@ -1,0 +1,77 @@
+schema: 1
+nodes:
+    - id: store/task_feedback.go
+      level: file
+      anchor:
+        file: store/task_feedback.go
+        hash: sha256:53fb921ca40ef490f8cabfcd523d51730410e3b06ba8e7accddc3ff8bea7333b
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-28T18:35:31.545377Z
+    - id: store/task_feedback.go#Store.LatestTaskUpdates
+      level: function
+      anchor:
+        file: store/task_feedback.go
+        symbol: Store.LatestTaskUpdates
+        hash: sha256:c27296e5742570fbadaf370f9277d0f16538778fa9bbad18b0b29e9328d2fd23
+        struct_hash: sha256:8a8f5bb54123a13cd87b5776bb0983db802107b3605807584813a22496fe63dd
+        doc_struct_hash: sha256:0c7de6518c843e3fa46f00b2d919ef6051f3dd1212b8a6810187f0f5ed04cb09
+        lines: [14, 48]
+      status: fresh
+      since: 2026-12-28T18:35:31.545317Z
+    - id: store/task_feedback.go#Store.RecentTaskProgress
+      level: function
+      anchor:
+        file: store/task_feedback.go
+        symbol: Store.RecentTaskProgress
+        hash: sha256:de79e85b192b13c12f76dce5962828c5c226d8d08065c04fd1e3f9692cdaa91a
+        struct_hash: sha256:bc1fa74afc8e1560d3924ec75b98dcc2a2bca27d0332133cc45d90e403a2e45e
+        doc_struct_hash: sha256:5818e24fe174d8421ea2b7a2a41fdab8cc1b7693122ee116a6dbb6b0d0626913
+        lines: [54, 91]
+      status: fresh
+      since: 2026-12-28T18:35:31.545746Z
+      entries:
+        - id: e_da3dada7
+          kind: contract
+          text: 只有在 reviewTask 的同一事务里写出的 review_outcome 能成为正式返工要求。先取最后一次实际决定，再判断是不是 rejected，不能从进度话术或 800 字的独立统计观测反推。按任务索引限制倒序记录，调用方反转成时间顺序。
+          confidence: inferred
+          at: 2026-12-28T18:35:42.524922Z
+          author: nbco-local
+      keywords:
+        - 返工
+        - 正式退回
+        - review_feedback
+        - progress_id
+    - id: store/task_feedback.go#Store.RecentWorkerHistory
+      level: function
+      anchor:
+        file: store/task_feedback.go
+        symbol: Store.RecentWorkerHistory
+        hash: sha256:27f3c4365f0effa9d84cea67738335a01d079ade417679ebfec6e334d1e71f6b
+        struct_hash: sha256:8a6f6720b988a10a0d5a43e7fe4fb7ef3880a65855830a69dc34b62a456e9ecb
+        doc_struct_hash: sha256:a5ec1df207088a3d1e1cd0cf40567442c1649cea1b386644a816e734464da1b0
+        lines: [93, 116]
+      status: fresh
+      since: 2026-12-28T18:35:31.54611Z
+    - id: store/task_feedback.go#lastReviewSQL
+      level: decl
+      anchor:
+        file: store/task_feedback.go
+        symbol: lastReviewSQL
+        hash: sha256:a5c94dc02c915eeacac0cca81c787beedc4b1eff0d68505a0e1d9b63e2218bdf
+        struct_hash: sha256:101d175ef71193ecb0fd9e01bb8a9cf650a2692245137b55859a59a8dfe3b58e
+        doc_struct_hash: sha256:c05a4ef21b981aa0cea5ff7797adec4a67b12e76df25984a70fa58d674a00305
+        lines: [8, 12]
+      status: fresh
+      since: 2026-12-28T18:35:31.546473Z
+    - id: store/task_feedback.go#ReviewFeedbackRunes
+      level: decl
+      anchor:
+        file: store/task_feedback.go
+        symbol: ReviewFeedbackRunes
+        hash: sha256:3bf3bba67aeea962e5d033115b93762f07ab354d25158ea2dee65944dabcb3aa
+        struct_hash: sha256:2b11601e5c21d4587d65d22dd3e332e0fd4b5d57b0eb82a0880b235ec6f078d3
+        doc_struct_hash: sha256:7c54534a7ec33355daa9b7a15c29fbf58feedda05ef08659c29688711e028b68
+        lines: [50, 52]
+      status: fresh
+      since: 2026-12-28T18:35:31.546829Z

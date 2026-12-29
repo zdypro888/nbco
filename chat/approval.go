@@ -150,6 +150,17 @@ func mergeApprovalProgress(result, previous *ai.TurnResult) {
 	result.Steps = merged
 	result.Usage.InputTokens += previous.Usage.InputTokens
 	result.Usage.OutputTokens += previous.Usage.OutputTokens
+
+	// Each resume is a new runtime invocation within one user-visible turn.
+	cur, prev := &result.ToolExposure, previous.ToolExposure
+	cur.AgentIterations += prev.AgentIterations
+	cur.ModelCalls += prev.ModelCalls
+	cur.ContextCompactions += prev.ContextCompactions
+	cur.PeakToolCount = max(cur.PeakToolCount, prev.PeakToolCount)
+	if prev.PeakSchemaChars > cur.PeakSchemaChars {
+		cur.PeakSchemaChars = prev.PeakSchemaChars
+		cur.PeakTools = prev.PeakTools
+	}
 }
 
 func markPendingApprovalSteps(result *ai.TurnResult) {
