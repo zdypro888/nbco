@@ -4,10 +4,23 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/assets.go
-        hash: sha256:dc68f2da7b6dc03432906308a12d203f181b0abb48f06972a7c161928876cc0e
+        hash: sha256:388355c926a22f71ff5abea6ef18f6b1ee119c839d909143a02eec78a27e917d
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-12-28T17:54:01.3903Z
+      entries:
+        - id: e_32e99d3b
+          kind: contract
+          text: 对照生产静态文件与源码时，assistant.js 需先用 ihtml.UIVersion（不带 v）替换 __IHTML_VERSION__。buildWebBundle 对替换后的字节生成内容版本和压缩包，直接比较仓库原文件会误报差异。入口 HTML 每次产生 CSP nonce，应比较资源前缀和渲染结果。
+          confidence: verified
+          at: 2026-12-30T12:50:44.673224Z
+          confirmed_at: 2026-12-30T12:50:51.487327Z
+          author: codex
+      keywords:
+        - 发布资源比对
+        - __ihtml_version__
+        - assistant.js
+        - 版本前缀
     - id: gateway/httpapi/assets.go#webBundle
       level: decl
       anchor:
@@ -56,8 +69,9 @@ nodes:
         - id: e_d1ba30fd
           kind: contract
           text: 控制中心静态文件统一按内容生成前缀，ES 模块采用相对路径，图标地址使用 data-assets。增加模块要加入 httpapi.go 的 webAssets 嵌入清单，并验证镜像构建上下文。动态首页与 /ui/ SDK 保留各自的缓存策略。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T17:54:02.254876Z
+          confirmed_at: 2026-12-30T12:50:44.092081Z
           author: nbco-local
       keywords:
         - web assets
