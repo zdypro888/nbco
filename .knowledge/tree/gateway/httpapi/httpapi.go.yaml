@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:7cc9c5e813ada985f74bef9833d13db18ee0a1fc9dfb21aaed192382c6cb8263
+        hash: sha256:eb248e62a2f50036ac5697e43863f31cba59220e27d1dd67d1693dfde5ae28da
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z

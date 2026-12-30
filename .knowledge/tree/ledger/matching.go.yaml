@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ledger/matching.go
+      level: file
+      anchor:
+        file: ledger/matching.go
+        hash: sha256:658645b6a0bec5455cb71792a656db349dc9570d63ead679d8d72f926e420fec
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:29:55.00026Z

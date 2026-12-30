@@ -56,3 +56,74 @@ func (s *Server) handleExpenses(w http.ResponseWriter, r *http.Request) {
 		Today string `json:"today"`
 	}{report, today.Format(time.DateOnly)})
 }
+
+func (s *Server) handleExpenseProof(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	u := s.requireUser(w, r)
+	if u == nil {
+		return
+	}
+	id, e1 := parseID(r.PathValue("id"))
+	file, e2 := parseID(r.PathValue("file"))
+	if e1 != nil || e2 != nil || !s.store.CanReadProof(r.Context(), u.ID, id, file) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "凭据不存在或无权查看"})
+		return
+	}
+	s.serveFile(w, r, file)
+}
+
+func (s *Server) handleExpenseHistory(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	u := s.requireUser(w, r)
+	if u == nil {
+		return
+	}
+	id, err := parseID(r.PathValue("id"))
+	if err != nil {
+		writeJSON(w, 400, map[string]string{"error": "费用编号无效"})
+		return
+	}
+	items, err := s.store.ExpenseHistory(r.Context(), u.ID, id)
+	if err != nil {
+		writeJSON(w, 404, map[string]string{"error": "记录不存在或无权查看"})
+		return
+	}
+	writeJSON(w, 200, items)
+}
+
+func (s *Server) handleReconcile(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	u := s.requireUser(w, r)
+	if u == nil {
+		return
+	}
+	var req struct {
+		Statement string `json:"statement"`
+		Month     string `json:"month"`
+		Scope     string `json:"scope"`
+	}
+	if decodeJSONLimit(w, r, &req, 3<<20) != nil {
+		writeJSON(w, 400, map[string]string{"error": "请提供 1 MB 以内的当月流水"})
+		return
+	}
+	p, team, err := ledger.ParsePeriod(req.Month, req.Scope, ledger.Today(s.deps.TZ))
+	if err != nil {
+		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		return
+	}
+	report, err := s.store.ExpenseReport(r.Context(), u.ID, team, p)
+	if err != nil {
+		if errors.Is(err, store.ErrForbidden) {
+			writeJSON(w, 403, map[string]string{"error": "没有权限核对该范围"})
+			return
+		}
+		writeJSON(w, 500, map[string]string{"error": "月报读取失败"})
+		return
+	}
+	preview, err := report.Reconcile(req.Statement)
+	if err != nil {
+		writeJSON(w, 422, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, preview)
+}

@@ -247,3 +247,17 @@ button.ex-link { font-size: 13px; width: fit-content; }
   .ex-head { gap: 6px; }
   .ex-end .btn { flex: 1; }
 }
+
+.ex-options {display:flex;flex-wrap:wrap;gap:6px}
+.ex-options .ex-link {padding:6px 10px;border-radius:8px;background:var(--panel-soft)}
+.ex-options [aria-pressed="true"] {background:var(--blue-soft);color:var(--blue)}
+.ex-options [data-op="void"] {color:var(--red)}
+.ex-action:not(:empty), .ex-compare:not(:empty) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.ex-action select {max-width:100%}
+.ex-compare:not(:empty) {margin-top:16px;padding:14px;background:var(--panel-soft);border-radius:10px;overflow-wrap:anywhere}
+.ex-compare .ex-link {padding:0 5px}
+.ex-history {color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.ex-history summary {cursor:pointer;color:var(--blue);padding:6px 0}
+.ex-history p {border-top:1px solid var(--line);padding:9px 0}
+.ex-distinct {display:flex;gap:8px;align-items:center;font-size:14px}
+.ex-trends p {margin:8px 18px 13px;font-size:14px;overflow-wrap:anywhere}

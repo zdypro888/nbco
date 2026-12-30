@@ -1,5 +1,5 @@
 import { uploadBatch, sendBatch } from "./uploads.js";
-import { formTool } from "./team.js";
+import { formTool, openForm, formBusy } from "./team.js";
 import { expenseDetail, expenseForm, chooseReceipt } from "./expense-forms.js";
 
 const pageSize = 20;
@@ -64,7 +64,7 @@ function monthBar(v, { me, icon }) {
   }).join("");
   return `<div class="ex-head">
     <h1>费用</h1>
-    ${me.is_superadmin ? `<div class="ex-pick" role="group" aria-label="费用范围">
+    ${me.is_superadmin || v.report.can_review ? `<div class="ex-pick" role="group" aria-label="费用范围">
       <button data-scope="mine" aria-pressed="${!v.team}">我的</button>
       <button data-scope="team" aria-pressed="${v.team}">全公司</button></div>` : ""}
     <div class="ex-month">
@@ -73,7 +73,8 @@ function monthBar(v, { me, icon }) {
       <select aria-label="费用月份">${options(year===lastYear?lastMonth:12,i=>i+1,month,"月")}</select>
       <button type="button" data-delta="1" aria-label="下个月" ${v.month >= current ? "disabled" : ""}>${icon("chevron-right")}</button>
     </div>
-    <button class="btn ex-export" data-export ${v.report.entries.length ? "" : "disabled"}>${icon("download")}导出 Excel</button>
+    <button type="button" class="btn ex-export" data-reconcile>${icon("checks")}流水对账</button>
+    <button class="btn" data-export ${v.report.entries.length ? "" : "disabled"}>${icon("download")}导出 Excel</button>
   </div>`;
 }
 
@@ -81,7 +82,7 @@ function totals(r, { esc, icon }) {
   const categories = r.totals.flatMap(t => Object.entries(t.categories || {})
     .sort((a,b) => Number(b[1]) - Number(a[1])).map(([key, sum]) =>
       `<div><span>${esc(key)}</span><b>${esc(t.currency)} ${amount(sum)}</b>
-      <meter min="0" max="${esc(t.posted)}" value="${esc(sum)}" aria-label="${esc(key)}占比"></meter></div>`));
+      ${Number(sum)>0 && Number(t.posted)>=Number(sum) ? `<meter min="0" max="${esc(t.posted)}" value="${esc(sum)}" aria-label="${esc(key)}占比"></meter>`:""}</div>`));
   return `<section class="ex-summary">
     <div class="ex-label">${r.team ? "公司" : "个人"}实付<span>已入账 ${r.posted} 笔</span></div>
     <div class="ex-numbers">${r.totals.length ? r.totals.map(t =>
@@ -143,7 +144,7 @@ export function expenseList(v,{esc,icon}) {
       <span class="ex-mark">${icon(pending ? "clock" : e.file_id ? "receipt" : "list")}</span>
       <span class="ex-meta"><strong>${esc(entryTitle(e))}</strong><small>${esc(sub)}</small></span>
       <span class="ex-category">${esc(e.category)}</span>
-      <span class="ex-amount"><small>${esc(e.currency)}</small> ${amount(e.total)}</span>
+      <span class="ex-amount"><small>${esc(e.currency)}</small> ${e.refund_of?"−":""}${amount(e.total)}</span>
       <span class="ex-status">${statuses[e.status]}</span>${icon("chevron-right")}
       ${pending ? `<span class="ex-question">${esc(e.checks[0].question)}</span>` : ""}
     </button>`;
@@ -158,6 +159,8 @@ export function expensePage(v,ui) {
   return `<div class="expenses">
     ${monthBar(v,ui)}
     <div class="ex-columns">${totals(v.report,ui)}${compose(v,ui)}</div>
+    ${v.report.price_alerts?.length?`<details class="ex-trends" open><summary>${icon("activity")}单价上升 · ${v.report.price_alerts.length} 项 ${icon("chevron-down")}</summary>
+       <div>${v.report.price_alerts.map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}
     ${trendRows(v.report,ui)}
     <section class="ex-register" aria-label="费用记录">
       <div class="ex-filter"><div class="ex-tabs" role="group" aria-label="按状态筛选">
@@ -228,7 +231,11 @@ export function mountExpenses(el, v, ui) {
     v.notice = v.open ? `费用 #${id} 已记录，待核对后计入实付。` : result.result;
     if (!signal.aborted) void reload();
   };
-  const context = {...ui, amount, saved, statuses, today:v.report.today, fileID};
+  const uploadProof = async (file,progress) => {
+    const [id]=await sendBatch(uploadBatch([file],{limit:1,purpose:"receipt"}),api,signal,progress);
+    return id;
+  };
+  const context = {...ui, amount, saved, statuses, today:v.report.today, fileID, uploadProof, receiptTypes};
   const details = id => {
     const e = v.report.entries.find(row => row.id === id);
     if (e) expenseDetail(e,context);
@@ -298,6 +305,7 @@ export function mountExpenses(el, v, ui) {
     const d = btn.dataset;
     if (d.scope && (d.scope==="team") !== v.team) visit(v.month,d.scope==="team");
     if (d.delta) visit(shiftMonth(v.month,Number(d.delta)),v.team);
+    if ("reconcile" in d) reconcile(v,context,details);
     if ("export" in d) void ui.downloadResource(expensePath(v,true),`${v.team?"全公司":"个人"}费用月报-${v.month}.xlsx`,btn);
     if ("upload" in d) input.click();
     if ("library" in d) chooseReceipt(context,choose,receiptTypes);
@@ -321,4 +329,49 @@ export function mountExpenses(el, v, ui) {
     v.open = null;
     details(id);
   }
+}
+
+function reconcile(v,ui,details) {
+  const {signal,api,esc}=ui;
+  const dialog=openForm(`${v.month} · ${v.team?"公司":"个人"}流水对账`,`
+    <form><fieldset>
+      <p>核对当月已入账记录。文件只在本次请求中比对，不保存流水，不会自动记账。</p>
+      <label class="field">选择 CSV 或制表符文件<input class="input" type="file" accept=".csv,.tsv,.txt"></label>
+      <label class="field">或粘贴流水表格<textarea class="textarea" name="statement" rows="5" placeholder="日期,金额,币种,商家,方向&#10;${v.month}-01,40.00,CNY,便利店,支出"></textarea></label>
+      <p>必填日期、金额和币种。金额用正数，方向默认支出，退款须注明。商家可省略。最多 2,000 行，UTF-8 文件不超过 1 MB。</p>
+      <div role="alert" class="form-error"></div>
+      <button type="submit" class="btn primary">预览差异</button>
+    </fieldset></form><section aria-live="polite" class="ex-compare"></section>`,signal);
+  dialog.classList.add("ex-dialog","ex-wide");
+  const form=dialog.querySelector("form");
+  const text=form.querySelector("textarea"),file=form.querySelector("input");
+  const error=form.querySelector("[role=alert]"),out=dialog.querySelector(".ex-compare");
+  file.onchange=()=>{text.value="";out.textContent="";};
+  text.oninput=()=>{file.value="";out.textContent="";};
+  const link=id=>`<button class="ex-link" type="button" data-show="${id}">#${id}</button>`;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if (form.querySelector("fieldset").disabled) return;
+    formBusy(dialog,true);error.textContent="";out.textContent="";
+    try {
+      const chosen=file.files[0];
+      if (chosen?.size>1048576) throw new Error("文件超过 1 MB，请分月整理。");
+      const statement=chosen?new TextDecoder("utf-8",{fatal:true}).decode(await chosen.arrayBuffer()):text.value.trim();
+      if (!statement) throw new Error("请选择文件或粘贴流水。");
+      const r=await api("/api/expenses/reconcile",{method:"POST",signal,body:JSON.stringify({month:v.month,scope:v.team?"team":"mine",statement})});
+      const rows=r.rows.filter(x=>x.status!=="matched");
+      const unmatched=r.unmatched||[];
+      out.innerHTML=`<strong>${r.rows.length} 条流水 · ${r.matched} 条唯一匹配</strong>
+        <p>${r.uncertain} 条待核对，${rows.length-r.uncertain} 条未找到对应费用，${unmatched.length} 笔账内记录未在流水出现。</p>
+        ${rows.map(x=>`<p>第 ${x.row} 行 · ${esc(x.date)} ${esc(x.merchant||"")} ${x.refund?"退款":"支出"} ${esc(x.currency)} ${amount(x.amount)}
+          ${x.status==="uncertain"?"待核对 "+x.candidates.map(link).join(" "):"未匹配"}</p>`).join("")}
+        ${unmatched.length?"<p>仅账内有记录 "+unmatched.map(link).join(" ")+"</p>":""}`;
+      out.scrollIntoView({block:"nearest"});
+    } catch(err) {error.textContent=err.message;}
+    finally {formBusy(dialog,false);}
+  };
+  out.onclick=event=>{
+    const id=Number(event.target.closest("[data-show]")?.dataset.show);
+    if(id){dialog.close();details(id);}
+  };
 }

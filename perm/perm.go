@@ -34,8 +34,9 @@ const (
 	ActManageMandatorySchedule = "manage_mandatory_schedule"
 	// ActManageWorker 创建/管理 AI worker（绑定码、命令、停用）。管理对象是
 	// 自己名下的 worker 而非其他用户，授予时目标通常用 _all。
-	ActManageWorker = "manage_worker"
-	ActUseToolbox   = "use_toolbox"
+	ActManageWorker   = "manage_worker"
+	ActUseToolbox     = "use_toolbox"
+	ActReviewExpenses = "review_expenses"
 )
 
 type ActiveScope string
@@ -73,6 +74,7 @@ var activeActions = []ActiveAction{
 	{Name: ActManageTGGroup, Description: "管理指定或全部已接入的 Telegram 群", Scope: ScopeTelegramGroup},
 	{Name: ActManageMandatorySchedule, Description: "为目标成员设置不可退订日程", Scope: ScopeUser},
 	{Name: ActManageWorker, Description: "创建和调度自己名下的 AI Worker", Scope: ScopeGlobal},
+	{Name: ActReviewExpenses, Description: "查看公司费用、原始凭据和报表，复核或退回待核对费用", Scope: ScopeGlobal},
 	{Name: ActUseToolbox, Description: "在断网容器处理可读文件、运行代码和管理个人脚本", Scope: ScopeGlobal},
 }
 

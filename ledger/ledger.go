@@ -67,7 +67,12 @@ func (v *Quantity) UnmarshalJSON(raw []byte) error {
 	*v = Quantity(n)
 	return nil
 }
-func (m Money) String() string { return fmt.Sprintf("%d.%02d", m/100, m%100) }
+func (m Money) String() string {
+	if m < 0 {
+		return fmt.Sprintf("-%d.%02d", -(m / 100), -(m % 100))
+	}
+	return fmt.Sprintf("%d.%02d", m/100, m%100)
+}
 func (q Quantity) String() string {
 	return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%d.%03d", q/1000, q%1000), "0"), ".")
 }
@@ -99,13 +104,30 @@ type Check struct {
 	Question string `json:"question"`
 }
 
-type Entry struct {
+type Proof struct {
+	FileID   int64  `json:"file_id"`
+	Filename string `json:"filename"`
+}
+
+type Match struct {
 	ID       int64  `json:"id"`
-	OwnerID  int64  `json:"owner_id"`
-	Owner    string `json:"owner"`
-	FileID   int64  `json:"file_id,omitempty"`
-	Filename string `json:"filename,omitempty"`
-	Source   string `json:"source"`
+	Revision int    `json:"revision"`
+	Date     string `json:"date"`
+	Title    string `json:"title"`
+}
+
+type Entry struct {
+	PriorExplanation string  `json:"prior_explanation,omitempty"`
+	RefundOf         int64   `json:"refund_of,omitempty"`
+	Refunded         Money   `json:"refunded,omitempty"`
+	Proofs           []Proof `json:"proofs,omitempty"`
+	Matches          []Match `json:"matches,omitempty"`
+	ID               int64   `json:"id"`
+	OwnerID          int64   `json:"owner_id"`
+	Owner            string  `json:"owner"`
+	FileID           int64   `json:"file_id,omitempty"`
+	Filename         string  `json:"filename,omitempty"`
+	Source           string  `json:"source"`
 	Draft
 	Status      string    `json:"status"`
 	Revision    int       `json:"revision"`
@@ -113,6 +135,26 @@ type Entry struct {
 	Explanation string    `json:"explanation,omitempty"`
 	Reviewer    string    `json:"reviewer,omitempty"`
 	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+// SignedTotal gives the cash impact, distinct from the validated positive
+// face value on a refund. No implied change to purchased quantities.
+func (e Entry) SignedTotal() Money {
+	if e.RefundOf > 0 {
+		return -e.Total
+	}
+	return e.Total
+}
+
+func (e Entry) ProofNames() string {
+	names := make([]string, 0, len(e.Proofs)+1)
+	if e.Filename != "" {
+		names = append(names, e.Filename)
+	}
+	for _, f := range e.Proofs {
+		names = append(names, f.Filename)
+	}
+	return strings.Join(names, "\n")
 }
 
 func ValidText(s string, max int) bool {

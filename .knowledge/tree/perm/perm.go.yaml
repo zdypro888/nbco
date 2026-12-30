@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: perm/perm.go
-        hash: sha256:554c1f08bdcfe3c3229b0e3262b1f325e889582795f9ba5afc9bb986cd28aa89
+        hash: sha256:221b17cec595e6a3e556b9ad6c631c97566223cacadb27e077e4e283aa5a325b
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

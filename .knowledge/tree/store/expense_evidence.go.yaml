@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/expense_evidence.go
+      level: file
+      anchor:
+        file: store/expense_evidence.go
+        hash: sha256:0267167b4a9d1b720f1e06c4952f9d6d297aaf805ed8c2d3c7a9c45091d4a496
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:29:55.001743Z

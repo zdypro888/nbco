@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expenses.go
-        hash: sha256:aa5da20459a115439104e5cff5a852d5f50555deecfeecea60e9b42bc5288e4a
+        hash: sha256:1ff9592f08032b237a8b3cb5026009c7c76491e6eca06590f1edb6d675f5383e
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:16:33.375594Z
@@ -16,6 +16,14 @@ nodes:
           at: 2026-12-30T14:19:21.735215Z
           confirmed_at: 2026-12-30T14:19:31.134878Z
           author: codex
+        - id: e_29538966
+          kind: pitfall
+          text: 核对项以登记或更正时本人已入账历史为准。confirm 校验当前费用版本，未重算其他记录变动带来的价格或数量变化。两张小票先后进入待核对再分别确认，可能在月报有数量趋势但单据没有数量追问。相似的口述记录和凭据仅软提示，确认第二条会分别计入两笔。
+          confidence: verified
+          at: 2026-12-30T15:04:19.734837Z
+          confirmed_at: 2026-12-30T15:04:36.935289Z
+          author: codex
+          retired_by: chg_20261230T162953Z_1b55c48ed1157076
       keywords:
         - 幂等
         - 发票查重

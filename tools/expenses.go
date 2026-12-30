@@ -34,7 +34,7 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 		return nil
 	}
 	month := p("string", "月份 YYYY-MM，默认本月")
-	scope := enumP("默认仅本人，team 仅限超级管理员", "mine", "team")
+	scope := enumP("默认仅本人，team 限超级管理员或已授权的财务复核人", "mine", "team")
 	ts := []ai.Tool{
 		recoverableResultTool(tool("record_expense", "私聊记账。仅在本人明确要求时，用 text 原话或本人凭据 file_id 识别一笔费用、发票或小票，自动分类并核对单价、数量与重复项。若待核对，转述问题，等本人回答。不要代填、重复登记或使用假设示例。", obj(map[string]any{
 			"text":    p("string", "原样转交本人的消费说明，不推测和补写"),
@@ -56,12 +56,17 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 				out, err := expenseResult(ctx, e)
 				return out, err == nil, err
 			}),
-		tool("review_expense", "核对已登记的指定费用版本。仅按本人明确回答或指示确认实付、更正或作废，reason 必须来自本人的实际说明，不可从发票推断。缺信息先用 expense_report 核对，禁止自动消除疑点。", obj(map[string]any{
+		tool("review_expense", "核对已登记的指定费用版本。仅按操作人明确指示办一件事，reason 来自实际说明。补票请 attach 到本人的原费用，不新建支出。已生成待核对单据可 merge 补到另一笔原单，两个版本都需核准。退款仅登记实际到账，不能支付。先用 expense_report 核对，若出现新问题需再问用户，不得自行确认。", obj(map[string]any{
 			"id": p("integer", "费用编号"), "revision": p("integer", "当前版本"),
-			"action": enumP("确认、更正整笔、作废", "confirm", "correct", "void"), "reason": p("string", "本人说明，最多500字"), "replacement": expenseSchema(),
+			"action":    enumP("确认、更正整笔、作废、补附件、并到原单、登记到账退款、退回经办人", "confirm", "correct", "void", "attach", "merge", "refund", "return"),
+			"separate":  p("boolean", "仅用户明确说相似记录是另一笔时随 confirm 提交 true"),
+			"file_id":   p("integer", "attach 本人凭据文件编号"),
+			"target_id": p("integer", "merge 目标原费用编号"), "target_revision": p("integer", "merge 目标原费用版本"),
+			"refund_amount": p("string", "refund 实际退回的正金额，沿用原币种"), "refund_date": p("string", "refund 实际到账日期 YYYY-MM-DD"), "reason": p("string", "本人说明，最多500字"), "replacement": expenseSchema(),
 		}, "id", "revision", "action", "reason"), func(ctx context.Context, raw json.RawMessage) (string, error) { return reviewExpense(ctx, d, u, raw) }),
 		tool("expense_report", "私聊查费用、发票和月报。按币种看已入账、待核对及分类，查看购买数量变化和待追问事项。列表条件只过滤明细，id 取当月完整一笔。", obj(map[string]any{
-			"month": month, "scope": scope, "status": enumP("筛选状态", "pending", "posted", "void"),
+			"statement": p("string", "用户明确要求对账时，传入本月最多 100 条 CSV。表头日期,金额,币种,商家,方向。日期 YYYY-MM-DD，金额为正，方向为支出或退款。仅预览，不记账。"),
+			"month":     month, "scope": scope, "status": enumP("筛选状态", "pending", "posted", "void"),
 			"id": p("integer", "指定费用编号"), "query": p("string", "品名、票号、经办人等"),
 			"limit": p("integer", "默认 10，最多 25"), "offset": p("integer", "明细起点，从 0 开始"),
 		}), func(ctx context.Context, raw json.RawMessage) (string, error) {
@@ -92,6 +97,11 @@ func manualEntrySchema() map[string]any {
 }
 
 func expenseFailure(err error) (string, error) {
+	for _, known := range []error{store.ErrSeparateExpense, store.ErrExpenseMatch, store.ErrRefundAmount, store.ErrRefundLocked, store.ErrOwnerResponse, store.ErrReviewerRequired, store.ErrProofLimit} {
+		if errors.Is(err, known) {
+			return rejectedToolResult("expense_review", known.Error()), nil
+		}
+	}
 	switch {
 	case errors.Is(err, store.ErrDuplicateExpense):
 		return rejectedToolResult("duplicate_expense", store.ErrDuplicateExpense.Error()), nil
@@ -108,8 +118,11 @@ func expenseFailure(err error) (string, error) {
 
 func expenseResult(ctx context.Context, e ledger.Entry) (string, error) {
 	state := map[string]string{ledger.Pending: "待核对，未计入实付", ledger.Posted: "已入账", ledger.Voided: "已作废"}[e.Status]
-	label := fmt.Sprintf("费用 #%d（版本 %d）%s，%s %s，%s %s。", e.ID, e.Revision, state, e.Date, e.Title(), e.Currency, e.Total)
+	label := fmt.Sprintf("费用 #%d（版本 %d）%s，%s %s，%s %s。", e.ID, e.Revision, state, e.Date, e.Title(), e.Currency, e.SignedTotal())
 	if e.Status == ledger.Pending {
+		for _, m := range e.Matches {
+			label += fmt.Sprintf("\n可能对应费用 #%d（版本 %d），%s %s。如为同一笔，可补入原记录。", m.ID, m.Revision, m.Date, m.Title)
+		}
 		for _, item := range e.Items {
 			label += "\n" + item.Name
 			if item.Spec != "" {
@@ -127,7 +140,7 @@ func expenseResult(ctx context.Context, e ledger.Entry) (string, error) {
 			label += "\n" + check.Question
 		}
 	}
-	return completedToolResult(ctx, label, map[string]any{"id": e.ID, "revision": e.Revision, "date": e.Date, "status": e.Status}), nil
+	return completedToolResult(ctx, label, map[string]any{"id": e.ID, "revision": e.Revision, "date": e.Date, "status": e.Status, "refund_of": e.RefundOf}), nil
 }
 
 func recordExpense(ctx context.Context, d Deps, u *store.User, raw json.RawMessage) (string, error) {
@@ -206,13 +219,14 @@ func reviewExpense(ctx context.Context, d Deps, u *store.User, raw json.RawMessa
 }
 
 type expenseQuery struct {
-	Month  string `json:"month"`
-	Scope  string `json:"scope"`
-	Status string `json:"status"`
-	ID     int64  `json:"id"`
-	Query  string `json:"query"`
-	Limit  int    `json:"limit"`
-	Offset int    `json:"offset"`
+	Statement string `json:"statement"`
+	Month     string `json:"month"`
+	Scope     string `json:"scope"`
+	Status    string `json:"status"`
+	ID        int64  `json:"id"`
+	Query     string `json:"query"`
+	Limit     int    `json:"limit"`
+	Offset    int    `json:"offset"`
 }
 
 func expenseReport(ctx context.Context, d Deps, u *store.User, raw json.RawMessage, export bool) (string, error) {
@@ -230,6 +244,17 @@ func expenseReport(ctx context.Context, d Deps, u *store.User, raw json.RawMessa
 	r, err := d.Store.ExpenseReport(ctx, u.ID, team, period)
 	if err != nil {
 		return expenseFailure(err)
+	}
+	if !export && a.Statement != "" {
+		preview, err := r.Reconcile(a.Statement)
+		if err != nil {
+			return rejectedToolResult("statement", err.Error()), nil
+		}
+		if len(preview.Rows) > 100 || len(preview.Unmatched) > 100 {
+			return rejectedToolResult("statement", "流水或差异较多，请在费用页对账"), nil
+		}
+		data, _ := json.Marshal(preview)
+		return "对账预览，未更改账目。matched 为唯一对应，uncertain 需核对，missing 为没有相符的已入账支出，unmatched 为流水未覆盖的费用编号。" + string(data), nil
 	}
 	if !export {
 		return renderExpenses(r, a), nil
@@ -263,7 +288,7 @@ func matchesExpense(e ledger.Entry, query string) bool {
 
 func renderExpenses(r ledger.Report, q expenseQuery) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s %s费用，已入账 %d 笔，待核对 %d 笔，已作废 %d 笔。仅已入账计入实付。\n", r.Months[2], r.ScopeLabel(), r.Posted, r.Pending, r.Voided)
+	fmt.Fprintf(&b, "%s %s费用，已入账 %d 笔，待核对 %d 笔，已作废 %d 笔。按到账月扣除已登记退款。\n", r.Months[2], r.ScopeLabel(), r.Posted, r.Pending, r.Voided)
 	if q.ID > 0 {
 		for _, e := range r.Entries {
 			if e.ID == q.ID {
@@ -305,7 +330,10 @@ func renderExpenses(r ledger.Report, q expenseQuery) string {
 			continue
 		}
 		shown++
-		fmt.Fprintf(&b, "#%d v%d %s %s %s %s %s %s %s", e.ID, e.Revision, e.Status, e.Date, truncate(e.Owner, 36), e.Category, e.Title(), e.Currency, e.Total)
+		fmt.Fprintf(&b, "#%d v%d %s %s %s %s %s %s %s", e.ID, e.Revision, e.Status, e.Date, truncate(e.Owner, 36), e.Category, e.Title(), e.Currency, e.SignedTotal())
+		if e.Refunded > 0 {
+			fmt.Fprintf(&b, " 已退款 %s", e.Refunded)
+		}
 		if e.Status == ledger.Pending && len(e.Checks) > 0 {
 			fmt.Fprintf(&b, " 待核对 %d 项：%s", len(e.Checks), e.Checks[0].Question)
 		} else if e.Explanation != "" {

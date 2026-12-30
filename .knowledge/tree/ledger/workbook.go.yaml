@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/workbook.go
-        hash: sha256:26b45970dfc833f92fa1409ea69b62f9ea4c17640a9b1cc0a29cf80b09fb8bf1
+        hash: sha256:06727d3cf51e9e7a2e85c67ec1872cd0cfa684abc834059bf00cc8abedd814fa
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:39.05521Z

@@ -1,0 +1,26 @@
+schema: 1
+nodes:
+    - id: store/expense_settlement.go
+      level: file
+      anchor:
+        file: store/expense_settlement.go
+        hash: sha256:7604bb65df1bd7f51ff553549205b296469922cb82147f609335b5b55956c7b8
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:29:55.002516Z
+      entries:
+        - id: e_e18c57d7
+          kind: contract
+          text: 登记和审核均锁经办人而非复核人的用户行。确认时要重算该经办人最近的已入账历史；新增疑点保留待核对并升级版本。合并转移凭据哈希和票号，原件状态变动作废与目标更新须同事务提交。退款单以正数存储并保留原单版本，负号仅在现金流汇总和导出时应用。
+          confidence: inferred
+          at: 2026-12-30T16:30:05.66271Z
+          author: codex
+      keywords:
+        - 补票
+        - 退款
+        - 审核
+        - 合并
+        - 重复记账
+        - 核对
+        - 重算
+        - 退回

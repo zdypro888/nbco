@@ -64,8 +64,9 @@ function handleForm(dialog,ui,action,read) {
     if (dialog.getAttribute("aria-busy")==="true") return;
     error.textContent = "";
     try {
-      const args = read(new FormData(form),event.submitter?.value);
+      const values = new FormData(form);
       formBusy(dialog,true);
+      const args = await read(values,event.submitter?.value);
       if (action==="record_expense") {
         const id = await ui.fileID(progress => info.textContent = progress);
         if (id) args.file_id=id;
@@ -86,60 +87,109 @@ function handleForm(dialog,ui,action,read) {
   };
 }
 
-export function expenseDetail(e,ui) {
-  const { esc, icon, signal, amount, statuses, me } = ui;
-  const active = e.status!=="void", pending = e.status==="pending";
-  const edit = active && e.owner_id===me.id;
+export function expenseDetail(e, ui) {
+  const {esc,icon,signal,amount,statuses,me} = ui;
+  const active = e.status!=="void", pending = e.status==="pending", own = e.owner_id===me.id;
+  const has = kind => e.checks?.some(c=>c.kind===kind);
+  const canEdit = own && active && !e.refund_of && !Number(e.refunded);
+  const canConfirm = pending && !(own ? has("resubmitted") : has("returned"));
   const facts = [["经办人",e.owner],["商家",e.merchant],["发票号码",e.invoice_no],["发票代码",e.invoice_code],
-    ["用途",e.purpose],["处理说明",e.explanation],["处理人",e.reviewer]];
+    ["用途",e.purpose],["累计退款",e.refunded],["处理说明",e.explanation],["处理人",e.reviewer]];
+  const files = e.file_id ? [e,...(e.proofs||[])] : [];
+  const choices = [];
+  if (canConfirm) choices.push(["confirm",own&&has("returned")?"补充并提交复核":"确认已付并入账"]);
+  if (own && pending && e.matches?.length && !has("returned") && !has("resubmitted")) choices.unshift(["merge","补到已有费用"]);
+  if (pending && !own && !has("returned")) choices.push(["return","退回补充"]);
+  if (own && active && !e.refund_of && files.length<8) choices.push(["attach","补充凭据"]);
+  if (own && e.status==="posted" && !e.refund_of && Number(e.refunded||0)<Number(e.total)) choices.push(["refund","登记已到账退款"]);
+  if (active && (own || me.is_superadmin) && !Number(e.refunded)) choices.push(["void","作废这笔"]);
   const dialog = dialogFor(`费用 #${e.id} · ${statuses[e.status]}`,`
     <div class="ex-detail">
-      <div><strong>${esc(e.currency)} ${amount(e.total)}</strong><span>${esc(e.date)} · ${esc(e.category)}</span></div>
-      ${e.checks?.length ? `<section class="ex-checks ${pending ? "active" : ""}"><strong>${pending?"请核对以下事项":"原核对事项"}</strong>
-        ${e.checks.map(c=>`<p>${esc(c.question)}</p>`).join("")}</section>`:""}
+      <div><strong>${esc(e.currency)} ${e.refund_of?"−":""}${amount(e.total)}</strong><span>${esc(e.date)} · ${esc(e.category)}</span></div>
+      ${e.checks?.length ? `<section class="ex-checks ${pending?"active":""}"><strong>${pending?"请核对以下事项":"原核对事项"}</strong>
+        ${e.checks.map(c=>`<p>${esc(c.question)}</p>`).join("")}
+        ${e.prior_explanation?`<p>仅供参考 · ${esc(e.prior_explanation)}</p>`:""}</section>`:""}
       <div class="ex-lines">${e.items.map(i=>`<div>
         <strong>${esc(i.name)}</strong><span>${esc([i.spec, i.quantity && i.quantity+i.unit].filter(Boolean).join(" · "))}</span>
-        <b>${amount(i.amount)}</b></div>`).join("")}</div>
+        <b>${e.refund_of?"−":""}${amount(i.amount)}</b></div>`).join("")}</div>
       <dl>${facts.filter(([,v])=>v).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-      ${e.file_id ? `<button class="btn ex-original" type="button" data-filename="${esc(e.filename)}">${icon("download")}<span>${esc(e.filename)}</span></button>`:""}
+      ${files.map(f=>`<button class="btn ex-original" type="button" data-file="${f.file_id}" data-filename="${esc(f.filename)}">${icon("download")}<span>${esc(f.filename)}</span></button>`).join("")}
+      <details class="ex-history"><summary>核对与修改记录 · v${e.revision}</summary><div></div></details>
       <div role="alert" class="form-error"></div>
     </div>
-    ${active ? `<form autocomplete="off"><fieldset>
-      ${edit ? `<button type="button" class="ex-link" data-correct>更正明细</button>`:""}
-      <div class="ex-reason" ${pending?"":"hidden"}>${requiredReason}</div>
-      <div role="status"></div>
-      <div class="ex-end">
-        <button type="button" class="ex-link ex-void" data-discard>作废这笔</button>
-        ${pending ? '<button class="btn primary" value="confirm" type="submit">确认已付并入账</button>' : ""}
-        <button class="btn danger" value="void" type="submit" hidden>确认作废</button>
-      </div>
-    </fieldset></form>` : ""}`,signal);
-  const download = dialog.querySelector("[data-filename]");
-  if (download) download.onclick = () => ui.downloadFile(e.file_id,download);
-  if (!active) return;
-  if (edit) dialog.querySelector("[data-correct]").onclick = () => {
-    dialog.close();
-    expenseForm(e,ui,e.filename);
+    ${choices.length?`<form autocomplete="off"><fieldset>
+      <div class="ex-options">${choices.map(([key,label])=>`<button type="button" class="ex-link" data-op="${key}" aria-pressed="false">${label}</button>`).join("")}
+      ${canEdit?'<button type="button" class="ex-link" data-correct>更正明细</button>':""}</div>
+      <div class="ex-action"></div><div role="status"></div>
+    </fieldset></form>`:""}`,signal);
+  for (const btn of dialog.querySelectorAll("[data-file]")) btn.onclick = () =>
+    ui.downloadResource(`/api/expenses/${e.id}/proofs/${btn.dataset.file}`,btn.dataset.filename,btn);
+  const history = dialog.querySelector(".ex-history");
+  history.ontoggle = async () => {
+    if (!history.open || history.dataset.ready) return;
+    const body = history.querySelector("div");
+    body.textContent = "读取中…";
+    try {
+      const list = await ui.api(`/api/expenses/${e.id}/history`,{signal});
+      const labels = {record:"登记",attach:"补充凭据",merge:"合并",return:"退回",refund:"更新退款",correct:"更正",void:"作废",confirm:"确认",recheck:"重新核对"};
+      body.innerHTML = list.map(({actor,action,at,entry:x})=>`<p><b>v${x.revision} · ${labels[action]||"更新"}</b> ${esc(actor)} · ${esc(new Date(at).toLocaleString())}<br>${esc(x.date)} · ${esc(x.currency)} ${x.refund_of?"−":""}${amount(x.total)} · ${statuses[x.status]} ${esc(x.explanation||"")}</p>`).join("");
+      history.dataset.ready="1";
+    } catch(err) {body.textContent=err.message;}
   };
-  const reason = dialog.querySelector(".ex-reason");
-  const submit = dialog.querySelector("[value=confirm]");
-  const discard = dialog.querySelector("[data-discard]");
-  const accept = dialog.querySelector("[value=void]");
-  const setMode = voiding => {
-    reason.hidden = !pending && !voiding;
-    const field = reason.querySelector("textarea");
-    field.disabled = reason.hidden;
-    field.placeholder = voiding ? "请说明作废原因，作废后保留记录并从合计移除" : "说明原因、实际用途或更正依据";
-    discard.textContent = voiding ? "取消作废" : "作废这笔";
-    accept.hidden = !voiding;
-    if (submit) submit.hidden = voiding;
-    if (voiding) field.focus();
+  if (!choices.length) return;
+  if (canEdit) dialog.querySelector("[data-correct]").onclick = () => {
+    dialog.close(); expenseForm(e,ui,e.filename);
   };
-  setMode(false);
-  discard.onclick = () => setMode(accept.hidden);
-  handleForm(dialog,ui,"review_expense",(values,action) => {
-    if (action !== (!accept.hidden?"void":"confirm") || (action==="confirm"&&!pending)) throw new Error("请先选择操作。");
-    return {id:e.id, revision:e.revision, action, reason:values.get("reason").trim()};
+  const slot = dialog.querySelector(".ex-action");
+  let mode="", picked=null;
+  const choose = action => {
+    mode=action;
+    picked=null;
+    dialog.querySelectorAll("[data-op]").forEach(b=>b.setAttribute("aria-pressed",String(mode===b.dataset.op)));
+    dialog.querySelector("[role=alert]").textContent="";
+    let extra="";
+    if (mode==="merge") extra=`<label class="field">保留哪一笔
+      <select class="input" name="target" required><option value="">选择要补票的原费用</option>
+      ${e.matches.map(m=>`<option value="${m.id}">#${m.id} · ${esc(m.date)} · ${esc(m.title)} · ${amount(e.total)}</option>`).join("")}</select></label>
+      <p>凭据将补入所选费用。本条待核对记录将作废，原费用的金额和状态保持不变。</p>`;
+    if (mode==="confirm" && has("similar")) extra=`<label class="ex-distinct"><input name="separate" type="checkbox" required> 我核实过，这是另一笔消费</label>`;
+    if (mode==="attach") extra=`<p>只补充原件，金额和付款状态保持不变。</p>
+      <input class="input" type="file" accept="${ui.receiptTypes}">
+      <button type="button" data-library class="ex-link">从我的文件选择</button><span data-picked></span>`;
+    if (mode==="refund") extra=`<p>仅登记实际收到的退款，不向商家发起请求。</p><div class="ex-grid">
+      ${field(esc,"退款到账日期","refund_date",ui.today,`type="date" min="${e.date}" max="${ui.today}" required`)}
+      ${field(esc,"到账金额 · "+esc(e.currency),"refund_amount","",decimal+' required maxlength="12"')}</div>`;
+    if (mode==="void") extra="<p>作废后不再计入合计。原记录和凭据会保留。</p>";
+    slot.innerHTML=extra+requiredReason+`<div class="ex-end"><button type="submit" class="btn ${mode==="void"?"danger":"primary"}" value="${mode}">${mode==="void"?"确认作废":choices.find(c=>c[0]===mode)[1]}</button></div>`;
+    if (mode==="attach") {
+      const input=slot.querySelector("input[type=file]");
+      const label=slot.querySelector("[data-picked]");
+      input.onchange=()=>{picked=null;label.textContent="";};
+      slot.querySelector("[data-library]").onclick=()=>chooseReceipt(ui,f=>{
+        picked=f;input.value="";label.textContent=f.name;
+      },ui.receiptTypes);
+    }
+  };
+  dialog.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>choose(b.dataset.op));
+  if (pending && choices.some(c=>c[0]==="confirm")) choose(choices[0][0]);
+  handleForm(dialog,ui,"review_expense",async (values,action)=>{
+    if (!action || action!==mode) throw new Error("请先选择操作。");
+    const args={id:e.id,revision:e.revision,action,reason:values.get("reason").trim()};
+    if (!args.reason) throw new Error("请填写核对说明。");
+    if (action==="confirm"&&values.has("separate")) args.separate=true;
+    if (action==="merge") {
+      const target=e.matches.find(m=>m.id===Number(values.get("target")));
+      if (!target) throw new Error("请先选择原费用。");
+      args.target_id=target.id;args.target_revision=target.revision;
+    }
+    if (action==="refund") Object.assign(args,{refund_date:values.get("refund_date"),refund_amount:values.get("refund_amount")});
+    if (action==="attach") {
+      const file=slot.querySelector("input[type=file]").files[0];
+      if (!picked && !file) throw new Error("请先选择凭据。");
+      if (!picked) picked={id:await ui.uploadProof(file,msg=>dialog.querySelector("[role=status]").textContent=msg)};
+      args.file_id=picked.id;
+    }
+    return args;
   });
 }
 

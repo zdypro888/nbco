@@ -27,7 +27,9 @@ type ExpenseInput struct {
 // The row lock serializes history reads and inserts for one person without
 // holding a transaction open during OCR or model calls.
 func expenseAccess(ctx context.Context, tx pgx.Tx, actor int64, writing bool) (bool, error) {
-	q := `SELECT is_superadmin FROM users WHERE id=$1 AND status='active' AND NOT is_worker`
+	q := `WITH RECURSIVE ` + effectiveActiveGrantsCTE + `
+ SELECT is_superadmin OR EXISTS (SELECT 1 FROM effective_active WHERE user_id=$1 AND action='review_expenses' AND target='_all')
+ FROM users WHERE id=$1 AND status='active' AND NOT is_worker`
 	if writing {
 		q += " FOR NO KEY UPDATE"
 	}
@@ -40,13 +42,18 @@ func expenseAccess(ctx context.Context, tx pgx.Tx, actor int64, writing bool) (b
 }
 
 const expenseRow = `SELECT e.id,e.owner_id,u.name,COALESCE(e.file_id,0),COALESCE(f.original_name,''),
- e.source,e.details,e.status,e.revision,e.checks,e.explanation,COALESCE(r.name,''),e.updated_at
+ e.source,e.details,e.status,e.revision,e.checks,e.explanation,COALESCE(r.name,''),e.updated_at,
+ coalesce(e.refund_of,0),coalesce((SELECT sum((rf.details->>'total')::numeric)*100 FROM expenses rf
+   WHERE rf.refund_of=e.id AND rf.status='posted'),0)::bigint,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('file_id',p.file_id,'filename',pf.original_name) ORDER BY p.file_id)
+   FROM expense_proofs p JOIN files pf ON pf.id=p.file_id
+   WHERE p.expense_id=e.id AND p.file_id IS DISTINCT FROM e.file_id),'[]')
  FROM expenses e JOIN users u ON u.id=e.owner_id LEFT JOIN files f ON e.file_id=f.id
  LEFT JOIN users r ON e.reviewer_id=r.id `
 
 func scanExpense(row pgx.Row) (ledger.Entry, error) {
 	var e ledger.Entry
-	err := row.Scan(&e.ID, &e.OwnerID, &e.Owner, &e.FileID, &e.Filename, &e.Source, &e.Draft, &e.Status, &e.Revision, &e.Checks, &e.Explanation, &e.Reviewer, &e.UpdatedAt)
+	err := row.Scan(&e.ID, &e.OwnerID, &e.Owner, &e.FileID, &e.Filename, &e.Source, &e.Draft, &e.Status, &e.Revision, &e.Checks, &e.Explanation, &e.Reviewer, &e.UpdatedAt, &e.RefundOf, &e.Refunded, &e.Proofs)
 	return e, wrapErr(err)
 }
 
@@ -97,7 +104,12 @@ func (s *Store) ExpenseReport(ctx context.Context, actor int64, team bool, month
 	if err != nil {
 		return ledger.Report{}, err
 	}
-	return ledger.Summarize(month, team, entries), tx.Commit(ctx)
+	r := ledger.Summarize(month, team, entries)
+	r.CanReview = admin
+	if !team {
+		ledger.SuggestMatches(r.Entries, entries)
+	}
+	return r, tx.Commit(ctx)
 }
 
 // Only the owner may submit a file for recognition. Access through a task
@@ -111,7 +123,7 @@ func (s *Store) ExpenseReceipt(ctx context.Context, actor, fileID int64) (*File,
 		return nil, ErrNotFound
 	}
 	var exists bool
-	if err = s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM expenses WHERE receipt_hash=$1 AND status<>'void')`, f.SHA256).Scan(&exists); err != nil {
+	if err = s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM expense_proofs WHERE receipt_hash=$1 AND active)`, f.SHA256).Scan(&exists); err != nil {
 		return nil, err
 	}
 	if exists {
@@ -134,16 +146,32 @@ func assessExpense(ctx context.Context, tx pgx.Tx, ownerID, exclude int64, d led
 }
 
 func finishExpense(ctx context.Context, tx pgx.Tx, id, actor int64, action string) (ledger.Entry, error) {
+	e, err := snapshotExpense(ctx, tx, id, actor, action)
+	if err != nil {
+		return e, err
+	}
+	return e, tx.Commit(ctx)
+}
+
+func snapshotExpense(ctx context.Context, tx pgx.Tx, id, actor int64, action string) (ledger.Entry, error) {
 	e, err := scanExpense(tx.QueryRow(ctx, expenseRow+" WHERE e.id=$1", id))
 	if err != nil {
 		return e, err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot)
+	if action=="record" && e.Status==ledger.Pending && e.FileID!=0 {
+   day,_:=time.Parse(time.DateOnly,e.Date)
+   history,err:=expenseHistory(ctx,tx,e.OwnerID,e.ID,day)
+   if err!=nil{return e,err}
+   tmp:=[]ledger.Entry{e}
+   ledger.SuggestMatches(tmp,history)
+   e=tmp[0]
+ }
+ _, err = tx.Exec(ctx, `INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot)
     VALUES ($1,$2,$3,$4,$5)`, id, e.Revision, actor, action, e)
 	if err != nil {
 		return ledger.Entry{}, err
 	}
-	return e, tx.Commit(ctx)
+	return e, nil
 }
 
 // ExpenseRegistration proves a lost response using the immutable first
@@ -181,6 +209,9 @@ func (s *Store) RecordExpense(ctx context.Context, actor int64, in ExpenseInput,
 		}
 	}
 	var hash string
+	if in.Source != "manual" && in.Source != "text" && in.Source != "receipt" {
+		return empty, ErrConflict
+	}
 	if in.FileID != 0 {
 		err = tx.QueryRow(ctx, `SELECT sha256 FROM files WHERE id=$1 AND created_by=$2 FOR KEY SHARE`, in.FileID, actor).Scan(&hash)
 		if err != nil {
@@ -239,11 +270,17 @@ func resolveReceiptIntake(ctx context.Context, tx pgx.Tx, actor, fileID int64) e
 }
 
 type ExpenseReview struct {
-	ID          int64         `json:"id"`
-	Revision    int           `json:"revision"`
-	Action      string        `json:"action"`
-	Reason      string        `json:"reason"`
-	Replacement *ledger.Draft `json:"replacement,omitempty"`
+	Separate       bool          `json:"separate,omitempty"`
+	FileID         int64         `json:"file_id,omitempty"`
+	TargetID       int64         `json:"target_id,omitempty"`
+	TargetRevision int           `json:"target_revision,omitempty"`
+	RefundAmount   ledger.Money  `json:"refund_amount,omitempty"`
+	RefundDate     string        `json:"refund_date,omitempty"`
+	ID             int64         `json:"id"`
+	Revision       int           `json:"revision"`
+	Action         string        `json:"action"`
+	Reason         string        `json:"reason"`
+	Replacement    *ledger.Draft `json:"replacement,omitempty"`
 }
 
 // Confirm records the person's explanation for the precise version reviewed.
@@ -262,25 +299,79 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 		return empty, err
 	}
 	defer tx.Rollback(ctx)
-	admin, err := expenseAccess(ctx, tx, actor, true)
+	canReview, err := expenseAccess(ctx, tx, actor, false)
 	if err != nil {
 		return empty, err
 	}
-	current, err := scanExpense(tx.QueryRow(ctx, expenseRow+` WHERE e.id=$1 AND (e.owner_id=$2 OR $3) FOR UPDATE OF e`, review.ID, actor, admin))
+	// Lock the *owner* even for a delegated review. Use the same order as
+	// RecordExpense so concurrent approvals cannot miss each other's totals.
+	var owner int64
+	if err = tx.QueryRow(ctx, `SELECT u.id FROM users u JOIN expenses e ON e.owner_id=u.id
+   WHERE e.id=$1 AND (u.id=$2 OR $3) FOR NO KEY UPDATE OF u`, review.ID, actor, canReview).Scan(&owner); err != nil {
+		return empty, wrapErr(err)
+	}
+	current, err := scanExpense(tx.QueryRow(ctx, expenseRow+` WHERE e.id=$1 AND e.owner_id=$2 FOR UPDATE OF e`, review.ID, owner))
 	if err != nil {
 		return empty, err
 	}
 	if current.Status == ledger.Voided || current.Revision != review.Revision {
 		return empty, ErrConflict
 	}
+	if err := review.validateExtras(); err != nil {
+		return empty, err
+	}
+	if current.RefundOf != 0 && review.Action != "void" || current.Refunded > 0 && (review.Action == "correct" || review.Action == "void") {
+		return empty, ErrRefundLocked
+	}
 	switch review.Action {
+	case "attach", "merge", "refund":
+		if actor != owner {
+			return empty, ErrForbidden
+		}
+		if review.Action == "refund" {
+			return refundExpense(ctx, tx, current, review, today)
+		}
+		return attachProof(ctx, tx, current, review)
+	case "return":
+		if !canReview || owner == actor || current.Status != ledger.Pending {
+			return empty, ErrForbidden
+		}
+		current.Checks = append(withoutCheck(current.Checks, "returned"), ledger.Check{Kind: "returned", Question: "复核人请你补充说明或更正明细。"})
 	case "void":
+		if actor != owner {
+			var admin bool
+			if err = tx.QueryRow(ctx, `SELECT is_superadmin FROM users WHERE id=$1`, actor).Scan(&admin); err != nil {
+				return empty, err
+			}
+			if !admin {
+				return empty, ErrForbidden
+			}
+		}
 		current.Status = ledger.Voided
 	case "confirm":
 		if current.Status != ledger.Pending {
 			return empty, ErrConflict
 		}
-		current.Status = ledger.Posted
+		if hasCheck(current.Checks, "returned") && actor != owner {
+			return empty, ErrOwnerResponse
+		}
+		next, changed, err := recheckExpense(ctx, tx, current)
+		if err != nil {
+			return empty, err
+		}
+		current.Checks = next
+		if changed {
+			review.Action = "recheck"
+		} else if hasCheck(next, "similar") && !review.Separate {
+			return empty, ErrSeparateExpense
+		} else if hasCheck(next, "returned") {
+			current.Checks = append(withoutCheck(next, "returned"), ledger.Check{Kind: "resubmitted", Question: "经办人已补充说明，请复核后确认实付。"})
+			review.Action = "recheck"
+		} else if hasCheck(next, "resubmitted") && actor == owner {
+			return empty, ErrReviewerRequired
+		} else {
+			current.Status = ledger.Posted
+		}
 	case "correct":
 		if actor != current.OwnerID {
 			return empty, ErrForbidden
@@ -291,8 +382,11 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 		}
 		// Editing an OCR field or the purpose is not proof of payment.
 		var extra []ledger.Check
-		if current.Source == "receipt" || current.Status == ledger.Pending {
+		if current.FileID > 0 || current.Source == "receipt" || current.Status == ledger.Pending {
 			extra = []ledger.Check{{Kind: "payment", Question: "更正已保存。请核对新明细和实际付款情况，确认后计入实付。"}}
+		}
+		if hasCheck(current.Checks, "returned") || hasCheck(current.Checks, "resubmitted") {
+			extra = append(extra, ledger.Check{Kind: "resubmitted", Question: "已更正退回的费用，请由复核人确认实付。"})
 		}
 		current.Status, current.Checks, err = assessExpense(ctx, tx, actor, review.ID, current.Draft, extra)
 		if err != nil {
@@ -309,6 +403,11 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 	}
 	if err != nil {
 		return empty, err
+	}
+	if current.RefundOf > 0 {
+		if err = touchExpense(ctx, tx, current.RefundOf, actor, "refund"); err != nil {
+			return empty, err
+		}
 	}
 	return finishExpense(ctx, tx, current.ID, actor, review.Action)
 }

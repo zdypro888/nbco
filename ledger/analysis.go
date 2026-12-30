@@ -83,7 +83,7 @@ func priceIncreased(cost Money, qty Quantity, priorCost Money, priorQty Quantity
 func observe(months [3]string, entries []Entry) observations {
 	o := observations{}
 	for _, e := range entries {
-		if e.Status != Posted || len(e.Date) < 7 {
+		if e.Status != Posted || e.RefundOf > 0 || len(e.Date) < 7 {
 			continue
 		}
 		if i := slices.Index(months[:], e.Date[:7]); i >= 0 {
@@ -105,7 +105,7 @@ func Assess(d Draft, history []Entry) []Check {
 		checks = append(checks, Check{"invoice", "仅凭这个短票号无法排除重复，请核对开票方和票号。可在更正明细中补充商家或发票代码。"})
 	}
 	for _, e := range history {
-		if e.Status == Voided || e.Date != d.Date || e.Total != d.Total || e.Currency != d.Currency {
+		if e.Status == Voided || e.RefundOf > 0 || e.Date != d.Date || e.Total != d.Total || e.Currency != d.Currency {
 			continue
 		}
 		if other := e.InvoiceKey(); invoice != "" && other != "" && invoice != other {
@@ -164,14 +164,16 @@ type Total struct {
 	Categories map[string]Money `json:"categories"`
 }
 type Report struct {
-	Months  [3]string `json:"months"`
-	Team    bool      `json:"team"`
-	Entries []Entry   `json:"entries"`
-	Totals  []Total   `json:"totals"`
-	Trends  []Trend   `json:"trends"`
-	Posted  int       `json:"posted"`
-	Pending int       `json:"pending"`
-	Voided  int       `json:"voided"`
+	PriceAlerts []string  `json:"price_alerts,omitempty"`
+	CanReview   bool      `json:"can_review"`
+	Months      [3]string `json:"months"`
+	Team        bool      `json:"team"`
+	Entries     []Entry   `json:"entries"`
+	Totals      []Total   `json:"totals"`
+	Trends      []Trend   `json:"trends"`
+	Posted      int       `json:"posted"`
+	Pending     int       `json:"pending"`
+	Voided      int       `json:"voided"`
 }
 
 func Summarize(period time.Time, team bool, history []Entry) Report {
@@ -199,11 +201,13 @@ func Summarize(period time.Time, team bool, history []Entry) Report {
 			continue
 		}
 		r.Posted++
-		t.Posted += e.Total
-		t.Categories[e.Category] += e.Total
+		t.Posted += e.SignedTotal()
+		t.Categories[e.Category] += e.SignedTotal()
 	}
 	slices.SortFunc(r.Totals, func(a, b Total) int { return strings.Compare(a.Currency, b.Currency) })
 	o := observe(r.Months, history)
+	r.PriceAlerts = monthlyPrices(o)
+	addExplanationHints(r.Entries, history)
 	for _, key := range orderedKeys(o) {
 		if trend := o[key].Trend; trend.Increased() {
 			r.Trends = append(r.Trends, trend)

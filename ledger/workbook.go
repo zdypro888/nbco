@@ -203,7 +203,7 @@ func (r Report) Workbook(ctx context.Context) ([]byte, error) {
 }
 
 var statuses = map[string]string{Posted: "已入账", Pending: "待核对", Voided: "已作废"}
-var sources = map[string]string{"text": "口述", "receipt": "凭据识别", "manual": "手动填写"}
+var sources = map[string]string{"text": "口述", "receipt": "凭据识别", "manual": "手动填写", "refund": "退款"}
 
 func chargeDate(e Entry) reportCell {
 	d, _ := time.Parse(time.DateOnly, e.Date)
@@ -218,9 +218,9 @@ func (r Report) chargeRows(w *sheetRows) {
 			questions = append(questions, c.Question)
 		}
 		w.row(centered(fmt.Sprint(e.ID)), chargeDate(e), centered(e.Owner), centered(statuses[e.Status]), centered(e.Currency),
-			number(amountStyle, e.Total.String()), centered(e.Category), label(e.Title()), label(e.Merchant),
+			number(amountStyle, e.SignedTotal().String()), centered(e.Category), label(e.Title()), label(e.Merchant),
 			label(e.InvoiceNo), label(e.InvoiceCode), label(e.Purpose), label(strings.Join(questions, "\n")),
-			label(e.Explanation), centered(e.Reviewer), label(e.Filename), number(countStyle, strconv.Itoa(e.Revision)), centered(sources[e.Source]))
+			label(e.Explanation), centered(e.Reviewer), label(e.ProofNames()), number(countStyle, strconv.Itoa(e.Revision)), centered(sources[e.Source]))
 	}
 }
 
@@ -229,12 +229,16 @@ func (r Report) itemRows(w *sheetRows) {
 	for _, e := range r.Entries {
 		for _, item := range e.Items {
 			var price reportCell
+			amount := item.Amount
+			if e.RefundOf > 0 {
+				amount = -amount
+			}
 			if item.Quantity > 0 {
 				row := w.n + 1
 				price = calc(amountStyle, strconv.FormatFloat(float64(item.Amount)*10/float64(item.Quantity), 'f', 8, 64), fmt.Sprintf(`IF(G%d>0,J%d/G%d,"")`, row, row, row))
 			}
 			w.row(centered(fmt.Sprint(e.ID)), chargeDate(e), centered(statuses[e.Status]), label(item.Name), label(item.Spec),
-				quantity(item.Quantity), centered(item.Unit), centered(e.Currency), number(amountStyle, item.Amount.String()), price, centered(e.Owner))
+				quantity(item.Quantity), centered(item.Unit), centered(e.Currency), number(amountStyle, amount.String()), price, centered(e.Owner))
 		}
 	}
 }
@@ -249,7 +253,7 @@ type summary struct {
 func (s *summary) add(e Entry) {
 	switch e.Status {
 	case Posted:
-		s.paid += e.Total
+		s.paid += e.SignedTotal()
 		s.posted++
 	case Pending:
 		s.pending += e.Total

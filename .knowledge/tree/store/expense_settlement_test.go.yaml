@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/expense_settlement_test.go
+      level: file
+      anchor:
+        file: store/expense_settlement_test.go
+        hash: sha256:78cce8cb0cffbc0a0787d716eb46f838c01f6929d1af3ed08df765c326cba8fa
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:29:55.003335Z

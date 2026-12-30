@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/files.go
-        hash: sha256:0a245739ddcd8dc0bfa921ef817b221215d256476e6c971fa0c0740f2885307c
+        hash: sha256:c0f834011abef53369d811b657eba70f849c2384e31e1796e85d8e749333b0be
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z

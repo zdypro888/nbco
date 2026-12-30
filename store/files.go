@@ -1056,6 +1056,7 @@ func deleteUnreferencedFileRowTx(ctx context.Context, tx pgx.Tx, fileID int64) (
 		   AND NOT EXISTS(SELECT 1 FROM task_attachments WHERE file_id = $1)
 		   AND NOT EXISTS(SELECT 1 FROM task_artifacts WHERE file_id = $1)
 		   AND NOT EXISTS(SELECT 1 FROM expenses WHERE file_id = $1)
+		   AND NOT EXISTS(SELECT 1 FROM expense_proofs WHERE file_id = $1)
 		   AND NOT EXISTS(SELECT 1 FROM worker_run_files WHERE file_id = $1)`, fileID)
 	if err != nil {
 		return false, wrapErr(err)

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ledger/reconcile_test.go
+      level: file
+      anchor:
+        file: ledger/reconcile_test.go
+        hash: sha256:da8cac4826263a10ce2e531925968a70ee8fba45a49d1d0d734048c1ed40d122
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:29:55.001346Z

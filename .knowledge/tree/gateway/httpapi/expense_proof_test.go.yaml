@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/expense_proof_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/expense_proof_test.go
+        hash: sha256:5f6d90d1015596857fb7a2380929332aadea02ddbb7cb8a7a8eef5e7bb6f58a7
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:29:54.99959Z
