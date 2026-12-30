@@ -211,10 +211,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.Loop
-        hash: sha256:983692cd70be0539f2579281b98777959f4f9696d224e99699284f374822d8ed
-        struct_hash: sha256:1148a846de44c664926dbdadb44ab4b7f4eb7421be5ade456859c3298db10f8d
-        doc_struct_hash: sha256:109db9fceec11db0f247a06c323f1566ae0b6786f82583cf78147d8b4c9accf6
-        lines: [108, 136]
+        hash: sha256:d7b722e8e5ef695bbcd775a40c3826c874b3922bbd11dc31a611033a0283e268
+        struct_hash: sha256:c40d464fa4891cb6a832971f97e55acc3865b4d188b619a1c702a58881dce3cb
+        doc_struct_hash: sha256:1dbfa80185eb4671e654242c9da987709df57298472ef305b59e4c91a94f8ca4
+        lines: [149, 184]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#Worker.RunOnce
@@ -222,10 +222,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.RunOnce
-        hash: sha256:663044e2d5ae485e1c385cb1a57069c67d58d55b59ee44bd01a5b3b8574f1ffc
-        struct_hash: sha256:3900faf173e48daca2e8815b7c9d5a1267a1a86903f346a2418917f646ab0cea
-        doc_struct_hash: sha256:3900faf173e48daca2e8815b7c9d5a1267a1a86903f346a2418917f646ab0cea
-        lines: [138, 153]
+        hash: sha256:e86166c1d63bee0a7fafe7bbe1b4db655b47c4744a97d05681b478d9feef18f4
+        struct_hash: sha256:9c08f1c3951edbc27526e0cfb3b2480f7c5a107128121705c453b15eb44b3643
+        doc_struct_hash: sha256:9c08f1c3951edbc27526e0cfb3b2480f7c5a107128121705c453b15eb44b3643
+        lines: [186, 201]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#Worker.acknowledgeRun
@@ -244,10 +244,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.reportCapabilities
-        hash: sha256:e71ab1eccf88f31ac14c0a14eeecf12c9ff57e37c997b83f1d4a6a8676a4c204
-        struct_hash: sha256:abbc29bb99542278eff173eff0f205d1149d27d4fdaba459fb1eccd5dda2c0dc
-        doc_struct_hash: sha256:abbc29bb99542278eff173eff0f205d1149d27d4fdaba459fb1eccd5dda2c0dc
-        lines: [176, 185]
+        hash: sha256:e165ba96d830c862d74081cb9a0f556b9ca8eeb1e67334d853bea0fcd8abf09b
+        struct_hash: sha256:85656ba6f71cb3e70ccae88b85a1360d2b97c32e046493144a9daabb67065920
+        doc_struct_hash: sha256:85656ba6f71cb3e70ccae88b85a1360d2b97c32e046493144a9daabb67065920
+        lines: [224, 238]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#Worker.waitForWork
@@ -321,64 +321,89 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.execute
-        hash: sha256:d0cdc453551632e0e92080326b32d4d9f31a9cf679577684904965fe95efedd5
-        struct_hash: sha256:58b6c29ece695c4a18a56a9a13a1400f658b9ee9c4d084f37effe5900776bd22
-        doc_struct_hash: sha256:141c6c9bfcfbc06dc8175b4a8d0978a21a493da42ad727589b4d20193e73b403
-        lines: [291, 513]
+        hash: sha256:562140e1500c02bc225a10729b08cd6d7bac5fdb558c754360ff7288eef30a21
+        struct_hash: sha256:d5da4ec028cb6abc6464c7a6072c45bd31cd30e5db40b922c88a7c9e265fcdcf
+        doc_struct_hash: sha256:c7bdc30edb4883c0efad37a4f06c40600c76b51e73c432bdea064bf0204d878e
+        lines: [304, 499]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      era_summary: |-
+        2026 年 7 至 12 月将业务任务、执行和尝试分开，由 completion_policy、outcome 和持久租约控制流转。主题会话核对运行时指纹。交互执行使用独立的进展与交付评估，返工轮换标记。标准 Codex 使用中枢代理，项目经验随领单协商。
+        历次否决方案如下。
+        1. 把召回、加载或有用量当作采纳。采纳须明确自报，验收另外记录。
+        2. 只在 im.app 手工同步 Codex 配置和 API Key。配置会漂移并扩散凭据。
+        3. Worker 401 时回退 builtin 或继续重试旧 Codex 配置。会掩盖配置错误并耗尽重试。
+        4. 把上游 API Key 直接下发给 Worker。中枢代理可隔离上游身份。
+        5. 按固定总回合数或任务类型截断。可能截断真实进展。
+        6. 只看工作区文件是否变化。文件变化无法证明进展。
+        7. 解析 Codex/Claude 私有 transcript 作为结构化事件。各引擎格式不稳定，交付只看交互契约。
+        8. 评估模型不可用时默认提交。会漏验。
+        9. 把固定补提醒次数从 2 改成更大的数字。固定次数无法判断是否仍在推进。
+        10. 模型第一轮无完成标记时直接把屏幕文本当成功结果。屏幕可能是阶段进度。
+        11. 继续要求模型立即收尾。仍可能需要工具与验证。
+        12. 仅清空线上当前 session ID。无法应对再次切换运行环境。
+        13. 永久禁用原生 session resume。会丢失同主题上下文。
+        14. 用个人 ChatGPT device login 恢复 Codex。个人授权不能保证工作机配置一致。
+        15. 按任务标题、命令内容、模型话术或工具名识别执行型任务并隐藏重复项。文字分类无法保证并发和幂等。
+        16. 继续把直接命令、自动重试和 Worker PTY 会话建模为业务任务。执行尝试不能污染责任与验收队列。
+        17. 只依赖 WebSocket 推送取消与进度。断连后仍要靠租约、心跳与版本。
+        18. 把命令协议输出自动写成长期知识。命令噪声会污染经验。
+        19. 继续按 worker_command、Agent、脚本等执行器类型分别写状态分支。完成策略须独立于执行器。
+        20. 根据任务标题、回复文字或完成摘要推断是否成功及是否需要验收。业务状态转换需要结构化证据。
+        21. 所有 Worker 提交一律自动 accepted。失败和显式验收要求必须保留。
+      era_until: 2026-12-29T04:41:01.269806Z
     - id: cmd/nbco-worker/worker.go#driveAgentTurns
       level: function
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: driveAgentTurns
-        hash: sha256:db8d0b0822d81dd9639e229affd2b5c901b671f1159d07bdf5afd21a0fe2de78
-        struct_hash: sha256:79cbcdf3bd2973034d2900322ab60eb73e471f1bc33469e65b2bdb1d9b7e76b8
-        doc_struct_hash: sha256:f9d5071cf831596b0aa0f07eea6171a10eb1a4c33d6cfdf0c1d5a1bc3452c068
-        lines: [462, 470]
+        hash: sha256:3dff122381a4e7c98685e551c7dfa8f67a9f47e0dfd446f03904aa32afbcb227
+        struct_hash: sha256:d0d2e26dba5cc2b80814afaefeb4661c69af68d91866f3e20bd5e9077d66119e
+        doc_struct_hash: sha256:7bc710b1eb7a3873af6d80e94267aa41a52c08249a401095080ac01c588730b2
+        lines: [528, 536]
       status: fresh
       since: 2026-07-20T18:19:16.834966Z
       entries:
         - id: e_a4fdad12
           kind: usage
           text: 这是无监督兼容包装器，仅保留确定性的终端指纹兜底供测试和无 judge 调用；生产 PTY 路径必须调用 driveAgentTurnsWithJudge，不能把此包装器重新接回 Worker.execute。
-          confidence: inferred
+          confidence: verified
           at: 2026-07-21T04:55:48.146048Z
+          confirmed_at: 2026-12-30T07:06:13.368427Z
           author: codex-mcp-client
       keywords:
-        - driveagentturns wrapper
-        - screen fingerprint fallback
-        - worker tests
+        - 无监督兼容
+        - 终端指纹
     - id: cmd/nbco-worker/worker.go#driveAgentTurnsWithJudge
       level: function
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: driveAgentTurnsWithJudge
-        hash: sha256:208bb29503a4cbd045bc07e3981c079b5fa6617c10feaa02f5972a10055f54cb
-        struct_hash: sha256:7c6607d16ce00ef9b513497b8a206d863a32a3cc795e381be7be8b6cab1cc155
-        doc_struct_hash: sha256:7c6607d16ce00ef9b513497b8a206d863a32a3cc795e381be7be8b6cab1cc155
-        lines: [472, 528]
+        hash: sha256:8e6aa9d502efcfa114b3cc487d505c398cf827cfc57b305ac8cd086ca7e4853e
+        struct_hash: sha256:0f26c0bc0d0af74dbe38dffea24aea1814b5664d01a9238f70329c64fe3d5211
+        doc_struct_hash: sha256:0f26c0bc0d0af74dbe38dffea24aea1814b5664d01a9238f70329c64fe3d5211
+        lines: [511, 571]
       status: fresh
       since: 2026-07-21T04:37:52.811793Z
       entries:
         - id: e_bdc875dd
           kind: contract
           text: 生产 PTY 循环先解析本轮 nonce 的完成/补充信息标记；未收尾时由语义监督按同一根因累计停滞，真实进展不设总回合上限。监督暂不可用才退回终端指纹兜底。
-          confidence: inferred
+          confidence: verified
           at: 2026-07-21T04:51:55.660411Z
+          confirmed_at: 2026-12-30T07:06:14.250216Z
           author: codex-mcp-client
         - id: e_086602b0
           kind: pitfall
           text: 终端文本变化、提示回显数量变化和工作区文件 churn 都不能单独证明任务进展；把其中任一项直接当 pass 会让重复失败无限续跑。
-          confidence: inferred
+          confidence: verified
           at: 2026-07-21T04:51:55.661092Z
+          confirmed_at: 2026-12-30T07:06:13.81074Z
           author: codex-mcp-client
       keywords:
-        - worker 无效纠错
-        - pty 进展监督
-        - semantic stall
-        - changing narrative
-        - completion marker
+        - 独立验收
+        - 进展监督
+        - 收尾协议
     - id: cmd/nbco-worker/worker.go#agentTurnFingerprint
       level: function
       anchor:
@@ -439,10 +464,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.persistNativeSession
-        hash: sha256:82d2c98ad3319376433ab876280d697248539331a78e940e9c24c22c17402cbf
-        struct_hash: sha256:293a818a58802027386c7feebc971a1b6aaca7a932a06f55aa663555987a398f
-        doc_struct_hash: sha256:293a818a58802027386c7feebc971a1b6aaca7a932a06f55aa663555987a398f
-        lines: [613, 640]
+        hash: sha256:236c95a26ba21a962f4b147b7b0112f6ee12fe3ce8136626f801fe4741c63417
+        struct_hash: sha256:45fe1ae900927ad1993eadd3d75c0f9abfe694fa8fec5128c3d9392caa92d020
+        doc_struct_hash: sha256:45fe1ae900927ad1993eadd3d75c0f9abfe694fa8fec5128c3d9392caa92d020
+        lines: [702, 730]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#Worker.appendArtifactReport
@@ -461,10 +486,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.relayProgress
-        hash: sha256:61b3d9424b0c483092c55a6134889cc82008ec2dabfb5c32b0837c8906759348
-        struct_hash: sha256:a9c0d438570f1cece40cf165bd99bd43d50bd39e366b08ef845aab392c7e12a0
-        doc_struct_hash: sha256:b31638d4703acad45a6bc575c726437499357efa7d3a81e17cbac668f8b2bd79
-        lines: [666, 686]
+        hash: sha256:b938a5888c166e534836dc7e0aff27d253345f998dd53077b0d9cc56399e4db5
+        struct_hash: sha256:1c5ecd0ddc99cf838cffec293f7e86f21fa4753ab38ad633a92bad072648ae27
+        doc_struct_hash: sha256:d56aeeb8f68cdc2bf800264f4bc0136cd5813f883c39c0d4237c9b16e2d15767
+        lines: [758, 776]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#Worker.cliArgs
@@ -472,10 +497,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.cliArgs
-        hash: sha256:cfe6c7f65bafa8c53e6c005acd609c6c45cc50d510b0ec225bbc98b17e198bbc
-        struct_hash: sha256:e8853555ffa52d23ea4edc361c55d1833940bf1054009380d27383063e07f8d1
-        doc_struct_hash: sha256:c2771c052be8d1e5715e83edddac9599cae81fe0f9545a2c17cc2414f87200ad
-        lines: [688, 701]
+        hash: sha256:80bd56355f92bfe1bd137af2c09d7f76a9ec1766a348730195923473c424b149
+        struct_hash: sha256:334aba7c72ec624930086ec2dd40e2fc44b3881b6fa3e1ed518fdce57b8a389e
+        doc_struct_hash: sha256:ccdef6604cc8a323f494d608a7eb2744b32443c4118af91bb1d55dd6894e3a1c
+        lines: [778, 795]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#Worker.workDir
@@ -681,10 +706,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: agentContinuationWithMarks
-        hash: sha256:118534c82897f499146762a8e22c19962a0a361d244cc3d993f38a4991d57283
-        struct_hash: sha256:a68156643da628040ecbd5ddafbcdcca462cfec567101240fb4ed75a82c8fa60
-        doc_struct_hash: sha256:d379e5871a8854b9e58578e1a046d813366a1207c2cbbbc866dce017570bfe5a
-        lines: [1175, 1186]
+        hash: sha256:b88130e877aedb669e706bba3eb3b6ce4d561f9cbb861f133e69b4cff849944e
+        struct_hash: sha256:969a9cbcbc34dcbcb78cd11fc49df34f29de48164ff0f65605d8a6ae085a5620
+        doc_struct_hash: sha256:514d0401f9d027b636c83d95a4f8abe68cbc55bc9f0d49447fcd0b2d4f7ed2fd
+        lines: [1204, 1215]
       status: fresh
       since: 2026-07-20T18:19:16.838036Z
       entries:
@@ -696,9 +721,8 @@ nodes:
           confirmed_at: 2026-12-29T05:23:52.12902Z
           author: codex
       keywords:
-        - 外部 cli 采纳
-        - practice_used
-        - 收尾经验段
+        - 采纳标记
+        - 回显校验
     - id: cmd/nbco-worker/worker.go#agentRecoveryContinuationWithMarks
       level: function
       anchor:
@@ -820,3 +844,14 @@ nodes:
         lines: [103, 115]
       status: fresh
       since: 2026-12-29T05:04:34.313362Z
+    - id: cmd/nbco-worker/worker.go#Worker.runSession
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker.go
+        symbol: Worker.runSession
+        hash: sha256:5d225d7e9a9235e8502c07fed3e9711bdb0c984c74f5585a7f70ee221eee2600
+        struct_hash: sha256:c6ec15f1d5891736173020b0e71ec1be493b659f9bad611ed6f92ef4d353703d
+        doc_struct_hash: sha256:c6ec15f1d5891736173020b0e71ec1be493b659f9bad611ed6f92ef4d353703d
+        lines: [694, 700]
+      status: fresh
+      since: 2026-12-30T07:41:19.457693Z

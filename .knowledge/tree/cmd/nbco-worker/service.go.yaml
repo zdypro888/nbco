@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: cmd/nbco-worker/service.go
         symbol: installService
-        hash: sha256:68e17c705cd38375cf4217c6fcc312510d203a544637f5ae807c99b3f05a974b
-        struct_hash: sha256:463f14ec3509ee0bb4335db9285f0e74ababb0efbb2c67f365018b1c047ad461
-        doc_struct_hash: sha256:463f14ec3509ee0bb4335db9285f0e74ababb0efbb2c67f365018b1c047ad461
+        hash: sha256:aef57ec889800ca6cbaf211662d391b22e728c05f02c15773ddbdea3d748cdc2
+        struct_hash: sha256:cda61e456a3356c6eeac66a22b0cf8db0a023e12d6e7cadab92e6a016db08733
+        doc_struct_hash: sha256:cda61e456a3356c6eeac66a22b0cf8db0a023e12d6e7cadab92e6a016db08733
         lines: [17, 29]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -48,10 +48,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/service.go
         symbol: installServiceForConfig
-        hash: sha256:c199c791ba5a9a02a14785c21da7cafada0481c8f4d2140f174412a0c13edb3f
-        struct_hash: sha256:be9e0bc0ac875ed6a174a12241dfd1d0e38cfab0d89b104e7d5d44b7245a26f2
-        doc_struct_hash: sha256:be9e0bc0ac875ed6a174a12241dfd1d0e38cfab0d89b104e7d5d44b7245a26f2
-        lines: [56, 91]
+        hash: sha256:ecbc59660459e28218a8d6920e4f1059aa7bed349635dbc000582866a1a1837a
+        struct_hash: sha256:f11c3ed58bb663997a0c356666c3733458cccca7adf3072039433540f93b72ba
+        doc_struct_hash: sha256:f11c3ed58bb663997a0c356666c3733458cccca7adf3072039433540f93b72ba
+        lines: [72, 94]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/service.go#loadConfig

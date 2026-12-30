@@ -62,6 +62,22 @@ func (s *Store) ClaimWorkerSession(ctx context.Context, workerID int64, engine, 
 		workerID, engine, scopeType, scopeKey, title, runID, taskID))
 }
 
+// A native ID belongs to one runtime and directory. If either changes
+// without a new ID, unlink the old ID and its fingerprint together. This
+// also covers a failed run echoing its old ID before the engine launched.
+// All three update paths bind summary, ref, fingerprint and dir to $5..$8.
+const workerSessionStateSQL = `
+		   summary = CASE WHEN $5 <> '' THEN $5 ELSE ws.summary END,
+		   engine_session_ref = CASE
+		     WHEN $6 <> '' AND $6 <> ws.engine_session_ref THEN $6
+		     WHEN ($8 <> '' AND $8 <> ws.workdir) OR ($7 <> '' AND $7 <> ws.engine_runtime_fingerprint) THEN ''
+		     ELSE ws.engine_session_ref END,
+		   engine_runtime_fingerprint = CASE
+		     WHEN $6 <> '' AND $6 <> ws.engine_session_ref THEN $7
+		     WHEN ($8 <> '' AND $8 <> ws.workdir) OR ($7 <> '' AND $7 <> ws.engine_runtime_fingerprint) THEN ''
+		     ELSE ws.engine_runtime_fingerprint END,
+		   workdir = CASE WHEN $8 <> '' THEN $8 ELSE ws.workdir END,`
+
 // UpdateWorkerSession records the latest result summary and optional native CLI
 // reference after a task completes.
 func (s *Store) UpdateWorkerSession(ctx context.Context, id, workerID, runID int64, taskID *int64, summary, engineRef, runtimeFingerprint, workdir string) error {
@@ -70,11 +86,7 @@ func (s *Store) UpdateWorkerSession(ctx context.Context, id, workerID, runID int
 	runtimeFingerprint = normalizeEngineRuntimeFingerprint(runtimeFingerprint)
 	workdir = strings.TrimSpace(workdir)
 	return s.execOne(ctx,
-		`UPDATE worker_sessions SET
-		   summary = CASE WHEN $5 <> '' THEN $5 ELSE summary END,
-		   engine_session_ref = CASE WHEN $6 <> '' THEN $6 ELSE engine_session_ref END,
-		   engine_runtime_fingerprint = CASE WHEN $6 <> '' THEN $7 ELSE engine_runtime_fingerprint END,
-		   workdir = CASE WHEN $8 <> '' THEN $8 ELSE workdir END,
+		`UPDATE worker_sessions ws SET `+workerSessionStateSQL+`
 		   last_run_id = $3,
 		   last_task_id = $4,
 		   updated_at = now()
@@ -95,11 +107,7 @@ func (s *Store) UpdateWorkerSessionForClaim(ctx context.Context, id, workerID, r
 	runtimeFingerprint = normalizeEngineRuntimeFingerprint(runtimeFingerprint)
 	workdir = strings.TrimSpace(workdir)
 	return s.execOne(ctx,
-		`UPDATE worker_sessions ws SET
-		   summary = CASE WHEN $5 <> '' THEN $5 ELSE ws.summary END,
-		   engine_session_ref = CASE WHEN $6 <> '' THEN $6 ELSE ws.engine_session_ref END,
-		   engine_runtime_fingerprint = CASE WHEN $6 <> '' THEN $7 ELSE ws.engine_runtime_fingerprint END,
-		   workdir = CASE WHEN $8 <> '' THEN $8 ELSE ws.workdir END,
+		`UPDATE worker_sessions ws SET `+workerSessionStateSQL+`
 		   last_run_id = $3,
 		   last_task_id = r.task_id,
 		   updated_at = now()
@@ -145,11 +153,7 @@ func (s *Store) UpdateWorkerSessionForFinalization(ctx context.Context, id, work
 		}
 	}
 	tag, err := tx.Exec(ctx,
-		`UPDATE worker_sessions ws SET
-		   summary = CASE WHEN $6 <> '' THEN $6 ELSE ws.summary END,
-		   engine_session_ref = CASE WHEN $7 <> '' THEN $7 ELSE ws.engine_session_ref END,
-		   engine_runtime_fingerprint = CASE WHEN $7 <> '' THEN $8 ELSE ws.engine_runtime_fingerprint END,
-		   workdir = CASE WHEN $9 <> '' THEN $9 ELSE ws.workdir END,
+		`UPDATE worker_sessions ws SET `+workerSessionStateSQL+`
 		   last_run_id = $3,
 		   last_task_id = r.task_id,
 		   updated_at = now()
@@ -161,11 +165,11 @@ func (s *Store) UpdateWorkerSessionForFinalization(ctx context.Context, id, work
 		     OR EXISTS (
 		       SELECT 1 FROM worker_run_attempts a
 		        WHERE a.run_id = r.id AND a.worker_id = $2 AND a.claim_id = $4
-		          AND a.finalization_id = $5
+		          AND a.finalization_id = $9
 		     )
 		   )`,
-		id, workerID, runID, claimID, finalizationID,
-		strings.TrimSpace(summary), strings.TrimSpace(engineRef), normalizeEngineRuntimeFingerprint(runtimeFingerprint), strings.TrimSpace(workdir))
+		id, workerID, runID, claimID, strings.TrimSpace(summary), strings.TrimSpace(engineRef),
+		normalizeEngineRuntimeFingerprint(runtimeFingerprint), strings.TrimSpace(workdir), finalizationID)
 	if err != nil {
 		return wrapErr(err)
 	}

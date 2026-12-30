@@ -68,7 +68,7 @@ curl -fsS http://127.0.0.1:8900/readyz
 核心设计：
 
 - **自有 Tool 抽象**（`ai.Tool`：名称 + JSON Schema + handler），不绑任何框架。eino、对外 MCP、HTTP API 都是同一套工具的薄适配。
-- **中枢只走 API 引擎**：`eino` 引擎直调模型 API（客户自带 key 的产品路径）。本机 CLI 只允许由 `nbco-worker` 通过交互式 PTY 驱动，严禁 `claude -p` / `codex exec` 这类 headless 入口。
+- **中枢只走 API 引擎**。Eino 直调模型 API。只有 `nbco-worker` 驱动本地客户端，Codex 和 Claude 用交互式 PTY，DSH 用双向 ACP。任务正文不进入命令行，不使用 `claude -p` 或 `codex exec`。
 - **Eino 双执行模式**：主对话和可能产生动作的系统轮次只经过一个 `DeepAgent`，由其原生循环负责规划、工具选择、skill 加载、连续执行与最终回答；`tool_search` 延迟发现权限内业务工具，summarization 管理长上下文，patchtoolcalls 修复中断会话的悬空工具调用。nbco 不在 Agent 前再跑意图分类或工具路由，也不在 Agent 后重写正常答复。Memory Miner、摘要压缩和受控内部分析使用普通 `ChatModelAgent` 的 `OneShot` 模式，严格禁止工具和 skill，只做一次生成。Deep 会话事件和 interrupt/cancel checkpoint 持久化到 PostgreSQL，服务重启后继续使用同一 agent 上下文；OneShot 仅用于独立的结构化分析和终端输出截断修复，不参与业务决策。
 - **工具即权限边界**：每个工具 handler 内部做权限校验（超管专属工具只组装给超管），每次调用写审计日志。
 - **分渠道排版**：系统提示按会话渠道注入格式指引——Telegram 使用 HTML 子集，发送失败时可降级为纯文本。网页助手使用 Markdown，支持只读的 `ihtml-view` 报表。普通 API 继续用纯文本。
@@ -326,7 +326,7 @@ chmod +x nbco-worker
 ./nbco-worker workspace
 ./nbco-worker once
 ./nbco-worker logs
-./nbco-worker install-service [-engine claude|codex|builtin] [-bin /path/to/cli]
+./nbco-worker install-service [-engine claude|codex|dsh|builtin] [-bin /path/to/cli]
 ./nbco-worker uninstall-service
 ```
 
@@ -336,7 +336,7 @@ chmod +x nbco-worker
 
 ```bash
 ./nbco-worker bind https://nbco.example.com -
-./nbco-worker run [-engine claude|codex|builtin] [-bin /path/to/cli]
+./nbco-worker run [-engine claude|codex|dsh|builtin] [-bin /path/to/cli]
 ```
 
 `bind/bootstrap` 用绑定码兑换 Worker Access Token（也兼容直接传已有 token），校验其必须属于 worker，并把换来的 token 与 worker ID/名字写入 `~/.nbco-worker.json`；`run` 启动时也会打印当前上线身份。
@@ -349,19 +349,26 @@ chmod +x nbco-worker
 | 离线 | 过去联系过，当前没有实时连接，最近 90 秒也没有心跳。已有绑定时先检查原工作机。补发新码后，原绑定会一直保留到新码兑换或原绑定撤销。 |
 | 已停用 | 账号已停用。重启原客户端无法恢复其接单权限。 |
 
-工作机启动时上报引擎、系统、处理器架构和能在 `PATH` 中找到的常用工具。需要补充专业工具时，在原工作机配置里加入 `"report_tools": ["ffmpeg", "pandoc"]`，重启客户端即可。最多检查 32 个额外命令名，支持字母、数字、点、下划线、加减号，以字母或数字开头。只查找这些程序，不启动它们。工具实际能否完成任务仍由执行和验收验证。
+工作机上报实际引擎、系统、处理器架构、客户端版本和能在 `PATH` 中找到的常用工具。可通过原配置的 `"report_tools": ["ffmpeg", "pandoc"]` 补充最多 32 个命令名，以字母或数字开头，其余字符可以是字母、数字、点、下划线或加减号。重启后生效。客户端在任务之间每分钟检查一次程序变化，有变化时重新上报。探测只查找程序，不运行额外工具。
 
 自动派单会结合任务目标、说明、验收标准和工作机能力，优先选择能接单的员工，再参考同类验收结果和负载。资料分析与普通技能只在发起人名下选择。多名候选需要比较时，匹配模型可以看到任务要求和已授权附件的媒体类型，不接收附件正文、文件名或工作目录。明确指定人选时跳过匹配。
 
-工作机上线和执行前会上报系统、引擎、客户端版本与可用能力。自动派工和资料整理优先选择权限范围内能接单的活跃工作机，包括保持实时连接或最近 90 秒内联系过中枢的工作机。再结合任务匹配度、验收记录和负载选择。离线工作机可以排队，手动指定的员工不会被替换。
+私聊中的 Agent 可用 `list_worker_candidates` 查看授权范围内的工作机和同类验收结果。实时连接或过去 90 秒内有心跳的工作机优先。离线时可以排队。
 
 ### 选择工作机引擎
+
+先在服务账号下运行 `./nbco-worker engines`。无需绑定，它会查找 PATH、用户安装目录和受支持的 macOS 应用包，路径只在本机显示。中枢把已检测的程序与当前执行引擎分开显示。安装新程序不会切换正在使用的引擎或模型来源。
+
+选择标准引擎时，在原配置中设置 `engine`，或给 `run`、`doctor`、`install-service` 传入 `-engine`。用命令行切换引擎会清除上一种引擎的可执行路径、参数与忙碌提示匹配规则。自定义路径请同时传 `-bin`。
 
 | 实际引擎 | 使用的模型 | 开始前的检查 |
 | --- | --- | --- |
 | `builtin` | 始终通过中枢 | OpenAI 兼容服务须支持工具调用。设置 `ai.openai_api` 为 `responses` 时使用原生 Responses。默认使用 Chat Completions，已知必须使用 Responses 的型号自动切换协议。Claude 服务使用 Messages |
 | 标准 `codex` | 默认 `model_source=central` | 上游需支持 Responses。每次领取执行时读取中枢当前模型，模型切换后自动更换不兼容的原生会话 |
-| `claude`、自定义 CLI 参数或 `codex` 设置 `"model_source":"local"` | 工作机自己的 CLI 配置 | 确认对应命令能在运行服务的账户下执行 |
+| `claude`、自定义 CLI 参数或 `codex` 设置 `"model_source":"local"` | 工作机自己的 CLI 配置 | 用服务账号完成本地初始化与登录 |
+| `dsh` | DeepSeek Harness 的本机 ACP 配置 | 确认 `dsh acp` 可用，`model_source` 留空或填 `local`，不设置自定义 `args` |
+
+**使用 DSH**。先运行 `./nbco-worker doctor -engine dsh` 验证握手，确认后用 `./nbco-worker run -engine dsh` 接单。Worker 通过标准输入输出与本机进程双向通信，无需 Web 端口。DSH 的 `acp` 和 `web` 配置各自独立，详见[提供商设置](https://deepseek-harness.github.io/deepseek-harness/en/guide/providers)。默认沿用 ACP 当前模型，也可在工作机配置中指定 `"dsh_model":"提供商ID/模型ID"`。每次新建或恢复会话时，Worker 都会核对 DSH 返回的模型选项。找不到指定项或选择未获确认时，不发送任务。额外权限请求会被取消，并将任务暂停至分配者补充信息。
 
 **所有智能任务都需要中枢模型做独立验收**，包括使用本地 CLI 执行的任务。请显式设置 `ai.base_url` 并重启中枢。留空时主对话可以使用服务商默认地址，工作机模型通道保持关闭。上游 API Key 留在中枢。普通命令不依赖模型。
 
@@ -375,7 +382,7 @@ chmod +x nbco-worker
 
 ### 内置智能体（没有 claude/codex 也能干活）
 
-未安装对应 CLI 时，工作机自动回退到内置智能体，也可显式指定 `-engine builtin`。工作机从中枢领取任务和调用协议，在主题工作目录中使用 `run_command` 执行工作，调用 `task_done` 提交结果。中枢指定模型。Responses 通道使用 `/api/worker/llm/responses`，Chat 兼容通道使用 `/api/worker/llm`。两者都支持进度回传、产物上传及独立验收。
+标准 Claude/Codex 按默认命令名启动且没有固定程序路径、自定义参数或显式本地模型时，程序缺失可回退到内置智能体。DSH 和显式本地配置会直接报告错误。也可用 `-engine builtin` 主动选择内置智能体。它通过中枢调用模型，在主题工作目录用 `run_command` 执行工作，用 `task_done` 提交结果。Responses 使用 `/api/worker/llm/responses`，Chat 兼容通道使用 `/api/worker/llm`。两者都支持进度回传、产物上传和独立验收。
 
 普通技能按需查阅。领单时，中枢按标题、目标、验收条件和说明检索，筛除高风险、管理员专用、停用和范围不符的技能。新版工作机收到本次任务的完整参考快照。模型起初只看名称、适用条件和摘要，可跳过全部技能。内置智能体用 `load_skill` 查看选中方法，交互式引擎可读取 `.nbco-task/current/references/` 下的临时文件。查阅技能不算执行、采纳或验收证据。公司规则、明确指定执行的技能与已审核的项目经验保留各自的约束。
 
@@ -391,19 +398,19 @@ chmod +x nbco-worker
 
 也可以用环境变量 `NBCO_WORKER_CONFIG` 指向配置文件。
 
-> **隔离建议（安全边界在部署侧）**：worker 用 `--dangerously-skip-permissions` 跑 CLI，模型有完整 shell，能读到 worker 账号可读的一切（包括自身 Worker Access Token）。产物上传做了纵深加固（拒软/硬链接、非常规文件），但那不是安全边界——真正的隔离靠部署：**每个 worker 跑在独立容器 / 低权限账号里**，把宿主机密（别的 Worker Access Token、SSH 私钥等）挡在其可达范围外。
+> **隔离建议**。标准 Claude 和 Codex 以无需逐次批准的方式运行，本机模型工具可以访问服务账号可读的文件。请为每个工作机配置独立容器或低权限账号，隔离私钥及其他员工凭据。产物上传检查拒绝软链接、硬链接和非常规文件。
 
-执行规则：需要观察输出并连续判断的工作走 `delegate_worker_agent`，worker 启动 `claude` / `codex` 时必须用**交互式 PTY**，同一稳定 `scope_key` 自动恢复对应工作目录与原生 CLI session；严禁 `claude -p` / `codex exec` 等 headless 入口。只有无需 Agent 判断的原子命令才走 `run_worker_command`，默认用 stdout/stderr pipe 执行，命令确实依赖终端行为时才显式 `pty=true`。进度、完成汇报与产物统一回传；这不是常驻远程 shell。AI CLI 驱动手法（借鉴 [aibridge](https://github.com/zdypro888/aibridge)）：
+需要观察结果并连续判断的工作用 `delegate_worker_agent` 派发目标和范围。一次性命令用 `run_worker_command`，默认通过管道读取输出，依赖终端时才设置 `pty=true`。以下是 Codex 和 Claude 的交互方式，参考了 [aibridge](https://github.com/zdypro888/aibridge)。
 
-- **vt10x 屏幕仿真**：PTY 字节流喂进内存终端仿真器，一切检测读渲染后的屏幕，不在原始流上扒 ANSI
-- **两步投递**：多行任务用 bracketed paste 包住、停顿后单发回车（防 TUI 的 paste 防抖吞掉提交）
-- **忙碌感知等待**：屏幕先动后稳判定回合结束；"esc to interrupt" 可见期间永不判闲也永不判卡，长任务不设硬超时
-- **启动对话框自动应答**：Bypass Permissions 确认（选 Yes）、目录 trust 确认
-- **收尾解析防回显**：从最后一个哨兵块回溯、跳过任务原文的回显；没按格式收尾会补提醒，仍失败则以屏幕摘录提交
-- **任务级 Agent 循环**：CLI 结束一轮对话不等于任务完成；未提交结果时自动继续，有新进展就不限制交互轮数，仅连续无进展或任务总时限才停止
-- **进度即屏幕**：定期回传屏幕快照作为任务进度
+- [CVT](https://github.com/charmbracelet/cvt) 还原终端屏幕和中文宽字符，响应终端设备查询。进度取自渲染后的可见屏幕。
+- 多行任务用 bracketed paste 粘贴，稍后单独发送回车。
+- 根据忙碌状态和屏幕变化等待回复。卡住、进程退出或任务取消时中止，防止旧屏幕被误当成新交付。
+- 标准引擎仅在启动期识别已知的工作目录和运行模式确认。未完成的初始化或登录需要在工作机处理。
+- 每次交付使用随机标记，跳过提示回显，返工换新标记。独立模型依据验收要求和实际证据决定是否通过。
+- 工作尚未完成时，Agent 可在任务时限内持续推进，无固定交互轮数。连续无进展会触发停滞处理。
+- DSH 通过 ACP 事件汇总工具调用次数，只解析本次会话的助手文本。思考内容和工具原始参数不会进入进度或评审。
 
-**深执行引擎可插拔（前瞻·买管道留业务）**：worker 驱动的不限于 claude/codex——`~/.nbco-worker.json` 里配 `bin` + `args` + `busy_pattern`，就能把任意**交互式** harness（如 swarm 编排器 ruflo/claude-flow 的交互 REPL）挂成一个引擎，无需改代码。重活可交给更强的 swarm 深啃，nbco 只管派活/验收的业务闭环。仍守 PTY 交互铁律，只是换掉「启动哪个 CLI、怎么判完成」。
+自定义交互程序可以在工作机配置中指定 `bin`、`args` 和 `busy_pattern`。自定义程序使用 PTY，自行完成启动设置，仍走统一的任务和验收流程。
 
 ⚠️ **`busy_pattern` 最好只匹配「工作中才出现、空闲即消失」的瞬态状态行**（内置 `esc to interrupt` 就是这种），用来在屏幕短暂静止时不误判完成。完成检测已对常驻误配做了兜底：`BusyStable`（默认 2min）在**去噪后**（滴答计时/心跳/token 计数/spinner 归一）屏幕连续无实质变化时判完成，所以即便 `busy_pattern` 误命中常驻横幅、屏上有动画元素，也不会卡到 taskTimeout。例：`{"engine":"ruflo","bin":"ruflo","args":["chat"],"busy_pattern":"(?i)esc to interrupt|thinking…"}`（按目标 harness 真正的忙碌行填）。
 
@@ -423,7 +430,7 @@ worker 领取任务时，服务端会把任务附件下载到主题 workspace �
 
 返工时会保持工作连续性：上一轮已经上传的产物会作为只读输入重新下发到 `.nbco-task/current/previous_artifacts/`，同时最近过程记录会包含验收打回理由。worker 需要对照打回理由和上一轮产物继续修改，而不是从零重做。
 
-worker 不把所有任务塞进同一个 Claude/Codex 长会话；每个任务仍是新的 PTY 进程，避免窗口衰减和隐私串任务。但 nbco 会在任务之上维护 **worker 主题会话**：按 `worker + engine + scope` 复用 workspace 与会话摘要。比如 nbco 代码/部署任务命中 `repo:nbco`，公司资料整理命中 `materials:company-intelligence`，普通项目任务命中 `project:<id>`。如果工作机配置了 `session_workspaces`，可把某个 scope 固定到真实目录：
+每次领取任务会启动独立的交互进程。中枢按 `worker + engine + scope` 复用工作目录和主题摘要。项目可以使用 `project:<id>` 等稳定范围。用 `session_workspaces` 将指定范围固定到真实目录，例如下面的配置。
 
 ```json
 {
@@ -433,15 +440,17 @@ worker 不把所有任务塞进同一个 Claude/Codex 长会话；每个任务�
 }
 ```
 
-原生 CLI session 只在工作目录和 **engine runtime fingerprint** 同时一致时恢复。fingerprint 自动覆盖引擎、CLI 版本、启动参数、Codex/Claude 配置文件与相关环境变量；模型、provider、凭据来源或 CLI 版本变化后会开启新的原生 session，但仍保留相同 scope 的 workspace、摘要和中枢历史。自定义 harness 可用 `session_runtime_files` / `session_runtime_env` 把额外配置纳入指纹；服务端只保存 SHA-256，不接收文件内容或环境变量值。
+只有引擎、工作目录和运行环境指纹一致时，Worker 才会恢复原生会话。Claude 新会话分配独立 UUID。Codex 需要在同目录的用户输入记录里找到本次任务的唯一随机标记，多个会话匹配时放弃恢复。DSH 使用 ACP 返回的会话 ID，只有协议支持恢复且 ID 符合要求时才跨进程续接。
 
-中枢在工作机领取任务时提供适用规则、画像、主题会话摘要和相关知识。自动推荐的 Skill 会带上完整步骤和使用限制，超出预算时跳过整条。常驻规则优先。经过审核的项目经验单独下发，每个任务最多一条。工作机本地配置保存认证、引擎参数与可选 workspace 映射。
+指纹包含 CLI 版本、参数、模型运行时、相关环境变量与配置。界面计数变化不会影响恢复。若外部程序还依赖其他配置，用 `session_runtime_files` 和 `session_runtime_env` 指定文件及环境变量名。中枢仅收到 SHA-256 摘要。目录或运行环境改变后保留主题摘要和中枢历史，旧原生会话引用失效。
 
-生产升级这类高风险连续流程要反过来保证“一次尝试一个执行上下文”：不要把同一次 nbco 升级拆给多个 worker、多个 agent 或多条零散 worker 任务。优先用一个 command task 跑完整升级入口；如果需要 AI CLI 介入，也必须在一个 worker 任务的一次交互式 PTY session 里完成更新、测试、部署、健康检查与回滚判断。升级结束后该 session 仍按任务边界销毁，不跨任务保留。
+中枢领单时提供适用规则、画像、主题摘要和相关知识。普通技能按需查阅，常驻规则优先。审核通过的项目经验单独下发，每个任务最多一条。
+
+生产升级应在同一次受控执行中完成更新、测试、部署、健康检查和回滚判断。可使用单条命令运行完整升级入口。需要 Agent 参与时，保持在同一任务和同一交互会话内。
 
 ### 分层铁律：中枢调度，worker 深干
 
-中枢（eino 直调 API）是**调度管理层**：派活、跟进、催办、汇总，不在对话里做深度工作。要深度解决问题（写代码、审代码、深度调研）就派任务给 AI 员工，worker 驱动本机 claude/codex 完成。
+中枢通过 Eino 调度、跟进和汇总。AI 员工在选定的工作机执行代码、评审或调研任务，回传结果和产物。
 
 **审核委派**：任务提交待验收后，分配者让中枢调 `delegate_review`——服务端把任务要素、执行过程、完成汇报打包成审核简报，作为高优先级任务派给审核角色（推荐 AI 员工，实地读代码、跑测试、逐条对照验收标准），结论（「建议通过」/「建议打回：理由」）随完成汇报回流，分配者只做最终拍板。
 

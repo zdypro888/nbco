@@ -2,6 +2,8 @@ package main
 
 import (
 	"bufio"
+	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -11,12 +13,15 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/pelletier/go-toml/v2"
+
+	"github.com/zdypro888/nbco/workerproto"
 )
 
 type cliInvocation struct {
@@ -35,11 +40,16 @@ const (
 
 var uuidSessionRefRe = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
-// cliInvocationFor returns the PTY command line for the configured engine. The
+// cliInvocationFor returns the launch options for the configured engine. The
 // worker still starts a short-lived interactive process per task; continuity is
 // provided by the engine's native session resume when nbco has a safe ref.
 func (w *Worker) cliInvocationFor(session SessionInfo, dir string, runtime *EngineRuntime) cliInvocation {
 	base := w.cliArgsForRuntime(runtime)
+	if w.cfg.Engine == "codex" && runtime != nil && len(w.cfg.Args) == 0 && codexSupportsNoDaemon(w.cfg.Bin) {
+		// Provider overrides and the token belong only to this process.
+		// Newer clients otherwise warn and fall back to embedded mode.
+		base = append(base, "--no-daemon")
+	}
 	inv := cliInvocation{
 		Args:               append([]string(nil), base...),
 		RuntimeFingerprint: w.engineRuntimeFingerprint(dir, runtime),
@@ -49,6 +59,7 @@ func (w *Worker) cliInvocationFor(session SessionInfo, dir string, runtime *Engi
 	}
 	ref := cleanEngineSessionRef(session.EngineSessionRef)
 	if ref == "" || len(w.cfg.Args) > 0 ||
+		(session.Engine != "" && session.Engine != w.cfg.Engine) ||
 		strings.TrimSpace(session.EngineRuntimeFingerprint) == "" ||
 		!strings.EqualFold(session.EngineRuntimeFingerprint, inv.RuntimeFingerprint) {
 		return inv
@@ -66,8 +77,25 @@ func (w *Worker) cliInvocationFor(session SessionInfo, dir string, runtime *Engi
 	case "claude":
 		inv.Args = append(append([]string(nil), base...), "--resume", ref)
 		inv.ResumeRef = ref
+	case workerproto.EngineDSH:
+		inv.ResumeRef = ref // ACP session/resume, never a command-line argument
 	}
 	return inv
+}
+
+// Probe the selected executable, including app-bundled and backported builds.
+// Only the stock CLI receives these flags. No task or credential is supplied.
+func codexSupportsNoDaemon(bin string) bool {
+	if bin == "" {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "--help")
+	configureProcessTree(cmd)
+	cmd.WaitDelay = 250 * time.Millisecond
+	out, err := cmd.Output()
+	return err == nil && slices.Contains(strings.Fields(string(out)), "--no-daemon")
 }
 
 func (w *Worker) cliArgsForRuntime(runtime *EngineRuntime) []string {
@@ -77,7 +105,7 @@ func (w *Worker) cliArgsForRuntime(runtime *EngineRuntime) []string {
 	}
 	providerPrefix := "model_providers." + centralCodexProvider + "."
 	return append(base,
-		"-c", "model="+strconv.Quote(strings.TrimSpace(runtime.Model)),
+		"--model="+strings.TrimSpace(runtime.Model),
 		"-c", "model_provider="+strconv.Quote(centralCodexProvider),
 		"-c", providerPrefix+"name="+strconv.Quote("nbco central model"),
 		"-c", providerPrefix+"base_url="+strconv.Quote(strings.TrimRight(runtime.BaseURL, "/")),
@@ -138,10 +166,14 @@ func (w *Worker) engineRuntimeFingerprint(dir string, runtime *EngineRuntime) st
 		Files       []runtimeFingerprintFile `json:"files"`
 		Environment []string                 `json:"environment"`
 		Runtime     *EngineRuntime           `json:"runtime,omitempty"`
+		DSHModel    string                   `json:"dsh_model,omitempty"`
 	}{
 		Version: 1, Engine: engine, Binary: resolvedBin, CLIVersion: cliVersion(bin),
 		Args: append([]string(nil), w.cliArgsForRuntime(runtime)...), Files: files, Environment: environment,
 		Runtime: runtime,
+	}
+	if engine == workerproto.EngineDSH {
+		payload.DSHModel = strings.TrimSpace(w.cfg.DSHModel)
 	}
 	raw, _ := json.Marshal(payload)
 	return fmt.Sprintf("%x", sha256.Sum256(raw))
@@ -151,7 +183,72 @@ func (w *Worker) fingerprintRuntimeFile(engine, path string) runtimeFingerprintF
 	if engine == "codex" && w.isCodexConfigPath(path) {
 		return fingerprintCodexConfig(path)
 	}
+	if engine == "claude" {
+		root, state := claudeConfigPaths()
+		switch path {
+		case canonicalDir(state):
+			return fingerprintClaudeConfig(path, true)
+		case canonicalDir(filepath.Join(root, "settings.json")):
+			return fingerprintClaudeConfig(path, false)
+		}
+	}
 	return fingerprintFile(path)
+}
+
+func claudeConfigPaths() (root, state string) {
+	if root = strings.TrimSpace(os.Getenv("CLAUDE_CONFIG_DIR")); root != "" {
+		return root, filepath.Join(root, ".claude.json")
+	}
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, ".claude"), filepath.Join(home, ".claude.json")
+}
+
+// Claude rewrites both files on startup. Keep actual settings, account,
+// permissions, plugins and MCP configuration, not UI counters or prior
+// session measurements. Unrecognized settings still participate in the digest.
+func fingerprintClaudeConfig(path string, history bool) runtimeFingerprintFile {
+	entry := runtimeFingerprintFile{Path: path, State: "missing"}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			entry.State = "unreadable"
+		}
+		return entry
+	}
+	var cfg map[string]any
+	if json.Unmarshal(raw, &cfg) != nil || cfg == nil {
+		return fingerprintBytes(entry, raw, "present_raw")
+	}
+	delete(cfg, "theme")
+	if history {
+		for _, k := range []string{"numStartups", "tipsHistory", "tipLifetimeShownCounts", "seenNotifications", "lastReleaseNotesSeen", "lastOnboardingVersion"} {
+			delete(cfg, k)
+		}
+		for k := range cfg {
+			if strings.HasPrefix(k, "officialMarketplaceAutoInstall") {
+				delete(cfg, k)
+			}
+		}
+		projects, _ := cfg["projects"].(map[string]any)
+		for _, rawProject := range projects {
+			project, _ := rawProject.(map[string]any)
+			delete(project, "projectOnboardingSeenCount")
+			for key := range project {
+				// Historical session IDs, shutdown, timings, cost and usage.
+				if strings.HasPrefix(key, "last") {
+					delete(project, key)
+				}
+			}
+		}
+	}
+	if len(cfg) == 0 {
+		return entry
+	}
+	canonical, err := json.Marshal(cfg)
+	if err != nil {
+		return fingerprintBytes(entry, raw, "present_raw")
+	}
+	return fingerprintBytes(entry, canonical, "present")
 }
 
 func (w *Worker) isCodexConfigPath(path string) bool {
@@ -188,6 +285,11 @@ func fingerprintCodexConfig(path string) runtimeFingerprintFile {
 	}
 	delete(cfg, "projects")
 	delete(cfg, "tui")
+	// First launch can create config.toml with only [tui] bookkeeping.
+	// It has the same runtime settings as an absent config.
+	if len(cfg) == 0 {
+		return entry
+	}
 	canonical, err := json.Marshal(cfg)
 	if err != nil {
 		return fingerprintBytes(entry, raw, "present_raw")
@@ -213,13 +315,20 @@ func (w *Worker) engineRuntimeFiles(engine, dir string) []string {
 		paths = append(paths, filepath.Join(codexHome, "config.toml"))
 		paths = append(paths, ancestorRuntimeFiles(dir, ".codex/config.toml")...)
 	case "claude":
+		root, state := claudeConfigPaths()
 		paths = append(paths,
-			filepath.Join(home, ".claude", "settings.json"),
-			filepath.Join(home, ".claude", "settings.local.json"),
-			filepath.Join(home, ".claude.json"),
+			filepath.Join(root, "settings.json"),
+			filepath.Join(root, "settings.local.json"),
+			state,
 		)
+		paths = append(paths, ancestorRuntimeFiles(dir, ".mcp.json")...)
 		paths = append(paths, ancestorRuntimeFiles(dir, ".claude/settings.json")...)
 		paths = append(paths, ancestorRuntimeFiles(dir, ".claude/settings.local.json")...)
+	case workerproto.EngineDSH:
+		root := firstNonEmpty(os.Getenv("DSH_HOME"), filepath.Join(home, ".dsh"))
+		for _, file := range []string{"cordis.yml", "cordis.patch.yml", "package.json"} {
+			paths = append(paths, filepath.Join(root, "profiles", "acp", file))
+		}
 	}
 	for _, path := range w.cfg.SessionRuntimeFiles {
 		paths = append(paths, expandRuntimePath(path, home))
@@ -234,6 +343,8 @@ func (w *Worker) engineRuntimeEnvironment(engine string) []string {
 		prefixes = []string{"CODEX_", "OPENAI_"}
 	case "claude":
 		prefixes = []string{"ANTHROPIC_", "CLAUDE_"}
+	case workerproto.EngineDSH:
+		prefixes = []string{"DSH_", "DEEPSEEK_"}
 	}
 	exact := make(map[string]bool, len(w.cfg.SessionRuntimeEnv))
 	for _, name := range w.cfg.SessionRuntimeEnv {
@@ -334,32 +445,28 @@ func cleanEngineSessionRef(ref string) string {
 	return strings.ToLower(ref)
 }
 
-func (w *Worker) detectEngineSessionRef(dir string, since time.Time) string {
-	ref, err := latestEngineSessionRef(w.cfg.Engine, dir, since)
+func (w *Worker) detectEngineSessionRef(dir string, since time.Time, marker string) string {
+	if w.cfg.Engine != "codex" || len(w.cfg.Args) != 0 || marker == "" {
+		return ""
+	}
+	ref, err := codexSessionRef(dir, since, marker)
 	if err != nil {
-		log.Printf("探测 %s 原生会话失败（不影响提交）: %v", w.cfg.Engine, err)
+		log.Printf("探测 Codex 原生会话失败（不影响提交）: %v", err)
 		return ""
 	}
 	return ref
 }
 
-func latestEngineSessionRef(engine, dir string, since time.Time) (string, error) {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
-	switch strings.ToLower(strings.TrimSpace(engine)) {
-	case "codex":
-		codexHome := strings.TrimSpace(os.Getenv("CODEX_HOME"))
-		if codexHome == "" {
-			codexHome = filepath.Join(home, ".codex")
+func codexSessionRef(dir string, since time.Time, marker string) (string, error) {
+	root := strings.TrimSpace(os.Getenv("CODEX_HOME"))
+	if root == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
 		}
-		return latestJSONLSessionRef(filepath.Join(codexHome, "sessions"), dir, since, parseCodexSessionLine)
-	case "claude":
-		return latestJSONLSessionRef(filepath.Join(home, ".claude", "projects"), dir, since, parseClaudeSessionLine)
-	default:
-		return "", nil
+		root = filepath.Join(home, ".codex")
 	}
+	return latestJSONLSessionRef(filepath.Join(root, "sessions"), dir, since, marker)
 }
 
 type sessionMeta struct {
@@ -368,77 +475,90 @@ type sessionMeta struct {
 	Timestamp time.Time
 }
 
-type sessionLineParser func([]byte) sessionMeta
-
-func latestJSONLSessionRef(root, dir string, since time.Time, parse sessionLineParser) (string, error) {
+// An mtime or working directory alone cannot distinguish simultaneous clients.
+// A candidate must contain our exact first-prompt echo nonce in a user input.
+// If a transcript was duplicated, do not guess which one to resume.
+func latestJSONLSessionRef(root, dir string, since time.Time, marker string) (string, error) {
 	dir = canonicalDir(dir)
-	if dir == "" {
+	if dir == "" || marker == "" {
 		return "", nil
 	}
-	var best sessionMeta
+	var found string
+	cutoff := since.Add(-2 * time.Second)
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() || !strings.HasSuffix(path, ".jsonl") {
+		if err != nil || d.IsDir() || !d.Type().IsRegular() || !strings.HasSuffix(path, ".jsonl") {
 			return nil
 		}
 		info, err := d.Info()
-		if err != nil {
+		if err != nil || !info.Mode().IsRegular() || info.ModTime().Before(cutoff) {
 			return nil
 		}
-		if !since.IsZero() && info.ModTime().Before(since.Add(-2*time.Second)) {
+		meta := readSessionMeta(path, dir, cutoff, marker)
+		if meta.ID == "" {
 			return nil
 		}
-		meta := readSessionMeta(path, parse)
-		if meta.ID == "" || canonicalDir(meta.CWD) != dir {
-			return nil
+		if found != "" && found != meta.ID {
+			found = ""
+			return filepath.SkipAll
 		}
-		if meta.Timestamp.IsZero() {
-			meta.Timestamp = info.ModTime()
-		}
-		if !since.IsZero() && meta.Timestamp.Before(since.Add(-2*time.Second)) && info.ModTime().Before(since.Add(-2*time.Second)) {
-			return nil
-		}
-		if best.ID == "" || meta.Timestamp.After(best.Timestamp) || info.ModTime().After(best.Timestamp) {
-			best = meta
-			if info.ModTime().After(best.Timestamp) {
-				best.Timestamp = info.ModTime()
-			}
-		}
+		found = meta.ID
 		return nil
 	})
-	if err != nil && !os.IsNotExist(err) {
-		return "", err
-	}
-	return best.ID, nil
+	return found, err
 }
 
-func readSessionMeta(path string, parse sessionLineParser) sessionMeta {
+func readSessionMeta(path, dir string, cutoff time.Time, marker string) sessionMeta {
 	f, err := os.Open(path)
 	if err != nil {
 		return sessionMeta{}
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
-	var out sessionMeta
-	for i := 0; i < 80 && sc.Scan(); i++ {
-		meta := parse(sc.Bytes())
-		if meta.ID != "" {
-			out.ID = meta.ID
+	sc := bufio.NewScanner(io.LimitReader(f, 4<<20))
+	sc.Buffer(make([]byte, 0, 64<<10), 2<<20)
+	var meta sessionMeta
+	for sc.Scan() {
+		if meta.ID == "" {
+			meta = parseCodexSessionLine(sc.Bytes())
+			if meta.ID == "" {
+				continue
+			}
+			if canonicalDir(meta.CWD) != dir || !meta.Timestamp.IsZero() && meta.Timestamp.Before(cutoff) {
+				return sessionMeta{}
+			}
+			continue
 		}
-		if meta.CWD != "" {
-			out.CWD = meta.CWD
-		}
-		if !meta.Timestamp.IsZero() {
-			out.Timestamp = meta.Timestamp
-		}
-		if out.ID != "" && out.CWD != "" {
-			return out
+		if bytes.Contains(sc.Bytes(), []byte(marker)) && isCodexUserInput(sc.Bytes(), marker) {
+			return meta
 		}
 	}
-	return out
+	return sessionMeta{}
+}
+
+func isCodexUserInput(line []byte, marker string) bool {
+	var item struct {
+		Type    string `json:"type"`
+		Payload struct {
+			Type    string                        `json:"type"`
+			Role    string                        `json:"role"`
+			Message string                        `json:"message"`
+			Content []struct{ Type, Text string } `json:"content"`
+		} `json:"payload"`
+	}
+	if json.Unmarshal(line, &item) != nil {
+		return false
+	}
+	p := item.Payload
+	if item.Type == "event_msg" && p.Type == "user_message" {
+		return strings.Contains(p.Message, marker)
+	}
+	if item.Type == "response_item" && p.Type == "message" && p.Role == "user" {
+		for _, b := range p.Content {
+			if b.Type == "input_text" && strings.Contains(b.Text, marker) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func parseCodexSessionLine(line []byte) sessionMeta {
@@ -446,16 +566,17 @@ func parseCodexSessionLine(line []byte) sessionMeta {
 		Timestamp string `json:"timestamp"`
 		Type      string `json:"type"`
 		Payload   struct {
-			SessionID string `json:"session_id"`
-			ID        string `json:"id"`
-			CWD       string `json:"cwd"`
-			Timestamp string `json:"timestamp"`
+			SessionID string          `json:"session_id"`
+			Source    json.RawMessage `json:"source"`
+			ID        string          `json:"id"`
+			CWD       string          `json:"cwd"`
+			Timestamp string          `json:"timestamp"`
 		} `json:"payload"`
 	}
 	if err := json.Unmarshal(line, &raw); err != nil {
 		return sessionMeta{}
 	}
-	if raw.Type != "" && raw.Type != "session_meta" {
+	if raw.Type != "session_meta" || bytes.Contains(raw.Payload.Source, []byte(`"subagent"`)) {
 		return sessionMeta{}
 	}
 	id := cleanEngineSessionRef(raw.Payload.SessionID)
@@ -463,18 +584,6 @@ func parseCodexSessionLine(line []byte) sessionMeta {
 		id = cleanEngineSessionRef(raw.Payload.ID)
 	}
 	return sessionMeta{ID: id, CWD: raw.Payload.CWD, Timestamp: parseSessionTime(firstNonEmpty(raw.Payload.Timestamp, raw.Timestamp))}
-}
-
-func parseClaudeSessionLine(line []byte) sessionMeta {
-	var raw struct {
-		SessionID string `json:"sessionId"`
-		CWD       string `json:"cwd"`
-		Timestamp string `json:"timestamp"`
-	}
-	if err := json.Unmarshal(line, &raw); err != nil {
-		return sessionMeta{}
-	}
-	return sessionMeta{ID: cleanEngineSessionRef(raw.SessionID), CWD: raw.CWD, Timestamp: parseSessionTime(raw.Timestamp)}
 }
 
 func parseSessionTime(v string) time.Time {
@@ -499,8 +608,19 @@ func canonicalDir(dir string) string {
 	if err == nil {
 		dir = abs
 	}
-	if real, err := filepath.EvalSymlinks(dir); err == nil {
-		dir = real
+	// A not-yet-created config under a symlinked home (for example macOS
+	// /tmp) must keep the same canonical path after the first launch.
+	for base := dir; ; base = filepath.Dir(base) {
+		real, err := filepath.EvalSymlinks(base)
+		if err == nil {
+			if tail, err := filepath.Rel(base, dir); err == nil {
+				return filepath.Join(real, tail)
+			}
+			break
+		}
+		if !os.IsNotExist(err) || base == filepath.Dir(base) {
+			break
+		}
 	}
 	return filepath.Clean(dir)
 }

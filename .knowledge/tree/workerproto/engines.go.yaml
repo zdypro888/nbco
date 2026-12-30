@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: workerproto/engines.go
+      level: file
+      anchor:
+        file: workerproto/engines.go
+        hash: sha256:2151e228e5cc8d54c6223bc75a531d1304c090142fddae7a70b85390a115a586
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:05:24.340084Z
+    - id: workerproto/engines.go#ReportedCLIs
+      level: function
+      anchor:
+        file: workerproto/engines.go
+        symbol: ReportedCLIs
+        hash: sha256:3a7c548015af5d7499ae8c57f6d73c26fd55510adecdb7c9b0782b6f57c1c3da
+        struct_hash: sha256:b380b734b9038523d06672d9464074d4801e2b81cf07a4222e88ef2262ab018a
+        doc_struct_hash: sha256:238ee702582f7956dd2f92d0ea52dfbefff1e1df9cf7aa1733a421b7fb9fcaec
+        lines: [14, 25]
+      status: fresh
+      since: 2026-12-30T07:05:24.340058Z
+    - id: workerproto/engines.go#CLIEngines
+      level: function
+      anchor:
+        file: workerproto/engines.go
+        symbol: CLIEngines
+        hash: sha256:9ee7b04a5c15c9d1ea7bf1a7174545e5dea67074daebf924acc365bd396e21ec
+        struct_hash: sha256:487737a500f8b73d60ee75c9cd8acff39a7da0d2f29968d27735390cdb9ea504
+        doc_struct_hash: sha256:487737a500f8b73d60ee75c9cd8acff39a7da0d2f29968d27735390cdb9ea504
+        lines: [12, 12]
+      status: fresh
+      since: 2026-12-30T07:05:24.340268Z

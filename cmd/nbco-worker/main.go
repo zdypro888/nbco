@@ -5,7 +5,7 @@
 // 当大脑、本机 shell 当手脚，能力较弱但同样能领活干活。
 //
 //	nbco-worker bind [-config path] <server> <绑定码|token>   # 绑定，写本机配置
-//	nbco-worker bootstrap [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] <server> <绑定码|token>
+//	nbco-worker bootstrap [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli] <server> <绑定码|token>
 //	                                                       # 绑定并安装为系统服务
 //	nbco-worker run [-config path]                      # 上线接活
 //
@@ -23,7 +23,6 @@ import (
 	"log"
 	"net/url"
 	"os"
-	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"strings"
@@ -31,6 +30,8 @@ import (
 	"time"
 
 	"golang.org/x/term"
+
+	"github.com/zdypro888/nbco/workerproto"
 )
 
 const workerConfigEnv = "NBCO_WORKER_CONFIG"
@@ -45,13 +46,15 @@ type Config struct {
 	// have crossed the server's one-time bind boundary. It contains only a hash
 	// of the bind code and is cleared after identity recovery succeeds.
 	PendingBindHash string `json:"pending_bind_hash,omitempty"`
-	Engine          string `json:"engine"` // 引擎名：claude | codex | builtin（内置智能体，无 CLI 也能干活），或自定义（配 bin+args）
+	Engine          string `json:"engine"` // 引擎名：claude | codex | dsh | builtin（内置智能体，无 CLI 也能干活），或自定义（配 bin+args）
 	Bin             string `json:"bin"`    // CLI 可执行文件，默认同 engine
 	// ModelSource controls who supplies the model runtime for supported CLIs.
 	// "central" routes Codex through nbco so the model and upstream credential
 	// stay aligned with the hub; "local" preserves the CLI's own login/config.
 	// Builtin is always central. Stock Codex defaults to central, other CLIs to local.
 	ModelSource string `json:"model_source,omitempty"`
+	// Optional local ACP provider/model ID. Empty keeps the DSH profile default.
+	DSHModel string `json:"dsh_model,omitempty"`
 	// 深执行引擎可插拔（前瞻「买管道、留业务」）：把任意交互式 harness（如
 	// swarm 编排器 ruflo/claude-flow 的交互 REPL）配成一个引擎，无需改代码。
 	// 仍守 PTY 交互铁律——只是换掉「启动哪个 CLI、怎么判完成」。
@@ -99,6 +102,8 @@ func main() {
 		usage()
 	}
 	switch os.Args[1] {
+	case "engines":
+		printEngines()
 	case "version", "--version":
 		fmt.Printf("nbco-worker %s\n", workerVersion())
 	case "bind":
@@ -129,15 +134,16 @@ func main() {
 func usage() {
 	fmt.Fprintln(os.Stderr, `用法：
   nbco-worker bind [-config path] <server> <-|绑定码|token>
-  nbco-worker bootstrap [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-install-service=true] [-name name] <server> <-|绑定码|token>
-  nbco-worker run [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
-  nbco-worker once [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
+  nbco-worker bootstrap [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli] [-install-service=true] [-name name] <server> <-|绑定码|token>
+  nbco-worker run [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli]
+  nbco-worker once [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli]
   nbco-worker version
-  nbco-worker status [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
-  nbco-worker doctor [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli]
+  nbco-worker engines
+  nbco-worker status [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli]
+  nbco-worker doctor [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli]
   nbco-worker workspace [-config path]
   nbco-worker logs [-config path] [-name name]
-  nbco-worker install-service [-config path] [-engine claude|codex|builtin] [-bin /path/to/cli] [-name name]
+  nbco-worker install-service [-config path] [-engine claude|codex|dsh|builtin] [-bin /path/to/cli] [-name name]
   nbco-worker uninstall-service [-config path] [-name name]
   nbco-worker service-status [-config path] [-name name]
 
@@ -162,7 +168,7 @@ func bind(args []string) {
 func bootstrap(args []string) {
 	fs := flag.NewFlagSet("bootstrap", flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
-	engine := fs.String("engine", "claude", "引擎：claude | codex | builtin（内置智能体）")
+	engine := fs.String("engine", "claude", "引擎：claude | codex | dsh | builtin（内置智能体）")
 	bin := fs.String("bin", "", "CLI 可执行文件路径")
 	install := fs.Bool("install-service", true, "绑定后安装并启动系统服务")
 	name := fs.String("name", "", "服务名（同机多 worker 时建议指定）")
@@ -170,7 +176,11 @@ func bootstrap(args []string) {
 	if fs.NArg() < 2 {
 		usage()
 	}
-	cfg, path := bindConfig(*cfgFile, fs.Arg(0), fs.Arg(1), Config{Engine: *engine, Bin: *bin})
+	base := Config{}
+	if err := selectEngine(&base, *engine, *bin); err != nil && !canFallbackToBuiltin(base) {
+		log.Fatal(err)
+	}
+	cfg, path := bindConfig(*cfgFile, fs.Arg(0), fs.Arg(1), base)
 	fmt.Printf("已绑定 worker #%d %s 到 %s，配置文件：%s。\n", cfg.WorkerID, cfg.WorkerName, cfg.Server, path)
 	if *install {
 		if err := installServiceForConfig(path, *engine, *bin, *name); err != nil {
@@ -332,7 +342,7 @@ func bindConfig(cfgFile, server, token string, base Config) (Config, string) {
 func run(args []string) {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
-	engine := fs.String("engine", "", "覆盖引擎：claude | codex | builtin（内置智能体）")
+	engine := fs.String("engine", "", "覆盖引擎：claude | codex | dsh | builtin（内置智能体）")
 	bin := fs.String("bin", "", "覆盖 CLI 可执行文件路径")
 	_ = fs.Parse(args)
 
@@ -354,7 +364,7 @@ func run(args []string) {
 func once(args []string) {
 	fs := flag.NewFlagSet("once", flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
-	engine := fs.String("engine", "", "覆盖引擎：claude | codex | builtin（内置智能体）")
+	engine := fs.String("engine", "", "覆盖引擎：claude | codex | dsh | builtin（内置智能体）")
 	bin := fs.String("bin", "", "覆盖 CLI 可执行文件路径")
 	_ = fs.Parse(args)
 	cfg, _ := loadConfigForRun(*cfgFile, *engine, *bin)
@@ -388,27 +398,15 @@ func loadConfigForRun(cfgFile, engine, bin string) (Config, string) {
 	if err := validateWorkerConnection(cfg.Server, cfg.Token); err != nil {
 		log.Fatal(err)
 	}
-	if engine != "" {
-		cfg.Engine = engine
-	}
-	if cfg.Engine == "" {
-		cfg.Engine = "claude"
-	}
 	if err := validateModelSource(cfg.ModelSource); err != nil {
 		log.Fatal(err)
 	}
-	if bin != "" {
-		cfg.Bin = bin
-	}
-	if cfg.Bin == "" {
-		cfg.Bin = cfg.Engine
-	}
-	if cfg.Engine != engineBuiltin {
-		if _, err := exec.LookPath(cfg.Bin); err != nil {
-			log.Printf("工作机上未找到 %q，回退内置智能体模式（由中枢模型驱动）；安装对应 CLI 后重启即可恢复", cfg.Bin)
-			cfg.Engine = engineBuiltin
-			cfg.Bin = engineBuiltin
+	if err := selectEngine(&cfg, engine, bin); err != nil {
+		if !canFallbackToBuiltin(cfg) {
+			log.Fatal(err)
 		}
+		log.Printf("%v。当前使用中枢内置智能体，安装对应 CLI 后重启可恢复", err)
+		cfg.Engine, cfg.Bin = engineBuiltin, engineBuiltin
 	}
 	return cfg, path
 }
@@ -446,6 +444,7 @@ func printWorkerStatus(command string, args []string) Config {
 	report := collectCapabilities(cfg)
 	fmt.Printf("config=%s\nserver=%s\nworker=#%d %s\nversion=%s\nengine=%s\nmodel_source=%s\nbin=%s\ncaps=%v\n",
 		path, cfg.Server, ident.ID, ident.Name, workerVersion(), report.Engine, effectiveModelSource(cfg), report.CLIName, report.Capabilities)
+	fmt.Printf("installed_engines=%v（仅检测到程序，未检查本地登录）\n", report.Metadata["installed_engines"])
 	return cfg
 }
 
@@ -486,6 +485,17 @@ func doctor(args []string) {
 	cfg := printWorkerStatus("doctor", args)
 	if cfg.Engine != engineBuiltin {
 		fmt.Printf("cli: %s ok\n", cfg.Bin)
+	}
+	if cfg.Engine == workerproto.EngineDSH {
+		s, err := startDSH(context.Background(), cfg.Bin, "")
+		if err != nil {
+			log.Fatal(err)
+		}
+		s.Kill()
+		fmt.Printf("dsh_acp: ok (resume=%t, 未创建会话或检查本地登录)\n", s.caps.Resume != nil)
+		if strings.TrimSpace(cfg.DSHModel) != "" {
+			fmt.Println("dsh_model: 已指定本地模型，创建或恢复会话时核对可用性")
+		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	execution, review, err := checkWorkerModels(ctx, cfg)

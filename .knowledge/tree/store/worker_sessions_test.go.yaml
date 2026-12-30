@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/worker_sessions_test.go
+      level: file
+      anchor:
+        file: store/worker_sessions_test.go
+        hash: sha256:e92ef410e1343b5ab1ebff83239d43597061b4fb2657ecc7855e24823c24587f
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:41:32.450023Z
+    - id: store/worker_sessions_test.go#TestWorkerSessionRemapInvalidatesOnlyNativeState
+      level: function
+      anchor:
+        file: store/worker_sessions_test.go
+        symbol: TestWorkerSessionRemapInvalidatesOnlyNativeState
+        hash: sha256:d929dcc3a57f1ea4cd62aa4c7a4a95071c9b4b6c51dfbb17a3f99d9ab8a146ff
+        struct_hash: sha256:e44b4869fb46be807869c21c3cfd12bfea000bb6587ff3773fbe6172f8201ecc
+        doc_struct_hash: sha256:e44b4869fb46be807869c21c3cfd12bfea000bb6587ff3773fbe6172f8201ecc
+        lines: [8, 52]
+      status: fresh
+      since: 2026-12-30T07:41:32.449925Z

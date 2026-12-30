@@ -387,10 +387,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker_test.go
         symbol: TestCodexRuntimeFingerprintIgnoresStartupBookkeeping
-        hash: sha256:9fd2d2346ca7889661e26c7bb100e5e87372d1fda6118ac7efbbc7fa5a8f1730
-        struct_hash: sha256:cafb8fd5ef95ed1bb53cd6fd9d0db3d426f797afd59b6cc4fa54fae06f804b12
-        doc_struct_hash: sha256:cafb8fd5ef95ed1bb53cd6fd9d0db3d426f797afd59b6cc4fa54fae06f804b12
-        lines: [676, 698]
+        hash: sha256:84b79739d88cf3bcb6f76441f90a07643a1b60e26565c6d02964912d6941f3e3
+        struct_hash: sha256:c64caf0a9f6c62f3d5b43d283567507463fd2278723859394087c15d9b78b5c8
+        doc_struct_hash: sha256:c64caf0a9f6c62f3d5b43d283567507463fd2278723859394087c15d9b78b5c8
+        lines: [743, 772]
       status: fresh
       since: 2026-07-20T18:19:17.319804Z
     - id: cmd/nbco-worker/worker_test.go#TestSafeScopePathAvoidsLossyNameCollisions
@@ -409,21 +409,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker_test.go
         symbol: TestLatestEngineSessionRefCodex
-        hash: sha256:048014702962bb79c4832ddb6b508fd3f77c3d44e5a542720dc9b27345898048
-        struct_hash: sha256:f17d3a6e025b74ac275eb1bddf798b7e378400be427f5bc11be0bcda56beea62
-        doc_struct_hash: sha256:f17d3a6e025b74ac275eb1bddf798b7e378400be427f5bc11be0bcda56beea62
-        lines: [711, 732]
-      status: undigested
-      since: 2026-07-19T18:32:51.345695Z
-    - id: cmd/nbco-worker/worker_test.go#TestLatestEngineSessionRefClaude
-      level: function
-      anchor:
-        file: cmd/nbco-worker/worker_test.go
-        symbol: TestLatestEngineSessionRefClaude
-        hash: sha256:90b75fc8b2ba0c6e4e8e0203ffecba0cbcafd2fc41abf39d324c7f126d351434
-        struct_hash: sha256:e78bc99be82dbfe037dd2c7a06608a4ca422d0583890e2d9dfcf6d4ba47d9298
-        doc_struct_hash: sha256:e78bc99be82dbfe037dd2c7a06608a4ca422d0583890e2d9dfcf6d4ba47d9298
-        lines: [734, 759]
+        hash: sha256:24b3efbb052f1ea30eabf9f332ff4e92b1f378b52cfe96d0a08925baada95364
+        struct_hash: sha256:e4beaa82175a724991efd6e08e68ca923d9ca1870d4853d0b83928f7e6d399ce
+        doc_struct_hash: sha256:e4beaa82175a724991efd6e08e68ca923d9ca1870d4853d0b83928f7e6d399ce
+        lines: [785, 808]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker_test.go#containsAllInOrder
@@ -508,10 +497,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker_test.go
         symbol: TestWarmupAcceptsTrust
-        hash: sha256:b2b55c0f6b5c06408221da75ece303e08954620f1fb5555410486acd6d7137a2
-        struct_hash: sha256:bc08224e677cbf0a26ac7fd86268034135c6360f910103f44d23bad3cba750a2
-        doc_struct_hash: sha256:bc08224e677cbf0a26ac7fd86268034135c6360f910103f44d23bad3cba750a2
-        lines: [849, 878]
+        hash: sha256:3714e505bbdfaeeb72b3741225c68dd4a08c967d5c51378ec0e8e8738eca57ab
+        struct_hash: sha256:a4c1b24807c3bce1e7b0c1be99df83757d4f3cafd8bdeec6edccd5a26968566b
+        doc_struct_hash: sha256:a4c1b24807c3bce1e7b0c1be99df83757d4f3cafd8bdeec6edccd5a26968566b
+        lines: [918, 947]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker_test.go#TestWarmupAcceptsBypassDialog
@@ -519,10 +508,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker_test.go
         symbol: TestWarmupAcceptsBypassDialog
-        hash: sha256:444c054c8ae4990ee4243b9a9359f9f1cc0ae8f4d422d3f90a3159739436f745
-        struct_hash: sha256:c9dd7b3ab6c0f7ebe0bbe1dbb124557e9c94ab738c0183eb65a7761d00df4193
-        doc_struct_hash: sha256:c9dd7b3ab6c0f7ebe0bbe1dbb124557e9c94ab738c0183eb65a7761d00df4193
-        lines: [880, 910]
+        hash: sha256:161ba4c4a7750f9aa9be90d103d9327a290714f4c540590f6fe8feff9002d7b5
+        struct_hash: sha256:ae2347ad280044a6d24ccfeb6dfb7f64a179bb55a49964077090c7de1e9ba6ff
+        doc_struct_hash: sha256:ae2347ad280044a6d24ccfeb6dfb7f64a179bb55a49964077090c7de1e9ba6ff
+        lines: [949, 979]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker_test.go#TestSessionEndToEnd
@@ -530,10 +519,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker_test.go
         symbol: TestSessionEndToEnd
-        hash: sha256:7977e15ed19385a32cc3b4eebfae58d6de62336a7982bb68fd4354874a66d4a1
-        struct_hash: sha256:e2ef9b18a2542914ca2a8c94ec3356381766f40e2ca1b8f70e08891126229eb3
-        doc_struct_hash: sha256:e3c2147df4f2d6a9873246e8a870c371ebc416a4a323bb227cbb01d1c6ba16ec
-        lines: [912, 956]
+        hash: sha256:6a3c88dd20050ae56dbb334eccb0dec3bfebc6e92928c92aa0336926b77664f1
+        struct_hash: sha256:9d98d4279cb0bbdadf450c3e01d2c5a3937b778e6d7edfa44519503dc4b08e79
+        doc_struct_hash: sha256:b6baed508e35128902d78dc6994f87b4c56adce98ff7cc7b9a915283e800c7a3
+        lines: [981, 1027]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker_test.go#TestSmokeClaude
@@ -541,10 +530,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker_test.go
         symbol: TestSmokeClaude
-        hash: sha256:028de56a6468c50ada9af88bfd3d048bc58d81c0e33f3db3bcb155ab27df6ee9
-        struct_hash: sha256:c8826c648ad105ae54163562dc9a09777f6b8bc7789bd4d949a0ead4062987d0
-        doc_struct_hash: sha256:75513798ec2b1b69ea52fe80e8e59d11afd017eb755e167c8f7da33dc793f7d3
-        lines: [958, 994]
+        hash: sha256:2c8cb73f042271706946a55454c8f71f89a102d92274ad8ead5c344ac12a96c2
+        struct_hash: sha256:26363640efc52c0c99f37a247d59373c6cb5413b134fb15064f67dd83a7f7e0d
+        doc_struct_hash: sha256:5d607436c152f90169c9e1070437cfe5a6fbf326c0a8fb9e6eee6efcc2050c79
+        lines: [1029, 1067]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker_test.go#TestArtifactEntriesSkipsSymlink
@@ -635,3 +624,25 @@ nodes:
         lines: [1340, 1380]
       status: fresh
       since: 2026-12-29T05:04:34.333725Z
+    - id: cmd/nbco-worker/worker_test.go#TestCodexCentralRuntimeOverridesLocalProviderAndRotatesSession
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker_test.go
+        symbol: TestCodexCentralRuntimeOverridesLocalProviderAndRotatesSession
+        hash: sha256:20ed4c99d2c3a0bfdaf3f15f4a7b0a5cf0ac380d8290dd201c25ab632fd61b3f
+        struct_hash: sha256:cbc9270614f95ffd0b36af86b99ad13c84248b5217be671cc1d9fa2abd26bc1a
+        doc_struct_hash: sha256:cbc9270614f95ffd0b36af86b99ad13c84248b5217be671cc1d9fa2abd26bc1a
+        lines: [682, 730]
+      status: fresh
+      since: 2026-12-30T07:41:19.554537Z
+    - id: cmd/nbco-worker/worker_test.go#TestLatestEngineSessionRefUsesConfiguredCodexHome
+      level: function
+      anchor:
+        file: cmd/nbco-worker/worker_test.go
+        symbol: TestLatestEngineSessionRefUsesConfiguredCodexHome
+        hash: sha256:3eae570eefbeb1373814575a72082993166602b80e98a905d7dc6fdfd6df4261
+        struct_hash: sha256:e404cf7b1ed81bada33e1a17adc47508ce954469c2e90173d27cd71f812e4d4a
+        doc_struct_hash: sha256:e404cf7b1ed81bada33e1a17adc47508ce954469c2e90173d27cd71f812e4d4a
+        lines: [810, 828]
+      status: fresh
+      since: 2026-12-30T07:41:19.567345Z

@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -150,10 +151,17 @@ func newWorker(cfg Config) *Worker {
 func (w *Worker) Loop(ctx context.Context) {
 	go w.link.run(ctx)
 	go w.watchCancel(ctx)
-	w.reportCapabilities(ctx)
+	var inventory *localInventory
+	var nextInspection time.Time
 	for {
 		if ctx.Err() != nil {
 			return
+		}
+		// Refresh between jobs. Never replace an engine or interrupt an
+		// active lease just because another program appeared on PATH.
+		if time.Now().After(nextInspection) {
+			inventory = w.reportCapabilities(ctx, inventory)
+			nextInspection = time.Now().Add(time.Minute)
 		}
 		task, knowledge, history, err := w.client.Next(ctx, w.cfg.Engine)
 		if err != nil {
@@ -176,7 +184,7 @@ func (w *Worker) Loop(ctx context.Context) {
 }
 
 func (w *Worker) RunOnce(ctx context.Context) (bool, error) {
-	w.reportCapabilities(ctx)
+	w.reportCapabilities(ctx, nil)
 	task, knowledge, history, err := w.client.Next(ctx, w.cfg.Engine)
 	if err != nil {
 		return false, err
@@ -213,15 +221,20 @@ func (w *Worker) acknowledgeRun(ctx context.Context, run *Run) error {
 	}
 }
 
-func (w *Worker) reportCapabilities(ctx context.Context) {
+func (w *Worker) reportCapabilities(ctx context.Context, previous *localInventory) *localInventory {
+	current := inspectInventory(w.cfg)
+	if previous != nil && slices.Equal(previous.engines, current.engines) && slices.Equal(previous.tools, current.tools) {
+		return previous
+	}
 	ctxReport, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	report := collectCapabilities(w.cfg)
+	report := current.report(w.cfg)
 	if err := w.client.RegisterCapabilities(ctxReport, report); err != nil {
 		log.Printf("worker 能力上报失败（不影响接活）: %v", err)
-		return
+		return previous
 	}
 	log.Printf("worker 能力已上报：engine=%s caps=%s", report.Engine, strings.Join(report.Capabilities, ","))
+	return &current
 }
 
 // waitForWork 空闲等待：轮询间隔到点，或实时唤醒提前结束。
@@ -288,13 +301,19 @@ type modelLease struct {
 	wire    string
 }
 
-// execute 在 PTY 里驱动交互式 CLI 完成任务：warmup → 粘贴任务 → 等回复结束 →
-// 解析收尾（不合格就补提醒）→ 提交验收。进度以屏幕快照周期回传。
+// Each interactive transport shares the same lease, progress checks,
+// request for input, independent review and finalization path.
 func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []string) {
 	dir, err := w.workDir(task)
 	if err != nil {
 		w.failTask(ctx, task, "创建工作目录失败: "+err.Error(), task.Session, "")
 		return
+	}
+	// Even a failure before startup (for example during input download)
+	// must never attach an old native ID to a newly mapped workspace.
+	if task.Session.EngineSessionRef != "" && canonicalDir(task.Session.Workdir) != canonicalDir(dir) {
+		task.Session.EngineSessionRef = ""
+		task.Session.EngineRuntimeFingerprint = ""
 	}
 	// registerRun 覆盖整个「下载附件 → 跑 CLI → 上传产物」生命周期，且这三段都
 	// 走 runCtx：服务端 cancel 能中断在途的大文件收发，全程受 taskTimeout 约束。
@@ -352,52 +371,25 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		log.Printf("任务 #%d 使用中枢模型运行时：engine=%s model=%s", task.ID, w.cfg.Engine, engineRuntime.Model)
 	}
 
-	sessionStartedAt := time.Now()
-	invocation := w.cliInvocationFor(task.Session, dir, engineRuntime)
-	task.Session.EngineRuntimeFingerprint = invocation.RuntimeFingerprint
-	persistNewSession := invocation.ResumeRef == ""
-	if persistNewSession {
-		// Do not accidentally submit a stale ref if the fresh CLI fails before
-		// its new native session metadata becomes visible.
-		task.Session.EngineSessionRef = ""
-	}
-	if invocation.ResumeRef != "" {
-		log.Printf("worker 会话 #%d scope=%s 恢复 %s 原生会话 %s", task.Session.ID, task.Session.ScopeKey, w.cfg.Engine, invocation.ResumeRef)
-	}
-	sess, err := startSessionWithEnv(runCtx, dir, w.cfg.Bin, invocation.Env, invocation.Args...)
+	previousRef := task.Session.EngineSessionRef
+	sess, sessionStartedAt, err := w.startInteractive(runCtx, task, dir, engineRuntime)
 	if err != nil {
-		if w.killed() {
-			return
+		if !w.killed() {
+			w.failTask(ctx, task, err.Error(), task.Session, dir)
 		}
-		w.failTask(ctx, task, "启动 "+w.cfg.Bin+" 失败: "+err.Error(), task.Session, dir)
 		return
 	}
-	warmup(runCtx, sess.Screen, sess.Write)
-	if invocation.ResumeRef != "" && !sess.Alive() {
-		log.Printf("恢复 %s 原生会话 %s 失败，改用新交互会话", w.cfg.Engine, invocation.ResumeRef)
-		sess.Kill()
-		sessionStartedAt = time.Now()
-		persistNewSession = true
-		freshInvocation := w.cliInvocationFor(SessionInfo{}, dir, engineRuntime)
-		sess, err = startSessionWithEnv(runCtx, dir, w.cfg.Bin, freshInvocation.Env, freshInvocation.Args...)
-		if err != nil {
-			if w.killed() {
-				return
-			}
-			w.failTask(ctx, task, "恢复会话失败，重新启动 "+w.cfg.Bin+" 也失败: "+err.Error(), task.Session, dir)
-			return
-		}
-		warmup(runCtx, sess.Screen, sess.Write)
-	}
 	defer sess.Kill()
-	if persistNewSession {
-		go w.persistNativeSession(runCtx, task, dir, sessionStartedAt)
+	initialMarker := completionPromptEchoMark(marks)
+	observeCtx, stopObserving := context.WithCancel(runCtx)
+	defer stopObserving()
+	var observers sync.WaitGroup
+	ref := task.Session.EngineSessionRef
+	discoverCodex := ref == "" && w.cfg.Engine == "codex" && len(w.cfg.Args) == 0
+	if task.Session.ID > 0 && (ref != "" && ref != previousRef || discoverCodex) {
+		observers.Go(func() { w.persistNativeSession(observeCtx, task, dir, sessionStartedAt, initialMarker) })
 	}
-
-	// 周期回传屏幕快照当进度（有变化才发）。
-	stopProg := make(chan struct{})
-	defer close(stopProg)
-	go w.relayProgress(ctx, task.ID, task.ClaimID, sess, stopProg)
+	observers.Go(func() { w.relayProgress(observeCtx, task.ID, task.ClaimID, sess) })
 
 	supervisor := newAgentSupervisor(w, task, knowledge, history, dir)
 	screen, werr := sess.submitAndWait(runCtx, prompt, w.wait)
@@ -448,17 +440,23 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		screen, werr = submitTurn(agentRevisionWithMarks(marks, assessment))
 	}
 
+	// Finalization also saves the session. Don't race it with an early
+	// checkpoint from the same claim or send late progress after submission.
+	stopObserving()
+	observers.Wait()
 	// 被服务端取消（任务已删或改派）：报告后直接退出，不上传不提交。
 	if w.killed() {
 		w.report(ctx, task.ID, task.ClaimID, "⛔ 任务被服务端取消，已终止执行。")
 		log.Printf("任务 #%d 已按服务端指令取消", task.ID)
 		return
 	}
+	submitSession := w.runSession(task, dir, sessionStartedAt, initialMarker)
+	if errors.Is(werr, errDSHPermission) {
+		sess.Kill()
+		needsInput = true
+		question = "DSH 请求额外权限，Worker 已取消该操作。请确认可用的授权范围，或提供不需要额外权限的处理方式。"
+	}
 	if needsInput && (!ok || strings.LastIndex(screen, marks.NeedInput) > strings.LastIndex(screen, marks.Summary)) {
-		submitSession := task.Session
-		if ref := w.detectEngineSessionRef(dir, sessionStartedAt); ref != "" {
-			submitSession.EngineSessionRef = ref
-		}
 		if err := w.client.RequestInput(ctx, task.ID, task.ClaimID, question, submitSession, dir); err != nil {
 			log.Printf("任务 #%d 请求补充信息失败: %v", task.ID, err)
 			w.failTask(ctx, task, "请求补充信息失败: "+err.Error(), submitSession, dir)
@@ -475,19 +473,11 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		if tail := tailLines(screen, 12); tail != "" {
 			note += "；最后屏幕：\n" + tail
 		}
-		submitSession := task.Session
-		if ref := w.detectEngineSessionRef(dir, sessionStartedAt); ref != "" {
-			submitSession.EngineSessionRef = ref
-		}
 		w.failTask(ctx, task, note, submitSession, dir)
 		return
 	}
 	structuredResult, err := collectStructuredResult(task, dir, nil, true)
 	if err != nil {
-		submitSession := task.Session
-		if ref := w.detectEngineSessionRef(dir, sessionStartedAt); ref != "" {
-			submitSession.EngineSessionRef = ref
-		}
 		w.failTask(ctx, task, "结构化任务结果无效: "+err.Error(), submitSession, dir)
 		return
 	}
@@ -495,10 +485,6 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 	if w.killed() {
 		log.Printf("执行 #%d 在上传产物时被取消", task.ID)
 		return
-	}
-	submitSession := task.Session
-	if ref := w.detectEngineSessionRef(dir, sessionStartedAt); ref != "" {
-		submitSession.EngineSessionRef = ref
 	}
 	lessons, practiceUsed := splitPracticeReport(lessons, marks.ReportPractice)
 	if err := w.client.Submit(ctx, task.ID, task.ClaimID, summary, lessons, submitSession, dir,
@@ -531,9 +517,13 @@ func driveAgentTurnsWithJudge(initial string, initialErr error, marks completion
 	stalled := 0
 	lastStallSignature := ""
 	for {
+		if err != nil {
+			// A stale marker on an interrupted terminal cannot prove a turn finished.
+			return
+		}
 		summary, lessons, ok = parseCompletionWithMarks(screen, marks)
 		question, needsInput = parseInputRequestWithMarks(screen, marks)
-		if ok || needsInput || err != nil {
+		if ok || needsInput {
 			return
 		}
 
@@ -701,21 +691,29 @@ func (w *Worker) handoffDeferredRestart() {
 	}
 }
 
-func (w *Worker) persistNativeSession(ctx context.Context, task *Run, dir string, since time.Time) {
+func (w *Worker) runSession(task *Run, dir string, since time.Time, marker string) SessionInfo {
+	session := task.Session
+	if session.EngineSessionRef == "" && w.cfg.Engine == "codex" && len(w.cfg.Args) == 0 {
+		session.EngineSessionRef = w.detectEngineSessionRef(dir, since, marker)
+	}
+	return session
+}
+
+func (w *Worker) persistNativeSession(ctx context.Context, task *Run, dir string, since time.Time, marker string) {
 	if task == nil || task.Session.ID <= 0 || strings.TrimSpace(task.ClaimID) == "" {
 		return
 	}
-	ticker := time.NewTicker(2 * time.Second)
-	defer ticker.Stop()
-	for {
-		if ref := w.detectEngineSessionRef(dir, since); ref != "" {
-			session := task.Session
-			session.EngineSessionRef = ref
+	// A new Codex transcript may take several seconds to appear. Avoid
+	// walking the whole history every two seconds during a long task.
+	delay := 2 * time.Second
+	for ctx.Err() == nil {
+		session := w.runSession(task, dir, since, marker)
+		if ref := session.EngineSessionRef; ref != "" {
 			persistCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 			err := w.client.UpdateSession(persistCtx, task.ID, task.ClaimID, session, dir)
 			cancel()
 			if err == nil {
-				log.Printf("任务 #%d 已提前保存 %s 原生会话 %s", task.ID, w.cfg.Engine, ref)
+				log.Printf("任务 #%d 已提前保存 %s 原生会话", task.ID, w.cfg.Engine)
 				return
 			}
 			if ctx.Err() == nil {
@@ -725,7 +723,8 @@ func (w *Worker) persistNativeSession(ctx context.Context, task *Run, dir string
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
+		case <-time.After(delay):
+			delay = min(30*time.Second, delay*2)
 		}
 	}
 }
@@ -757,14 +756,12 @@ func (w *Worker) appendArtifactReport(ctx context.Context, task *Run, dir, summa
 }
 
 // relayProgress 周期采样渲染屏幕，尾部内容有变化就回传一段快照。
-func (w *Worker) relayProgress(ctx context.Context, taskID int64, claimID string, sess *cliSession, stop <-chan struct{}) {
+func (w *Worker) relayProgress(ctx context.Context, taskID int64, claimID string, sess interactiveSession) {
 	ticker := time.NewTicker(progressInterval)
 	defer ticker.Stop()
 	var last string
 	for {
 		select {
-		case <-stop:
-			return
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
@@ -774,12 +771,12 @@ func (w *Worker) relayProgress(ctx context.Context, taskID int64, claimID string
 			continue
 		}
 		last = cur
-		w.report(ctx, taskID, claimID, "🖥 屏幕快照：\n"+cur)
+		w.report(ctx, taskID, claimID, "工作机进度：\n"+cur)
 	}
 }
 
-// cliArgs 按引擎拼交互式命令行。严禁使用 claude -p / codex exec 等非交互入口；
-// worker 必须像人一样在 PTY 里操作 CLI，只把任务文本写进终端。
+// cliArgs 只启动交互入口。Codex 和 Claude 用 PTY，DSH 通过双向 ACP 收发。
+// 任务正文不进命令行，不使用 claude -p 或 codex exec。
 // 自定义引擎（swarm harness 等）用 cfg.Args 指定启动参数，覆盖内置默认。
 func (w *Worker) cliArgs() []string {
 	if len(w.cfg.Args) > 0 {
@@ -788,8 +785,12 @@ func (w *Worker) cliArgs() []string {
 	switch w.cfg.Engine {
 	case "codex":
 		return []string{"--dangerously-bypass-approvals-and-sandbox"}
-	default: // claude
+	case "claude":
 		return []string{"--dangerously-skip-permissions"}
+	case workerproto.EngineDSH:
+		return []string{"acp"}
+	default:
+		return nil
 	}
 }
 

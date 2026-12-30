@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/worker_candidates.go
         symbol: workerCandidatesTool
-        hash: sha256:f23cb9f609bb67317a1c0b77dea1fd1d775e4d45987e3d4b0c82e73c1502a780
-        struct_hash: sha256:7ccaa6685c6e8ebab3ca8f63bba88645a009f089626b27d6788bcc4c23fe6e8f
-        doc_struct_hash: sha256:7ccaa6685c6e8ebab3ca8f63bba88645a009f089626b27d6788bcc4c23fe6e8f
-        lines: [75, 124]
+        hash: sha256:a72bd2c2ede203e19d33e0dcc1ec5da2379185ab35c9e2e670b1d3a5668220c2
+        struct_hash: sha256:b87e795748e40d042b5c8b3c1e62af616769aacb2c20b3f85a1f9c0b1052770d
+        doc_struct_hash: sha256:b87e795748e40d042b5c8b3c1e62af616769aacb2c20b3f85a1f9c0b1052770d
+        lines: [77, 127]
       status: fresh
       since: 2026-12-30T06:49:11.583067Z
       entries:
@@ -44,3 +44,14 @@ nodes:
         lines: [25, 54]
       status: fresh
       since: 2026-12-30T06:49:11.583724Z
+    - id: tools/worker_candidates.go#workerOption
+      level: decl
+      anchor:
+        file: tools/worker_candidates.go
+        symbol: workerOption
+        hash: sha256:2161f074e805527c2cebd22896b3f721e6d9a002a70f549a3d38e2681b79c09c
+        struct_hash: sha256:913c9e836930c26a8a994b11c77fcee215a68bc8a9e53250ce96161c95408c77
+        doc_struct_hash: sha256:913c9e836930c26a8a994b11c77fcee215a68bc8a9e53250ce96161c95408c77
+        lines: [57, 70]
+      status: fresh
+      since: 2026-12-30T07:05:24.33605Z

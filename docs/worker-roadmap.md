@@ -5,7 +5,7 @@
 ## 定位
 
 - 中枢 `nbco`：任务、权限、审计、文件、通知、调度、知识与画像的唯一事实源。
-- `nbco-worker`：受控工作代理，领取被分配给自己的任务，在本机工作目录内用交互式 PTY 驱动 `claude` / `codex` 完成深度工作。
+- `nbco-worker` 使用内置模型工具或本地交互式引擎，在授权的工作目录中执行领取的任务。
 - 真实员工：可以不安装 worker，照常通过 Telegram/Web/API 接任务、汇报、验收。
 - AI 员工：worker 用户是一种特殊员工账号，复用同一套任务流转、进度、验收、返工、催办和审计机制。
 
@@ -14,17 +14,17 @@
 - `bind` 写入本机配置，Worker Access Token 与服务端 worker 用户绑定；它不同于真人员工一次性邀请。
 - `run` 后通过 `/api/worker/next` 原子认领任务，数据库是唯一任务队列。
 - WebSocket 增强：`wake` 秒级领活、`cancel` 终止当前任务、`ping/pong` 在线状态。
-- 只用交互式 PTY 驱动 CLI，禁止 `claude -p` / `codex exec`。
-- vt10x 屏幕仿真、两步投递、忙碌感知等待、屏幕快照进度、结构化收尾。
-- 自适应 Agent 任务：用 `delegate_worker_agent` 派发目标与稳定 scope，worker 通过交互式 PTY 启动或恢复 Codex/Claude 原生 session；显式命令任务仅用于无需判断的原子命令，默认 pipe、可选 PTY。
-- 原生 session 兼容性指纹：只有工作目录和 engine runtime fingerprint 都一致才 resume；CLI、参数、模型/provider 配置或相关环境变化会自动轮换原生 session，同时保留中枢 scope、workspace、摘要和历史。Codex 的 TUI 计数与目录 trust 等启动期本地状态不参与指纹，避免正常启动误触发轮换。
+- Codex 和 Claude 仅通过交互式 PTY 驱动，不使用 `claude -p` 或 `codex exec`。DSH 使用本机 ACP 标准输入输出，额外授权请求会暂停任务。
+- CVT 处理中文宽字符、光标重绘与终端查询。PTY 分步粘贴提交，根据忙碌状态和屏幕变化判断回合结束。DSH 按协议消息区分助手文本、工具状态和回合结束。
+- `delegate_worker_agent` 派发目标与范围，由 Agent 自主推进。需要比较候选时可先用 `list_worker_candidates`。原子命令用 `run_worker_command`，默认管道、可选 PTY。
+- Claude 通过 `--session-id` 和 `--resume` 指定原生会话。Codex 核对工作目录、启动时间、唯一用户输入标记，排除子代理。DSH 在 ACP 支持恢复时使用原始 ID。运行环境或工作目录变化后轮换原生会话，保留主题摘要。
 - Codex 中枢模型运行时：标准 Codex Worker 默认通过自身 Worker Token 访问 nbco 的 Responses 流式代理，运行模型与上游凭据由中枢统一管理；API Key 不落工作机，模型切换自动进入兼容性指纹。需要工作机自有登录时可显式选择 `model_source=local`。
 - 任务级 Agent 循环：CLI 单轮结束但尚未完成/请求输入时继续自主执行；有新进展就不设固定交互轮数，只对连续无进展和任务总时限做资源边界。
 - 验收打回后自动重新领取，带上历史过程和打回理由返工。
 - HTTP/API 文件上传下载、任务附件挂载、worker 附件下载到 `attachments/`、worker 产物从 `artifacts/` 上传。
 - Telegram 网关可选；未配置 `telegram_token` 时，HTTP/API/MCP/worker 仍可运行。
-- worker 运维命令：`status` 校验身份与能力，`doctor` 做本机配置检查，`workspace` 展示主题 workspace 映射，`once` 单次领取任务，`logs` 读取平台服务状态。
-- worker 能力上报：启动/单次执行前把 OS/Arch、引擎、CLI 版本、可用能力（code/go/python/pdf/xlsx/images 等）写回中枢；自动派工用受限 AI 子调用做任务语义与动态能力匹配，再结合结构化任务类型、同类验收率、负载和在线状态排序，不使用语言关键词表。
+- `engines` 在绑定前查看本机程序，`status` 校验身份与能力，`doctor` 核对通道配置，`workspace` 展示主题目录映射，`once` 单次领取任务，`logs` 读取平台服务日志。
+- 启动时报告平台、当前引擎、可找到的程序和工具。任务之间约每分钟复查，按变化上报。自动派发结合目标、验收标准、授权附件类型、实际工具和同类验收结果。
 
 ## 后续增强
 
@@ -42,7 +42,7 @@
   -> nbco 文件存储
   -> 绑定到会话/任务/进度/结果
   -> worker 领取任务时下载到工作目录
-  -> CLI 在 PTY 中处理本地文件
+  -> 选定引擎在工作目录中处理本地文件
   -> worker 上传产物
   -> nbco 通知验收人，可通过 Telegram/Web 下载
 ```
@@ -102,7 +102,7 @@ worker 是明示安装、明示绑定、明示运行的工作代理：
 - 不静默自更新，不从 Telegram 下发可执行文件后自动运行。
 - 不扫全盘；默认只在配置的 workspace 与当前 task 目录内工作。
 - 不绕过 nbco 审计；任务、进度、取消、产物上传都落库。
-- 不开放常驻任意远程 shell；执行入口是任务队列里的显式任务：`claude` / `codex` 交互式 PTY，或超管创建的 `run_worker_command` 一次性命令任务（默认 pipe，可选 PTY，同样走审计、验收）。
+- 执行入口是队列里经授权的任务，含内置智能体、交互式 PTY、DSH ACP 或管理员创建的一次性命令。所有引擎共用租约、取消和交付流程。
 - 不把用户本机密钥、环境变量、任意文件主动上传；只有 worker 产物目录和显式附件参与传输。
 
 ## 实施顺序

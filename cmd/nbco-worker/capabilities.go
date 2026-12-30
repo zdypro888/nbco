@@ -36,7 +36,17 @@ func workerVersion() string {
 	return revision + suffix
 }
 
+type localInventory struct{ engines, tools []string }
+
+func inspectInventory(cfg Config) localInventory {
+	return localInventory{installedEngines(cfg), availableTools(cfg.ReportTools, commandExists)}
+}
+
 func collectCapabilities(cfg Config) CapabilityReport {
+	return inspectInventory(cfg).report(cfg)
+}
+
+func (inventory localInventory) report(cfg Config) CapabilityReport {
 	host, _ := os.Hostname()
 	home, _ := os.UserHomeDir()
 	engine := strings.TrimSpace(cfg.Engine)
@@ -48,12 +58,14 @@ func collectCapabilities(cfg Config) CapabilityReport {
 	switch strings.ToLower(engine) {
 	case "claude", "codex":
 		caps = append(caps, "code", "repo", "interactive-pty")
+	case workerproto.EngineDSH:
+		caps = append(caps, "code", "repo", "interactive-acp")
 	case engineBuiltin:
 		caps = append(caps, "commands", "light-agent")
 	default:
 		caps = append(caps, "interactive-pty", "custom-engine")
 	}
-	caps = append(caps, availableTools(cfg.ReportTools, commandExists)...)
+	caps = append(caps, inventory.tools...)
 	var version string
 	if engine != engineBuiltin {
 		version = cliVersion(bin)
@@ -63,6 +75,7 @@ func collectCapabilities(cfg Config) CapabilityReport {
 		OS: runtime.GOOS, Arch: runtime.GOARCH, Hostname: host, Workdir: home,
 		Capabilities: dedupeStrings(caps),
 		Metadata: map[string]any{
+			"installed_engines":  inventory.engines,
 			"session_workspaces": cfg.SessionWorkspaces,
 			"busy_pattern":       cfg.BusyPattern,
 			"args_count":         len(cfg.Args),

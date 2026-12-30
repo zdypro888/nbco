@@ -1,0 +1,89 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/interactive_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        hash: sha256:c76d62c60c88e2c50a9f1ef09e76ac5f2ac59faea3bb96162447b0fda4fa5d80
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:41:19.498576Z
+    - id: cmd/nbco-worker/interactive_test.go#TestClaudeExplicitSessionIdentity
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestClaudeExplicitSessionIdentity
+        hash: sha256:024e08a934bf59716e8ff0bccb2c1202d6198835af9569e60f35fb4715332a0d
+        struct_hash: sha256:fd609579c5e25dd482ff7710272ea401dfceaae54f4061f2d6d3c88ce434d787
+        doc_struct_hash: sha256:fd609579c5e25dd482ff7710272ea401dfceaae54f4061f2d6d3c88ce434d787
+        lines: [18, 62]
+      status: fresh
+      since: 2026-12-30T07:41:19.498502Z
+      lineage:
+        - cmd/nbco-worker/worker_test.go#TestLatestEngineSessionRefClaude
+    - id: cmd/nbco-worker/interactive_test.go#TestCodexSessionNeedsExactPrompt
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestCodexSessionNeedsExactPrompt
+        hash: sha256:a5f135991e2ec590aa73d88c417c14deb5ec3a94b6ad44a51c1b08025b245b41
+        struct_hash: sha256:962b518f0b7f05aca220844489571ca3a1528e419b9bc2bbb70cf361875da332
+        doc_struct_hash: sha256:962b518f0b7f05aca220844489571ca3a1528e419b9bc2bbb70cf361875da332
+        lines: [64, 96]
+      status: fresh
+      since: 2026-12-30T07:41:19.499643Z
+    - id: cmd/nbco-worker/interactive_test.go#TestInterruptedTurnCannotSubmitMarkers
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestInterruptedTurnCannotSubmitMarkers
+        hash: sha256:83b2601d0f2f42e1d47d219982708a10827061b6c7c936316e8eeeb981f924bb
+        struct_hash: sha256:2ad7cfd1d03070cf7e24a6b7ee1b1d57e0dfd1e6357aa7e916f2b77903871827
+        doc_struct_hash: sha256:2ad7cfd1d03070cf7e24a6b7ee1b1d57e0dfd1e6357aa7e916f2b77903871827
+        lines: [98, 116]
+      status: fresh
+      since: 2026-12-30T07:41:19.500594Z
+    - id: cmd/nbco-worker/interactive_test.go#TestPTYWideCharacterRefresh
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestPTYWideCharacterRefresh
+        hash: sha256:1a40bcc6931ed2118a78db151ee8f517959c0707cc9a9ed72788e9cfddc13f4a
+        struct_hash: sha256:8b4abed9d9345f751b819aca6265acd6718722a89fb96eecb81a8a39c8f78544
+        doc_struct_hash: sha256:8b4abed9d9345f751b819aca6265acd6718722a89fb96eecb81a8a39c8f78544
+        lines: [118, 148]
+      status: fresh
+      since: 2026-12-30T07:41:19.501494Z
+    - id: cmd/nbco-worker/interactive_test.go#TestCLIStartupAndExitAreNotTurns
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestCLIStartupAndExitAreNotTurns
+        hash: sha256:a00b6e32f327e9d96b3e832c4ad1fb28465afbee960ed54ecd78083af7191a4d
+        struct_hash: sha256:a170de74eb8d2b5a4c17d72fb009876e57c7d62369ccbbc95d77458d4ab366c1
+        doc_struct_hash: sha256:a170de74eb8d2b5a4c17d72fb009876e57c7d62369ccbbc95d77458d4ab366c1
+        lines: [150, 172]
+      status: fresh
+      since: 2026-12-30T07:41:19.5024Z
+    - id: cmd/nbco-worker/interactive_test.go#TestCodexEmbeddedFlagAndSymlinkedHome
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestCodexEmbeddedFlagAndSymlinkedHome
+        hash: sha256:7d6a77c81123ccd34bdcaef4b09224d7b6b26febf0583def329f7de7dfc47fcc
+        struct_hash: sha256:43ae37dbbd9a12ee995d4b988863f8702e2a7a88989884d188d0650f88564b22
+        doc_struct_hash: sha256:43ae37dbbd9a12ee995d4b988863f8702e2a7a88989884d188d0650f88564b22
+        lines: [174, 202]
+      status: fresh
+      since: 2026-12-30T07:41:19.503256Z
+    - id: cmd/nbco-worker/interactive_test.go#TestClaudeRuntimeTracksAccountAndToolsNotCounters
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive_test.go
+        symbol: TestClaudeRuntimeTracksAccountAndToolsNotCounters
+        hash: sha256:7253efa7303bc33ad2cc359c2de055679499dfb4bd9c2b49e8457f7c114d5388
+        struct_hash: sha256:964e6da85798380a1973168355a3ac99c63ea74ca0007a0e17df723c940794e1
+        doc_struct_hash: sha256:964e6da85798380a1973168355a3ac99c63ea74ca0007a0e17df723c940794e1
+        lines: [204, 239]
+      status: fresh
+      since: 2026-12-30T07:41:19.504093Z

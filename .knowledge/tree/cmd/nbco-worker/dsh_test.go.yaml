@@ -1,0 +1,65 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/dsh_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/dsh_test.go
+        hash: sha256:b8f8061c8ddedaf582924a938ccaf96e164ec1189585c0b2411ec562c49283eb
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:41:19.491423Z
+    - id: cmd/nbco-worker/dsh_test.go#TestDSHNativeHandshakeAndResume
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh_test.go
+        symbol: TestDSHNativeHandshakeAndResume
+        hash: sha256:a25428a8ae7cbedc41d92067466210f10b0580542314a3b135eb78250ebf0842
+        struct_hash: sha256:352d46e510d84fe147ef56a4f9b68439eaf769bdb45f764ca2fd6e13e73033f9
+        doc_struct_hash: sha256:d81013f6ac5930e61c60569107758bc55632cf8c32c6e6eefbd9c96c66af02b8
+        lines: [27, 54]
+      status: fresh
+      since: 2026-12-30T07:41:19.491356Z
+    - id: cmd/nbco-worker/dsh_test.go#TestDSHFixtureServer
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh_test.go
+        symbol: TestDSHFixtureServer
+        hash: sha256:4b49bfa258262e414c9b7a73a9f3ef92624c9c27e95665b83af698dc7e74e437
+        struct_hash: sha256:49ca9d9c5a6b7ad34718977eb10aaff2d865f214edf7541ee4a2779757fdee0a
+        doc_struct_hash: sha256:93600a68d1e3310de16ea1ffc063494fe5b922053d97f303ca9f99536255a0cd
+        lines: [56, 177]
+      status: fresh
+      since: 2026-12-30T07:41:19.492975Z
+    - id: cmd/nbco-worker/dsh_test.go#TestDSHInteractiveTurn
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh_test.go
+        symbol: TestDSHInteractiveTurn
+        hash: sha256:68a35acff3b64dc1f1851c0fb1f197a09463bec83318ba602285328c5f973893
+        struct_hash: sha256:ce4713b59c3fb63c85a42711e1e38813a1c62313ee43a99115bed137a71373b8
+        doc_struct_hash: sha256:ce4713b59c3fb63c85a42711e1e38813a1c62313ee43a99115bed137a71373b8
+        lines: [206, 263]
+      status: fresh
+      since: 2026-12-30T07:41:19.494354Z
+    - id: cmd/nbco-worker/dsh_test.go#TestDSHClaimReviewResumeAndPause
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh_test.go
+        symbol: TestDSHClaimReviewResumeAndPause
+        hash: sha256:f6cbe14b1e7eb670ecc898d2d1b95000cacbbc23908d7d88ffc2f28621851dd0
+        struct_hash: sha256:934474d76c61008f9cff7e0ccb75e887cec8e52ad021515e177593d5c5c38af0
+        doc_struct_hash: sha256:98d364522c402539d70b6799c6807ae52734342c044e12ded5069360889ee120
+        lines: [265, 333]
+      status: fresh
+      since: 2026-12-30T07:41:19.495739Z
+    - id: cmd/nbco-worker/dsh_test.go#TestDSHConfiguredModelMustBeConfirmed
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh_test.go
+        symbol: TestDSHConfiguredModelMustBeConfirmed
+        hash: sha256:86b43d242dd1bfcfc709bb2cf609216a6830919d6fc8c9acdadb6911b6bacc90
+        struct_hash: sha256:fd55c630eca7677d23080ed2a4c55258cd388d56f0312cda2b2b111e743b8040
+        doc_struct_hash: sha256:fd55c630eca7677d23080ed2a4c55258cd388d56f0312cda2b2b111e743b8040
+        lines: [335, 374]
+      status: fresh
+      since: 2026-12-30T07:41:19.497191Z

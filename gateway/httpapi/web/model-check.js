@@ -69,8 +69,11 @@ export function workerSummary(worker) {
   const engine = cap.Engine || cap.engine || "";
   const mode = engine === "builtin" ? "central" : meta.model_source;
   const source = mode === "central" ? "中枢" : mode === "local" ? "本地" : "";
-  const engines = { builtin: "内置智能体", codex: "Codex", claude: "Claude" };
+  const engines = { builtin: "内置智能体", codex: "Codex", claude: "Claude", dsh: "DeepSeek Harness" };
   const label = Object.hasOwn(engines, engine) ? engines[engine] : engine;
+  const installed = Array.isArray(meta.installed_engines)
+    ? Object.keys(engines).filter(key => key !== "builtin" && meta.installed_engines.includes(key)).map(key => engines[key])
+    : null;
   const platform = [cap.OS || cap.os, cap.Arch || cap.arch].filter(Boolean).join(" / ");
   const activity = worker.activity;
   const queue = [["claimed", "已领取"], ["queued", "排队"], ["retrying", "待重试"], ["paused", "已暂停派发"], ["awaiting_input", "待补充"]]
@@ -81,7 +84,7 @@ export function workerSummary(worker) {
   const active = connection === "在线" || connection === "最近活跃";
   const waiting = !active && ["claimed", "queued", "retrying"].some(key => activity?.[key] > 0);
   const needsAttention = connection === "离线" || upgrade || waiting;
-  return { label, source, version: meta.worker_version, platform, upgrade, active, connection, queue, waiting, needsAttention,
+  return { label, installed, source, version: meta.worker_version, platform, upgrade, active, connection, queue, waiting, needsAttention,
     caption: [upgrade ? (active ? "需更新客户端" : "上次上报需更新") : "", queue, [label, source].filter(Boolean).join(" · "),
       worker.admin ? "管理员" : "", worker.binding_expires_at ? "可查看绑定码" : "", `#${worker.id}`] };
 }
@@ -94,6 +97,7 @@ export function workerDiagnostics(worker, routes, { esc, fmtTime }) {
   const rows = [
     ["绑定状态", worker.status === "disabled" || typeof worker.bound !== "boolean" ? "" : worker.bound ? "已绑定" : "未绑定"],
     [!s.active && s.label ? "上次上报引擎" : "执行引擎", s.label || "尚未上报"],
+    [s.active ? "检测到的程序" : "上次检测到的程序", s.installed && (s.installed.join("、") || "未找到已支持的外部程序")],
     ["执行模型", s.source === "中枢" ? [s.source, model].filter(Boolean).join(" · ") :
       s.source === "本地" ? "由工作机本地 CLI 选择" : ""],
     ["独立验收", model ? `中枢 · ${model}` : ""],
@@ -129,6 +133,7 @@ export function workerDiagnostics(worker, routes, { esc, fmtTime }) {
   if (checkService) checks.push("若已安装系统服务，检查运行状态 <code>nbco-worker service-status</code>");
   return `<dl class="kv">${rows.filter(([, value]) => value).map(([name, value]) =>
     `<dt>${name}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
+    ${s.installed?.length ? '<p class="form-hint">程序检测不验证登录。切换执行引擎需要在工作机上配置并重启。</p>' : ""}
     ${last ? '<p class="form-hint">中枢用量包含独立验收，不包含本地 CLI 的模型调用。</p>' : ""}
     ${hint ? `<div class="result">${[esc(hint), ...checks].join("<br>")}</div>` : ""}`;
 }

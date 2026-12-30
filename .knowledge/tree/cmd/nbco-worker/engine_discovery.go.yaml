@@ -1,0 +1,57 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/engine_discovery.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/engine_discovery.go
+        hash: sha256:1170d4deaefe8f4259615ab1f9c55506360c1c158bbae3f6581de253d18a34b9
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:05:24.337574Z
+    - id: cmd/nbco-worker/engine_discovery.go#selectEngine
+      level: function
+      anchor:
+        file: cmd/nbco-worker/engine_discovery.go
+        symbol: selectEngine
+        hash: sha256:2124b39f89f1718f0c1bd17c4a50a45bf47ebaf10d33bcb651feb7d14343a7f1
+        struct_hash: sha256:12b486dadfd9dbfced9d4bfb6235048ba4fd8d59e877611bbbd6720e00fff5b5
+        doc_struct_hash: sha256:c32c16f8df75ee7154eb004c8012ef6bbeb0653e46674deafa37bd43eea04717
+        lines: [86, 115]
+      status: fresh
+      since: 2026-12-30T07:05:24.337554Z
+      entries:
+        - id: e_1a41437d
+          kind: contract
+          text: 引擎变化时旧 bin、args、busy_pattern 必须同时重置。只在未固定运行程序或本地模型来源的默认 CLI 缺失时允许回退内置。可执行文件存在只说明安装，不能当作在线、已授权、可替代执行或可切换的证据。
+          confidence: verified
+          at: 2026-12-30T07:06:14.682448Z
+          confirmed_at: 2026-12-30T07:06:29.477463Z
+          author: codex
+      keywords:
+        - 选择执行引擎
+        - 引擎发现
+        - 安装服务
+        - 切换 cli
+        - 引擎路径
+    - id: cmd/nbco-worker/engine_discovery.go#installedEngines
+      level: function
+      anchor:
+        file: cmd/nbco-worker/engine_discovery.go
+        symbol: installedEngines
+        hash: sha256:f42379e3934d85ac6a868365f4b3e599a9bd0809d3eac54a899cd5d7ae895e68
+        struct_hash: sha256:3b545f5af9c6121cd424e0cdee50e41bdfae2d861ea336971a97e80b4390861a
+        doc_struct_hash: sha256:3b545f5af9c6121cd424e0cdee50e41bdfae2d861ea336971a97e80b4390861a
+        lines: [63, 71]
+      status: fresh
+      since: 2026-12-30T07:05:24.337953Z
+    - id: cmd/nbco-worker/engine_discovery.go#findEngine
+      level: function
+      anchor:
+        file: cmd/nbco-worker/engine_discovery.go
+        symbol: findEngine
+        hash: sha256:16df9c50d0ec7690ad2b85e054db027644d13e6fbcc9229cd14b528a3d95ba74
+        struct_hash: sha256:4954755d7a6da6210fca346a9d8bf5b2d7423fd6ad495e60767c487662c83d09
+        doc_struct_hash: sha256:4954755d7a6da6210fca346a9d8bf5b2d7423fd6ad495e60767c487662c83d09
+        lines: [45, 61]
+      status: fresh
+      since: 2026-12-30T07:05:24.338335Z

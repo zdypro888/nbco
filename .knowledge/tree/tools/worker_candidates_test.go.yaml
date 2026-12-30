@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T06:49:11.584256Z
+    - id: tools/worker_candidates_test.go#TestWorkerCandidateInspectionRespectsLiveGrantsAndDoesNotAssign
+      level: function
+      anchor:
+        file: tools/worker_candidates_test.go
+        symbol: TestWorkerCandidateInspectionRespectsLiveGrantsAndDoesNotAssign
+        hash: sha256:19e72f208fb728938666457da2af4572026f651ec7c581166578c4c872ccf445
+        struct_hash: sha256:12b1ef532cecbef645994614b85fc96bbd3dc5fa6f97642c3192d0205a604cf0
+        doc_struct_hash: sha256:12b1ef532cecbef645994614b85fc96bbd3dc5fa6f97642c3192d0205a604cf0
+        lines: [17, 78]
+      status: fresh
+      since: 2026-12-30T07:05:24.336712Z

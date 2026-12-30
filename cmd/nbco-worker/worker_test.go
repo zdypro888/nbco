@@ -689,7 +689,7 @@ func TestCodexCentralRuntimeOverridesLocalProviderAndRotatesSession(t *testing.T
 	first := w.cliInvocationFor(SessionInfo{}, "/tmp/repo", runtime)
 	args := strings.Join(first.Args, " ")
 	for _, want := range []string{
-		`model="gpt-central-one"`,
+		`--model=gpt-central-one`,
 		`model_provider="nbco_central"`,
 		`model_providers.nbco_central.base_url="https://nbco.example/api/worker/openai/v1"`,
 		`model_providers.nbco_central.env_key="NBCO_WORKER_MODEL_TOKEN"`,
@@ -752,6 +752,13 @@ func TestCodexRuntimeFingerprintIgnoresStartupBookkeeping(t *testing.T) {
 		}
 	}
 	w := &Worker{cfg: Config{Engine: "codex"}}
+	empty := w.engineRuntimeFingerprint("/tmp/repo", nil)
+	if err := os.WriteFile(configFile, []byte("[tui]\nscreen_reader_detection_done = true\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if w.engineRuntimeFingerprint("/tmp/repo", nil) != empty {
+		t.Fatal("first launch created only TUI settings but rotated the native session")
+	}
 	writeConfig("model-one", 1)
 	first := w.engineRuntimeFingerprint("/tmp/repo", nil)
 	writeConfig("model-one", 9)
@@ -787,10 +794,11 @@ func TestLatestEngineSessionRefCodex(t *testing.T) {
 	}
 	body := fmt.Sprintf(`{"timestamp":%q,"type":"session_meta","payload":{"session_id":%q,"id":%q,"cwd":%q}}`+"\n",
 		time.Now().Format(time.RFC3339Nano), ref, ref, dir)
+	body += `{"type":"event_msg","payload":{"type":"user_message","message":"fixture-marker"}}` + "\n"
 	if err := os.WriteFile(filepath.Join(root, "rollout-"+ref+".jsonl"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got, err := latestEngineSessionRef("codex", dir, time.Now().Add(-time.Minute))
+	got, err := codexSessionRef(dir, time.Now().Add(-time.Minute), "fixture-marker")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -809,39 +817,13 @@ func TestLatestEngineSessionRefUsesConfiguredCodexHome(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := fmt.Sprintf(`{"type":"session_meta","payload":{"id":%q,"cwd":%q}}`, ref, dir)
+	body += "\n" + `{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"fixture-marker"}]}}`
 	if err := os.WriteFile(filepath.Join(sessions, "rollout.jsonl"), []byte(body+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	got, err := latestEngineSessionRef("codex", dir, time.Now().Add(-time.Minute))
+	got, err := codexSessionRef(dir, time.Now().Add(-time.Minute), "fixture-marker")
 	if err != nil || got != ref {
 		t.Fatalf("configured session root ignored: got=%q err=%v", got, err)
-	}
-}
-
-func TestLatestEngineSessionRefClaude(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	dir := t.TempDir()
-	ref := "b7111683-2bf1-4f01-9646-7a443b93239a"
-	root := filepath.Join(home, ".claude", "projects", "-tmp-nbco")
-	if err := os.MkdirAll(root, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	other := `{"sessionId":"11111111-1111-1111-1111-111111111111","cwd":"/tmp/other","timestamp":"2026-07-08T00:00:00Z"}` + "\n"
-	if err := os.WriteFile(filepath.Join(root, "11111111-1111-1111-1111-111111111111.jsonl"), []byte(other), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	body := fmt.Sprintf(`{"sessionId":%q,"timestamp":%q}`+"\n", ref, time.Now().Format(time.RFC3339Nano)) +
-		fmt.Sprintf(`{"sessionId":%q,"cwd":%q,"timestamp":%q}`+"\n", ref, dir, time.Now().Format(time.RFC3339Nano))
-	if err := os.WriteFile(filepath.Join(root, ref+".jsonl"), []byte(body), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	got, err := latestEngineSessionRef("claude", dir, time.Now().Add(-time.Minute))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != ref {
-		t.Fatalf("claude session ref = %q, want %q", got, ref)
 	}
 }
 
@@ -953,7 +935,7 @@ func TestWarmupAcceptsTrust(t *testing.T) {
 		return nil
 	}
 	done := make(chan struct{})
-	go func() { warmup(context.Background(), screen, write); close(done) }()
+	go func() { warmup(context.Background(), screen, write, nil, "claude"); close(done) }()
 	select {
 	case <-done:
 	case <-time.After(10 * time.Second):
@@ -982,7 +964,7 @@ func TestWarmupAcceptsBypassDialog(t *testing.T) {
 		return nil
 	}
 	done := make(chan struct{})
-	go func() { warmup(context.Background(), screen, write); close(done) }()
+	go func() { warmup(context.Background(), screen, write, nil, "claude"); close(done) }()
 	select {
 	case <-done:
 	case <-time.After(10 * time.Second):
@@ -1025,7 +1007,9 @@ sleep 60
 	}
 	defer sess.Kill()
 
-	warmup(ctx, sess.Screen, sess.Write)
+	if err := warmup(ctx, sess.Screen, sess.Write, sess.done, "claude"); err != nil {
+		t.Fatal(err)
+	}
 
 	o := waitOpts{Poll: 50 * time.Millisecond, Stable: 800 * time.Millisecond,
 		Settle: 5 * time.Second, Stuck: 10 * time.Second, Busy: busyRe}
@@ -1058,7 +1042,9 @@ func TestSmokeClaude(t *testing.T) {
 	}
 	defer sess.Kill()
 
-	warmup(ctx, sess.Screen, sess.Write)
+	if err := warmup(ctx, sess.Screen, sess.Write, sess.done, "claude"); err != nil {
+		t.Fatal(err)
+	}
 
 	task := &Run{ID: 999, Title: "创建问候文件",
 		Description: "在当前工作目录创建 hello.txt，内容为一行：你好nbco", Acceptance: "hello.txt 存在且内容正确"}

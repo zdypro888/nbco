@@ -1,0 +1,49 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/interactive.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/interactive.go
+        hash: sha256:f98a401443212085e8a2b15586b987f05e1a45c16f9c906d226d1ca5b83c8118
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:41:19.478253Z
+    - id: cmd/nbco-worker/interactive.go#Worker.startInteractive
+      level: function
+      anchor:
+        file: cmd/nbco-worker/interactive.go
+        symbol: Worker.startInteractive
+        hash: sha256:16a3ea033666520fb303db973354c3f69b561318d7d596f0ec79969402bfadd8
+        struct_hash: sha256:cce7d0f697e03993e63bb0bed80534b1b3f677b651c34637a6b96abdc5d926c6
+        doc_struct_hash: sha256:cce7d0f697e03993e63bb0bed80534b1b3f677b651c34637a6b96abdc5d926c6
+        lines: [21, 95]
+      status: fresh
+      since: 2026-12-30T07:41:19.478185Z
+      entries:
+        - id: e_9aeb8521
+          kind: contract
+          text: Codex 和 Claude 仅走交互式 PTY，DSH 使用一次领取独享的 ACP 连接。Claude 用预分配 UUID，首次就绪后再取指纹。DSH 在 profile 初始化后、发任务前核对引擎、目录、指纹和可选模型 ID。只在投递前进程退出时更换原生终端，不在单轮断开后重放。
+          confidence: verified
+          at: 2026-12-30T07:42:26.474535Z
+          confirmed_at: 2026-12-30T07:42:26.772011Z
+          author: codex
+      keywords:
+        - iany
+        - claude
+        - dsh
+        - acp
+        - 交互式客户端
+        - 续接
+      lineage:
+        - cmd/nbco-worker/engine_session.go#parseClaudeSessionLine
+    - id: cmd/nbco-worker/interactive.go#interactiveSession
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/interactive.go
+        symbol: interactiveSession
+        hash: sha256:33070041356def43edcfc51b700fc925cde3602d3f813acb418ac442c0c03b05
+        struct_hash: sha256:a59e5d57f722fc2bb6d76a79b297d772a1ab31278da83dd32ae7e383bedd893d
+        doc_struct_hash: sha256:256fdafed085264594571f6a3335b5602a0d5d6aefb5027002f662de268c285d
+        lines: [13, 19]
+      status: fresh
+      since: 2026-12-30T07:41:19.478605Z

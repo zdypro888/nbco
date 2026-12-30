@@ -816,7 +816,7 @@ function renderWorkersRoute() {
       <p>绑定后先检查配置，通过后再运行工作机。</p>
       <pre><code>./nbco-worker doctor
 ./nbco-worker run</code></pre>
-      <p>默认使用 Claude CLI，缺少 CLI 时会使用内置智能体。要用 Codex，可在 <code>bootstrap</code> 后加 <code>-engine codex</code>。请在独立的低权限账号或隔离环境中先试交一份测试文件。</p>
+      <p>绑定前可运行 <code>./nbco-worker engines</code> 检查本机程序。在 <code>bootstrap</code> 后加 <code>-engine codex</code>、<code>-engine claude</code>、<code>-engine dsh</code> 或 <code>-engine builtin</code> 选择执行引擎。默认使用 Claude，未安装时回退到内置智能体。请用独立的低权限账号或隔离环境先试交一份测试文件。</p>
     </details></div>
   </section>` : "";
   return `<div id="worker-list">${workerList()}</div>${setup}`;

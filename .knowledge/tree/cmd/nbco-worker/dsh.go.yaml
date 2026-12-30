@@ -1,0 +1,135 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/dsh.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        hash: sha256:d07db9bac1623cf69ac722bd93f5c0f0aa9c57cb9ec3b3bcb52bccc96472e439
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T07:41:19.4797Z
+    - id: cmd/nbco-worker/dsh.go#dshSession
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession
+        hash: sha256:286a5d7bb9bb0bbbc7f05040b321abd6643dbcf80937125ed38e745492e86f74
+        struct_hash: sha256:2834e5ac8bbc9a6f93c0eb7dbc0674d0a87f0315589439fdd71fc817a11039ff
+        doc_struct_hash: sha256:76b0e77a84afa930322ef1f1b274aaae4c9ed356cfc58d23fb0bdebb6f601e0c
+        lines: [21, 40]
+      status: fresh
+      since: 2026-12-30T07:41:19.479676Z
+    - id: cmd/nbco-worker/dsh.go#startDSH
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: startDSH
+        hash: sha256:a2b4487a6fdd251dd8fed9533ab315f1eda9df241862ba934fb4a70951646e89
+        struct_hash: sha256:626cc77c476513d9d01140c356798e0127e6bbf574211b2694869cbf20d845b9
+        doc_struct_hash: sha256:790e38578b4d4c0e1784422be1c31455371d7300d7abab3520899ffe63431adf
+        lines: [42, 100]
+      status: fresh
+      since: 2026-12-30T07:41:19.480683Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.open
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.open
+        hash: sha256:a14450119b892137f1bb8bb7241012c69ff837c250aa991e25eaf366b3e86e6b
+        struct_hash: sha256:fc6ef2b9305874265cf5dee036dda709d4cd5595a0581c7c4ee375bce0720940
+        doc_struct_hash: sha256:fc6ef2b9305874265cf5dee036dda709d4cd5595a0581c7c4ee375bce0720940
+        lines: [102, 140]
+      status: fresh
+      since: 2026-12-30T07:41:19.48169Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.handle
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.handle
+        hash: sha256:dc792bda535c31541193b5914fab181d4c48bf1e425cad87dfd683ca07b8ea15
+        struct_hash: sha256:dce8af3791aba6d966cc2ac10f98f3b0117883317b0791021b0cf14469bc5006
+        doc_struct_hash: sha256:dce8af3791aba6d966cc2ac10f98f3b0117883317b0791021b0cf14469bc5006
+        lines: [182, 228]
+      status: fresh
+      since: 2026-12-30T07:41:19.482698Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.selectModel
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.selectModel
+        hash: sha256:25a081ebd84ed3f23d9363752a636f2bff43b528de1972bed200b883fbb4a5f6
+        struct_hash: sha256:bc454c3c930b1b42e0ff61d654cd385ab068837cf703e0b524887d6fbdb174e6
+        doc_struct_hash: sha256:0952d6b7e01f94fc6cf35e9720c6d80a4a5bafa2c754ffafdd40b5d28d37235a
+        lines: [142, 180]
+      status: fresh
+      since: 2026-12-30T07:41:19.483695Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.submitAndWait
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.submitAndWait
+        hash: sha256:fddf3277fc4329c3b39c9ed5aab642e9041bc82bc505ff3cb04261540b9fc50b
+        struct_hash: sha256:9b683d2f6a4c086093edab876095b4c572eb734efa2e8ead11b8ed06a0803e4c
+        doc_struct_hash: sha256:9b683d2f6a4c086093edab876095b4c572eb734efa2e8ead11b8ed06a0803e4c
+        lines: [255, 287]
+      status: fresh
+      since: 2026-12-30T07:41:19.484698Z
+      entries:
+        - id: e_a5cffc4d
+          kind: contract
+          text: DSH 收到与本轮匹配的授权请求时取消操作、转为请求补充信息。进度只用工具计数。仅 end_turn 且同一会话的助手文本进入本轮结构解析，缺少结束标记继续走统一监督，工具输出与思考块一律不算交付。
+          confidence: verified
+          at: 2026-12-30T07:42:38.870114Z
+          confirmed_at: 2026-12-30T07:42:39.17303Z
+          author: codex
+      keywords:
+        - dsh
+        - acp
+        - session/update
+        - 额外权限
+        - 交付
+        - 授权暂停
+    - id: cmd/nbco-worker/dsh.go#dshSession.Kill
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.Kill
+        hash: sha256:84cc7af82f01e2733b5161d2deffa0f4c935f5f0844e886d7acca39ee4a55c69
+        struct_hash: sha256:2b5251713b590ddff617254174534d4eb7b9ae1f562972dd3847c50c6d018654
+        doc_struct_hash: sha256:2b5251713b590ddff617254174534d4eb7b9ae1f562972dd3847c50c6d018654
+        lines: [289, 309]
+      status: fresh
+      since: 2026-12-30T07:41:19.485816Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.Screen
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.Screen
+        hash: sha256:b42b4408e66754201ea15723b2625a8bc0b119ac22c90380420f786abbd113f1
+        struct_hash: sha256:8e2e390f4081d23c411afa769039d2671709470bba612cf449ae0b4e39bdba08
+        doc_struct_hash: sha256:8e2e390f4081d23c411afa769039d2671709470bba612cf449ae0b4e39bdba08
+        lines: [236, 240]
+      status: fresh
+      since: 2026-12-30T07:41:19.487029Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.progress
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.progress
+        hash: sha256:bdcf2c260a9227ed116a309482d8b47cc4f42a9b795de95c10ed2b6b4a2d3ca2
+        struct_hash: sha256:e11895b492428693c76b0647dc33a270d2cf17021363cfa53c7a387b7625e1bb
+        doc_struct_hash: sha256:e11895b492428693c76b0647dc33a270d2cf17021363cfa53c7a387b7625e1bb
+        lines: [242, 253]
+      status: fresh
+      since: 2026-12-30T07:41:19.488165Z
+    - id: cmd/nbco-worker/dsh.go#dshSession.recordTool
+      level: function
+      anchor:
+        file: cmd/nbco-worker/dsh.go
+        symbol: dshSession.recordTool
+        hash: sha256:f8b21b9bda35b5ed15463957871d3433afa082d582ada449be25b104f0041ac0
+        struct_hash: sha256:caef81018730e73d367c48137c5cb9252a51d992dc6957162f6e6f3e5ccb507f
+        doc_struct_hash: sha256:caef81018730e73d367c48137c5cb9252a51d992dc6957162f6e6f3e5ccb507f
+        lines: [230, 234]
+      status: fresh
+      since: 2026-12-30T07:41:19.489423Z

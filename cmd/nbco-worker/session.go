@@ -1,12 +1,14 @@
 package main
 
 // PTY 会话层：把 claude/codex 的交互式 TUI 跑在本进程的伪终端下，
-// 原始字节流喂给内存 vt10x 终端仿真器，一切检测（就绪、忙碌、完成）
+// 原始字节流喂给支持宽字符的内存终端仿真器，一切检测（就绪、忙碌、完成）
 // 都读渲染后的屏幕，而不是在原始流上扒 ANSI。
 // 手法来自用户已验证的 github.com/zdypro888/aibridge（agent + bridge/driver）。
 
 import (
 	"context"
+	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"regexp"
@@ -14,8 +16,8 @@ import (
 	"sync"
 	"time"
 
+	"charm.land/cvt"
 	"github.com/creack/pty"
-	"github.com/hinshun/vt10x"
 )
 
 const (
@@ -50,6 +52,7 @@ type waitOpts struct {
 	// 任何实质变化，通常意味着模型请求或工具卡死。它返回 errStuck 让任务走
 	// 正常失败/重试链路，而不是把纯 spinner 当成可持续两小时的有效工作。
 	BusyStuck time.Duration
+	closed    <-chan struct{}
 }
 
 // busyRe：claude 与 codex 工作中都渲染 "esc to interrupt"，空闲时消失。
@@ -72,9 +75,9 @@ type cliSession struct {
 	cmd  *exec.Cmd
 	ptmx *os.File
 
-	mu     sync.Mutex
-	vt     vt10x.Terminal
-	closed bool
+	mu   sync.Mutex
+	vt   *cvt.Emulator
+	done chan struct{}
 
 	waitOnce sync.Once
 }
@@ -99,7 +102,14 @@ func startSessionWithEnv(ctx context.Context, dir, bin string, env []string, arg
 	if err != nil {
 		return nil, err
 	}
-	s := &cliSession{cmd: cmd, ptmx: ptmx, vt: vt10x.New(vt10x.WithSize(termCols, termRows))}
+	s := &cliSession{cmd: cmd, ptmx: ptmx, vt: cvt.NewEmulator(termCols, termRows), done: make(chan struct{})}
+	s.vt.SetScrollbackSize(termRows)
+	// Device and cursor queries expect a reply, including during startup.
+	// Drain the emulator's synchronous input pipe for the PTY's lifetime.
+	go func() {
+		defer s.vt.Close()
+		_, _ = io.Copy(ptmx, s.vt)
+	}()
 	go s.readLoop()
 	return s, nil
 }
@@ -123,6 +133,7 @@ func mergeEnvironment(base, overrides []string) []string {
 }
 
 func (s *cliSession) readLoop() {
+	defer s.vt.Close()
 	buf := make([]byte, 32<<10)
 	for {
 		n, err := s.ptmx.Read(buf)
@@ -132,9 +143,7 @@ func (s *cliSession) readLoop() {
 			s.mu.Unlock()
 		}
 		if err != nil {
-			s.mu.Lock()
-			s.closed = true
-			s.mu.Unlock()
+			close(s.done)
 			s.waitOnce.Do(func() { _ = s.cmd.Wait() })
 			return
 		}
@@ -153,9 +162,12 @@ func (s *cliSession) Screen() string {
 
 // Alive CLI 进程是否还活着。
 func (s *cliSession) Alive() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return !s.closed
+	select {
+	case <-s.done:
+		return false
+	default:
+		return true
+	}
 }
 
 func (s *cliSession) Write(p []byte) error {
@@ -172,58 +184,65 @@ func (s *cliSession) Kill() {
 	s.waitOnce.Do(func() { _ = s.cmd.Wait() })
 }
 
-// 启动期对话框：
-// bypassPromptRe——claude 在新目录以 --dangerously-skip-permissions 启动时的
-// Bypass Permissions 确认，默认选中「No, exit」，必须发 2 选 Yes（worker 的任务
-// 目录每次都是新的，这个对话框必然出现）。
-// trustPromptRe——通用 trust/onboarding 确认，回车走默认即可。
+// Startup screens are transport state. A word like "trust" in the
+// previous conversation is never enough to send a keystroke on resume.
 var (
-	bypassPromptRe = regexp.MustCompile(`(?i)bypass permissions mode`)
-	trustPromptRe  = regexp.MustCompile(`(?i)trust|press enter to continue|yes, (continue|proceed)`)
+	bypassPromptRe = regexp.MustCompile(`(?im)^\s*(?:warning:?\s*)?.*bypass permissions mode.*$\s*(?:[^\n]*\n){0,16}\s*(?:❯\s*)?2\.\s*Yes, I accept\s*$`)
+	trustPromptRe  = regexp.MustCompile(`(?im)^\s*(?:Do you trust the files in this folder\?|(?:❯\s*)?1\.\s*Yes, I trust this folder|(?:›\s*)?1\.\s*Yes, (?:continue|proceed))\s*$`)
+	setupPromptRe  = regexp.MustCompile(`(?im)^\s*(?:Choose the text style that looks best with your terminal|Select login method:|Sign in with ChatGPT)\s*$`)
+	errCLIClosed   = errors.New("CLI 在交互结束前退出")
+	errCLINotReady = errors.New("CLI 启动未就绪，请用工作机服务账号先在本机完成初始化和登录")
 )
 
-// warmup 等 TUI 启动完毕，并自动应答启动期对话框。尽力而为：超时就继续。
-func warmup(ctx context.Context, screen func() string, write func([]byte) error) {
-	deadline := time.Now().Add(25 * time.Second)
-	var stableSince, lastAnswer time.Time
-	var bypassAnswers, trustAnswers int
-	answer := func(keys string) {
-		_ = write([]byte(keys))
-		lastAnswer = time.Now()
-		stableSince = time.Time{}
-	}
-	for time.Now().Before(deadline) {
+// Only stock launches can answer their known startup dialogs. A stalled
+// dialog, a first-run wizard or an empty screen must not receive a task.
+func warmup(ctx context.Context, screen func() string, write func([]byte) error, closed <-chan struct{}, engine string) error {
+	timeout := time.NewTimer(25 * time.Second)
+	defer timeout.Stop()
+	ticker := time.NewTicker(500 * time.Millisecond)
+	defer ticker.Stop()
+	var stableSince time.Time
+	var answers int
+	for {
 		select {
 		case <-ctx.Done():
-			return
-		case <-time.After(500 * time.Millisecond):
+			return ctx.Err()
+		case <-closed:
+			return errCLIClosed
+		case <-timeout.C:
+			return errCLINotReady
+		case <-ticker.C:
 		}
-		cur := screen()
-		if strings.TrimSpace(cur) == "" {
+		cur := strings.TrimSpace(screen())
+		if cur == "" {
+			stableSince = time.Time{}
 			continue
 		}
+		var keys string
 		switch {
-		case bypassPromptRe.MatchString(cur):
-			bypassAnswers++
-			if bypassAnswers > maxStartupPromptAnswers {
-				return
+		case engine != "" && setupPromptRe.MatchString(cur):
+			return errCLINotReady
+		case engine == "claude" && bypassPromptRe.MatchString(cur):
+			keys = "2\r"
+		case (engine == "claude" || engine == "codex") && trustPromptRe.MatchString(cur):
+			keys = "\r"
+		}
+		if keys != "" {
+			answers++
+			if answers > maxStartupPromptAnswers {
+				return errCLINotReady
 			}
-			// 数字键直接选中确认；若只是高亮则补的 \r 完成确认（多余的空回车无害）。
-			answer("2\r")
-			continue
-		case trustPromptRe.MatchString(cur):
-			trustAnswers++
-			if trustAnswers > maxStartupPromptAnswers {
-				return
+			if err := write([]byte(keys)); err != nil {
+				return err
 			}
-			answer("\r")
+			stableSince = time.Time{}
 			continue
 		}
 		if stableSince.IsZero() {
 			stableSince = time.Now()
 		}
-		if time.Since(stableSince) >= 1500*time.Millisecond && time.Since(lastAnswer) >= time.Second {
-			return
+		if time.Since(stableSince) >= 1500*time.Millisecond {
+			return nil
 		}
 	}
 }
@@ -241,6 +260,10 @@ func writePromptTwoStep(write func([]byte) error, prompt string, delay time.Dura
 // submitAndWait 提交一段输入并阻塞到这轮回复结束，返回最终屏幕。
 // baseline 在提交前采集：WaitIdle 靠「屏幕先偏离 baseline、再持续静止」判定完成。
 func (s *cliSession) submitAndWait(ctx context.Context, text string, o waitOpts) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	o.closed = s.done
 	baseline := s.Screen()
 	if err := writePromptTwoStep(s.Write, text, submitEnterDelay); err != nil {
 		return "", err
@@ -274,6 +297,8 @@ func waitIdle(ctx context.Context, o waitOpts, baseline string, screen func() st
 		select {
 		case <-ctx.Done():
 			return screen(), ctx.Err()
+		case <-o.closed:
+			return "", errCLIClosed
 		case <-ticker.C:
 		}
 

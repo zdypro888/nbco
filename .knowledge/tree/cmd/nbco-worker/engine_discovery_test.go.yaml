@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/engine_discovery_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/engine_discovery_test.go
+        hash: sha256:8041e56c710900828aa904cdfa28f069ff97595b95e5f6ca0ada187b75649062
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T07:05:24.337101Z

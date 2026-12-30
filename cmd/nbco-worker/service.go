@@ -17,7 +17,7 @@ import (
 func installService(args []string) {
 	fs := flag.NewFlagSet("install-service", flag.ExitOnError)
 	cfgFile := fs.String("config", "", "配置文件路径（也可用 NBCO_WORKER_CONFIG）")
-	engine := fs.String("engine", "", "覆盖引擎：claude | codex | builtin")
+	engine := fs.String("engine", "", "覆盖引擎：claude | codex | dsh | builtin")
 	bin := fs.String("bin", "", "覆盖 CLI 可执行文件路径")
 	name := fs.String("name", "", "服务名（同机多 worker 时建议指定）")
 	_ = fs.Parse(args)
@@ -74,24 +74,11 @@ func installServiceForConfig(path, engine, bin, nameOverride string) error {
 	if err != nil {
 		return err
 	}
-	if strings.TrimSpace(engine) != "" {
-		cfg.Engine = strings.TrimSpace(engine)
-	}
-	if cfg.Engine == "" {
-		cfg.Engine = "claude"
-	}
-	if strings.TrimSpace(bin) != "" {
-		cfg.Bin = strings.TrimSpace(bin)
-	}
-	if cfg.Bin == "" {
-		if found, err := exec.LookPath(cfg.Engine); err == nil {
-			cfg.Bin = found
+	if err := selectEngine(&cfg, engine, bin); err != nil {
+		if !canFallbackToBuiltin(cfg) {
+			return err
 		}
-	}
-	if cfg.Bin != "" {
-		if abs, err := filepath.Abs(cfg.Bin); err == nil {
-			cfg.Bin = abs
-		}
+		log.Printf("%v。服务启动时若仍不可用，将使用中枢内置智能体", err)
 	}
 	if err := saveConfig(path, cfg); err != nil {
 		return err

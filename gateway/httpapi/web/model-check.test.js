@@ -157,3 +157,20 @@ test('binding, a pending replacement and actual contact are independent', async 
   assert.doesNotMatch(view({ ...offline, bound:false, requires_upgrade:true }), /保留原绑定|doctor|service-status/);
   assert.doesNotMatch(view({ ...offline, status:'disabled' }), /绑定状态|doctor|service-status/);
 });
+
+test('engine discovery is distinct from the live model and ignores untrusted program labels', async () => {
+  const { workerSummary, workerDiagnostics } = await import('./model-check.js');
+  const worker = { online: true, capability: { Engine: 'codex', Metadata: {
+    model_source: 'central', installed_engines: ['claude', 'constructor', 'dsh', 'dsh', '/private', 'codex'],
+  } } };
+  const s = workerSummary(worker);
+  assert.equal(s.label, 'Codex');
+  assert.deepEqual(s.installed, ['Codex', 'Claude', 'DeepSeek Harness']);
+  const display = { esc: x => x, fmtTime: () => '' };
+  const html = workerDiagnostics(worker, { builtin: { model: 'fixture' } }, display);
+  assert.match(html, /执行引擎.*Codex.*检测到的程序.*Claude、DeepSeek Harness.*执行模型.*中枢 · fixture/);
+  assert.doesNotMatch(html, /constructor|private/);
+  assert.match(html, /不验证登录/);
+  assert.equal(workerSummary({ capability: { engine: 'dsh' } }).label, 'DeepSeek Harness');
+  assert.doesNotMatch(workerDiagnostics({}, null, display), /检测到的程序/);
+});

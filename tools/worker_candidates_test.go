@@ -40,7 +40,7 @@ func TestWorkerCandidateInspectionRespectsLiveGrantsAndDoesNotAssign(t *testing.
 	d.Workers.Attach(f.b.ID, presenceConn{})
 	_, err := f.s.UpsertWorkerCapability(ctx, store.WorkerCapabilityInput{WorkerID: f.b.ID,
 		OS: "linux", Arch: "arm64", Engine: "builtin", Hostname: "private-host", Workdir: "private-path", CLIName: "private-cli",
-		Metadata: json.RawMessage(`{"note":"private-note"}`), Capabilities: []string{"tool:pandoc"}})
+		Metadata: json.RawMessage(`{"note":"private-note","installed_engines":["private-path","dsh","dsh"]}`), Capabilities: []string{"tool:pandoc"}})
 	must(err)
 	task, err := f.s.CreateTask(ctx, &store.Task{ProjectID: f.input["project_id"].(int64), AssignerID: f.boss.ID, AssigneeID: f.b.ID, Title: "private-task", Kind: "operations"})
 	must(err)
@@ -57,6 +57,9 @@ func TestWorkerCandidateInspectionRespectsLiveGrantsAndDoesNotAssign(t *testing.
 			t.Fatalf("candidate data: %s", raw)
 		}
 		w := page.Workers[0]
+		if w.Engine != "builtin" || strings.Join(w.Installed, ",") != "dsh" {
+			t.Fatalf("confused installed and active engines: %v", w)
+		}
 		if w.WorkerID != f.b.ID || w.Open != 1 || !w.Owned || !w.Online || !w.Recent || !w.Upgrade || w.Reported == nil || w.Arch != "arm64" || w.Reviews["operations"].Rejected != 1 {
 			t.Fatalf("facts: %+v", w)
 		}
