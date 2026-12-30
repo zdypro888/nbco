@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expenses.go
-        hash: sha256:b25855ab4b8cb4cd804398de860be1ef4d4a488dbd844652f555ced0ac65a207
+        hash: sha256:5fd5f2289a80c4e28c71d71cf131e16b755734017d88078bb48bef48671f7e04
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.556765Z
@@ -29,9 +29,9 @@ nodes:
       anchor:
         file: tools/expenses.go
         symbol: expenseTools
-        hash: sha256:1d827d4c6826785e634c85901509e245cd878afda8a0f50241efdf0c4f04a458
-        struct_hash: sha256:298eb73ee04fb6832c47acd9dd05ae989969bd7e82209b16822cb9ea5e40d619
-        doc_struct_hash: sha256:298eb73ee04fb6832c47acd9dd05ae989969bd7e82209b16822cb9ea5e40d619
+        hash: sha256:1e0bfcd93310c3c701f995cbbdc1626c8c46ba1741c097210eb4ebc8994689dd
+        struct_hash: sha256:3a7520f94b43c9811b65dd266d69bc8e1af2467050954f398d1bfce8ad84794c
+        doc_struct_hash: sha256:3a7520f94b43c9811b65dd266d69bc8e1af2467050954f398d1bfce8ad84794c
         lines: [32, 108]
       status: fresh
       since: 2026-12-30T16:53:21.464221Z
@@ -40,10 +40,10 @@ nodes:
       anchor:
         file: tools/expenses.go
         symbol: renderExpenses
-        hash: sha256:e29f29ae74426dbd7ffbb348aeb7c58ba716640e713b1b30fd4f65c7a2c7fc75
-        struct_hash: sha256:86fbb3994699969ec1c1a601d4f6938ec40457c96d5737689130b7e970ee0725
-        doc_struct_hash: sha256:86fbb3994699969ec1c1a601d4f6938ec40457c96d5737689130b7e970ee0725
-        lines: [306, 376]
+        hash: sha256:18af8c6351ca1f915caddb8124accdfbfa148911bdb46ca9d8c036c737948c28
+        struct_hash: sha256:4e5ed5b252dbd211943934413a6816fce9f2143d0646cb695324349d9a167903
+        doc_struct_hash: sha256:4e5ed5b252dbd211943934413a6816fce9f2143d0646cb695324349d9a167903
+        lines: [306, 386]
       status: fresh
       since: 2026-12-30T16:53:21.467202Z
     - id: tools/expenses.go#expenseFailure

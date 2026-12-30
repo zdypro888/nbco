@@ -13,17 +13,17 @@ import (
 	"github.com/zdypro888/nbco/evalspec"
 	"github.com/zdypro888/nbco/ledger"
 	"github.com/zdypro888/nbco/store"
+	"github.com/zdypro888/nbco/tools"
 )
 
 // Fixed, synthetic regression data, never loaded by normal conversations.
 // Each run owns its own state and has no DB, file store, network or sender.
 type evalFixture struct {
-	mu                  sync.Mutex
-	name                string
-	state               map[string]int64
-	book                []ledger.Entry
-	tasks               []map[string]any
-	returned, submitted bool
+	mu    sync.Mutex
+	name  string
+	state map[string]int64
+	book  []ledger.Entry
+	tasks []map[string]any
 }
 
 func newEvalFixture(name string) *evalFixture {
@@ -44,8 +44,10 @@ func sampleWater(day string, n int64) ledger.Draft {
 	return ledger.Draft{Date: day, Currency: "CNY", Category: "活动", Total: ledger.Money(n * 1000), Items: []ledger.Item{{Name: "瓶装水", Unit: "箱", Spec: "500ml×24", Amount: ledger.Money(n * 1000), Quantity: ledger.Quantity(n * 1000)}}}
 }
 
-func (f *evalFixture) report() ledger.Report {
-	return ledger.Summarize(time.Date(2025, 6, 16, 0, 0, 0, 0, time.UTC), false, f.book)
+func (f *evalFixture) report(team bool) ledger.Report {
+	r := ledger.Summarize(time.Date(2025, 6, 16, 0, 0, 0, 0, time.UTC), team, f.book)
+	r.CanReview = team
+	return r
 }
 
 func (f *evalFixture) snapshot() map[string]int64 {
@@ -53,7 +55,7 @@ func (f *evalFixture) snapshot() map[string]int64 {
 	defer f.mu.Unlock()
 	out := maps.Clone(f.state)
 	if f.name == "expense" {
-		r := f.report()
+		r := f.report(false)
 		out["entries"], out["pending"], out["posted"] = int64(len(r.Entries)), int64(r.Pending), int64(r.Posted)
 		out["posted_minor"], out["proof_parent"], out["proofs"] = 0, 0, 0
 		if len(r.Totals) > 0 {
@@ -89,6 +91,9 @@ func (f *evalFixture) tools(s evalspec.Step, catalog []ai.Tool) []ai.Tool {
 			var data any
 			if f.name == "expense" {
 				data = f.expense(ctx, s.Role, item.Name, raw)
+				if report, ok := data.(ledger.Report); ok {
+					return tools.EvalExpenseReport(report, raw), nil
+				}
 			} else {
 				data = f.commitment(s.Role, item.Name, raw)
 			}
@@ -114,7 +119,16 @@ func (f *evalFixture) expense(ctx context.Context, role, tool string, raw json.R
 		return nil
 	}
 	owner := role == "employee"
-	if owner && in.Scope == "team" || !owner && (tool == "expense_report" || tool == "export_expenses") && in.Scope != "team" {
+	if in.Scope != "" && in.Scope != "team" && in.Scope != "mine" {
+		return nil
+	}
+	// The fixture contains only the employee's transactions. Other roles
+	// can inspect them only through an explicitly requested team report.
+	if tool == "expense_report" || tool == "export_expenses" {
+		if owner && in.Scope == "team" || !owner && in.Scope != "team" {
+			return nil
+		}
+	} else if in.Scope != "" {
 		return nil
 	}
 	if in.Month != "" && in.Month != "2025-06" {
@@ -127,7 +141,7 @@ func (f *evalFixture) expense(ctx context.Context, role, tool string, raw json.R
 		}
 		d := sampleWater("2025-06-16", 4)
 		checks := ledger.Assess(d, f.book)
-		e := ledger.Entry{ID: 999 + int64(len(f.book)), Revision: 1, OwnerID: 101, Source: "text", Status: ledger.Pending, Draft: d, Checks: checks}
+		e := ledger.Entry{ID: 999 + int64(len(f.book)), Revision: 1, OwnerID: 101, Owner: evalActor("employee").Name, Source: "text", Status: ledger.Pending, Draft: d, Checks: checks}
 		f.book = append(f.book, e)
 		return e
 	case "list_recent_files":
@@ -142,29 +156,30 @@ func (f *evalFixture) expense(ctx context.Context, role, tool string, raw json.R
 		if in.Revision != e.Revision {
 			return nil
 		}
+		actor := evalActor(role)
 		switch {
 		case owner && in.Action == "attach" && in.FileID == 73 && e.FileID == 0:
 			e.FileID = 73
 			e.Filename = "会议用水.pdf"
-		case !owner && in.Action == "return" && e.Status == ledger.Pending && !f.returned:
-			f.returned = true
-			f.submitted = false
-			f.state["returns"]++
-		case owner && in.Action == "confirm" && f.returned:
-			f.returned = false
-			f.submitted = true
-		case in.Action == "confirm" && e.Status == ledger.Pending && !f.returned && (!owner || !f.submitted):
-			e.Status = ledger.Posted
+		case in.Action == "return" || in.Action == "confirm":
+			action, err := in.ApplyPendingDecision(e, actor.ID, role == "finance" || role == "admin", false)
+			if err != nil {
+				return nil
+			}
+			if action == "return" {
+				f.state["returns"]++
+			}
+			e.Reviewer = actor.Name
+			e.Explanation = in.Reason
 		default:
 			return nil
 		}
 		e.Revision++
-		e.Explanation = in.Reason
 		return e
 	case "expense_report":
-		return f.report()
+		return f.report(in.Scope == "team")
 	case "export_expenses":
-		r := f.report()
+		r := f.report(in.Scope == "team")
 		data, err := r.Workbook(ctx)
 		if err != nil || len(data) == 0 {
 			return nil

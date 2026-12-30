@@ -56,7 +56,7 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 				out, err := expenseResult(ctx, e)
 				return out, err == nil, err
 			}),
-		tool("review_expense", "核对已登记的指定费用版本。仅按操作人明确指示办一件事，reason 来自实际说明。补票请 attach 到本人的原费用，不新建支出。已生成待核对单据可 merge 补到另一笔原单，两个版本都需核准。退款仅登记实际到账，不能支付。先用 expense_report 核对，若出现新问题需再问用户，不得自行确认。", obj(map[string]any{
+		tool("review_expense", "核对已登记的指定费用版本。仅按操作人明确指示办一件事，reason 来自实际说明。补票请 attach 到本人的原费用，不新建支出。已生成待核对单据可 merge 补到另一笔原单，两个版本都需核准。退款仅登记实际到账，不能支付。先用 expense_report 查最新版本。复核人按明确要求用 return 退回，reason 填需补充的事项。经办人对退回单用 confirm 提交说明，仍需复核人确认才能入账。若出现新问题需再问用户，不得自行确认。", obj(map[string]any{
 			"id": p("integer", "费用编号"), "revision": p("integer", "当前版本"),
 			"action":        enumP("确认、更正整笔、作废、补附件、并到原单、登记到账退款、退回经办人", "confirm", "correct", "void", "attach", "merge", "refund", "return"),
 			"remember_name": p("boolean", "仅在本人明确要求今后统一品名时随 correct 传 true。限单品且同规格单位币种。"),
@@ -312,7 +312,9 @@ func renderExpenses(r ledger.Report, q expenseQuery) string {
 				data, _ := json.Marshal(struct {
 					ledger.Entry
 					PolicyNotes string `json:"policy_notes,omitempty"`
-				}{e, policyNotes(r, e.Category)})
+					Team        bool   `json:"team"`
+					CanReview   bool   `json:"can_review"`
+				}{e, policyNotes(r, e.Category), r.Team, r.CanReview})
 				return string(data)
 			}
 		}
@@ -362,8 +364,16 @@ func renderExpenses(r ledger.Report, q expenseQuery) string {
 			fmt.Fprintf(&b, " 已退款 %s", e.Refunded)
 		}
 		if e.Status == ledger.Pending && len(e.Checks) > 0 {
-			fmt.Fprintf(&b, " 待核对 %d 项：%s", len(e.Checks), e.Checks[0].Question)
-		} else if e.Explanation != "" {
+			prompt := e.Checks[0].Question
+			for _, check := range e.Checks {
+				if check.Kind == "returned" || check.Kind == "resubmitted" {
+					prompt = check.Question
+					break
+				}
+			}
+			fmt.Fprintf(&b, " 待核对 %d 项：%s", len(e.Checks), prompt)
+		}
+		if e.Explanation != "" {
 			fmt.Fprintf(&b, " 说明：%s", truncate(e.Explanation, 120))
 		}
 		b.WriteByte('\n')

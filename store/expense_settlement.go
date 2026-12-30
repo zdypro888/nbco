@@ -36,6 +36,53 @@ func withoutCheck(checks []ledger.Check, kind string) []ledger.Check {
 	return slices.DeleteFunc(checks, func(c ledger.Check) bool { return c.Kind == kind })
 }
 
+// ApplyPendingDecision updates an in-memory entry only. The caller must
+// authenticate the actor and refresh checks against the locked owner's
+// history before confirmation. Evaluation uses a private synthetic ledger.
+func (r ExpenseReview) ApplyPendingDecision(e *ledger.Entry, actor int64, reviewer, newChecks bool) (string, error) {
+	if e.Status != ledger.Pending || e.ID != r.ID || e.Revision != r.Revision {
+		return "", ErrConflict
+	}
+	own := actor == e.OwnerID
+	if !own && !reviewer {
+		return "", ErrForbidden
+	}
+	returned := hasCheck(e.Checks, "returned")
+	switch r.Action {
+	case "return":
+		if own {
+			return "", ErrForbidden
+		}
+		if returned {
+			return "", ErrOwnerResponse
+		}
+		e.Checks = append(withoutCheck(e.Checks, "resubmitted"), ledger.Check{Kind: "returned", Question: "复核人请你补充说明或更正明细。"})
+		return "return", nil
+	case "confirm":
+		if returned && !own {
+			return "", ErrOwnerResponse
+		}
+		if hasCheck(e.Checks, "resubmitted") && own {
+			return "", ErrReviewerRequired
+		}
+		if newChecks {
+			return "recheck", nil
+		}
+		if hasCheck(e.Checks, "similar") && !r.Separate {
+			return "", ErrSeparateExpense
+		}
+		if returned {
+			e.Checks = append(withoutCheck(e.Checks, "returned"), ledger.Check{Kind: "resubmitted", Question: "经办人已补充说明，请复核后确认实付。"})
+			return "recheck", nil
+		}
+		e.Checks = withoutCheck(e.Checks, "resubmitted")
+		e.Status = ledger.Posted
+		return "confirm", nil
+	default:
+		return "", ErrConflict
+	}
+}
+
 func recheckExpense(ctx context.Context, tx pgx.Tx, e ledger.Entry) ([]ledger.Check, bool, error) {
 	_, latest, err := assessExpense(ctx, tx, e.OwnerID, e.ID, e.Draft, nil)
 	if err != nil {

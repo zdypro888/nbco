@@ -4,7 +4,20 @@ nodes:
       level: file
       anchor:
         file: chat/eval_fixtures.go
-        hash: sha256:76c5604ab749f2030f2456fd8e9966ec6bf4bef3fcba7e3efe1e187e216626a7
+        hash: sha256:b4d46fd9f14195422006b5b025c4ec930c5102475e552dd6791f9c03b3be7612
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T17:04:19.34847Z
+      entries:
+        - id: e_5f8406b7
+          kind: contract
+          text: 合成财务案例要复用 ExpenseReview.ApplyPendingDecision 和实际助手的报表渲染。财务视角 team 和 can_review 必须为真，退回或重提要体现在模型能读取的记录里。只用独立内存账本和纯函数，禁止调用真实工具或正式库。
+          confidence: inferred
+          at: 2026-12-30T17:51:46.655465Z
+          author: codex
+      keywords:
+        - evalfixture
+        - evalfixture.expense
+        - evalfixture.report
+        - 多轮财务复核
+        - 费用模拟器

@@ -366,15 +366,18 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 			return refundExpense(ctx, tx, current, review, today)
 		}
 		return attachProof(ctx, tx, current, review)
-	case "return":
-		if !canReview || owner == actor || current.Status != ledger.Pending {
-			return empty, ErrForbidden
+	case "return", "confirm":
+		var changed bool
+		if review.Action == "confirm" && current.Status == ledger.Pending {
+			current.Checks, changed, err = recheckExpense(ctx, tx, current)
+			if err != nil {
+				return empty, err
+			}
 		}
-		if hasCheck(current.Checks, "returned") {
-			return empty, ErrOwnerResponse
+		review.Action, err = review.ApplyPendingDecision(&current, actor, canReview, changed)
+		if err != nil {
+			return empty, err
 		}
-		// Only the responsible party sees this pending item in Today.
-		current.Checks = append(withoutCheck(current.Checks, "resubmitted"), ledger.Check{Kind: "returned", Question: "复核人请你补充说明或更正明细。"})
 	case "void":
 		if actor != owner {
 			var admin bool
@@ -386,32 +389,6 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 			}
 		}
 		current.Status = ledger.Voided
-	case "confirm":
-		if current.Status != ledger.Pending {
-			return empty, ErrConflict
-		}
-		if hasCheck(current.Checks, "returned") && actor != owner {
-			return empty, ErrOwnerResponse
-		}
-		if hasCheck(current.Checks, "resubmitted") && actor == owner {
-			return empty, ErrReviewerRequired
-		}
-		next, changed, err := recheckExpense(ctx, tx, current)
-		if err != nil {
-			return empty, err
-		}
-		current.Checks = next
-		if changed {
-			review.Action = "recheck"
-		} else if hasCheck(next, "similar") && !review.Separate {
-			return empty, ErrSeparateExpense
-		} else if hasCheck(next, "returned") {
-			current.Checks = append(withoutCheck(next, "returned"), ledger.Check{Kind: "resubmitted", Question: "经办人已补充说明，请复核后确认实付。"})
-			review.Action = "recheck"
-		} else {
-			current.Checks = withoutCheck(next, "resubmitted")
-			current.Status = ledger.Posted
-		}
 	case "correct":
 		if actor != current.OwnerID {
 			return empty, ErrForbidden

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/eval_catalog.go
-        hash: sha256:bf50d1d8354d410db8483aff9ede106b6c4ee12ef9a7b406fdab08d325911719
+        hash: sha256:97eb477a8cbf271e39ba8518e6331fd0ad13787b60d30ccb80882f4dd074ddbe
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T17:04:19.354433Z

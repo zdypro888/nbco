@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: chat/eval_fixtures_test.go
+      level: file
+      anchor:
+        file: chat/eval_fixtures_test.go
+        hash: sha256:1eee615e7059c2b5ef819cf8a8ea0d5b20a5440b3dc89016aa0c71300f5b79b5
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:51:47.039763Z

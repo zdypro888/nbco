@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expenses.go
-        hash: sha256:1f06b3b3d78d4e520aeb16bfd11904845b0e4764f50c738c9cbb6f2b3d3eb9c9
+        hash: sha256:dd3ed7b5c8489b2e0297623c2b7611a5d4b8614e39bbd81c67048cda35a5afe8
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:16:33.375594Z
@@ -72,10 +72,10 @@ nodes:
       anchor:
         file: store/expenses.go
         symbol: Store.ReviewExpense
-        hash: sha256:9df60ade35a04ac1d5cf2549b07165802c7812ebc5e6c767a8e2eee62372b258
-        struct_hash: sha256:fe26f90051091d0941ee63b5945d2b748c59afb3dac243a5039c5dc9c14ceab7
-        doc_struct_hash: sha256:1671c97ee18ae6901e634744206b85be319eb2f8a7e2547661c30c82a79b1f13
-        lines: [320, 459]
+        hash: sha256:16f5446e2851a747a4e33360c46d6bd20c9bda38264a2198ddf787f87e473316
+        struct_hash: sha256:63ab79348769488b4bbff78ef32cade92ceedebad2bef64654be7be976f5edda
+        doc_struct_hash: sha256:325dd33bb41d0bb9c9cd9c64509433a84050188f9ff61be9d2930a69ff813919
+        lines: [320, 436]
       status: fresh
       since: 2026-12-30T16:53:21.447254Z
     - id: store/expenses.go#Store.RecordExpense
