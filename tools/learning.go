@@ -20,7 +20,7 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 				"memory_class": enumP("信息权威归属：durable 可进入语义记忆；canonical 由业务主数据维护；transient 不长期保存；不确定用 unclassified",
 					store.LearningMemoryDurable, store.LearningMemoryCanonical, store.LearningMemoryTransient, store.LearningMemoryUnclassified),
 				"title":      p("string", "候选标题，一句话说清要学习什么"),
-				"content":    p("string", "候选正文，必须自包含"),
+				"content":    p("string", "候选正文，必须自包含。可复用程序用 script，附去除私有数据后的源码、参数、运行环境和测试示例。只有 global 长期候选能经管理员测试和确认后作为工具启用。"),
 				"scope":      p("string", "作用域：global（默认）| telegram | api | worker | user:<用户ID>"),
 				"tags":       arr("string", "标签（可选）"),
 				"confidence": p("number", "置信度 0-1，可选"),

@@ -112,10 +112,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.Handler
-        hash: sha256:b79942cd16000407d475fcfdba7b4eed9c5f2c8591d7c168801849f0f043e677
-        struct_hash: sha256:eb07ecf7e5dbcf1bc8c68a666cc0d84f9d822e128790ec49f1285e3c0fd635dc
-        doc_struct_hash: sha256:f0d05e2379b95c5a1b1adf373f123d2ff6872b5a6a0b65a0fbfbd4fb54fa2b39
-        lines: [154, 277]
+        hash: sha256:7e977ebab926fb3c1716877c22b8801b17a1367959b5b8226ef1ea1d268af912
+        struct_hash: sha256:fd06f059d942be2dda4ec698b96384bad93944a221d9c52e70dd45105f554750
+        doc_struct_hash: sha256:240f08ca943b213db29099a6897a3337b70b6134e14447ced21f659775c72d45
+        lines: [154, 278]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleReady
@@ -431,10 +431,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleAdminCapabilities
-        hash: sha256:7c7932cb0cdc1cce6c96b94b034e623478a544da9e4a9a5f07419dd1d78848dc
-        struct_hash: sha256:6e034058d2850c7fcfb1aa8dd91a4cb43b1cb7c39bbb2b1bfb1dca07132920dd
-        doc_struct_hash: sha256:6e034058d2850c7fcfb1aa8dd91a4cb43b1cb7c39bbb2b1bfb1dca07132920dd
-        lines: [802, 817]
+        hash: sha256:0e1ca2964d3d7fdfcd08a25510e49f1dbef3074eebb343f80245fba2e5f4aa9b
+        struct_hash: sha256:18028c2a3e5ebb4d69a7d3932ad2d6da0488c6dbfd45ab7d5bfa5735e17c1814
+        doc_struct_hash: sha256:18028c2a3e5ebb4d69a7d3932ad2d6da0488c6dbfd45ab7d5bfa5735e17c1814
+        lines: [1168, 1187]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleToolInvoke
@@ -1036,10 +1036,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerNext
-        hash: sha256:63f417f0fee0dfe9a7e1c29279f376516283d842a3254ba0d8629565c7c6989a
-        struct_hash: sha256:24c405e3d4257316d110dfead41eec29ccfebf0d2131f03968f1659780db54cf
-        doc_struct_hash: sha256:71a01852c4fa733deb6ac41f069fd2f937fc5d27558b43c651aac50fabdf54ff
-        lines: [2782, 3089]
+        hash: sha256:4e2672f567f3b12ba0c1786f8852eb26efba48cdb27b6a53ebfb822408661b4b
+        struct_hash: sha256:d545b47d192cb5f26997c89f3ff63aaec8a8eef998fcc62028d7eb688ff99950
+        doc_struct_hash: sha256:a6719c6b7d4217eea073257879d9b87b8ec2e971fab7dc38718fdd597f7d2dfc
+        lines: [2783, 3093]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

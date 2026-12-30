@@ -40,21 +40,26 @@ func TestScriptAuditAssembledToolRejectsStaleDefinition(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if err := s.RecordScriptToolTest(ctx, script.ID, script.Source, out, true); err != nil {
+				tested, err := s.RecordScriptToolTest(ctx, script, "", out, true)
+				if err != nil {
 					t.Fatal(err)
 				}
-				if err := s.SetScriptToolEnabled(ctx, script.ID, true); err != nil {
+				if err := s.SetScriptToolEnabled(ctx, script.ID, tested.Version, admin.ID, true); err != nil {
 					t.Fatal(err)
 				}
 			}
 			publish(script)
+			script, err = s.ScriptToolByID(ctx, script.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
 			assembled := scriptAuditFindTool(t, ForUserContext(ctx, d, actor, nil), script.Name)
 			if out, err := assembled.Handler(ctx, json.RawMessage(`{}`)); err != nil || out != "old" || calls != 1 {
 				t.Fatalf("baseline out=%q err=%v calls=%d", out, err, calls)
 			}
 
 			if change == "disabled" {
-				if err := s.SetScriptToolEnabled(ctx, script.ID, false); err != nil {
+				if err := s.SetScriptToolEnabled(ctx, script.ID, script.Version, admin.ID, false); err != nil {
 					t.Fatal(err)
 				}
 			} else {

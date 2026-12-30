@@ -154,3 +154,12 @@ test("semantic matching is a reviewed version setting, separate from history pre
   values.set("matching", "literal");
   assert.equal(practiceDecision(optedIn, "publish", values).semantic_match, undefined);
 });
+
+test("only durable global script candidates offer the draft and test path", async () => {
+  const { candidateEditor } = await import("./learning.js");
+  const candidate = { ID: 22, Scope: "global", Status: "pending", Kind: "script", MemoryClass: "durable", Content: "example" };
+  const html = candidateEditor(candidate, ui);
+  assert.match(html, /核对脚本候选 #22.*停用.*测试.*按版本确认/);
+  assert.doesNotMatch(html, /批准发布|value="approve"/);
+  assert.doesNotMatch(candidateEditor({ ...candidate, Scope: "worker" }, ui), /核对脚本候选|value="approve"/);
+});

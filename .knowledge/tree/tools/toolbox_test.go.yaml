@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/toolbox_test.go
+      level: file
+      anchor:
+        file: tools/toolbox_test.go
+        hash: sha256:fd443c06117daf3d906afa877e68577284eae19aedb822c21eac357d2bca3984
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:18:02.085402Z
+    - id: tools/toolbox_test.go#TestLivePublicBrowser
+      level: function
+      anchor:
+        file: tools/toolbox_test.go
+        symbol: TestLivePublicBrowser
+        hash: sha256:a7a29cef295d31787588f2d372f6d2db5ad5b698f3f2c5181a938284e31a9d64
+        struct_hash: sha256:3e2605cbab2bc0211c8bc83090792f88628abb895666c576371fe40cd9084864
+        doc_struct_hash: sha256:3e2605cbab2bc0211c8bc83090792f88628abb895666c576371fe40cd9084864
+        lines: [279, 291]
+      status: fresh
+      since: 2026-12-30T09:48:38.27638Z
+    - id: tools/toolbox_test.go#TestBrowserBroker
+      level: function
+      anchor:
+        file: tools/toolbox_test.go
+        symbol: TestBrowserBroker
+        hash: sha256:d5a0a11ee29d56d8a1e994c90e47e51e4df84964230a7ed16698ba5af1886ce6
+        struct_hash: sha256:0398989ec9f216100524bf66933b4a2d8aaeb746b28436df368607205673e72c
+        doc_struct_hash: sha256:0398989ec9f216100524bf66933b4a2d8aaeb746b28436df368607205673e72c
+        lines: [179, 252]
+      status: fresh
+      since: 2026-12-30T09:59:02.518141Z

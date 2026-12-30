@@ -105,3 +105,12 @@ test("workflow retry only reuses an identical uncertain action, and plain errors
   assert.deepEqual(errors,["timeout","no worker"]);
   assert.deepEqual(refreshed,[["tasks",81]]);
 });
+
+test("assistant artifacts use the private file download path", async () => {
+  const { fileRows } = await import("./library.js");
+  const html = fileRows({ files: [{id: 27, original_name:"报表.xlsx",purpose:"toolbox"}]}, false, {
+    esc: String, fmtTime: () => "", fmtBytes: () => "1 KB", icon: () => "",
+  });
+  assert.match(html, /#27 · 助手产物/);
+  assert.match(html, /data-action="download-file" data-id="27"/);
+});

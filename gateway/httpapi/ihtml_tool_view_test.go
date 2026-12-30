@@ -93,3 +93,27 @@ func TestIHTMLApprovalIdentifiesTargetOnReconnect(t *testing.T) {
 		}
 	}
 }
+
+func TestIHTMLResearchAndScriptPresentations(t *testing.T) {
+	for _, tc := range []struct{ tool, raw, want, status string }{
+		{"search_web", `{"results":[{"snippet":"raw-data"}]}`, "1 条公开资料", ihtml.ChatToolSuccess},
+		{"run_code", `{"exit_code":0,"stdout":"raw-data","artifacts":[{"name":"a.csv"}]}`, "1 个文件", ihtml.ChatToolSuccess},
+		{"browse_web", `{"exit_code":0,"page":{"title":"示例","text":"raw-data"}}`, "已读取网页 示例", ihtml.ChatToolSuccess},
+		{"browser_action", `{"status":"rejected","error_type":"submission_uncertain","message":"请核实回执"}`, "请核实回执", ihtml.ChatToolUnknown},
+	} {
+		e := ihtmlToolEvent(ai.Step{ToolName: tc.tool, Result: tc.raw})
+		if e.ToolStatus != tc.status || !strings.Contains(e.ToolSummary, tc.want) || strings.Contains(e.ToolSummary, "raw-data") || e.ToolTitle == "调用扩展工具" {
+			t.Fatalf("%s %+v", tc.tool, e)
+		}
+	}
+	for _, tc := range []struct{ name, raw, action, fact string }{
+		{"enable_script_tool", `{"id":92,"version":8,"enabled":true}`, "确认启用", "v8"},
+		{"enable_script_tool", `{"id":92,"version":9,"enabled":false}`, "确认停用", "v9"},
+		{"browser_action", `{"url":"https://example.org/","submit":{"url":"https://example.org/add","body":"a=b"}}`, "确认操作并提交", "https://example.org/add"},
+	} {
+		msg, p := ihtmlApprovalDetails(tc.name, json.RawMessage(tc.raw))
+		if msg == "" || p == nil || len(p.Facts) != 3 || p.Facts[1].Value != tc.fact || p.ConfirmText != tc.action {
+			t.Fatalf("%s %s %+v", tc.name, msg, p)
+		}
+	}
+}

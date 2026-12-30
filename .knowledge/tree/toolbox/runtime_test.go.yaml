@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: toolbox/runtime_test.go
+      level: file
+      anchor:
+        file: toolbox/runtime_test.go
+        hash: sha256:2a58192af170ec342afaa90a86c57628614a9493ee6950a99408675b4aa90cc8
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:18:02.062056Z
+    - id: toolbox/runtime_test.go#TestLiveBrowser
+      level: function
+      anchor:
+        file: toolbox/runtime_test.go
+        symbol: TestLiveBrowser
+        hash: sha256:7c19a86a7c5f2a74e5723c4efe66e5eb891f051922be4fd4610826fa492cf229
+        struct_hash: sha256:15e804d7de5814c96d541f501368d48478a2dfadc016eec3921a204b1d64a3ed
+        doc_struct_hash: sha256:15e804d7de5814c96d541f501368d48478a2dfadc016eec3921a204b1d64a3ed
+        lines: [102, 166]
+      status: fresh
+      since: 2026-12-30T09:39:39.706372Z
+    - id: toolbox/runtime_test.go#TestLiveCancellation
+      level: function
+      anchor:
+        file: toolbox/runtime_test.go
+        symbol: TestLiveCancellation
+        hash: sha256:398019335afef927497dfc2e656900d0f5cf1b96dfdb315ec4d5a916b25cb781
+        struct_hash: sha256:803d97e2e8be4e69d53614ea052e0fc879b68c408097465d9aaf5c527c2666cd
+        doc_struct_hash: sha256:803d97e2e8be4e69d53614ea052e0fc879b68c408097465d9aaf5c527c2666cd
+        lines: [168, 180]
+      status: fresh
+      since: 2026-12-30T09:41:59.639659Z

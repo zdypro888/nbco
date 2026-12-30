@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-09-07T04:27:08.221442Z
+    - id: tools/script_tools_audit_test.go#TestScriptAuditAssembledToolRejectsStaleDefinition
+      level: function
+      anchor:
+        file: tools/script_tools_audit_test.go
+        symbol: TestScriptAuditAssembledToolRejectsStaleDefinition
+        hash: sha256:4e4ab1e721cf47bced7d2b4b93d99a84767ce5639f726d117b0961ced80515f4
+        struct_hash: sha256:b1760070a80a054dca0a28d63d33dfa68fb6e345f103e7b3a4d9e7f7764a98a7
+        doc_struct_hash: sha256:b1760070a80a054dca0a28d63d33dfa68fb6e345f103e7b3a4d9e7f7764a98a7
+        lines: [14, 93]
+      status: fresh
+      since: 2026-12-30T09:29:50.430217Z

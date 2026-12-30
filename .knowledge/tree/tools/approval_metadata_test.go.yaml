@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-10-12T10:40:26.329149Z
+    - id: tools/approval_metadata_test.go#TestBuiltInApprovalRegistryIsPublishedToNativeRuntime
+      level: function
+      anchor:
+        file: tools/approval_metadata_test.go
+        symbol: TestBuiltInApprovalRegistryIsPublishedToNativeRuntime
+        hash: sha256:6343d2c52354e7ebc9327e733b405d7357f18b298611651a833b048221e02efe
+        struct_hash: sha256:39272f9128fb17cf5b151d728b33bad9c8d98943a7b6355ec12c693c1706d9d7
+        doc_struct_hash: sha256:39272f9128fb17cf5b151d728b33bad9c8d98943a7b6355ec12c693c1706d9d7
+        lines: [9, 23]
+      status: fresh
+      since: 2026-12-30T09:18:02.100116Z

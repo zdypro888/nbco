@@ -468,3 +468,17 @@ test('disabled Worker detail offers no binding actions and first contact is not 
   assert.match(ctx.workerInspector(bound), /待连接.*service-status.*查看绑定码/s);
   assert.doesNotMatch(ctx.workerInspector(retired), /绑定码|draft-worker|service-status/);
 });
+
+test("capability search supports Chinese names, effects and permission scope", () => {
+  const state = { capabilities: [
+    { name: "browser_action", title: "操作公开网页", description: "<external>", domain_label: "公开信息检索", effect: "execute", required_action: "manage_worker", approval_required: true, group_allowed: false },
+    { name: "fetch_url", title: "读取网页", description: "读取文字", domain_label: "公开信息检索", effect: "read" },
+  ] };
+  const ctx = vm.createContext({ state, esc: x => String(x).replaceAll("<", "&lt;"), fmtTime: () => "", truncate: x => x });
+  vm.runInContext(functionSource("renderCapabilityRows"), ctx);
+  const result = ctx.renderCapabilityRows("网页 MANAGE_Worker");
+  for (const line of ["browser_action", "操作公开网页", "需确认", "群聊禁用", "公开信息检索", "&lt;external>"]) assert.ok(result.includes(line),line);
+  assert.doesNotMatch(result, /fetch_url|<external>/);
+  assert.match(ctx.renderCapabilityRows("只读"), /fetch_url/);
+  assert.match(ctx.renderCapabilityRows("缺少的工具"), /没有匹配/);
+});

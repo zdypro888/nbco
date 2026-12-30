@@ -478,7 +478,7 @@ function candidateMethod(c) {
 }
 
 export function candidateRows(items, { esc, fmtTime }) {
-  if (!items?.length) return '<div class="empty">暂无待审核的知识、规则或技能。</div>';
+  if (!items?.length) return '<div class="empty">暂无待审核的学习候选。</div>';
   return items.map(c => `<article class="learning-row">
     <div class="learning-copy">
       <div class="learning-meta"><span class="pill blue">${esc(kinds[c.Kind] || c.Kind)}</span>
@@ -496,6 +496,7 @@ export function candidateEditor(c, { esc }) {
   const supported = ["knowledge", "rule"].includes(c.Kind) || Boolean(skill);
   const approve = c.MemoryClass === "durable" && c.Status === "pending" && supported;
   const classify = c.MemoryClass === "unclassified" && c.Status === "pending" && supported;
+  const script = c.Kind === "script" && c.Scope === "global" && c.MemoryClass === "durable" && c.Status === "pending";
   const evidence = c.Evidence && Object.keys(c.Evidence).length ? JSON.stringify(c.Evidence, null, 2) : "";
   return `<form><fieldset>
     <div class="practice-source">
@@ -508,6 +509,8 @@ export function candidateEditor(c, { esc }) {
     ${evidence ? `<details><summary>查看来源证据</summary><pre class="learning-text">${esc(evidence)}</pre></details>` : ""}
     <p class="form-hint">${approve ? "请核对作用范围。发布后该内容将进入正式知识库。" :
       classify ? "先判断资料是否长期有效。确认归属后，还需单独审核发布。" :
+      script ? `超级管理员可在私聊中让助手核对脚本候选 #${esc(String(c.ID))}，创建默认停用的工具草稿并测试。核对代码、权限和测试结果后，按版本确认启用。` :
+      c.Kind === "script" ? "仅全公司范围的长期脚本候选可转为工具草稿。请核对适用范围并移除个人信息。" :
         "这类信息需要在对应业务工具中处理，不能直接发布到知识库。"}</p>
     <div class="form-error" role="alert"></div>
     <div class="inline-actions">

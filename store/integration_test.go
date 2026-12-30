@@ -7459,13 +7459,14 @@ func TestScriptTools(t *testing.T) {
 	if tool.Enabled {
 		t.Fatal("新脚本工具默认应未启用")
 	}
-	if err := s.SetScriptToolEnabled(ctx, tool.ID, true); !errors.Is(err, ErrConflict) {
+	if err := s.SetScriptToolEnabled(ctx, tool.ID, tool.Version, u.ID, true); !errors.Is(err, ErrConflict) {
 		t.Fatalf("untested script must not enable: %v", err)
 	}
-	if err := s.RecordScriptToolTest(ctx, tool.ID, tool.Source, "ok", true); err != nil {
+	tested, err := s.RecordScriptToolTest(ctx, tool, "", "ok", true)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetScriptToolEnabled(ctx, tool.ID, true); err != nil {
+	if err := s.SetScriptToolEnabled(ctx, tool.ID, tested.Version, u.ID, true); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.ScriptToolByName(ctx, "format_roster")
@@ -7480,6 +7481,7 @@ func TestScriptTools(t *testing.T) {
 		t.Fatalf("ListScriptTools = %+v err=%v", list, err)
 	}
 	updated, err := s.UpdateScriptTool(ctx, tool.ID, ScriptTool{
+		Version:        got.Version,
 		Name:           "format_roster_v2",
 		Description:    "格式化值日表 v2",
 		Runtime:        "starlark",
@@ -7493,10 +7495,10 @@ func TestScriptTools(t *testing.T) {
 	if updated.Name != "format_roster_v2" || updated.RequiredAction != "" || updated.Enabled || updated.LastTestOK || updated.TestedSourceHash != "" {
 		t.Fatalf("UpdateScriptTool = %+v", updated)
 	}
-	if err := s.SetScriptToolEnabled(ctx, tool.ID, true); !errors.Is(err, ErrConflict) {
+	if err := s.SetScriptToolEnabled(ctx, tool.ID, updated.Version, u.ID, true); !errors.Is(err, ErrConflict) {
 		t.Fatalf("updated source must be retested before enable: %v", err)
 	}
-	if err := s.RecordScriptToolTest(ctx, tool.ID, tool.Source, "stale", true); !errors.Is(err, ErrConflict) {
+	if _, err := s.RecordScriptToolTest(ctx, tool, "", "stale", true); !errors.Is(err, ErrConflict) {
 		t.Fatalf("stale test result must not certify updated source: %v", err)
 	}
 }

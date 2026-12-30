@@ -106,10 +106,10 @@ export function resourceRows(items, ui) {
 export function fileRows(state, allowSelect, ui) {
   const { esc, fmtTime, fmtBytes, typeLabel } = ui;
   if (!state.files.length) return `<div class="empty" role="status">${state.directory.files.filters.q ?
-    "没有找到匹配的文件，请换个文件名或输入 #编号。" : "你还没有上传文件。可在这里上传资料，任务交付的附件也会出现在这里。"}</div>`;
+    "没有找到匹配的文件，请换个文件名或输入 #编号。" : "还没有文件。上传的资料、任务附件和助手保存的文件都会出现在这里。"}</div>`;
   return state.files.map(file => {
     const current = state.selected?.kind === "file" && Number(state.selected.id) === file.id;
-    const type = file.purpose === "task_delivery" ? "任务交付" : typeLabel(file);
+    const type = file.purpose === "task_delivery" ? "任务交付" : file.purpose === "toolbox" ? "助手产物" : typeLabel(file);
     return `<div class="directory-row">
       ${allowSelect ? `<input type="checkbox" aria-label="选择 ${esc(file.original_name)}" data-action="toggle-file" data-id="${file.id}" ${state.selectedFiles.has(file.id) ? "checked" : ""}>` : ""}
       <button class="directory-main" data-select-kind="file" data-id="${file.id}" aria-pressed="${current}" aria-controls="inspector">

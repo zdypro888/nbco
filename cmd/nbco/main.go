@@ -33,6 +33,7 @@ import (
 	"github.com/zdypro888/nbco/sched"
 	"github.com/zdypro888/nbco/semantic"
 	"github.com/zdypro888/nbco/store"
+	"github.com/zdypro888/nbco/toolbox"
 	"github.com/zdypro888/nbco/tools"
 	"github.com/zdypro888/nbco/vectorstore"
 	"github.com/zdypro888/nbco/workerhub"
@@ -188,6 +189,7 @@ func run(configPath string, checkConfig bool) error {
 	}
 	deps := tools.Deps{
 		Store:     st,
+		FileRoot:  cfg.FileStorePath,
 		Notifier:  hub,
 		TZ:        tz,
 		BrandName: cfg.BrandName,
@@ -201,6 +203,15 @@ func run(configPath string, checkConfig bool) error {
 		PublicBaseURL:            cfg.PublicBaseURL,
 		TelegramGroups:           tgGroups,
 		Events:                   eventHub,
+	}
+	if t := cfg.Toolbox; t.Runtime != "" {
+		box, err := toolbox.New(ctx, t.Runtime, t.Image)
+		if err != nil {
+			slog.Warn("隔离运行环境自检失败，代码和浏览器工具未启用", "err", err)
+		} else {
+			deps.Toolbox = box
+			slog.Info("隔离运行环境已就绪", "runtime", t.Runtime, "image", box.String())
+		}
 	}
 
 	// 外接 MCP 工具：连不上只警告不阻断启动（外部服务不可用不该拖垮中枢）。

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/worker_research.go
+      level: file
+      anchor:
+        file: gateway/httpapi/worker_research.go
+        hash: sha256:c49d0f711cc0d5b9a21cc5be7c3ab9805e731c50229dbe6ae36cd55dead5a98d
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:35:00.935416Z

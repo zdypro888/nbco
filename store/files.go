@@ -116,14 +116,34 @@ func scanFile(row interface{ Scan(...any) error }) (*File, error) {
 
 // CreateFile 记录一个已落到文件存储里的文件。
 func (s *Store) CreateFile(ctx context.Context, f *File) (*File, error) {
+	files, err := s.CreateFiles(ctx, []*File{f})
+	if err != nil {
+		return nil, err
+	}
+	return files[0], nil
+}
+
+// CreateFiles publishes all files and their indexing jobs atomically. A
+// generated result is not an incoming upload awaiting material triage.
+func (s *Store) CreateFiles(ctx context.Context, files []*File) ([]*File, error) {
+	if len(files) == 0 {
+		return nil, nil
+	}
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	created, err := createFileTx(ctx, tx, f)
-	if err != nil {
-		return nil, err
+	created := make([]*File, 0, len(files))
+	for _, f := range files {
+		if f == nil {
+			return nil, ErrConflict
+		}
+		row, err := createFileTx(ctx, tx, f)
+		if err != nil {
+			return nil, err
+		}
+		created = append(created, row)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
@@ -673,6 +693,9 @@ func (s *Store) CreateFileIntake(ctx context.Context, in FileIntake) (*FileIntak
 // FileSourceTaskDelivery identifies an API upload destined for an existing task.
 // The task contribution transaction attaches it only after checking the revision.
 const FileSourceTaskDelivery = "api_task_delivery"
+
+// FileSourceToolbox is a private assistant artifact, not a new intake.
+const FileSourceToolbox = "toolbox"
 
 // CompleteFileIntake publishes an intake exactly once. Concurrent webhook
 // attempts return the already-published canonical file ID so their duplicate

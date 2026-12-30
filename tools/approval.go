@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -37,6 +38,8 @@ func approvalTurnFromContext(ctx context.Context) (approvalTurn, bool) {
 // 防两类事故：模型单轮冲动执行、提示注入一击即中（注入者拿不到第二轮确认）。
 // 可逆或有目标级权限校验兜底的操作不进清单——确认步骤有对话成本，只留给不可逆的。
 var approvalRequired = map[string]bool{
+	"browser_action":         true, // 点击、填写、下载或外部提交，需按具体参数确认
+	"enable_script_tool":     true, // 确认指定的脚本版本和启停状态
 	"generate_api_token":     true, // 签发并展示长期凭据，且会替换旧 token
 	"revoke_api_token":       true, // 撤销长期凭据
 	"create_worker":          true, // 创建机器账号并展示一次性绑定码
@@ -96,7 +99,9 @@ func withApproval(s *store.Store, userID int64, t ai.Tool) ai.Tool {
 // 模型两次调用只要语义参数一致，键顺序/空白差异不影响匹配。
 func canonicalArgsHash(raw json.RawMessage) string {
 	var v any
-	if len(raw) > 0 && json.Unmarshal(raw, &v) == nil {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	if json.Valid(raw) && dec.Decode(&v) == nil {
 		if canon, err := json.Marshal(v); err == nil {
 			raw = canon
 		}

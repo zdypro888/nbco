@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/script_lifecycle_test.go
+      level: file
+      anchor:
+        file: tools/script_lifecycle_test.go
+        hash: sha256:ad8699bdfb159e4979e72bf08dd757b3dd5080a36e04d46679e0acb686abecd0
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:29:50.431177Z

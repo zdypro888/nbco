@@ -1,0 +1,87 @@
+schema: 1
+nodes:
+    - id: tools/web_search.go
+      level: file
+      anchor:
+        file: tools/web_search.go
+        hash: sha256:e9a7313fb0b2eb88e7aa1c6c755cedbb828f3d72c10e47006936fbfe82482c4d
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:04:57.14366Z
+    - id: tools/web_search.go#searchInput.normalize
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: searchInput.normalize
+        hash: sha256:216e42232724ecbb9325573ca9c768d424f07e59a3017c379d5574127df87cc6
+        struct_hash: sha256:c5c2f63ad42e9feec68e9d67b6fd06f44bec745d9882a604051b8a0e8f9ac34f
+        doc_struct_hash: sha256:c5c2f63ad42e9feec68e9d67b6fd06f44bec745d9882a604051b8a0e8f9ac34f
+        lines: [68, 96]
+      status: fresh
+      since: 2026-12-30T09:39:39.709187Z
+    - id: tools/web_search.go#webSearchTool
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: webSearchTool
+        hash: sha256:7732225de5c458a14b10556c1ca0d196514d9f9ef9c59f722d5f655a9716ad2a
+        struct_hash: sha256:c0645e1d3c61dd969a4eb3d44f0dfe8463bcc555dfb89fc81314b807f7503a4a
+        doc_struct_hash: sha256:9540576bc5a51a000ade4d589ce1e5cb4b24487f79c928fc4d441b0c9eb72536
+        lines: [25, 51]
+      status: fresh
+      since: 2026-12-30T09:47:55.056445Z
+    - id: tools/web_search.go#searchInput.endpoint
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: searchInput.endpoint
+        hash: sha256:8968bcadc811a42ed8a4694c4e032da29b140f7ef0caf186049ac2dde28b8d4c
+        struct_hash: sha256:ac7546d3a634a3f032e05de65396cee15e95140efb9abb03c6c2be9abe159070
+        doc_struct_hash: sha256:ac7546d3a634a3f032e05de65396cee15e95140efb9abb03c6c2be9abe159070
+        lines: [98, 117]
+      status: fresh
+      since: 2026-12-30T09:47:55.05884Z
+    - id: tools/web_search.go#searchInput.execute
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: searchInput.execute
+        hash: sha256:be9c598a1692b19910cce93cd06849d1fd6855ff347544315a2a9992afa81222
+        struct_hash: sha256:24faf8946d81e160bd11a863e1c1582c2d9bc9c4bec624993eaa8618a43318e3
+        doc_struct_hash: sha256:24faf8946d81e160bd11a863e1c1582c2d9bc9c4bec624993eaa8618a43318e3
+        lines: [119, 153]
+      status: fresh
+      since: 2026-12-30T09:47:55.060078Z
+    - id: tools/web_search.go#searchInput.parse
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: searchInput.parse
+        hash: sha256:2e4891329a8c1712fb4e4ebe120ab05f8a23192c979f90b0685cfd01f8f15e94
+        struct_hash: sha256:b2cb37efad24a3030b580301b78776914508363561bba4147b333aa125519fff
+        doc_struct_hash: sha256:b2cb37efad24a3030b580301b78776914508363561bba4147b333aa125519fff
+        lines: [184, 289]
+      status: fresh
+      since: 2026-12-30T09:47:55.061188Z
+    - id: tools/web_search.go#hasSearchOverlap
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: hasSearchOverlap
+        hash: sha256:774fc2f33e6f619fde35674830637e631e6aa0cfa078a00487c02f81f1e4f35b
+        struct_hash: sha256:f6ceb540edec309f910f0236964c906bc47ad49e85798a7045a37a6676cf60d1
+        doc_struct_hash: sha256:6102b61366b028316dcf68c02e8a174ed80472628bcb08706f9f205f7ea68100
+        lines: [155, 182]
+      status: fresh
+      since: 2026-12-30T09:47:55.062276Z
+    - id: tools/web_search.go#encodeSearchResults
+      level: function
+      anchor:
+        file: tools/web_search.go
+        symbol: encodeSearchResults
+        hash: sha256:c0d2298ea16d6c49a598db48575139484543a3cfa3b13a8a855642c7cc8590f2
+        struct_hash: sha256:838fd071fd50d0832184e7c13e65d9280d84758770a45b2ef011b120db4913f3
+        doc_struct_hash: sha256:838fd071fd50d0832184e7c13e65d9280d84758770a45b2ef011b120db4913f3
+        lines: [301, 319]
+      status: fresh
+      since: 2026-12-30T09:47:55.06331Z

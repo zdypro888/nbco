@@ -133,6 +133,13 @@ type MaintenanceConfig struct {
 	FileBlobGraceHours    int   `json:"file_blob_grace_hours"`
 }
 
+// ToolboxConfig opts into a pre-built operator-managed image. Empty disables
+// local execution. Never infer a Docker socket or create a host shell.
+type ToolboxConfig struct {
+	Runtime string `json:"runtime"`
+	Image   string `json:"image"`
+}
+
 func (c MaintenanceConfig) IsEnabled() bool { return c.Enabled == nil || *c.Enabled }
 
 // Config 全量配置。
@@ -165,6 +172,7 @@ type Config struct {
 	AI            AIConfig          `json:"ai"`
 	Qdrant        QdrantConfig      `json:"qdrant"`
 	Maintenance   MaintenanceConfig `json:"maintenance"`
+	Toolbox       ToolboxConfig     `json:"toolbox"`
 	// MCPServers 外接 MCP 工具服务列表（可选）。
 	MCPServers []MCPServer `json:"mcp_servers"`
 	// DailySummaryHour 每日待办汇总的本地小时（0-23），-1 关闭。默认 9。
@@ -361,6 +369,11 @@ func (c *Config) SlogLevel() slog.Level {
 
 func (c *Config) validate() error {
 	var errs []error
+	if t := c.Toolbox; t != (ToolboxConfig{}) {
+		if (t.Runtime != "docker" && t.Runtime != "podman") || !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$`).MatchString(t.Image) {
+			errs = append(errs, errors.New("toolbox 必须同时指定 runtime (docker/podman) 和本地 image"))
+		}
+	}
 	if utf8.RuneCountInString(c.BrandName) > 48 || strings.IndexFunc(c.BrandName, invalidBrandRune) >= 0 {
 		errs = append(errs, errors.New("brand_name 必须是安全的单行显示名称，最长 48 个字符且不能包含控制字符"))
 	}

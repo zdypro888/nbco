@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config
-        hash: sha256:6e9b8d6fd9c32b97397714554080a999534190bac6a9a08e81c1e22e04f4709c
-        struct_hash: sha256:f72ae957688d3b48d7c64308ee25fbe51ab90ae5b6bec14d0115a34b1e122877
-        doc_struct_hash: sha256:cf169063912e886f37ea86e830f5be026a24b79a7f58ba9ea255945933b23c0d
-        lines: [107, 136]
+        hash: sha256:3d64485ee0256d78356919c3cbb0aed04ceba627fc6853db4b1368a7d43298f9
+        struct_hash: sha256:f6bad26d49d5001d14cb623fefcc8e98ed213012d17f1d1ad679a901e2186513
+        doc_struct_hash: sha256:1e77943cfeab718306096829f46671e81262f45b94b6f240fd4b580473c47fc0
+        lines: [145, 185]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#Load
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config.validate
-        hash: sha256:12ef53cdfe2c58a5cfc26c956687775af2801a9e8ba2721fa00f8ebf250c6774
-        struct_hash: sha256:8d630750d5208a4f1debe60dffcbbd16cef113e07469538bed35a33dec209e6e
-        doc_struct_hash: sha256:8d630750d5208a4f1debe60dffcbbd16cef113e07469538bed35a33dec209e6e
-        lines: [333, 529]
+        hash: sha256:bf418cc85b430bb8557b185a71af7ad11ecca73c0998cdbcd5bdf3e6438f54c5
+        struct_hash: sha256:ca66a17c73ade6273950f8aac9431c256fe8eb6209ecc0c0b4f993a7f5430371
+        doc_struct_hash: sha256:ca66a17c73ade6273950f8aac9431c256fe8eb6209ecc0c0b4f993a7f5430371
+        lines: [370, 571]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#invalidBrandRune

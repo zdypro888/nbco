@@ -56,6 +56,8 @@ func toFileJSON(f store.File, downloadURL string) fileJSON {
 	}
 	if f.Source == store.FileSourceTaskDelivery {
 		out.Purpose = "task_delivery"
+	} else if f.Source == store.FileSourceToolbox {
+		out.Purpose = "toolbox"
 	}
 	return out
 }

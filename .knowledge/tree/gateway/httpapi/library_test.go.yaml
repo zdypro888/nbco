@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/library_test.go
-        hash: sha256:2719283b55d1916b9f54ae2c5da91f1bfe6e795bc3cd21b2cd67d8db9768a1b7
+        hash: sha256:3bfb670ac3c3a8d565533797b4d12a1d8bcdd440cdffb2bc83420624f4ab358e
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T17:04:29.64247Z

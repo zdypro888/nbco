@@ -365,10 +365,10 @@ nodes:
       anchor:
         file: tools/tools_test.go
         symbol: TestCanonicalArgsHash
-        hash: sha256:08cd2802bb280200c83713059ba8a0bbcf746ec8a30c503078185a24c6132cbc
-        struct_hash: sha256:d9fad20426dfca78e8e54c255d2600fecbabedf2d252cc8aca7cc45dfc4e0ec2
-        doc_struct_hash: sha256:d9fad20426dfca78e8e54c255d2600fecbabedf2d252cc8aca7cc45dfc4e0ec2
-        lines: [688, 701]
+        hash: sha256:861cbe182b59030d9d5bb536cfe0026b1877a6d987e103b5dba94e16cf84fd7e
+        struct_hash: sha256:39781a522d2f29133fe8362d7f46694061975d91aa9ecbbcf855b67439d60c1b
+        doc_struct_hash: sha256:39781a522d2f29133fe8362d7f46694061975d91aa9ecbbcf855b67439d60c1b
+        lines: [723, 739]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools_test.go#TestAsynchronousToolCoalescesIdenticalCallsPerToolset
@@ -398,10 +398,10 @@ nodes:
       anchor:
         file: tools/tools_test.go
         symbol: TestApprovalRequiredToolsExist
-        hash: sha256:0710f7bc6427f3aa77290b381adc8b9c4a7beb8390fbedb82b5f461f17e502bf
-        struct_hash: sha256:73b5772cca7edc0ba334a721ac88f6064be839ecb5995956e4728d35a95ecf23
-        doc_struct_hash: sha256:73b5772cca7edc0ba334a721ac88f6064be839ecb5995956e4728d35a95ecf23
-        lines: [771, 782]
+        hash: sha256:0d110bb61336edfe62ce40a3b69031733668d98e59a374900c8ad97559f0439b
+        struct_hash: sha256:a09ef0123104db98131c027a1eaa81d1179399da1890fc3d0da80b02290233d8
+        doc_struct_hash: sha256:a09ef0123104db98131c027a1eaa81d1179399da1890fc3d0da80b02290233d8
+        lines: [806, 817]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools_test.go#TestReadOnlyToolsExcludesWritesExecutorsAndUnknownExtensions

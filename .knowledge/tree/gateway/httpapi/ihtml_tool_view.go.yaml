@@ -24,18 +24,19 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlToolEvent
-        hash: sha256:5d1bb70bc96add3d48d55b72b2c6a5b56cd1089b91905be8f0ac9e750d1c007d
-        struct_hash: sha256:359646959d2510294605ac9998084634a67a431a95b705e7c791deecec2ca395
-        doc_struct_hash: sha256:e5437c592d98f977e7a0760e095918e05319fa6c8391a6972a67e4bdd92fb3ca
-        lines: [22, 65]
+        hash: sha256:4b2f5db61b9517653dee689138b1222f1bb125f12b22cc4839a42830fbd2740c
+        struct_hash: sha256:e6d21d5826865fb58cf1780fe82b9546992addef22af419b49174c6d6dd5dd4a
+        doc_struct_hash: sha256:4ba99b1e1f7637f5e2f59701cdb3a78519c8db00303b57e966f86968f7160f8f
+        lines: [22, 67]
       status: fresh
       since: 2026-12-28T19:04:37.837622Z
       entries:
         - id: e_e0072695
           kind: contract
           text: 成功完成 HTTP 传输并不证明业务完成。业务 rejected 表示未通过，带 asynchronous 的 accepted 表示仅已接收。标题要提供与内部标识不同的用户文案，否则 ihtml 会统一显示工具调用。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T19:05:12.062957Z
+          confirmed_at: 2026-12-30T09:42:39.284104Z
           author: nbco-local
       keywords:
         - tooltitle
@@ -59,10 +60,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlApprovalCopy
-        hash: sha256:282888caa7dd298b11e2f09fa93334124378b88f9dcb7a7f5a48bf4e3562bdec
-        struct_hash: sha256:05210703a9ad749a09666487b6048ad54dc1e1d2444b9ee715d0fdf2ea6286ba
-        doc_struct_hash: sha256:05210703a9ad749a09666487b6048ad54dc1e1d2444b9ee715d0fdf2ea6286ba
-        lines: [71, 87]
+        hash: sha256:edd3bd9138c498c05ab817a698fe7cbced91893e089c42d9a5a89a9b357c267a
+        struct_hash: sha256:99e46db4c8225a198946dac1e447e3910a74a94d61fa048b871545bd644d919b
+        doc_struct_hash: sha256:99e46db4c8225a198946dac1e447e3910a74a94d61fa048b871545bd644d919b
+        lines: [107, 125]
       status: fresh
       since: 2026-12-28T19:04:37.838633Z
     - id: gateway/httpapi/ihtml_tool_view.go#ihtmlApprovalDetails
@@ -70,10 +71,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlApprovalDetails
-        hash: sha256:a5b2a515f2525bcad52eb4d436f053419ea8a48e9a546862e59fb0265427ccf5
-        struct_hash: sha256:7db92aab574a8e41cd6c17a3890773acec1ed90231bcdbe27b96200634415687
-        doc_struct_hash: sha256:d545274a3e2ffd7de26bea50a7ddf90a0ce5e2abb92ca8d21455e3e40ccc636a
-        lines: [89, 104]
+        hash: sha256:da644be3cdca52424375ff992b24ae45bb19f0647a8c9e007808ffb26f9a3230
+        struct_hash: sha256:2128cf4365077a4863cb1a966084f68b86c6ad1f66bf09b3f90eb512b57e94de
+        doc_struct_hash: sha256:c59b3512d4a07f30c343cd8352bf27f381da37b691e0d7f50b5b37811c5ae649
+        lines: [127, 165]
       status: fresh
       since: 2026-12-28T19:04:37.839121Z
     - id: gateway/httpapi/ihtml_tool_view.go#ihtmlApprovalTarget
@@ -81,9 +82,20 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlApprovalTarget
-        hash: sha256:fdb04bfd117b48841e380ff00a999a5ddb3703e3245c1c0f57d942023f4cc5fa
-        struct_hash: sha256:94b25c76f6eca8bf9be17b0b14339d633732b33e886554e22d4569ac4ace7d28
-        doc_struct_hash: sha256:94b25c76f6eca8bf9be17b0b14339d633732b33e886554e22d4569ac4ace7d28
-        lines: [106, 125]
+        hash: sha256:d71d992f9cdda1836d178c82aa6ad9e490f712b8f45be2d816526b1f014a5b4c
+        struct_hash: sha256:787765578e74d19a76010e81690d608742d54ae71ba94276c0ec5d08d4f9e782
+        doc_struct_hash: sha256:787765578e74d19a76010e81690d608742d54ae71ba94276c0ec5d08d4f9e782
+        lines: [167, 186]
       status: fresh
       since: 2026-12-28T19:04:37.839603Z
+    - id: gateway/httpapi/ihtml_tool_view.go#ihtmlResearchSummary
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_tool_view.go
+        symbol: ihtmlResearchSummary
+        hash: sha256:d62a600ea13541439066c88703b5625e69e5a62bc99fc96a3390af418cbda8e9
+        struct_hash: sha256:8b15113c1ed2590108a292c56a7b2768287c873375ec8d7951c125ef8171d113
+        doc_struct_hash: sha256:be793f18ba146bbd7d69160015f6b2add1705abadebc882ddc187899f6edd8de
+        lines: [69, 101]
+      status: fresh
+      since: 2026-12-30T09:42:00.348846Z

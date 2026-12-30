@@ -1,0 +1,65 @@
+schema: 1
+nodes:
+    - id: tools/toolbox.go
+      level: file
+      anchor:
+        file: tools/toolbox.go
+        hash: sha256:1f0eb8409c72003cf1d11960724627157ac6a1e5f9106fdf1ae7295a41c54313
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:18:02.082682Z
+    - id: tools/toolbox.go#ToolboxRunner
+      level: decl
+      anchor:
+        file: tools/toolbox.go
+        symbol: ToolboxRunner
+        hash: sha256:c4916d8a5226872eb7e0137d95f6e1b09ef316683dc78461eaada6fef5e708a8
+        struct_hash: sha256:7d318176048de9865ff6d5ce5d07e43b52749b4d1aed0c0e610209044278f75b
+        doc_struct_hash: sha256:2d93f3f06f88927aa8c0bf643803983b73756987ba692eb523fcf91feb9d5b1b
+        lines: [27, 32]
+      status: fresh
+      since: 2026-12-30T09:29:50.447309Z
+    - id: tools/toolbox.go#runCodeTool
+      level: function
+      anchor:
+        file: tools/toolbox.go
+        symbol: runCodeTool
+        hash: sha256:e2a2e8d4d0ed8360a8d78c43f2629f0afc91e2764c5248627dfbac843c764392
+        struct_hash: sha256:a95736b5b622ae109b9e931814f34e43243d1c1656d6a259e6090dd2fa00518b
+        doc_struct_hash: sha256:a95736b5b622ae109b9e931814f34e43243d1c1656d6a259e6090dd2fa00518b
+        lines: [47, 61]
+      status: fresh
+      since: 2026-12-30T09:29:50.448588Z
+    - id: tools/toolbox.go#runCode
+      level: function
+      anchor:
+        file: tools/toolbox.go
+        symbol: runCode
+        hash: sha256:9147d858056136e4a38d92c2214d1c0038d605ecc5667f178875808dfb4063b8
+        struct_hash: sha256:af981727b63cb57d6b3387e97add1569889f141397c044b5670b85e0bd0ca0c2
+        doc_struct_hash: sha256:af981727b63cb57d6b3387e97add1569889f141397c044b5670b85e0bd0ca0c2
+        lines: [78, 120]
+      status: fresh
+      since: 2026-12-30T09:29:50.449803Z
+    - id: tools/toolbox.go#saveToolFiles
+      level: function
+      anchor:
+        file: tools/toolbox.go
+        symbol: saveToolFiles
+        hash: sha256:7066d1a047e0767fb7407690ad9b8ea8d1c5e545cda4ce0cb7739e6fecd52780
+        struct_hash: sha256:490b5c06d3671cb7c4e56af4136258e6d3935b2badfd40ec70ddb9ba5bb7b4fa
+        doc_struct_hash: sha256:490b5c06d3671cb7c4e56af4136258e6d3935b2badfd40ec70ddb9ba5bb7b4fa
+        lines: [185, 218]
+      status: fresh
+      since: 2026-12-30T09:29:50.4509Z
+    - id: tools/toolbox.go#boundedToolboxReply
+      level: function
+      anchor:
+        file: tools/toolbox.go
+        symbol: boundedToolboxReply
+        hash: sha256:c4cdfa60b30df0a476fe34e2daad22749c96561aab57ff9ac90c9080043b7b5c
+        struct_hash: sha256:bcd08d918a3a1d7d9db3841ecddd3749cb34c6224f5a00b5cc4f4dc62697c4c8
+        doc_struct_hash: sha256:87cd172a72366a84f9bdbade7c23581bae1b34ce5fe23f8b6dbcd304d4a2141e
+        lines: [246, 283]
+      status: fresh
+      since: 2026-12-30T09:39:39.702559Z

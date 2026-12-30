@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/research.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/research.go
+        hash: sha256:9c2d0602b5e536a0b8d94b9dcdec50470c0deaa3c318a955762689e9d53a2e67
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:35:00.943907Z

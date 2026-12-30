@@ -733,6 +733,9 @@ func TestCanonicalArgsHash(t *testing.T) {
 	if canonicalArgsHash(nil) == "" {
 		t.Error("空参数也应有稳定哈希")
 	}
+	if canonicalArgsHash([]byte(`{"file_ids":[9007199254740992]}`)) == canonicalArgsHash([]byte(`{"file_ids":[9007199254740993]}`)) {
+		t.Error("不同的整数编号不应丢失精度")
+	}
 }
 
 func TestAsynchronousToolCoalescesIdenticalCallsPerToolset(t *testing.T) {
@@ -806,7 +809,7 @@ func TestTelegramUserSelectorParsing(t *testing.T) {
 func TestApprovalRequiredToolsExist(t *testing.T) {
 	su := &store.User{ID: 1, Status: store.UserActive, IsSuperadmin: true}
 	names := map[string]bool{}
-	for _, tl := range ForUser(Deps{}, su, nil) {
+	for _, tl := range ForUser(allBuiltinTestDeps(), su, nil) {
 		names[tl.Name] = true
 	}
 	for n := range approvalRequired {

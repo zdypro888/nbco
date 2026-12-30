@@ -1,0 +1,89 @@
+schema: 1
+nodes:
+    - id: toolbox/runtime.go
+      level: file
+      anchor:
+        file: toolbox/runtime.go
+        hash: sha256:4ba8bf6132b0161dd3d7c1e20e51f92c422fc093ad59b42550f16f7e5d5aaeec
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:18:02.061199Z
+    - id: toolbox/runtime.go#Runtime.Run
+      level: function
+      anchor:
+        file: toolbox/runtime.go
+        symbol: Runtime.Run
+        hash: sha256:fcce25f34b528765ff3c03279a02a0bb8d369a001c8d323227559e7abe87d383
+        struct_hash: sha256:b0e91b571d08a282669a96a0f929866b17b911873578e251a78a5cd1fada7d21
+        doc_struct_hash: sha256:b0e91b571d08a282669a96a0f929866b17b911873578e251a78a5cd1fada7d21
+        lines: [173, 235]
+      status: fresh
+      since: 2026-12-30T09:18:13.489228Z
+      entries:
+        - id: e_258db823
+          kind: contract
+          text: 本地镜像只在启动时按 ID 解析和自检。每次执行是无网络、无宿主挂载的单独容器，运行模式由宿主决定。只有 browser 能进入逐请求 HTTP 代理，code 的输出即便是协议 JSON 也不能申请联网。deploy/toolbox 下的 .mjs 与 Go 协议、文件总量和超时一起调整。
+          confidence: verified
+          at: 2026-12-30T09:18:13.495453Z
+          confirmed_at: 2026-12-30T09:18:21.290178Z
+          author: codex
+      keywords:
+        - 受限沙箱
+        - 浏览器 docker podman 执行
+        - toolbox
+        - 离线依赖
+    - id: toolbox/runtime.go#Request
+      level: decl
+      anchor:
+        file: toolbox/runtime.go
+        symbol: Request
+        hash: sha256:498ab18e2c6a171efa89eb5bdfdad280c079ea8dae428b67f1e7c2dd302e5980
+        struct_hash: sha256:ff53a9896a9983271f73b4dc0e3cdfeca43f021c488fca5a1feab57ee74aae07
+        doc_struct_hash: sha256:ff53a9896a9983271f73b4dc0e3cdfeca43f021c488fca5a1feab57ee74aae07
+        lines: [29, 37]
+      status: fresh
+      since: 2026-12-30T09:29:50.453206Z
+    - id: toolbox/runtime.go#Browser
+      level: decl
+      anchor:
+        file: toolbox/runtime.go
+        symbol: Browser
+        hash: sha256:ff92024b507103072a8705ee573dc02e4497be2cdcd226a4ee874242645eff97
+        struct_hash: sha256:8763741837ad325ea4a7a9bb856536093f4321876ae6c0591ffc2b469cbb7d13
+        doc_struct_hash: sha256:8763741837ad325ea4a7a9bb856536093f4321876ae6c0591ffc2b469cbb7d13
+        lines: [45, 52]
+      status: fresh
+      since: 2026-12-30T09:39:39.703571Z
+    - id: toolbox/runtime.go#Page
+      level: decl
+      anchor:
+        file: toolbox/runtime.go
+        symbol: Page
+        hash: sha256:a80b3de9f2b13e28f091d03e9df5768664eed20d3185ffcbaf844cf12590fce9
+        struct_hash: sha256:5ea147be4d5add9fc823a5dc5f1cc5f621b935a538cab98a77f3de7f5c05d67b
+        doc_struct_hash: sha256:5ea147be4d5add9fc823a5dc5f1cc5f621b935a538cab98a77f3de7f5c05d67b
+        lines: [69, 80]
+      status: fresh
+      since: 2026-12-30T09:39:39.704513Z
+    - id: toolbox/runtime.go#Control
+      level: decl
+      anchor:
+        file: toolbox/runtime.go
+        symbol: Control
+        hash: sha256:d65f7ea7741a5fa848b1eecb322c12bedbb72d66a09fad1119afc8d33796afa4
+        struct_hash: sha256:af47813ec1eb9aa04d80e3f5b22240aa158371f71d66d9bc0f26ee77f7cfab75
+        doc_struct_hash: sha256:af47813ec1eb9aa04d80e3f5b22240aa158371f71d66d9bc0f26ee77f7cfab75
+        lines: [82, 92]
+      status: fresh
+      since: 2026-12-30T09:39:39.70543Z
+    - id: toolbox/runtime.go#Runtime.arguments
+      level: function
+      anchor:
+        file: toolbox/runtime.go
+        symbol: Runtime.arguments
+        hash: sha256:b5d5e45207726cde8bba26bdaf6fbc131ca9988a2889e5976795022d1558d5f1
+        struct_hash: sha256:c9be02a70e6ab71011a35aa635cbbcc7c703da51f5e4798d6d990b9369c7445c
+        doc_struct_hash: sha256:c9be02a70e6ab71011a35aa635cbbcc7c703da51f5e4798d6d990b9369c7445c
+        lines: [149, 168]
+      status: fresh
+      since: 2026-12-30T09:41:59.637982Z

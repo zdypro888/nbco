@@ -4,8 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type ScriptTool struct {
@@ -23,15 +26,19 @@ type ScriptTool struct {
 	LastTestOK       bool
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
+	Version          int64
+	Packages         []string
+	TestedRuntimeID  string
+	CandidateID      *int64
 }
 
-const scriptToolCols = `id, name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result, tested_source_hash, last_test_ok, created_at, updated_at`
+const scriptToolCols = `id, name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result, tested_source_hash, last_test_ok, created_at, updated_at, version, packages, tested_runtime_id, candidate_id`
 
 func scanScriptTool(row interface{ Scan(...any) error }) (*ScriptTool, error) {
 	var st ScriptTool
 	if err := row.Scan(&st.ID, &st.Name, &st.Description, &st.Runtime, &st.InputSchema, &st.Source,
 		&st.Enabled, &st.RequiredAction, &st.CreatedBy, &st.LastTestResult, &st.TestedSourceHash,
-		&st.LastTestOK, &st.CreatedAt, &st.UpdatedAt); err != nil {
+		&st.LastTestOK, &st.CreatedAt, &st.UpdatedAt, &st.Version, &st.Packages, &st.TestedRuntimeID, &st.CandidateID); err != nil {
 		return nil, wrapErr(err)
 	}
 	return &st, nil
@@ -41,70 +48,113 @@ func (s *Store) CreateScriptTool(ctx context.Context, t ScriptTool) (*ScriptTool
 	if len(t.InputSchema) == 0 {
 		t.InputSchema = json.RawMessage(`{}`)
 	}
-	return scanScriptTool(s.pool.QueryRow(ctx,
-		`INSERT INTO script_tools (name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result)
-		 VALUES ($1, $2, $3, $4, $5, false, $6, $7, '')
-		 RETURNING `+scriptToolCols,
-		t.Name, t.Description, t.Runtime, t.InputSchema, t.Source, t.RequiredAction, t.CreatedBy))
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if t.CandidateID != nil {
+		var eligible bool
+		err = tx.QueryRow(ctx, `SELECT kind='script' AND status='pending' AND scope='global' AND memory_class='durable'
+      FROM learning_candidates WHERE id=$1 FOR UPDATE`, *t.CandidateID).Scan(&eligible)
+		if err != nil {
+			return nil, wrapErr(err)
+		}
+		if !eligible {
+			return nil, ErrConflict
+		}
+	}
+	st, err := scanScriptTool(tx.QueryRow(ctx,
+		`INSERT INTO script_tools (name, description, runtime, input_schema, source, enabled, required_action, created_by, packages, candidate_id)
+   VALUES ($1, $2, $3, $4, $5, false, $6, $7, COALESCE($8::text[],'{}'), $9)
+   RETURNING `+scriptToolCols,
+		t.Name, t.Description, t.Runtime, t.InputSchema, t.Source, t.RequiredAction, t.CreatedBy, t.Packages, t.CandidateID))
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	return st, nil
 }
 
+// Any definition change invalidates both the test and any outstanding approval.
 func (s *Store) UpdateScriptTool(ctx context.Context, id int64, t ScriptTool) (*ScriptTool, error) {
-	return scanScriptTool(s.pool.QueryRow(ctx,
+	updated, err := scanScriptTool(s.pool.QueryRow(ctx,
 		`UPDATE script_tools SET
-		   name = COALESCE(NULLIF($2, ''), name),
-		   description = COALESCE(NULLIF($3, ''), description),
-		   runtime = COALESCE(NULLIF($4, ''), runtime),
-		   input_schema = COALESCE($5, input_schema),
-			   source = COALESCE(NULLIF($6, ''), source),
-			   required_action = COALESCE($7, required_action),
-			   enabled = false,
-			   last_test_result = '',
-			   tested_source_hash = '',
-			   last_test_ok = false,
-			   updated_at = now()
-		 WHERE id = $1
-		 RETURNING `+scriptToolCols,
-		id, t.Name, t.Description, t.Runtime, nullableJSON(t.InputSchema), t.Source, &t.RequiredAction))
+     name = COALESCE(NULLIF($2, ''), name),
+     description = COALESCE(NULLIF($3, ''), description),
+     runtime = COALESCE(NULLIF($4, ''), runtime),
+     input_schema = COALESCE($5, input_schema),
+     source = COALESCE(NULLIF($6, ''), source),
+     required_action = $7,
+     packages = COALESCE($8::text[], packages),
+     enabled = false, last_test_result = '', tested_source_hash = '', tested_runtime_id = '', last_test_ok = false,
+     version=version+1, updated_at=now()
+   WHERE id = $1 AND version=$9
+   RETURNING `+scriptToolCols,
+		id, t.Name, t.Description, t.Runtime, nullableJSON(t.InputSchema), t.Source, t.RequiredAction, t.Packages, t.Version))
+	if err == ErrNotFound {
+		return nil, ErrConflict
+	}
+	return updated, err
 }
 
-func (s *Store) SetScriptToolEnabled(ctx context.Context, id int64, enabled bool) error {
+func (s *Store) SetScriptToolEnabled(ctx context.Context, id, version, reviewerID int64, enabled bool) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	var source, testedHash string
-	var testOK bool
-	if err := tx.QueryRow(ctx,
-		`SELECT source, tested_source_hash, last_test_ok FROM script_tools WHERE id = $1 FOR UPDATE`, id).
-		Scan(&source, &testedHash, &testOK); err != nil {
-		return wrapErr(err)
+	st, err := scanScriptTool(tx.QueryRow(ctx, `SELECT `+scriptToolCols+` FROM script_tools WHERE id=$1 FOR UPDATE`, id))
+	if err != nil {
+		return err
 	}
-	if enabled && (!testOK || testedHash == "" || testedHash != ScriptToolSourceHash(source)) {
+	if st.Version != version || reviewerID <= 0 || enabled && (!st.LastTestOK || st.TestedSourceHash != ScriptToolSourceHash(st.Source) || (st.Runtime != "starlark" && st.TestedRuntimeID == "")) {
 		return ErrConflict
 	}
-	if _, err := tx.Exec(ctx,
-		`UPDATE script_tools SET enabled = $2, updated_at = now() WHERE id = $1`, id, enabled); err != nil {
+	// A proposal is not published when drafted or tested. Serialize first
+	// activation against rejection and reclassification of the original item.
+	if enabled && st.CandidateID != nil {
+		var status string
+		if err := tx.QueryRow(ctx, `SELECT status FROM learning_candidates
+     WHERE id=$1 AND kind='script' AND scope='global' AND memory_class='durable' FOR UPDATE`, *st.CandidateID).Scan(&status); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrConflict
+			}
+			return err
+		}
+		switch status {
+		case LearningStatusPending:
+			if _, err := tx.Exec(ctx, `UPDATE learning_candidates SET status='published',reviewed_by=$2,reviewed_at=now(),updated_at=now() WHERE id=$1`, *st.CandidateID, reviewerID); err != nil {
+				return wrapErr(err)
+			}
+		case LearningStatusPublished:
+		default:
+			return ErrConflict
+		}
+	}
+	if _, err := tx.Exec(ctx, `UPDATE script_tools SET enabled=$2,version=version+1,updated_at=now() WHERE id=$1`, id, enabled); err != nil {
 		return wrapErr(err)
 	}
 	return tx.Commit(ctx)
 }
 
-// RecordScriptToolTest records a result only if the exact tested source is still
-// current. A concurrent update cannot accidentally certify different code.
-func (s *Store) RecordScriptToolTest(ctx context.Context, id int64, source, result string, ok bool) error {
-	tag, err := s.pool.Exec(ctx,
-		`UPDATE script_tools
-		    SET last_test_result = $3, tested_source_hash = $4, last_test_ok = $5, updated_at = now()
-		  WHERE id = $1 AND source = $2`,
-		id, source, result, ScriptToolSourceHash(source), ok)
-	if err != nil {
-		return wrapErr(err)
+// RecordScriptToolTest accepts only the revision seen by the test runner.
+// Retesting (even unchanged source) invalidates earlier confirmation requests.
+func (s *Store) RecordScriptToolTest(ctx context.Context, tested *ScriptTool, runtimeID, result string, ok bool) (*ScriptTool, error) {
+	if tested == nil || tested.Version < 1 {
+		return nil, ErrConflict
 	}
-	if tag.RowsAffected() == 0 {
-		return ErrConflict
+	st, err := scanScriptTool(s.pool.QueryRow(ctx, `UPDATE script_tools
+   SET last_test_result=$3,tested_source_hash=$4,last_test_ok=$5,tested_runtime_id=$6,
+       enabled=enabled AND $5 AND tested_runtime_id=$6,version=version+1,updated_at=now()
+   WHERE id=$1 AND version=$2 AND source=$7 RETURNING `+scriptToolCols,
+		tested.ID, tested.Version, result, ScriptToolSourceHash(tested.Source), ok, runtimeID, tested.Source))
+	if err == ErrNotFound {
+		return nil, ErrConflict
 	}
-	return nil
+	return st, err
 }
 
 func ScriptToolSourceHash(source string) string {

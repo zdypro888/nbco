@@ -277,6 +277,7 @@ type Run struct {
 	ReviewFeedback string                       `json:"review_feedback,omitempty"`
 	Practice       *workerproto.Practice        `json:"practice,omitempty"`
 	Skills         []workerproto.SkillReference `json:"-"`
+	Research       []workerproto.ResearchTool   `json:"-"`
 	Kind           string                       `json:"kind,omitempty"`
 	ResultRequired bool                         `json:"result_required"`
 	ResultSchema   json.RawMessage              `json:"result_schema,omitempty"`
@@ -317,6 +318,9 @@ type Attachment struct {
 // 新中枢单独提供验收意见，旧中枢仍通过 history 附带。
 func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []string, error) {
 	u := c.base + "/api/worker/next?feedback=separate&practice=v1&responses=v1&skills=v1"
+	if engine == workerproto.EngineBuiltin {
+		u += "&research=v1"
+	}
 	if strings.TrimSpace(engine) != "" {
 		u += "&engine=" + url.QueryEscape(strings.TrimSpace(engine))
 	}
@@ -338,6 +342,7 @@ func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []str
 		Legacy    Run                          `json:"task"`
 		Knowledge []string                     `json:"knowledge"`
 		Skills    []workerproto.SkillReference `json:"skills"`
+		Research  []workerproto.ResearchTool   `json:"research"`
 		History   []string                     `json:"history"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
@@ -353,6 +358,14 @@ func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []str
 		}
 		seen[skill.ID] = true
 		body.Run.Skills = append(body.Run.Skills, skill)
+	}
+	if engine == workerproto.EngineBuiltin && body.Run.Executor == workerproto.ExecutorAgent {
+		for _, item := range body.Research {
+			if !workerproto.IsResearchTool(item.Name) || body.Run.hasResearchTool(item.Name) || item.Parameters["type"] != "object" {
+				continue
+			}
+			body.Run.Research = append(body.Run.Research, item)
+		}
 	}
 	return &body.Run, body.Knowledge, body.History, nil
 }

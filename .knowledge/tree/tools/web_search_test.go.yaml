@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/web_search_test.go
+      level: file
+      anchor:
+        file: tools/web_search_test.go
+        hash: sha256:c30aceb049beb4056bc558ecc96641624064b35a1e90cbf1a55332a7cdcf0320
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:04:57.144291Z
+    - id: tools/web_search_test.go#TestPublicSearchBoundaries
+      level: function
+      anchor:
+        file: tools/web_search_test.go
+        symbol: TestPublicSearchBoundaries
+        hash: sha256:821ab15b703a9f9d1bce7e09ff019cf831fbe7efda5950c853f1e121a7270065
+        struct_hash: sha256:9a4923527fa0f88be1edea58a35974093c50db08281c729d6d27370c4b4228dd
+        doc_struct_hash: sha256:9a4923527fa0f88be1edea58a35974093c50db08281c729d6d27370c4b4228dd
+        lines: [43, 75]
+      status: fresh
+      since: 2026-12-30T09:39:39.709999Z
+    - id: tools/web_search_test.go#TestPublicSearchReadChineseSource
+      level: function
+      anchor:
+        file: tools/web_search_test.go
+        symbol: TestPublicSearchReadChineseSource
+        hash: sha256:69a3f7b1e8178a2eed29ba5f69adff21c882b3c87c30fbe63da790e193ac0c4d
+        struct_hash: sha256:fce3ebc698d995cb2b13d2a23dfcf9e862a0d29774bfc834af533fc4cde16dd8
+        doc_struct_hash: sha256:5a8fe68c2c86c17d7f001d758ee8d820313d1c37cd47453be213b04eeeaf8369
+        lines: [136, 161]
+      status: fresh
+      since: 2026-12-30T09:48:38.277653Z

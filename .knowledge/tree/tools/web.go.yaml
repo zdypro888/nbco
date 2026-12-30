@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: tools/web.go
         symbol: webTools
-        hash: sha256:807c459d25de1db1af8981e2ea371ef00a6be96e736959a6cd940505eb3484e7
-        struct_hash: sha256:ca353bfe6385a2131f241f520156530b9c178e133f89d89da6da0bc0a5a1c597
-        doc_struct_hash: sha256:ca353bfe6385a2131f241f520156530b9c178e133f89d89da6da0bc0a5a1c597
-        lines: [26, 42]
+        hash: sha256:b498ca995ee54cfb607cac8b6a392bc40a9202a4df1351099d4f0bb422c9c399
+        struct_hash: sha256:4b7b0fcaefdb55c6e3b1d246fbd483c4ece1a5b7195e2f014e7f8a9b90be5799
+        doc_struct_hash: sha256:4b7b0fcaefdb55c6e3b1d246fbd483c4ece1a5b7195e2f014e7f8a9b90be5799
+        lines: [29, 48]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/web.go#fetchPublicURL
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: tools/web.go
         symbol: fetchPublicURL
-        hash: sha256:62db53c1556f69f847c150d99d6e36b0c1b1e290386e5bb6206be2aff4dfd585
-        struct_hash: sha256:532934b446852f06652f52530ebff9e6198ee1ea61531db58cc0191c25e23edd
-        doc_struct_hash: sha256:532934b446852f06652f52530ebff9e6198ee1ea61531db58cc0191c25e23edd
-        lines: [44, 99]
+        hash: sha256:91a3c11ce7e551a322ac83a6304353258b5bff62fb561bdf3e46e9d6b3f79e59
+        struct_hash: sha256:e17e0a9a52c49b48a5459b42219f26ceacd351bc695d3032f426b2bacff99f47
+        doc_struct_hash: sha256:e17e0a9a52c49b48a5459b42219f26ceacd351bc695d3032f426b2bacff99f47
+        lines: [50, 122]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/web.go#validatePublicURL
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: tools/web.go
         symbol: validatePublicURL
-        hash: sha256:8315eb6fdd712fff9bebf9e101bb073de1d50a7fe7d3054023a986d4d74f67a4
-        struct_hash: sha256:3882067623cefd3093099a638ce0110ef6a95bed73f278faed17d623596d8812
-        doc_struct_hash: sha256:3882067623cefd3093099a638ce0110ef6a95bed73f278faed17d623596d8812
-        lines: [101, 120]
+        hash: sha256:80ca69433322ac00db51c205de3c4659b3a105a1b0435339321cedb1203e8e23
+        struct_hash: sha256:1731bb8c86a06fcce93eb5088804a8f34e4d9155c29a7ed270ef76c8d3b85d22
+        doc_struct_hash: sha256:1731bb8c86a06fcce93eb5088804a8f34e4d9155c29a7ed270ef76c8d3b85d22
+        lines: [132, 154]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/web.go#publicHTTPClient
@@ -68,10 +68,10 @@ nodes:
       anchor:
         file: tools/web.go
         symbol: publicHTTPClient
-        hash: sha256:206e096b0712a67407a625a5b862cc77f0a7873ab9bb2f92f96a707fd6a5916c
-        struct_hash: sha256:7d93cb97df2cd36c4af33d2269a4ec30065651bd3e7b6de0cfb4c94a803b0b4a
-        doc_struct_hash: sha256:7d93cb97df2cd36c4af33d2269a4ec30065651bd3e7b6de0cfb4c94a803b0b4a
-        lines: [122, 161]
+        hash: sha256:7e82e19def9ce228d743688ce23b2fbc658551281827029c47a86801707b6a93
+        struct_hash: sha256:150e970266873d3b8d6529294cec855d5c8b223149fb4cf1ce65451571974d5f
+        doc_struct_hash: sha256:150e970266873d3b8d6529294cec855d5c8b223149fb4cf1ce65451571974d5f
+        lines: [156, 209]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/web.go#sharedPublicHTTPClient
@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: tools/web.go
         symbol: publicIP
-        hash: sha256:0e050a98118f7f6c86838f2eae89f77bc3d18947fcc077593c5f77f78be8ae75
-        struct_hash: sha256:40799a676736225a73ea9d3c12a797b8f87e18a69936bb7b56a5b68047436bf0
-        doc_struct_hash: sha256:40799a676736225a73ea9d3c12a797b8f87e18a69936bb7b56a5b68047436bf0
-        lines: [165, 168]
+        hash: sha256:84315af8d8bcb221d4fd03b565834caf1e5154436e2edfc8c976038a5a9c67fc
+        struct_hash: sha256:e5b48e86c71f642f2cf87b483af441b6325142ffd5cd9416044e6336e3f3ad0b
+        doc_struct_hash: sha256:e5b48e86c71f642f2cf87b483af441b6325142ffd5cd9416044e6336e3f3ad0b
+        lines: [180, 195]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/web.go#readableHTML

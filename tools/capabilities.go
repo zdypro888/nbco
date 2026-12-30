@@ -4,12 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/store"
+	"github.com/zdypro888/nbco/textfmt"
 )
 
 const (
@@ -33,6 +36,8 @@ const (
 
 type Capability struct {
 	Name             string     `json:"name"`
+	Title            string     `json:"title,omitempty"`
+	DomainLabel      string     `json:"domain_label,omitempty"`
 	CanonicalName    string     `json:"canonical_name"`
 	Maturity         string     `json:"maturity"`
 	Domain           string     `json:"domain"`
@@ -250,6 +255,7 @@ var toolDomain = map[string]string{
 	"list_workflows":     CapabilityAutomation,
 	"start_workflow":     CapabilityAutomation,
 	"list_script_tools":  CapabilityAutomation,
+	"get_script_tool":    CapabilityAutomation,
 	"create_script_tool": CapabilityAutomation,
 	"update_script_tool": CapabilityAutomation,
 	"test_script_tool":   CapabilityAutomation,
@@ -261,6 +267,10 @@ var toolDomain = map[string]string{
 	"list_system_activity": CapabilityOps,
 	"query_data":           CapabilityOps,
 	"fetch_url":            CapabilityResearch,
+	"search_web":           CapabilityResearch,
+	"browse_web":           CapabilityResearch,
+	"browser_action":       CapabilityResearch,
+	"run_code":             CapabilityAutomation,
 	"get_ai_settings":      CapabilityOps,
 	"set_ai_settings":      CapabilityOps,
 	"ai_usage_stats":       CapabilityOps,
@@ -345,6 +355,10 @@ var toolEffect = map[string]string{
 	"list_system_activity":            ToolEffectRead,
 	"query_data":                      ToolEffectRead,
 	"fetch_url":                       ToolEffectRead,
+	"search_web":                      ToolEffectRead,
+	"browse_web":                      ToolEffectRead,
+	"browser_action":                  ToolEffectExecute,
+	"run_code":                        ToolEffectExecute,
 	"list_capabilities":               ToolEffectRead,
 	"list_data_collection_campaigns":  ToolEffectRead,
 	"list_decision_queue":             ToolEffectRead,
@@ -366,6 +380,7 @@ var toolEffect = map[string]string{
 	"list_schedules":                  ToolEffectRead,
 	"set_schedule_subscription":       ToolEffectWrite,
 	"list_script_tools":               ToolEffectRead,
+	"get_script_tool":                 ToolEffectRead,
 	"list_telegram_group_members":     ToolEffectRead,
 	"list_telegram_groups":            ToolEffectRead,
 	"list_users":                      ToolEffectRead,
@@ -446,37 +461,63 @@ var toolEffect = map[string]string{
 	"view_user_perms":                 ToolEffectRead,
 }
 
+type capabilityScopeKey struct{}
+
+// BindCapabilityScope attaches the final entry point's tool set to discovery.
+// Preserve the original wrapped handler (including audit and authorization).
+// The outermost projection wins when filters are composed.
+func BindCapabilityScope(ts []ai.Tool) []ai.Tool {
+	for i, t := range ts {
+		if t.Name != "list_capabilities" || t.Handler == nil {
+			continue
+		}
+		snapshot := slices.Clone(ts)
+		ts[i].Handler = func(ctx context.Context, raw json.RawMessage) (string, error) {
+			if ctx.Value(capabilityScopeKey{}) == nil {
+				ctx = context.WithValue(ctx, capabilityScopeKey{}, snapshot)
+			}
+			return t.Handler(ctx, raw)
+		}
+		break
+	}
+	return ts
+}
+
 func capabilityTools(d Deps, u *store.User) []ai.Tool {
 	return []ai.Tool{
-		immediateTool(tool("list_capabilities", fmt.Sprintf("查看 %s 当前可用能力目录，按领域列出工具、权限、风险和当前用户是否可用。", instanceBrand(d)),
+		immediateTool(tool("list_capabilities", fmt.Sprintf("发现 %s 在本轮实际提供的工具、权限和风险。可按目的关键词、领域和效果筛选，再按名称查工具定义。查找执行环境可结合可用的工作机目录。", instanceBrand(d)),
 			obj(map[string]any{
-				"domain":              p("string", "可选：people/work/workers/memory/comms/automation/ops/extension"),
-				"include_unavailable": p("boolean", "可选：超管为 true 时显示当前入口不可用/无权限能力；普通用户会被忽略"),
+				"query":               p("string", "名称或用途关键词，例如表格、网页、Python；多个词用空格分开"),
+				"domain":              p("string", "people/work/workers/memory/comms/automation/ops/research/extension 或宿主领域"),
+				"effect":              enumP("按实际效果筛选", ToolEffectRead, ToolEffectWrite, ToolEffectExecute, ToolEffectUnknown),
+				"limit":               p("integer", "每页条数，默认 18，最多 40"),
+				"offset":              p("integer", "起点，从 0 开始，续读时保持其他筛选条件"),
+				"include_unavailable": p("boolean", "只在管理员有权查看的当前目录内生效"),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
 					Domain             string `json:"domain"`
+					Query              string `json:"query"`
+					Effect             string `json:"effect"`
+					Limit              int    `json:"limit"`
+					Offset             int    `json:"offset"`
 					IncludeUnavailable bool   `json:"include_unavailable"`
 				}
 				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+					return invalidToolArgumentsResult(err), nil
+				}
+				if args.Limit == 0 {
+					args.Limit = 18
+				}
+				if args.Limit < 1 || args.Limit > 40 || args.Offset < 0 || utf8.RuneCountInString(args.Query) > 120 {
+					return rejectedToolResult("invalid_arguments", "请使用不超过 120 字的关键词、非负偏移和 1 至 40 条的页长。"), nil
 				}
 				includeUnavailable := args.IncludeUnavailable && u != nil && u.IsSuperadmin
 				caps, err := CapabilityRegistry(ctx, d, u, includeUnavailable)
 				if err != nil {
 					return "", err
 				}
-				domain := strings.TrimSpace(args.Domain)
-				if domain != "" {
-					filtered := caps[:0]
-					for _, c := range caps {
-						if c.Domain == domain {
-							filtered = append(filtered, c)
-						}
-					}
-					caps = filtered
-				}
-				return renderCapabilities(caps, instanceBrand(d)), nil
+				return capabilityPage(caps, instanceBrand(d), args.Domain, args.Effect, args.Query, args.Offset, args.Limit), nil
 			})),
 	}
 }
@@ -485,7 +526,7 @@ func CapabilityRegistry(ctx context.Context, d Deps, u *store.User, includeUnava
 	if u == nil {
 		u = &store.User{}
 	}
-	all := baseStaticTools(d, u)
+	all, scoped := ctx.Value(capabilityScopeKey{}).([]ai.Tool)
 	var grants []store.Grant
 	if !u.IsSuperadmin && d.Store != nil {
 		var err error
@@ -494,10 +535,13 @@ func CapabilityRegistry(ctx context.Context, d Deps, u *store.User, includeUnava
 			return nil, err
 		}
 	}
-	all = append(all, dynamicScriptTools(ctx, d, u, grants)...)
-	all = dedupeTools(all)
+	if !scoped {
+		all = baseStaticTools(d, u)
+		all = append(all, dynamicScriptTools(ctx, d, u, grants)...)
+		all = dedupeTools(all)
+	}
 	usage := map[string]store.ToolUsageStat{}
-	if d.Store != nil {
+	if !scoped && d.Store != nil {
 		var err error
 		usage, err = d.Store.ToolUsageStatsSince(ctx, time.Now().Add(-30*24*time.Hour))
 		if err != nil {
@@ -586,6 +630,7 @@ func capabilityForTool(t ai.Tool) Capability {
 	}
 	return Capability{
 		Name:             t.Name,
+		DomainLabel:      domainLabels[domain],
 		CanonicalName:    t.Name,
 		Maturity:         capabilityMaturity(t),
 		Domain:           domain,
@@ -660,7 +705,7 @@ func ReadOnlyTools(in []ai.Tool) []ai.Tool {
 			out = append(out, t)
 		}
 	}
-	return out
+	return BindCapabilityScope(out)
 }
 
 // CapabilityDomain 返回工具所属的稳定能力领域。未知/外部工具归入 extension，
@@ -684,6 +729,49 @@ func domainRank(domain string) int {
 		}
 	}
 	return len(domainOrder)
+}
+
+func capabilityPage(caps []Capability, brand, domain, effect, query string, offset, limit int) string {
+	domain = strings.ToLower(strings.TrimSpace(domain))
+	terms := strings.Fields(strings.ToLower(query))
+	counts := map[string]int{}
+	var domains []string
+	selected := caps[:0]
+	for _, c := range caps {
+		if domain != "" && !strings.EqualFold(c.Domain, domain) || effect != "" && c.Effect != effect {
+			continue
+		}
+		if len(terms) > 0 {
+			text := strings.ToLower(c.Name + " " + c.Description + " " + c.Domain + " " + domainLabels[c.Domain])
+			if !slices.ContainsFunc(terms, func(s string) bool { return strings.Contains(text, s) }) {
+				continue
+			}
+		}
+		if counts[c.Domain] == 0 {
+			domains = append(domains, c.Domain)
+		}
+		counts[c.Domain]++
+		selected = append(selected, c)
+	}
+	if offset >= len(selected) {
+		return "（没有匹配的能力或已到末页。可以缩短关键词或查看其他领域。）"
+	}
+	var labels []string
+	for _, key := range domains {
+		labels = append(labels, fmt.Sprintf("%s %d", key, counts[key]))
+	}
+	header := fmt.Sprintf("本轮匹配 %d 项 · %s\n", len(selected), textfmt.TruncateRunes(strings.Join(labels, " / "), 450))
+	end := min(offset+limit, len(selected))
+	for {
+		result := header + renderCapabilities(selected[offset:end], brand)
+		if end < len(selected) {
+			result += fmt.Sprintf("\n下一页 offset=%d", end)
+		}
+		if utf8.RuneCountInString(result) < toolOutputLimit-128 || end == offset+1 {
+			return result
+		}
+		end--
+	}
 }
 
 func renderCapabilities(caps []Capability, brandName string) string {
@@ -710,7 +798,7 @@ func renderCapabilities(caps []Capability, brandName string) string {
 		if c.RequiredAction != "" {
 			req = "；权限=" + c.RequiredAction
 			if len(c.GrantedTargets) > 0 {
-				req += "；范围=" + strings.Join(c.GrantedTargets, ",")
+				req += "；范围=" + textfmt.TruncateRunes(strings.Join(c.GrantedTargets, ","), 120)
 			}
 		}
 		flags := []string{status, "成熟度=" + c.Maturity, "效果=" + c.Effect, "风险=" + c.Risk}
@@ -726,7 +814,7 @@ func renderCapabilities(caps []Capability, brandName string) string {
 		if c.Usage30D > 0 {
 			flags = append(flags, fmt.Sprintf("近30天调用=%d", c.Usage30D))
 		}
-		fmt.Fprintf(&b, "• %s：%s（%s%s）\n", c.Name, firstSentence(c.Description), strings.Join(flags, "，"), req)
+		fmt.Fprintf(&b, "• %s：%s（%s%s）\n", c.Name, textfmt.TruncateRunes(firstSentence(c.Description), 160), strings.Join(flags, "，"), req)
 	}
 	return strings.TrimSpace(b.String())
 }

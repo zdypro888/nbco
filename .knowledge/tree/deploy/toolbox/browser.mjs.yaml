@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: deploy/toolbox/browser.mjs
+      level: file
+      anchor:
+        file: deploy/toolbox/browser.mjs
+        hash: sha256:c76d3e8bd50cd8fee362560f6d1b47eaa7fc714754d81e44e9592752c68d632f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:55:57.326187Z

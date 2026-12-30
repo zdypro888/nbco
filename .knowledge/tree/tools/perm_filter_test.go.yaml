@@ -134,9 +134,9 @@ nodes:
       anchor:
         file: tools/perm_filter_test.go
         symbol: TestToolPermRegistryNamesExist
-        hash: sha256:31bbdfb2d0264d6af6c56872d49097400ec6e40d79496a3fadd78bdc13cb644e
-        struct_hash: sha256:8d8311deee9f1ec62e762ac109ae8faccd1727f7d50aa8e52336c060489fd9fd
-        doc_struct_hash: sha256:8ac51ad74140a9db859561a467aa40f0635633c648860c80ef2250af2fbc3c94
+        hash: sha256:a9a73044db080da7e7e3b48804937088f923daa7fcf52813fba1989eb4521670
+        struct_hash: sha256:5b73177d56285bfeb3fb1617f113dc9ed27b2a6cabc88803cf192e36fafa427d
+        doc_struct_hash: sha256:200bcfe4ac724d5b28d82280962378ec4567d97bd9bcaffcdca470b7e9b7142e
         lines: [229, 243]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -156,9 +156,9 @@ nodes:
       anchor:
         file: tools/perm_filter_test.go
         symbol: TestStripApprovalRequired
-        hash: sha256:804a56e438aca07a95eb926b3932ef592f89ffbca428156b1eedec0d5c0f5627
-        struct_hash: sha256:2c9965a9c3b0f2372aaf4198abdde1d9c7ded5a7629397f82495eb27b1062e4d
-        doc_struct_hash: sha256:2c9965a9c3b0f2372aaf4198abdde1d9c7ded5a7629397f82495eb27b1062e4d
+        hash: sha256:3f675f6b60bbb8e0bc4c47342d7d1802a552fb249c6a301c367cd63425661c32
+        struct_hash: sha256:08bb94054018053faa17eeacad4dd39686aa27e36d6b88bbbf18b0c9f567ab1d
+        doc_struct_hash: sha256:08bb94054018053faa17eeacad4dd39686aa27e36d6b88bbbf18b0c9f567ab1d
         lines: [281, 296]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

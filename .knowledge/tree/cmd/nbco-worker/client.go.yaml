@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/client.go
         symbol: Run
-        hash: sha256:3b576032a3d71028b736a310be378b72e39574429786d9d4e690da7d819d68ac
-        struct_hash: sha256:5b69dd273d99f89dc7fbe4c5b3791a4c2c228bbc08663b72cd92a1c6811101dd
-        doc_struct_hash: sha256:44a6a6baf382eb79bb91daa9e48187c408b4b8b1493f04b80958fc5312319b5f
-        lines: [265, 288]
+        hash: sha256:a7cbe082fe225bb2d7e3b599899375894c97619638e9aa0f05f7e797f0a3eea9
+        struct_hash: sha256:ba40536c9e0aa010de78b369b7476eb9a24b6dd5abac8eca77716df5b21ab872
+        doc_struct_hash: sha256:7975a1650ab4b153d98759e8aaeb39841070cd14b383414fc9938deeaf373d82
+        lines: [265, 289]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: cmd/nbco-worker/client.go#SessionInfo
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/client.go
         symbol: Client.Next
-        hash: sha256:aaf16ae081de56430e1c8f8d4df33aea7551c7575a35db0d6e2615573ceb4339
-        struct_hash: sha256:8d57a331f713d8ee7e9eb08892ffa57db964df862c6637d44c2c859d10e5b3cc
-        doc_struct_hash: sha256:d39313e633c2f0608544c70566234e4fe9029273ac111e423a2c2b02b2252be5
-        lines: [316, 358]
+        hash: sha256:80fc9cbb1cf23e27882080dd12c469bd852587998561d7d6931fb35437673239
+        struct_hash: sha256:51a9768f1ceb5941a41fb768a0641ccd17f3db6aa6e237afe9ae423acd82f54e
+        doc_struct_hash: sha256:dfdae76b64a81856a5624c0b135d6df7983f0d80cd9fa4d596c746ec90721596
+        lines: [317, 371]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/client.go#llmCallTimeout

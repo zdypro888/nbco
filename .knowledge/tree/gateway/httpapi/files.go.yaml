@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: gateway/httpapi/files.go
         symbol: toFileJSON
-        hash: sha256:95e61950a58b925b8ecad0ac0516dc354c57227b4f80ea40cf18cac20478f89d
-        struct_hash: sha256:c6ac80af78bfdf9e2e5fcb22150914a8aeb28970b46b7d0fdd8346bbc350dbcd
-        doc_struct_hash: sha256:c6ac80af78bfdf9e2e5fcb22150914a8aeb28970b46b7d0fdd8346bbc350dbcd
-        lines: [51, 61]
+        hash: sha256:65d49fd8e5d2877a48e7ff5e615ab73d5c05fe50e2f33291c46b18b130311d7d
+        struct_hash: sha256:0e367c6cacac81f73e73c51278c199157d902b03415d9eeeac1ab4646d1e827f
+        doc_struct_hash: sha256:0e367c6cacac81f73e73c51278c199157d902b03415d9eeeac1ab4646d1e827f
+        lines: [51, 63]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/files.go#parseID

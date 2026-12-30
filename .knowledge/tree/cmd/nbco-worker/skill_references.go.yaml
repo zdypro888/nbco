@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/skill_references.go
         symbol: Run.builtinTools
-        hash: sha256:b5ca172050c7aff47ec3079e5b603b0c02416eff6ad8d298c46278a586b10106
-        struct_hash: sha256:75a8c2a11b0fba388e14e0b39a1f0cffa90c3cede8d1871b08b91d50f085d047
-        doc_struct_hash: sha256:75a8c2a11b0fba388e14e0b39a1f0cffa90c3cede8d1871b08b91d50f085d047
-        lines: [38, 55]
+        hash: sha256:d31fafcb74426807b6ebaa119b3e269e908b65902c4b1b2964abd7ad4741a267
+        struct_hash: sha256:e2d623e2161ee1bb41a2baaff78aadfc541936dd847ffde6f0b4ad336961fe36
+        doc_struct_hash: sha256:e2d623e2161ee1bb41a2baaff78aadfc541936dd847ffde6f0b4ad336961fe36
+        lines: [38, 61]
       status: fresh
       since: 2026-12-30T06:59:12.753602Z
     - id: cmd/nbco-worker/skill_references.go#Run.stageCLISkills

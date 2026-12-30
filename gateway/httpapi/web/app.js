@@ -943,7 +943,9 @@ function renderOpsRoute() {
       </section>
 		</div>
 		${maintenanceSection()}
-		${queueSection("能力成熟度与使用", state.capabilities.length, renderCapabilityRows(), "")}`;
+		${queueSection("能力成熟度与使用", state.capabilities.length,
+      `<div id="capability-results" aria-live="polite">${renderCapabilityRows(state.capabilityQuery)}</div>`,
+      `<input class="input" type="search" id="capability-query" aria-controls="capability-results" aria-label="筛选能力" maxlength="120" placeholder="名称、用途或权限" value="${esc(state.capabilityQuery || "")}">`)}`;
 }
 
 function maintenanceSection() {
@@ -965,10 +967,25 @@ function maintenanceSection() {
 	return `<section class="surface section"><div class="section-head"><h2>数据生命周期</h2><span class="count">${jobs.length}</span><span class="spacer"></span>${toolbar}</div>${rows}</section>`;
 }
 
-function renderCapabilityRows() {
-	if (!state.capabilities.length) return `<div class="empty">能力目录为空。</div>`;
-	return `<table class="data-table"><thead><tr><th>能力</th><th>领域</th><th>成熟度</th><th>效果</th><th>近30天调用</th><th>失败</th><th>最后使用</th></tr></thead>
-		<tbody>${state.capabilities.map(item => `<tr><td class="td-title"><div class="title-strong">${esc(item.name)}</div><div class="subline">${esc(truncate(item.description, 100))}</div></td><td>${esc(item.domain)}</td><td>${item.maturity === "stable" ? '<span class="pill green">稳定</span>' : '<span class="pill amber">实验</span>'}</td><td>${esc(item.effect)}</td><td>${Number(item.usage_30d || 0)}</td><td>${Number(item.failures_30d || 0)}</td><td>${fmtTime(item.last_used_at) || "未使用"}</td></tr>`).join("")}</tbody></table>`;
+function renderCapabilityRows(query = "") {
+  if (!state.capabilities.length) return '<div class="empty">能力目录为空。</div>';
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const effects = { read: "只读", write: "写入", execute: "执行" };
+  const rows = state.capabilities.map(item => {
+    const effect = effects[item.effect] || item.effect;
+    const scope = [item.required_action, item.approval_required && "需确认", item.group_allowed === false && "群聊禁用"].filter(Boolean).join(" · ");
+    const text = [item.title, item.name, item.description, item.domain_label, item.domain, scope, effect, item.effect].join(" ").toLowerCase();
+    if (!terms.every(term => text.includes(term))) return "";
+    return `<tr><td class="td-title"><div class="title-strong">${esc(item.title || item.name)}</div>
+      ${item.title ? `<div class="subline">${esc(item.name)}</div>` : ""}
+      <div class="subline">${esc(truncate(item.description, 100))}</div></td>
+      <td>${esc(item.domain_label || item.domain)}</td>
+      <td>${item.maturity === "stable" ? '<span class="pill green">稳定</span>' : '<span class="pill amber">实验</span>'}</td>
+      <td>${esc(effect)}<div class="subline">${esc(scope)}</div></td>
+      <td>${Number(item.usage_30d || 0)}</td><td>${Number(item.failures_30d || 0)}</td><td>${fmtTime(item.last_used_at) || "未使用"}</td></tr>`;
+  }).join("");
+  if (!rows) return '<div class="empty">没有匹配的能力，请换个关键词。</div>';
+  return `<table class="data-table"><thead><tr><th>能力</th><th>领域</th><th>成熟度</th><th>操作与权限</th><th>近30天调用</th><th>失败</th><th>最后使用</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderChatRoute() {
@@ -1522,7 +1539,7 @@ function opsTable() {
 function capabilityDomainRows() {
   const map = new Map();
   for (const c of state.capabilities) {
-    const domain = c.domain || "unknown";
+    const domain = c.domain_label || c.domain || "其他";
     const row = map.get(domain) || { total: 0, available: 0 };
     row.total++;
     if (c.available) row.available++;
@@ -2594,6 +2611,11 @@ document.addEventListener("toggle", event => {
 }, true);
 
 document.addEventListener("input", event => {
+  if (event.target.id === "capability-query") {
+    state.capabilityQuery = event.target.value;
+    const results = document.querySelector("#capability-results");
+    if (results) results.innerHTML = renderCapabilityRows(state.capabilityQuery);
+  }
   if (event.target.dataset.material) state.materialDraft[event.target.dataset.material] = event.target.value;
 });
 

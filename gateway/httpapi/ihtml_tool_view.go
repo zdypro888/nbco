@@ -39,7 +39,7 @@ func ihtmlToolEvent(step ai.Step) ihtml.ChatStreamEvent {
 			switch result.Status {
 			case "rejected":
 				event.ToolStatus, message = ihtml.ChatToolError, result.Message
-				if result.ErrorType == "execution_state_unknown" {
+				if result.ErrorType == "execution_state_unknown" || result.ErrorType == "submission_uncertain" {
 					event.ToolStatus = ihtml.ChatToolUnknown
 				}
 				if strings.TrimSpace(message) == "" {
@@ -58,10 +58,46 @@ func ihtmlToolEvent(step ai.Step) ihtml.ChatStreamEvent {
 				// A legacy textual receipt carries no interactive approval card.
 				event.ToolStatus, message = ihtml.ChatToolUnknown, "等待确认，尚未执行。"
 			}
+		} else {
+			message = ihtmlResearchSummary(step.ToolName, message)
 		}
 	}
 	event.ToolSummary = compactIHTMLToolSummary(textfmt.RedactSecrets(message))
 	return event
+}
+
+// Keep raw page content, generated code and search snippets out of the activity
+// strip. A successful HTTP response alone is not a business confirmation.
+func ihtmlResearchSummary(name, raw string) string {
+	switch name {
+	case "search_web":
+		var report struct{ Results []json.RawMessage }
+		if json.Unmarshal([]byte(raw), &report) == nil && report.Results != nil {
+			return "找到 " + strconv.Itoa(len(report.Results)) + " 条公开资料，引用前需核对原文。"
+		}
+	case "run_code", "browse_web", "browser_action":
+		var report struct {
+			ExitCode  *int `json:"exit_code"`
+			Page      *struct{ Title string }
+			Artifacts []struct{ Name string }
+			Notice    string
+		}
+		if json.Unmarshal([]byte(raw), &report) != nil || report.ExitCode == nil || *report.ExitCode != 0 {
+			return raw
+		}
+		text := "程序已运行。"
+		if report.Page != nil {
+			text = "已读取网页 " + clipRunes(report.Page.Title, 60) + "。"
+			if name == "browser_action" {
+				text += report.Notice
+			}
+		}
+		if len(report.Artifacts) > 0 {
+			text += "已保存到文件库，共 " + strconv.Itoa(len(report.Artifacts)) + " 个文件。"
+		}
+		return text
+	}
+	return raw
 }
 
 type approvalCopy struct {
@@ -69,6 +105,8 @@ type approvalCopy struct {
 }
 
 var ihtmlApprovalCopy = map[string]approvalCopy{
+	"browser_action":         {"url", "访问页面", "将在外部网站执行指定操作。请展开详情核对每一步、填写内容和提交地址，勿提交私人信息或凭据。"},
+	"enable_script_tool":     {"id", "脚本编号", "启用后，授权范围内的用户可调用此版本。停用会阻止后续调用。请核对版本、使用范围和测试结果。"},
 	"generate_api_token":     {"", "", "新登录凭据将替换旧凭据。请妥善保存新凭据，旧凭据将失效。"},
 	"revoke_api_token":       {"", "", "撤销后，使用这份凭据登录的网页和客户端将失去访问权限。"},
 	"create_worker":          {"name", "AI 员工名称", "将创建一个 AI 员工账号并生成一次性工作机绑定码。"},
@@ -99,13 +137,36 @@ func ihtmlApprovalDetails(name string, args json.RawMessage) (string, *ihtml.Too
 		if target := ihtmlApprovalTarget(spec.field, fields[spec.field]); target != "" {
 			view.Facts = []ihtml.ToolCallFact{{Label: spec.label, Value: clipRunes(textfmt.RedactSecrets(target), 120)}}
 		}
+		switch name {
+		case "enable_script_tool":
+			if version := ihtmlApprovalTarget("version", fields["version"]); version != "" {
+				view.Facts = append(view.Facts, ihtml.ToolCallFact{Label: "版本", Value: "v" + version})
+			}
+			var enabled *bool
+			if json.Unmarshal(fields["enabled"], &enabled) == nil && enabled != nil {
+				action := "停用"
+				if *enabled {
+					action = "启用"
+				}
+				view.Facts = append(view.Facts, ihtml.ToolCallFact{Label: "操作", Value: action})
+				view.ConfirmText = "确认" + action
+			}
+		case "browser_action":
+			var post struct{ URL, Body string }
+			if json.Unmarshal(fields["submit"], &post) == nil && post.URL != "" {
+				view.Facts = append(view.Facts,
+					ihtml.ToolCallFact{Label: "提交到", Value: clipRunes(textfmt.RedactSecrets(post.URL), 180)},
+					ihtml.ToolCallFact{Label: "提交内容", Value: clipRunes(textfmt.RedactSecrets(post.Body), 180)})
+				view.ConfirmText = "确认操作并提交"
+			}
+		}
 	}
 	return spec.reason, view
 }
 
 func ihtmlApprovalTarget(field string, raw json.RawMessage) string {
 	switch field {
-	case "id", "project_id", "worker_id", "user_id":
+	case "id", "project_id", "worker_id", "user_id", "version":
 		var id int64
 		if json.Unmarshal(raw, &id) == nil && id > 0 {
 			return strconv.FormatInt(id, 10)
@@ -115,7 +176,7 @@ func ihtmlApprovalTarget(field string, raw json.RawMessage) string {
 		if json.Unmarshal(raw, &ids) == nil {
 			return strings.Join(ids, "、")
 		}
-	case "name", "revision_id", "key":
+	case "name", "revision_id", "key", "url":
 		var name string
 		if json.Unmarshal(raw, &name) == nil {
 			return strings.TrimSpace(name)

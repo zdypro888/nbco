@@ -1311,10 +1311,10 @@ nodes:
       anchor:
         file: store/integration_test.go
         symbol: TestScriptTools
-        hash: sha256:0aefe8bdaa8c9b3f66a9365fcfe7ca20acda89d0b0930048d299341b0660c767
-        struct_hash: sha256:c6756e7682f239ac0178d9fd2b02cb18e9092b753fd92660de8005e56097a26b
-        doc_struct_hash: sha256:c6756e7682f239ac0178d9fd2b02cb18e9092b753fd92660de8005e56097a26b
-        lines: [6579, 6641]
+        hash: sha256:c3218a14832296ad0df31f823dd1e89903ddde1324e9fbeafc82ed647a8bc9a9
+        struct_hash: sha256:475694121e820d93eb606d6b586d04f13252e69d44f21c90bb60678df760d919
+        doc_struct_hash: sha256:475694121e820d93eb606d6b586d04f13252e69d44f21c90bb60678df760d919
+        lines: [7440, 7504]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/integration_test.go#TestMemoryMiningQueueIsDurableAndIdempotent

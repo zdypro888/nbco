@@ -41,7 +41,7 @@ jobs:
           node-version: 26
       - name: Control center and assistant tests
         run: |
-          for file in gateway/httpapi/web/*.js; do node --check "$file"; done
+          for file in gateway/httpapi/web/*.js deploy/toolbox/*.mjs; do node --check "$file"; done
           node --test gateway/httpapi/web/*.test.js
       - name: gofmt
         run: test -z "$(gofmt -l .)"
@@ -57,8 +57,11 @@ jobs:
         run: |
           python3 -m unittest discover -s deploy -p 'test_*.py' -v
           python3 -m unittest discover -s deploy/backup -p 'test_*.py' -v
-      - name: test（含 store 集成测试）
+      - name: Build offline code and browser image
+        run: docker build -t localhost/nbco-toolbox:1 deploy/toolbox
+      - name: test（含 store 和隔离容器集成测试）
         env:
+          NBCO_TEST_TOOLBOX: docker
           NBCO_TEST_QDRANT_URL: http://127.0.0.1:6334
           NBCO_TEST_PG_DSN: postgres://nbco:nbco@localhost:5432/nbco_test?sslmode=disable
         run: go test -p 1 -count=1 ./...

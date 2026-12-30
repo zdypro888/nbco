@@ -175,6 +175,7 @@ var ihtmlToolTitles = map[string]string{
 	// Automation and system operations
 	"start_workflow":       "启动工作流程",
 	"list_script_tools":    "查看脚本工具",
+	"get_script_tool":      "核对脚本版本",
 	"create_script_tool":   "新建脚本工具",
 	"update_script_tool":   "修改脚本工具",
 	"test_script_tool":     "测试脚本工具",
@@ -184,6 +185,10 @@ var ihtmlToolTitles = map[string]string{
 	"list_system_activity": "查看系统活动",
 	"query_data":           "查询业务数据",
 	"fetch_url":            "读取网页",
+	"search_web":           "搜索公开信息",
+	"browse_web":           "阅读动态网页",
+	"browser_action":       "操作公开网页",
+	"run_code":             "运行隔离代码",
 	"get_ai_settings":      "查看模型设置",
 	"set_ai_settings":      "修改模型设置",
 	"ai_usage_stats":       "查看模型用量",

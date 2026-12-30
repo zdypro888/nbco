@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: config/toolbox_test.go
+      level: file
+      anchor:
+        file: config/toolbox_test.go
+        hash: sha256:6e66e82a1684039b1e9011b1ab2acb7a11f9be481da50ef702574ea46ce77476
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:18:02.065667Z

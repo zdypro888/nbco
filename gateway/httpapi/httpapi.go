@@ -263,6 +263,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/worker/openai/v1/responses", s.handleWorkerOpenAIResponses)
 	mux.HandleFunc("POST /api/worker/openai/v1/responses/compact", s.handleWorkerOpenAIResponsesCompact)
 	mux.HandleFunc("GET /api/worker/next", s.handleWorkerNext)
+	mux.HandleFunc("POST /api/worker/research", s.handleWorkerResearch)
 	mux.HandleFunc("POST /api/worker/heartbeat", s.handleWorkerHeartbeat)
 	mux.HandleFunc("POST /api/worker/progress", s.handleWorkerProgress)
 	mux.HandleFunc("POST /api/worker/session", s.handleWorkerSession)
@@ -1165,6 +1166,7 @@ func structToMap(value any) map[string]any {
 }
 
 func (s *Server) handleAdminCapabilities(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return
@@ -1177,6 +1179,9 @@ func (s *Server) handleAdminCapabilities(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取能力目录失败"})
 		return
+	}
+	for i := range caps {
+		caps[i].Title = ihtmlToolTitles[caps[i].Name]
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"capabilities": caps})
 }
@@ -3080,6 +3085,9 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(catalog) > 0 {
 		response["skills"] = catalog
+	}
+	if run.Executor == workerproto.ExecutorAgent && r.URL.Query().Get("research") == "v1" {
+		response["research"] = s.workerResearchCatalog(u)
 	}
 	if err := writeJSON(w, http.StatusOK, response); err != nil {
 		slog.Warn("worker 执行响应写回失败，将释放 claim", "worker", u.ID, "run", run.ID, "err", err)

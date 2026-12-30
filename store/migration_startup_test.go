@@ -167,6 +167,14 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		INSERT INTO task_progress(task_id,author_id,content,review_outcome)
 		VALUES(3,1,'✅ 验收通过。','accepted');
 		INSERT INTO ai_usage(user_id,kind,input_tokens,output_tokens) VALUES (2,'worker_llm',15,6)`)
+	advance("0110")
+	const source = "def run(args): return 'legacy'"
+	if _, err := s.Pool().Exec(ctx, `INSERT INTO script_tools
+		(name,description,runtime,input_schema,source,created_by,enabled,last_test_ok,tested_source_hash)
+		VALUES ('legacy_script','既有脚本','starlark','{"type":"object"}',$1,1,true,true,$2)`,
+		source, ScriptToolSourceHash(source)); err != nil {
+		t.Fatal(err)
+	}
 	// A second startup and queue refresh must leave the same result.
 	for range 2 {
 		if err := s.migrate(ctx); err != nil {
@@ -175,6 +183,12 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		if _, err := s.BuildDecisionQueue(ctx, 1); err != nil {
 			t.Fatal(err)
 		}
+	}
+	script, err := s.ScriptToolByName(ctx, "legacy_script")
+	if err != nil || script.Version != 1 || !script.Enabled || !script.LastTestOK ||
+		script.Source != source || script.TestedSourceHash != ScriptToolSourceHash(source) ||
+		script.CandidateID != nil || len(script.Packages) != 0 || script.TestedRuntimeID != "" {
+		t.Fatalf("legacy script test and activation changed: %+v err=%v", script, err)
 	}
 	var decisions string
 	var retained bool

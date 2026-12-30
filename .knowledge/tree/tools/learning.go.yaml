@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: tools/learning.go
         symbol: learningTools
-        hash: sha256:bf644d21cb0431c9f8d2c7c690ca432d1477cd3967b5aaadc3d61b4a9ef80cd6
-        struct_hash: sha256:1b3419e0275482311539aff016115270c17dc827a08b7a4973d316b2f0b5592c
-        doc_struct_hash: sha256:1b3419e0275482311539aff016115270c17dc827a08b7a4973d316b2f0b5592c
+        hash: sha256:9f7aa52705a3441bdd9535509bc7f2ed4e13c5b911e4b77b95139b3c796bf823
+        struct_hash: sha256:a59e7dcf32b87abad8de960392e96141f7b7ed2542c6c54b9535de5497409a28
+        doc_struct_hash: sha256:a59e7dcf32b87abad8de960392e96141f7b7ed2542c6c54b9535de5497409a28
         lines: [15, 185]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

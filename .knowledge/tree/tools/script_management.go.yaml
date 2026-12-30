@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/script_management.go
+      level: file
+      anchor:
+        file: tools/script_management.go
+        hash: sha256:5a6e94227db60bac96592b7aa3f087955b8d79255ba414928834ce7eacb98790
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:29:50.429148Z

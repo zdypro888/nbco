@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/discovery_test.go
+      level: file
+      anchor:
+        file: tools/discovery_test.go
+        hash: sha256:e974e6d27788bcd890c7dc2eee50d8af6c8b922d03a6dac3644c063fb8c0f4b9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:20:42.42055Z

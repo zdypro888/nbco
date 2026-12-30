@@ -52,3 +52,14 @@ nodes:
         lines: [48, 60]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: scripttool/starlark_test.go#TestScriptNumbersKeepIntegerIdentity
+      level: function
+      anchor:
+        file: scripttool/starlark_test.go
+        symbol: TestScriptNumbersKeepIntegerIdentity
+        hash: sha256:08e57af825484b97d82215b3bb320e5fe582c54778f7c8753444fd301c064e52
+        struct_hash: sha256:6420b8fc86d2c30b2822d68978899534fc5b857986b975ac668c2b23c4dd12c9
+        doc_struct_hash: sha256:6420b8fc86d2c30b2822d68978899534fc5b857986b975ac668c2b23c4dd12c9
+        lines: [31, 43]
+      status: fresh
+      since: 2026-12-30T09:30:05.69025Z

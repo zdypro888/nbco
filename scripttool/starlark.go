@@ -2,10 +2,12 @@
 package scripttool
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/big"
 	"sort"
 	"strings"
 	"time"
@@ -40,8 +42,12 @@ func Run(ctx context.Context, name, source string, args json.RawMessage, opts Ru
 	var decoded any
 	if len(args) == 0 {
 		decoded = map[string]any{}
-	} else if err := json.Unmarshal(args, &decoded); err != nil {
-		return "", fmt.Errorf("脚本入参不是 JSON: %w", err)
+	} else {
+		decoder := json.NewDecoder(bytes.NewReader(args))
+		decoder.UseNumber()
+		if !json.Valid(args) || decoder.Decode(&decoded) != nil {
+			return "", errors.New("脚本入参不是有效 JSON")
+		}
 	}
 	argVal, err := toStarlark(decoded)
 	if err != nil {
@@ -158,6 +164,22 @@ func toStarlark(v any) (starlark.Value, error) {
 		return starlark.Bool(x), nil
 	case string:
 		return starlark.String(x), nil
+	case json.Number:
+		if !strings.ContainsAny(x.String(), ".eE") {
+			if len(x) > 4096 {
+				return nil, errors.New("整数字面量过长")
+			}
+			i, ok := new(big.Int).SetString(x.String(), 10)
+			if !ok {
+				return nil, errors.New("整数格式无效")
+			}
+			return starlark.MakeBigInt(i), nil
+		}
+		value, err := x.Float64()
+		if err != nil {
+			return nil, err
+		}
+		return starlark.Float(value), nil
 	case float64:
 		return starlark.Float(x), nil
 	case []any:
@@ -202,7 +224,7 @@ func fromStarlark(v starlark.Value) (any, error) {
 		if i, ok := x.Int64(); ok {
 			return i, nil
 		}
-		return x.String(), nil
+		return json.Number(x.String()), nil
 	case starlark.Float:
 		return float64(x), nil
 	case starlark.String:

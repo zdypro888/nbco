@@ -31,6 +31,8 @@ import (
 // Deps 工具依赖。
 type Deps struct {
 	Store    *store.Store
+	Toolbox  ToolboxRunner
+	FileRoot string
 	Notifier notify.Notifier
 	TZ       *time.Location
 	// BrandName 是实例级用户可见名称；内部工具名和协议标识不随它变化。
@@ -241,7 +243,7 @@ func ForUserContextWithTools(ctx context.Context, d Deps, u *store.User, session
 		}
 	}
 	ts = append(ts, dynamicScriptTools(ctx, d, u, grants)...)
-	ts = append(ts, hostTools...)
+	ts = appendExtensions(ts, hostTools)
 	ts = dedupeTools(ts)
 	ts = filterByPerm(ts, u, grants)
 
@@ -255,6 +257,16 @@ func ForUserContextWithTools(ctx context.Context, d Deps, u *store.User, session
 		ts[i] = withArgumentNormalization(withAudit(d.Store, u.ID, sessionID,
 			withCurrentPermission(d.Store, u,
 				withInvocationIdempotency(d.Store, u.ID, withApproval(d.Store, u.ID, ts[i])))))
+	}
+	return BindCapabilityScope(ts)
+}
+
+// Built-in names remain reserved when an optional runtime is offline.
+func appendExtensions(ts, extra []ai.Tool) []ai.Tool {
+	for _, t := range extra {
+		if !IsBuiltinTool(t.Name) {
+			ts = append(ts, t)
+		}
 	}
 	return ts
 }
@@ -304,12 +316,14 @@ func baseStaticTools(d Deps, u *store.User) []ai.Tool {
 	ts = append(ts, workFactTools(d, u)...)
 	ts = append(ts, dataReadTools(d, u)...)
 	ts = append(ts, webTools(d, u)...)
+	if d.Toolbox != nil {
+		ts = append(ts, toolboxTools(d, u)...)
+	}
 	ts = append(ts, telegramGroupTools(d, u)...)
 	ts = append(ts, lowLevelTools(d, u)...)
 	ts = append(ts, adminTools(d, u)...)
 	ts = withPermissionTargetResolvers(ts, d)
-	ts = append(ts, d.Extra...)
-	return ts
+	return appendExtensions(ts, d.Extra)
 }
 
 func withPermissionTargetResolvers(ts []ai.Tool, d Deps) []ai.Tool {
@@ -369,6 +383,8 @@ var toolPerm = map[string]string{
 	"create_worker":             perm.ActManageWorker,
 	"issue_worker_bind_code":    perm.ActManageWorker,
 	"run_worker_command":        perm.ActManageWorker,
+	"run_code":                  perm.ActManageWorker,
+	"browser_action":            perm.ActManageWorker,
 	"delegate_worker_agent":     perm.ActManageWorker,
 	"cancel_worker_run":         perm.ActManageWorker,
 	"revoke_worker":             perm.ActManageWorker,
@@ -409,6 +425,7 @@ var toolPerm = map[string]string{
 	"list_eval_cases":             reqSuper,
 	"create_eval_case":            reqSuper,
 	"list_script_tools":           reqSuper,
+	"get_script_tool":             reqSuper,
 	"create_script_tool":          reqSuper,
 	"update_script_tool":          reqSuper,
 	"test_script_tool":            reqSuper,
@@ -464,6 +481,8 @@ var groupSensitive = map[string]bool{
 	"list_worker_candidates":          true, // 负荷和分类型验收记录只用于私聊决策
 	"issue_worker_bind_code":          true,
 	"run_worker_command":              true,
+	"run_code":                        true,
+	"browser_action":                  true,
 	"delegate_worker_agent":           true,
 	"cancel_worker_run":               true,
 	"set_worker_admin":                true,
@@ -489,6 +508,7 @@ var groupSensitive = map[string]bool{
 	"list_eval_cases":                 true,
 	"create_eval_case":                true,
 	"list_script_tools":               true,
+	"get_script_tool":                 true,
 	"create_script_tool":              true,
 	"update_script_tool":              true,
 	"test_script_tool":                true,
@@ -538,7 +558,7 @@ func StripGroupSensitive(ts []ai.Tool) []ai.Tool {
 		}
 		out = append(out, t)
 	}
-	return out
+	return BindCapabilityScope(out)
 }
 
 // StripApprovalRequired 剔除需要跨用户消息确认的高危工具。MCP 这类无 nbco
@@ -552,7 +572,7 @@ func StripApprovalRequired(ts []ai.Tool) []ai.Tool {
 		}
 		out = append(out, t)
 	}
-	return out
+	return BindCapabilityScope(out)
 }
 
 // filterByPerm 按注册表裁剪工具集（超管全通过；worker 走白名单）。

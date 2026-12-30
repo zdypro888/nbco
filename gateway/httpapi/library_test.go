@@ -77,3 +77,24 @@ func TestWebFileLibrary(t *testing.T) {
 		user.request("GET", "/api/files?"+invalid, "", "", 400)
 	}
 }
+
+func TestWebToolboxFileAndCapabilityLabels(t *testing.T) {
+	db, boss, member := openAdminAPIFixture(t)
+	admin := newTeamClient(t, db, boss)
+	user := newTeamClient(t, db, member)
+	f, err := db.CreateFile(t.Context(), &store.File{CreatedBy: &member.ID, Source: store.FileSourceToolbox, OriginalName: "报表.xlsx", StoragePath: "private/report", SHA256: strings.Repeat("a", 64)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/api/files?scope=library&q=" + url.QueryEscape(fmt.Sprintf("#%d", f.ID))
+	if got := user.request("GET", path, "", "", 200); !strings.Contains(got, `"purpose":"toolbox"`) || !strings.Contains(got, "报表.xlsx") {
+		t.Fatal(got)
+	}
+	if got := admin.request("GET", path, "", "", 200); strings.Contains(got, "报表.xlsx") {
+		t.Fatal("cross-user file in personal library")
+	}
+	got := user.request("GET", "/api/admin/capabilities", "", "", 200)
+	if !strings.Contains(got, `"domain_label":"公开信息检索"`) || !strings.Contains(got, `"title":"搜索公开信息"`) || strings.Contains(got, `"name":"enable_script_tool"`) {
+		t.Fatal("capability presentation or permissions missing")
+	}
+}

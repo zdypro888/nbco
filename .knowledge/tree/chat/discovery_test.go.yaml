@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: chat/discovery_test.go
+      level: file
+      anchor:
+        file: chat/discovery_test.go
+        hash: sha256:dff905bc417d03f302e78a72464c9ec8490808c60c3a367ad6562ae5348cdc0a
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:20:42.420851Z

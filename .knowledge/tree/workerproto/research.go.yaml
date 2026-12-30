@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: workerproto/research.go
+      level: file
+      anchor:
+        file: workerproto/research.go
+        hash: sha256:a8e7a3e2e34fc765f66dc4076caf104a0f0db918b22560691d0fafa3d32f5c40
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:35:00.908192Z

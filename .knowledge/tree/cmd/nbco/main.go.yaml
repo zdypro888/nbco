@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco/main.go
-        hash: sha256:c96b548b5995f9290e914dcec8e86491277430e1c599015a6d737c5e5bfbb84f
+        hash: sha256:d05a955e81537121978ae8b0ef0b29ac8739696bd389b08c7954d564dc88feda
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -14,7 +14,7 @@ nodes:
           text: 进程启动时先构建统一 maintenance Runner 并注入 HTTP 控制面，再与 HTTP、scheduler、Telegram 并列启动；Runner 自身以 PostgreSQL lease 持久化调度状态，模块服务不再保存清理时间。
           confidence: verified
           at: 2026-08-23T12:01:46.457207Z
-          confirmed_at: 2026-12-28T15:21:04.354519Z
+          confirmed_at: 2026-12-30T09:56:03.690049Z
           author: codex-mcp-client
       keywords:
         - startup orchestration
@@ -70,10 +70,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: run
-        hash: sha256:134b99e980de49bb0632f99d6da0699821e795d2ed1407a8ce7793975082b5e0
-        struct_hash: sha256:fba3c835b9d788e0aefc2697d17d3b179a5861e3f00f28aa39173f70e9f571ef
-        doc_struct_hash: sha256:fba3c835b9d788e0aefc2697d17d3b179a5861e3f00f28aa39173f70e9f571ef
-        lines: [91, 354]
+        hash: sha256:787a8ebe5a5f236176e2d192b6c5d2efc755eb98a6c5c23c177e6dca8b84bd6a
+        struct_hash: sha256:77fb03f933131308ac8836663fa4f3434ff97687e7c6eb0ede9f1eaa8176b34a
+        doc_struct_hash: sha256:77fb03f933131308ac8836663fa4f3434ff97687e7c6eb0ede9f1eaa8176b34a
+        lines: [92, 365]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#buildEngine
@@ -136,10 +136,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: buildMaintenanceRunner
-        hash: sha256:5488d3ebaa687dca69f29a960969da768f132458b612e63de72b1935cadb8b90
-        struct_hash: sha256:1d75cdd4445a72fbcae053fae812293432314377b0611a08a496be8a58f79667
-        doc_struct_hash: sha256:1d75cdd4445a72fbcae053fae812293432314377b0611a08a496be8a58f79667
-        lines: [352, 422]
+        hash: sha256:9d92758025a17afe274bf0699131414d36205c0ff56c02c8360df4d4426e7dd8
+        struct_hash: sha256:2d4103b6b714e2a9b287d13d61a1dffc34869d9929dfa7a914fedb19690f316e
+        doc_struct_hash: sha256:2d4103b6b714e2a9b287d13d61a1dffc34869d9929dfa7a914fedb19690f316e
+        lines: [367, 437]
       status: fresh
       since: 2026-08-23T12:00:46.556896Z
       entries:
@@ -148,7 +148,7 @@ nodes:
           text: 全进程生命周期任务只在 buildMaintenanceRunner 集中注册；scheduler、Telegram、HTTP 文件服务和文档索引不再各自持有清理 ticker，避免重启丢状态和多实例重复执行。
           confidence: verified
           at: 2026-08-23T12:01:16.023785Z
-          confirmed_at: 2026-12-29T11:38:54.381336Z
+          confirmed_at: 2026-12-30T09:56:04.030778Z
           author: codex-mcp-client
       keywords:
         - maintenance registry

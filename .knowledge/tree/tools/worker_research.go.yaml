@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/worker_research.go
+      level: file
+      anchor:
+        file: tools/worker_research.go
+        hash: sha256:e724b820343efd17e9d02f989ddf3773b379c1d71feb8107e25111016d3431fb
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:35:00.908454Z

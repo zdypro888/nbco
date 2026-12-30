@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/agent_toolbox_test.go
+      level: file
+      anchor:
+        file: tools/agent_toolbox_test.go
+        hash: sha256:65f61f2a601323916b248f6e7e312cf6f77de1523d49bc4f9a044a3e5f46c79b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:48:38.274477Z

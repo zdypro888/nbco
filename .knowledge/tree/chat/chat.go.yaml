@@ -612,10 +612,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: retainNamedTools
-        hash: sha256:16970be9b23b2d816005c80ce1269b4d1bcd5e1195c176b50a4043c5c7f9d018
-        struct_hash: sha256:a60c926d33236fecad2f13675d1f84fbddd4f14e2b65003bb70f7cad20135853
-        doc_struct_hash: sha256:a60c926d33236fecad2f13675d1f84fbddd4f14e2b65003bb70f7cad20135853
-        lines: [802, 826]
+        hash: sha256:98f276c9802de8022b8e60f484a7d73369dd5a8e1046fc8d30e1408ad22e0b9b
+        struct_hash: sha256:a6e77f066cec543f8be257307619496993cfddec4d04d6903eb1949127829ad3
+        doc_struct_hash: sha256:a6e77f066cec543f8be257307619496993cfddec4d04d6903eb1949127829ad3
+        lines: [951, 975]
       status: fresh
       since: 2026-08-05T08:57:49.075929Z
     - id: chat/chat.go#turnIDOf
@@ -1721,10 +1721,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.systemPrompt
-        hash: sha256:9815ee70eda3226500cf0f280a8f7ae972302e9264b5aa2c628a8985859c5f0d
-        struct_hash: sha256:88bb60f701c349b6b06414347ddfb5c4f8da314b7b2e93b1690ca9d188ff12c2
-        doc_struct_hash: sha256:1dbe22f990b121de9948a1909afdf6be842b05784050a26b609df8674a7fa4f3
-        lines: [3340, 3417]
+        hash: sha256:50313d6fcf357d2ece5e51c2e02958af8fb3e90cdbba567dbd54a3c02a5e83c0
+        struct_hash: sha256:bab48f3eff96b9c35510e472ed4f3d77b5563e0df9862988ea842d330f0fb53a
+        doc_struct_hash: sha256:d808546640dec23d4d70f98adda041a20da61fdf625551bc758806efd74cff31
+        lines: [3341, 3427]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

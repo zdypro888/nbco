@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/files.go
-        hash: sha256:9769e63371487ea0d4a314c0af56f8184a9d21aee7be79eeb0ea8194b9a84b6d
+        hash: sha256:da5f9eded6254c6e51333763ebcb78fcf88287196b5249536cfdac6951772bff
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: store/files.go
         symbol: Store.CreateFile
-        hash: sha256:e84da9bdd9bcb495837579e46e82f3c3584ae64904f6bd8583f17f79e3079081
-        struct_hash: sha256:d4906c9b820f4012e352ddcb5289267974587bd6f1122df3f74bd62ba542a369
-        doc_struct_hash: sha256:b5c70ac13c764643a22c38959cdedb180aba06694c85d67a30e789171154c584
-        lines: [116, 131]
+        hash: sha256:2633c0f90454019b99782c9c0ddcfa9e875614c4cbd2eed79cd7248e76f43200
+        struct_hash: sha256:6ec2c1b4455fce228eb44edda590b5f4b7eb0238c012e3d5af83e49859a37fe8
+        doc_struct_hash: sha256:67278092b75156edc7d2212bc56318715e8ecc11d91199639e280fdee8fd819c
+        lines: [117, 124]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/files.go#createFileTx
@@ -658,3 +658,14 @@ nodes:
         lines: [543, 553]
       status: fresh
       since: 2026-12-30T06:30:33.217708Z
+    - id: store/files.go#Store.CreateFiles
+      level: function
+      anchor:
+        file: store/files.go
+        symbol: Store.CreateFiles
+        hash: sha256:188d7b1b6f37cc20bea14fdade12818803f96cedacbea1a02c73501bec8c27a0
+        struct_hash: sha256:602ec2d98581ec4b4fea053b84f92f6c01218195a82c2af3de49605accbd166f
+        doc_struct_hash: sha256:15e3dd27f7302445addacfb6cd18623d9c4344aa4f098575aeec57d3b958b1c4
+        lines: [126, 152]
+      status: fresh
+      since: 2026-12-30T09:18:02.093309Z

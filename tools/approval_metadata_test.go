@@ -9,7 +9,7 @@ import (
 func TestBuiltInApprovalRegistryIsPublishedToNativeRuntime(t *testing.T) {
 	user := &store.User{ID: 1, Status: store.UserActive, IsSuperadmin: true}
 	seen := 0
-	for _, tool := range ForUserContext(context.Background(), Deps{}, user, nil) {
+	for _, tool := range ForUserContext(context.Background(), allBuiltinTestDeps(), user, nil) {
 		if approvalRequired[tool.Name] {
 			seen++
 			if !tool.ApprovalRequired {

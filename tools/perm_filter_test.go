@@ -229,7 +229,7 @@ func TestForUserSuperadminSeesAll(t *testing.T) {
 // 注册表里的名字必须真实存在（防拼写漂移导致门控失效）。
 func TestToolPermRegistryNamesExist(t *testing.T) {
 	su := &store.User{ID: 1, Status: store.UserActive, IsSuperadmin: true}
-	names := namesOf(ForUser(Deps{}, su, nil))
+	names := namesOf(ForUser(allBuiltinTestDeps(), su, nil))
 	for n := range toolPerm {
 		if !names[n] {
 			t.Errorf("toolPerm 注册了不存在的工具 %s", n)
@@ -280,8 +280,8 @@ func TestStripGroupSensitive(t *testing.T) {
 
 func TestStripApprovalRequired(t *testing.T) {
 	su := &store.User{ID: 1, Status: store.UserActive, IsSuperadmin: true}
-	full := namesOf(ForUser(Deps{}, su, nil))
-	stripped := namesOf(StripApprovalRequired(ForUser(Deps{}, su, nil)))
+	full := namesOf(ForUser(allBuiltinTestDeps(), su, nil))
+	stripped := namesOf(StripApprovalRequired(ForUser(allBuiltinTestDeps(), su, nil)))
 	for gone := range approvalRequired {
 		if !full[gone] {
 			t.Fatalf("approvalRequired 注册了不存在的工具 %s", gone)

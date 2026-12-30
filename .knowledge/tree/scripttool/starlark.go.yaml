@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: scripttool/starlark.go
         symbol: Run
-        hash: sha256:16bd437b3a7442b7307f678bb9cccbe1055d64b7a12dfc584e2b8118c2f216ce
-        struct_hash: sha256:5384bce2ecc328067a660c8f95cf401a13e47a6056c2616af148956ce196ad80
-        doc_struct_hash: sha256:5384bce2ecc328067a660c8f95cf401a13e47a6056c2616af148956ce196ad80
-        lines: [30, 82]
+        hash: sha256:82fb8b14a16d1fa1b38699e42def762ee74a05ae3bde9836901dce054880bfd3
+        struct_hash: sha256:31ea25d3edaebecac462e66a53e6bfc5b9d601df92329b9765e69446413d161b
+        doc_struct_hash: sha256:31ea25d3edaebecac462e66a53e6bfc5b9d601df92329b9765e69446413d161b
+        lines: [32, 88]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: scripttool/starlark.go#Validate
@@ -112,21 +112,33 @@ nodes:
       anchor:
         file: scripttool/starlark.go
         symbol: toStarlark
-        hash: sha256:2d92b84ee0251577c9992171bb30dad4ee507a4a0d3471480197a7e0a464e81b
-        struct_hash: sha256:0f114374755856ef5a94e8c572ada06f955d6761186aa501b634f489993a1712
-        doc_struct_hash: sha256:0f114374755856ef5a94e8c572ada06f955d6761186aa501b634f489993a1712
-        lines: [153, 193]
-      status: undigested
+        hash: sha256:c53d3e66e8924d2b6617287064a1520bbfcd6f91d7d9397752a82badc890f05a
+        struct_hash: sha256:af0115397abe646aeb4c4cde70db1d713fa527e3563e211c54f8d93f7d896cd1
+        doc_struct_hash: sha256:af0115397abe646aeb4c4cde70db1d713fa527e3563e211c54f8d93f7d896cd1
+        lines: [159, 215]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_fdcd9681
+          kind: contract
+          text: Starlark 的整数字面量要从 JSON Number 解析成 Int。普通 Unmarshal 到 any 会让整数变成浮点值，影响参与嵌套调用的文件和任务编号以及 str(args[...]) 的结果。
+          confidence: verified
+          at: 2026-12-30T09:30:06.416275Z
+          confirmed_at: 2026-12-30T09:30:06.718411Z
+          author: codex
+      keywords:
+        - json 编号
+        - 大整数
+        - 输入格式
     - id: scripttool/starlark.go#fromStarlark
       level: function
       anchor:
         file: scripttool/starlark.go
         symbol: fromStarlark
-        hash: sha256:45d0a6d54bbc3b71cb922ff3d3488c43903665bc100f8bde8a7bd42821bc0d1a
-        struct_hash: sha256:cc5195363fd5f0269cf61dd3813354978eb22d61f81029f84dc972ea7ec0713b
-        doc_struct_hash: sha256:cc5195363fd5f0269cf61dd3813354978eb22d61f81029f84dc972ea7ec0713b
-        lines: [195, 240]
+        hash: sha256:ac62aa09ad61f046099ce22ca9cf344569497b39906ae09085f60bb496aab4e6
+        struct_hash: sha256:ba43d3a7f082c47dae1242b10c3270495038de5787601c27d33ed8f8f4fd5547
+        doc_struct_hash: sha256:ba43d3a7f082c47dae1242b10c3270495038de5787601c27d33ed8f8f4fd5547
+        lines: [217, 262]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: scripttool/starlark.go#renderValue

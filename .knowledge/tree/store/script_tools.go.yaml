@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: ScriptTool
-        hash: sha256:bdc52f6ac531c908941906985dc2eb57e8b40dabbc8d2407a619b518a0174457
-        struct_hash: sha256:bbe6ea9cddc1efe3b7da1c3b14f5c40f6822100463fbb48152f2061ca0238d79
-        doc_struct_hash: sha256:bbe6ea9cddc1efe3b7da1c3b14f5c40f6822100463fbb48152f2061ca0238d79
-        lines: [11, 26]
+        hash: sha256:79da667adb0e9b195aaf12763fd92aa12926b6da531773a8024fcfc802c2e8a0
+        struct_hash: sha256:3c35da206f383c18b77e12b68d105ae8cb7dfc556ac1b505669162f754c7b99e
+        doc_struct_hash: sha256:3c35da206f383c18b77e12b68d105ae8cb7dfc556ac1b505669162f754c7b99e
+        lines: [14, 33]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/script_tools.go#scriptToolCols
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: scriptToolCols
-        hash: sha256:ece4ac2fd01466eb27bb543b4a904657873c0f91c31bb1bbbe95037d781e12b9
-        struct_hash: sha256:c828b8ea0d5d72b0b8f8b2a4d05bd6509f26d91ab5f188192326ccafd8f8cae4
-        doc_struct_hash: sha256:c828b8ea0d5d72b0b8f8b2a4d05bd6509f26d91ab5f188192326ccafd8f8cae4
-        lines: [28, 28]
+        hash: sha256:ee5de1e3c351eed173a6484e38f1dbe38faa6f8f9f3b47e09bbefd2274ad8079
+        struct_hash: sha256:96f0ed187a0aca46cf20ad9a79c09beaa6042a783493203bf70add0cb020a3dc
+        doc_struct_hash: sha256:96f0ed187a0aca46cf20ad9a79c09beaa6042a783493203bf70add0cb020a3dc
+        lines: [35, 35]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/script_tools.go#scanScriptTool
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: scanScriptTool
-        hash: sha256:6615c61c3338c71ea6d0970291314d298ee01c8313fd96568fa6923019cea9cd
-        struct_hash: sha256:45e8ff5542178c447db23491ae7588ebd98560e569e2f55be2d781453e52f504
-        doc_struct_hash: sha256:45e8ff5542178c447db23491ae7588ebd98560e569e2f55be2d781453e52f504
-        lines: [30, 38]
+        hash: sha256:491e4bd3f240380ab33bebd15d19e07a4cedfed166b95b9173542f073e4878c0
+        struct_hash: sha256:7ecf4a5217236b22833c0d54a22b111951e017c4e6a1f0066910de0e79d93994
+        doc_struct_hash: sha256:7ecf4a5217236b22833c0d54a22b111951e017c4e6a1f0066910de0e79d93994
+        lines: [37, 45]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/script_tools.go#Store.CreateScriptTool
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: Store.CreateScriptTool
-        hash: sha256:dd97e71cdb1f3507a84fc3fca26837fafc2cca5409c621561c86ae0d6d338cb9
-        struct_hash: sha256:b7642dab60face468b982a121286c4573c05b9dcd96adb65ea77c841c6813bbc
-        doc_struct_hash: sha256:b7642dab60face468b982a121286c4573c05b9dcd96adb65ea77c841c6813bbc
-        lines: [40, 49]
+        hash: sha256:87431df81409439b0b7045deddcebbcf61ba025d8732a110a6828475f2cf8576
+        struct_hash: sha256:fd3f51cf60fe8d10284223ca2d7c7fe360c82b2752b4a562cbcc93775d610892
+        doc_struct_hash: sha256:fd3f51cf60fe8d10284223ca2d7c7fe360c82b2752b4a562cbcc93775d610892
+        lines: [47, 79]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/script_tools.go#Store.UpdateScriptTool
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: Store.UpdateScriptTool
-        hash: sha256:3c0a052f663df9acab94cc66cf35669c481b3e1575958d9cc8ac0498ea1e374f
-        struct_hash: sha256:a0f5f6762fc5f3de991631ee332074c7db9c1ecfd5cc4d337f1a35fd635480b7
-        doc_struct_hash: sha256:a0f5f6762fc5f3de991631ee332074c7db9c1ecfd5cc4d337f1a35fd635480b7
-        lines: [51, 68]
+        hash: sha256:342e6fd4da2da373fbc498988382cdc165be5e85826b3611913b039d867bf79b
+        struct_hash: sha256:a1563fb281e170d1cbc72e8d7f6b5c3b395066b41cb01718fc088ee5e417ebc3
+        doc_struct_hash: sha256:604e42722056bba6163ad695095173f650161c967d34d92e46c8b59dddcbd092
+        lines: [81, 101]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/script_tools.go#Store.SetScriptToolEnabled
@@ -68,10 +68,10 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: Store.SetScriptToolEnabled
-        hash: sha256:5094526ba76b0cd7b968104e41117754d1c17ad85290fbcf003a19cefe860b54
-        struct_hash: sha256:36bf5a13465dbded029b11ac1fe8f42d120689a098a15ee7a9273fe84d30c006
-        doc_struct_hash: sha256:36bf5a13465dbded029b11ac1fe8f42d120689a098a15ee7a9273fe84d30c006
-        lines: [70, 91]
+        hash: sha256:b2863d0280b7ebc880fc997b276564339a3d0971db0b6eb70c119e099e02e0d8
+        struct_hash: sha256:dc82ebc6ad1291ac99fc7be17a1141f5bc884e8a61ed960286cef484610fa68d
+        doc_struct_hash: sha256:dc82ebc6ad1291ac99fc7be17a1141f5bc884e8a61ed960286cef484610fa68d
+        lines: [103, 141]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/script_tools.go#Store.RecordScriptToolTest
@@ -79,12 +79,24 @@ nodes:
       anchor:
         file: store/script_tools.go
         symbol: Store.RecordScriptToolTest
-        hash: sha256:15bfaa542a5dea391e21cdd7f6570d2d28a81c67a9a52ccb120ebe2396b28327
-        struct_hash: sha256:a8bd7892b2481e0b0ea448d9af8bc2582e33ac731a991be234543fa938126d0c
-        doc_struct_hash: sha256:bd0285912f77722bcfe8435f8aeb0517cb742942a03e9918a68f8fbcb2ba40ee
-        lines: [93, 108]
-      status: undigested
+        hash: sha256:a4c4eebbfb86e8bd036196cce4d8f7764f144f964e5f2f4f40fd814513177dd9
+        struct_hash: sha256:40aad2633458859c8c7b86c7369dffcb0a3b9b61e2b7c589a9dfe3c703bdf697
+        doc_struct_hash: sha256:179c6e1f7ad269a146abc06a144f42b2a0e46ccb04bef940eeac8d61e403e214
+        lines: [143, 158]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_83aef6a2
+          kind: contract
+          text: 草稿修改、提交测试、启停都递增 version。测试结果在旧版本上比较后写入，管理员必须确认测试返回的版本。切换隔离镜像需要重新测试和确认，不能自动激活。关联的全局长期脚本候选只在激活事务提交后标为 published。
+          confidence: verified
+          at: 2026-12-30T09:30:07.167523Z
+          confirmed_at: 2026-12-30T09:30:07.467694Z
+          author: codex
+      keywords:
+        - 技能晋升
+        - 脚本候选
+        - 脚本审批版本
     - id: store/script_tools.go#ScriptToolSourceHash
       level: function
       anchor:

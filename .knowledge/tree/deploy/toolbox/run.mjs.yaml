@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: deploy/toolbox/run.mjs
+      level: file
+      anchor:
+        file: deploy/toolbox/run.mjs
+        hash: sha256:44f8c8b31ba7bf5e1d7010c5b30af229f9d58ed62fe866a88387cc4192f1d9d9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:55:57.326432Z

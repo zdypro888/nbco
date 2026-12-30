@@ -28,6 +28,20 @@ func TestValidateRequiresRun(t *testing.T) {
 	}
 }
 
+func TestScriptNumbersKeepIntegerIdentity(t *testing.T) {
+	args := json.RawMessage(`{"values":[9007199254740993,18446744073709551616,1.5]}`)
+	out, err := Run(t.Context(), "ids", `def run(args):
+    v = args["values"]
+    return json_encode([v[0] + 1, v[1], str(v[0]), v[2] * 2])
+`, args, RunOptions{})
+	if err != nil || out != `[9007199254740994,18446744073709551616,"9007199254740993",3]` {
+		t.Fatal(out, err)
+	}
+	if _, err := Run(t.Context(), "bad", `def run(args): return args`, json.RawMessage(`{} {}`), RunOptions{}); err == nil {
+		t.Fatal("accepted trailing JSON")
+	}
+}
+
 func TestRunCancelsOnStepLimit(t *testing.T) {
 	src := `
 def run(args):

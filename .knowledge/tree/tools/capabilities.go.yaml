@@ -156,10 +156,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: Capability
-        hash: sha256:132370eb7de00e77f27f9e6805f4df641d4e612dc095ecbbce457a5f9db68ea7
-        struct_hash: sha256:a849b7659894382686736809d27beb16d69f103d76045653383073afc5650536
-        doc_struct_hash: sha256:a849b7659894382686736809d27beb16d69f103d76045653383073afc5650536
-        lines: [34, 54]
+        hash: sha256:dd55728f0e0d2705f2ff7ad476ba2a1637c7f171c79c3028d84c20e88c6cf2ab
+        struct_hash: sha256:c4cf84ac34068e4a5bfd197b8342c19322dab4d7c29c5dbc937469f9459f7563
+        doc_struct_hash: sha256:c4cf84ac34068e4a5bfd197b8342c19322dab4d7c29c5dbc937469f9459f7563
+        lines: [37, 59]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#domainLabels
@@ -189,10 +189,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: toolDomain
-        hash: sha256:b2ebbe6fd3cc2af7ec0a728861447b2ad9a5ad8b15e81a0e5ef9f52980ba8225
-        struct_hash: sha256:e12cbaeb452deea0e2eb1f8adecd5722ab4644c91a5d326d594f27d86f981c95
-        doc_struct_hash: sha256:e12cbaeb452deea0e2eb1f8adecd5722ab4644c91a5d326d594f27d86f981c95
-        lines: [80, 269]
+        hash: sha256:85d44c861c6a6ba354f7ff79eefa01c4933db614997bc940881d8f83ef5c4b8e
+        struct_hash: sha256:54de90a26f3be175393adb2f63270d05d4fa1b71d28356662c7ed4e7cdaa652e
+        doc_struct_hash: sha256:54de90a26f3be175393adb2f63270d05d4fa1b71d28356662c7ed4e7cdaa652e
+        lines: [83, 277]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#toolEffect
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: toolEffect
-        hash: sha256:975b28acd6ffc4bac9e9fc2ca708779deae3b132acabafc52c3dbb3d424b112b
-        struct_hash: sha256:51445fcb25e6a73a81d8b3d97863db965dfaaf0c896e6293f057f94fe65971c5
-        doc_struct_hash: sha256:51445fcb25e6a73a81d8b3d97863db965dfaaf0c896e6293f057f94fe65971c5
-        lines: [271, 447]
+        hash: sha256:3b2d85f62f0d9a1d715b3078a790d35f42d1124341b0ef571f543805823cb137
+        struct_hash: sha256:0be3934846a4c25baced38f67b6701750369572a30b9aa4219745483ad52014c
+        doc_struct_hash: sha256:0be3934846a4c25baced38f67b6701750369572a30b9aa4219745483ad52014c
+        lines: [279, 460]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#capabilityTools
@@ -211,10 +211,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: capabilityTools
-        hash: sha256:70683f71a65707e437d1153ae3de58ce6f0f232d7e9b8fd75fcf85db3098a08d
-        struct_hash: sha256:2e8f914fb13addea22d455b7d912722bb01c85af2c90b004a48f1fb461b89a27
-        doc_struct_hash: sha256:2e8f914fb13addea22d455b7d912722bb01c85af2c90b004a48f1fb461b89a27
-        lines: [441, 474]
+        hash: sha256:257379b1b6a77f4b42a972ca9b7e792e1c3167b859f019d8f4f0ea02a0bc6da7
+        struct_hash: sha256:9edd7c4cbfe11a55d218d492235edc1a6ba4caab08e0c59c984b493a7d888a58
+        doc_struct_hash: sha256:9edd7c4cbfe11a55d218d492235edc1a6ba4caab08e0c59c984b493a7d888a58
+        lines: [482, 519]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#CapabilityRegistry
@@ -222,10 +222,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: CapabilityRegistry
-        hash: sha256:4059a98cb2eae233d9b6ee479f3c95f624aea05f443619a3194d1186db353cc9
-        struct_hash: sha256:b1b051a0bd70b008c732c861ebbc691884a28060b9d88fa2c10b381bdce199c7
-        doc_struct_hash: sha256:b1b051a0bd70b008c732c861ebbc691884a28060b9d88fa2c10b381bdce199c7
-        lines: [476, 539]
+        hash: sha256:179caff04a4cb265c45177cae78224ca36bef11d93f887b6bbc17721827d85d8
+        struct_hash: sha256:c0e23342a6abb897ee60824dcb5993c25606bd78a01579ecd954bcf9e79db3db
+        doc_struct_hash: sha256:c0e23342a6abb897ee60824dcb5993c25606bd78a01579ecd954bcf9e79db3db
+        lines: [521, 587]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#grantedTargets
@@ -244,10 +244,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: capabilityForTool
-        hash: sha256:a36b15c4a41052ae493d0306cba07266c2a956e729249fc8175f88feb8739434
-        struct_hash: sha256:cf3cf60c25473095912c66a3255cb6b2cb424001734a4bd0a707ff3dc8b4c5be
-        doc_struct_hash: sha256:cf3cf60c25473095912c66a3255cb6b2cb424001734a4bd0a707ff3dc8b4c5be
-        lines: [563, 595]
+        hash: sha256:ac0cb64c148ac9b8baf0f2f8fd4d9faad6e82fe1622ac045a3ea235ff0946048
+        struct_hash: sha256:d245e525df07392ec85b19f1c98093ef17e1debcecde3a84d8b0d1127473ac09
+        doc_struct_hash: sha256:d245e525df07392ec85b19f1c98093ef17e1debcecde3a84d8b0d1127473ac09
+        lines: [615, 648]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#capabilityMaturity
@@ -321,10 +321,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: ReadOnlyTools
-        hash: sha256:25f2e0e2176e9a45102c7c406bb3f001f76fe198c94ae8296848dad56595f5e8
-        struct_hash: sha256:475630e00b228faa9101e7e449145386f95ab3541447ed6c91b81ede9ca936ad
-        doc_struct_hash: sha256:4714bb3a3e115f7d7a2b15b32d5eeab9ae8cf520b0008f6eded704f697b271c5
-        lines: [645, 656]
+        hash: sha256:bbab9e7043a8330ef4a5cdb622a28d15fd1dd161ae968ad166452d790f0de749
+        struct_hash: sha256:6d6d695b5a43a03f38f9aa21e8f0a3d13e76a08ee52bc40a7f6b611bcae0af9b
+        doc_struct_hash: sha256:97d150952d8be958d050737495af316660947c3f9b50f846b534954d00f516e1
+        lines: [693, 704]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#CapabilityDomain
@@ -365,10 +365,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: renderCapabilities
-        hash: sha256:6fafd0c6573a7367f494bc428f2d97f9deae34670a0e7b4d7694e3da77494094
-        struct_hash: sha256:665cecfdbcebaf6fe25cc4f2190fdc197438791815855b149b9c4cf6c24ae8dc
-        doc_struct_hash: sha256:665cecfdbcebaf6fe25cc4f2190fdc197438791815855b149b9c4cf6c24ae8dc
-        lines: [681, 724]
+        hash: sha256:2dea4315daafe43b53a9bff0b63de61597147014b057b186f02ae4245e4c4178
+        struct_hash: sha256:aa3470a6ce9b05b9641a5129d4beb3e86b6fc7d1925310300d6cae7f5165c019
+        doc_struct_hash: sha256:aa3470a6ce9b05b9641a5129d4beb3e86b6fc7d1925310300d6cae7f5165c019
+        lines: [772, 815]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#firstSentence
@@ -382,3 +382,37 @@ nodes:
         lines: [726, 737]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/capabilities.go#BindCapabilityScope
+      level: function
+      anchor:
+        file: tools/capabilities.go
+        symbol: BindCapabilityScope
+        hash: sha256:51a2e62217563cc38b326c6fd3e48709657f7239ce6d85348827534658e37c2f
+        struct_hash: sha256:b0b0044ee9caa448ed689f72ea676ffd58ae8b7c97788c52c097c56558ab59ef
+        doc_struct_hash: sha256:32c48805f9e5aba4d95274fe24e606d8d1e14c3da262ea4e40fbb0d721c1e9ed
+        lines: [462, 480]
+      status: fresh
+      since: 2026-12-30T09:20:42.37296Z
+      entries:
+        - id: e_c448a365
+          kind: contract
+          text: 每次裁剪包含 list_capabilities 的工具集后，重新 BindCapabilityScope。目录底层只使用最外层投影，保留权限、参数和审计包装；全局 CapabilityRegistry 仍给管理页用。
+          confidence: verified
+          at: 2026-12-30T09:20:43.215655Z
+          confirmed_at: 2026-12-30T09:21:01.470696Z
+          author: codex
+      keywords:
+        - list_capabilities
+        - 自动化 allowedtools
+        - 按入口发现工具
+    - id: tools/capabilities.go#capabilityPage
+      level: function
+      anchor:
+        file: tools/capabilities.go
+        symbol: capabilityPage
+        hash: sha256:e66b6b9ef581f5915a182677602489e8065f466f7df74578d2d3e80957a1f2c2
+        struct_hash: sha256:b772f60f5b68a15d37b7740fe292d2f958506ac6fdab21e9fab16ef0ee9d3b27
+        doc_struct_hash: sha256:b772f60f5b68a15d37b7740fe292d2f958506ac6fdab21e9fab16ef0ee9d3b27
+        lines: [729, 770]
+      status: fresh
+      since: 2026-12-30T09:20:42.376401Z

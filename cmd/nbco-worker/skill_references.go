@@ -36,14 +36,20 @@ func (r *Run) skillCatalog(builtin bool) string {
 }
 
 func (r *Run) builtinTools() []map[string]any {
+	tools := slices.Clone(agentTools)
+	for _, item := range r.Research {
+		tools = append(tools, map[string]any{"type": "function", "function": map[string]any{
+			"name": item.Name, "description": item.Description, "parameters": item.Parameters,
+		}})
+	}
 	if len(r.Skills) == 0 {
-		return agentTools
+		return tools
 	}
 	ids := make([]int64, 0, len(r.Skills))
 	for _, s := range r.Skills {
 		ids = append(ids, s.ID)
 	}
-	return append(slices.Clone(agentTools), map[string]any{
+	return append(tools, map[string]any{
 		"type": "function", "function": map[string]any{
 			"name":        "load_skill",
 			"description": "只读查看本次任务候选技能的完整方法与限制。可跳过无关技能。不会执行或提交任务。",

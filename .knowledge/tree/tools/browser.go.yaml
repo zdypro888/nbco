@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: tools/browser.go
+      level: file
+      anchor:
+        file: tools/browser.go
+        hash: sha256:65a4de7ef59b6db24f1d941d64db110f163bb2fef2f370f82d4678e55e12242e
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T09:18:02.083864Z
+    - id: tools/browser.go#browse
+      level: function
+      anchor:
+        file: tools/browser.go
+        symbol: browse
+        hash: sha256:ac3d9765b18c7a6a7c6e9efb2d236cd36c24ab86636e1a740960f39e7900b6fc
+        struct_hash: sha256:aca83533134b307b87b9f06013b1ab648c702ec17aa3ebe6956cec58e3c2d2ca
+        doc_struct_hash: sha256:aca83533134b307b87b9f06013b1ab648c702ec17aa3ebe6956cec58e3c2d2ca
+        lines: [232, 296]
+      status: fresh
+      since: 2026-12-30T09:39:39.698797Z
+    - id: tools/browser.go#browserTool
+      level: function
+      anchor:
+        file: tools/browser.go
+        symbol: browserTool
+        hash: sha256:63118678af9dc83ba8c4f183a8cf00f72e977f38882b43b13aeebb339afb7c54
+        struct_hash: sha256:2addba1d8211f811a6f08ddec5c7bcfef3657c3cd960176d2a127bede6200d00
+        doc_struct_hash: sha256:2addba1d8211f811a6f08ddec5c7bcfef3657c3cd960176d2a127bede6200d00
+        lines: [36, 67]
+      status: fresh
+      since: 2026-12-30T09:39:39.700171Z
+    - id: tools/browser.go#browserInput.validate
+      level: function
+      anchor:
+        file: tools/browser.go
+        symbol: browserInput.validate
+        hash: sha256:d721c8d227ae84ed90e8137622549d390037dbcefb4c60dc2088bff295d4f924
+        struct_hash: sha256:5bf00d8d8acc925e1c4b062efd3e2aea3dd131caaab6639edf2c1e99b6b11502
+        doc_struct_hash: sha256:5bf00d8d8acc925e1c4b062efd3e2aea3dd131caaab6639edf2c1e99b6b11502
+        lines: [82, 139]
+      status: fresh
+      since: 2026-12-30T09:39:39.701339Z
