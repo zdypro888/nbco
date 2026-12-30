@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/governance.go
-        hash: sha256:8b1b8d5a68c0bf6f1ae896ddef79cc4afa0183193ebaaa4dad3b9b8ea8301589
+        hash: sha256:fd6c954dee76a986b8d51a9a02daefcc71c61d0961baf745f991fb639e5e8992
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -270,7 +270,7 @@ nodes:
         struct_hash: sha256:9a75eca63fea758e8b55eb804fc4d81057073bb34c6a94e605d30785159bd39e
         doc_struct_hash: sha256:9991b8d0533bb03ff721df6e400cf74a7c3e4850d96e1d09aecdfcf9e117ef41
         lines: [392, 431]
-      status: fresh
+      status: suspect
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_ca3c85ef
@@ -449,10 +449,10 @@ nodes:
       anchor:
         file: store/governance.go
         symbol: Store.CreateConversationEvalCase
-        hash: sha256:b2ce81b4b91c9dece8a8df3fd70deb9da2a7186637b6899af6f0d0343510375f
-        struct_hash: sha256:56e04e1a7ec58f2bf84078de8c9ae5b830a2b81a6706bcf6c11fd3451da482e9
-        doc_struct_hash: sha256:56e04e1a7ec58f2bf84078de8c9ae5b830a2b81a6706bcf6c11fd3451da482e9
-        lines: [562, 574]
+        hash: sha256:35d3a082c21ab6a96a77dec57d9744d7ffaff8e269ab73dd253bb28a1e990779
+        struct_hash: sha256:52c5a057d5fbf068f0e3728c5fcc285e14ec30269170c19b981b42ccedff7ca7
+        doc_struct_hash: sha256:52c5a057d5fbf068f0e3728c5fcc285e14ec30269170c19b981b42ccedff7ca7
+        lines: [583, 602]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/governance.go#Store.ListConversationEvalCases
@@ -548,10 +548,10 @@ nodes:
       anchor:
         file: store/governance.go
         symbol: Store.ConversationEvalStats
-        hash: sha256:b97897796d78920fdda19813fb4ee7b3f784d600d5d74e640d728fbe1f374a92
-        struct_hash: sha256:1a5ad8e9b17b6ec8943aef8ac4da012a5cd8b3415e925a3684ff4eabd8d6bc23
-        doc_struct_hash: sha256:1a5ad8e9b17b6ec8943aef8ac4da012a5cd8b3415e925a3684ff4eabd8d6bc23
-        lines: [679, 695]
+        hash: sha256:3291bce2e7d0a19aebcb966b81a3b681bc82295f5392406212f06521e1e35cd0
+        struct_hash: sha256:9125d19cb4d5dfb0a6631bfdcbebd7148a08b58639da6fffd662c4f68f5b9947
+        doc_struct_hash: sha256:9125d19cb4d5dfb0a6631bfdcbebd7148a08b58639da6fffd662c4f68f5b9947
+        lines: [707, 723]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: store/governance.go#normalizeStringList

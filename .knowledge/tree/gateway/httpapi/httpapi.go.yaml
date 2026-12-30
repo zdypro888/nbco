@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:2fe45a910359c254096885b64afe1a54696a3c51164cc41d5613720ba6e3fa0b
+        hash: sha256:6d1638b47238736c7f82beb39c78713568361dd53e190c0b9834dcd86cf546e9
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -127,10 +127,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.Handler
-        hash: sha256:a1310c67d69c64fb3b99f3311882aefdbd77d0d82559aa513ef950d5004c1fcf
-        struct_hash: sha256:8bf11f144ff127735fbeffd2ca1ee10f83932baf927ca3393535b6a017ddce4b
-        doc_struct_hash: sha256:561be2f959a948391e620506ff2c37c37f1fd9a636e18177408fb62e1b782eb8
-        lines: [156, 288]
+        hash: sha256:60eb3651e91eb5066fb69711ce878b1778d541e97b7a8e23b052710ba8c02720
+        struct_hash: sha256:98df9bd65a09a98cdf42fffeff31a78178f6fdb29a6f7f7ce89b1d0ccc13fa27
+        doc_struct_hash: sha256:a4cd7e1f307b694bee162f51291f0d99dd848079c45b9bc3ecd5e124fe047b9e
+        lines: [156, 289]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleReady
@@ -369,10 +369,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleAdminEvals
-        hash: sha256:10a2c863b35ee58fd29ad723d8482f5e09b3338fd599d3646c1377fd7b216154
-        struct_hash: sha256:14f70deede50f981eab680ab15dd981b617de637302bedf631926f29cd78eb6d
-        doc_struct_hash: sha256:14f70deede50f981eab680ab15dd981b617de637302bedf631926f29cd78eb6d
-        lines: [574, 594]
+        hash: sha256:a4085b058d1b105e454c99378eddfa258458b4226d55bbf1b4e33b6fcb33f500
+        struct_hash: sha256:6b388b5378696975e19a8c26da2f22b819431cf0faf5a0946261176a8224ebbc
+        doc_struct_hash: sha256:6b388b5378696975e19a8c26da2f22b819431cf0faf5a0946261176a8224ebbc
+        lines: [888, 917]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: gateway/httpapi/httpapi.go#Server.handleAdminRunEvals
@@ -380,10 +380,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleAdminRunEvals
-        hash: sha256:c6f803fcd786e9bec95161252defcefba9bb730e01992500d247b2140fea3df5
-        struct_hash: sha256:2ecdedd3b3e82f586b508a2ab002ce550cecd927e46f3269ebf37cfc4c29d62b
-        doc_struct_hash: sha256:2ecdedd3b3e82f586b508a2ab002ce550cecd927e46f3269ebf37cfc4c29d62b
-        lines: [759, 824]
+        hash: sha256:6982fee3efc924eb477a3af8822b4d88c6a429daf9439a38d715b9e76e3935d0
+        struct_hash: sha256:061a427a5908df3e4d38e9cdd89592b2cfc9c759d4bee4d41041448139a78e71
+        doc_struct_hash: sha256:061a427a5908df3e4d38e9cdd89592b2cfc9c759d4bee4d41041448139a78e71
+        lines: [919, 1008]
       status: fresh
       since: 2026-08-20T06:37:28.584199Z
     - id: gateway/httpapi/httpapi.go#Server.handleAdminDecisions

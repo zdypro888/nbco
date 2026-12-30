@@ -9,115 +9,37 @@ import (
 	"time"
 
 	"github.com/zdypro888/nbco/ai"
+	"github.com/zdypro888/nbco/evalspec"
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/textfmt"
-	"github.com/zdypro888/nbco/tools"
 )
 
 // EvalAssertions is intentionally behavioral: cases specify observable output
 // and tool choices, while Eino remains responsible for planning the turn.
-type EvalAssertions struct {
-	RequiredSubstrings    []string          `json:"required_substrings"`
-	ForbiddenSubstrings   []string          `json:"forbidden_substrings"`
-	RequiredTools         []string          `json:"required_tools"`
-	RequiredAnyToolGroups [][]string        `json:"required_any_tool_groups"`
-	ForbiddenTools        []string          `json:"forbidden_tools"`
-	MinSuccessfulTools    int               `json:"min_successful_tools"`
-	MaxToolCalls          int               `json:"max_tool_calls"`
-	NoMarkdownTable       bool              `json:"no_markdown_table"`
-	ToolResults           map[string]string `json:"tool_results"`
-}
+type EvalAssertions = evalspec.Assertions
 
 type evalRunDetails struct {
-	Passed          bool     `json:"passed"`
-	Failures        []string `json:"failures"`
-	ToolCalls       []string `json:"tool_calls"`
-	SuccessfulTools int      `json:"successful_tools"`
-	Model           string   `json:"model,omitempty"`
-	InputTokens     int64    `json:"input_tokens,omitempty"`
-	OutputTokens    int64    `json:"output_tokens,omitempty"`
-	DurationMS      int64    `json:"duration_ms"`
-	Error           string   `json:"error,omitempty"`
+	Turns           []evalStepResult `json:"turns,omitempty"`
+	QuestionTurns   int              `json:"question_turns"`
+	Fixture         string           `json:"fixture,omitempty"`
+	Variant         string           `json:"variant,omitempty"`
+	Baseline        int64            `json:"baseline_id,omitempty"`
+	Guidance        bool             `json:"with_guidance,omitempty"`
+	Passed          bool             `json:"passed"`
+	Failures        []string         `json:"failures"`
+	ToolCalls       []string         `json:"tool_calls"`
+	SuccessfulTools int              `json:"successful_tools"`
+	Model           string           `json:"model,omitempty"`
+	InputTokens     int64            `json:"input_tokens,omitempty"`
+	OutputTokens    int64            `json:"output_tokens,omitempty"`
+	DurationMS      int64            `json:"duration_ms"`
+	Error           string           `json:"error,omitempty"`
 }
 
-// RunEvalCase executes one production-shaped Eino turn against simulated tool
-// handlers. The permission-filtered tool catalog, schemas and retrieval are
-// real; handlers never mutate business state. The resulting run is always persisted,
-// including model/configuration failures.
-func (o *Orchestrator) RunEvalCase(ctx context.Context, ranBy *store.User, evalCase *store.ConversationEvalCase) (*store.ConversationEvalRun, error) {
-	if o == nil || o.store == nil || o.engine == nil || ranBy == nil || evalCase == nil || evalCase.ID <= 0 {
-		return nil, store.ErrNotFound
-	}
-	started := time.Now()
-	details := evalRunDetails{Failures: []string{}, ToolCalls: []string{}}
-	status := "error"
-	output := ""
-	caseID, userID := evalCase.ID, ranBy.ID
-
-	var assertions EvalAssertions
-	if len(evalCase.Assertions) > 0 && json.Unmarshal(evalCase.Assertions, &assertions) != nil {
-		details.Error = "评测断言不是有效 JSON 对象"
-		return o.persistEvalRun(ctx, &caseID, &userID, status, output, started, details)
-	}
-
-	channel := strings.TrimSpace(evalCase.Channel)
-	if channel == "" {
-		channel = "telegram"
-	}
-	toolset := tools.ForUserContextWithTools(ctx, o.deps, ranBy, nil, nil)
-	if isGroupChannel(channel) {
-		toolset = tools.StripGroupSensitive(toolset)
-	}
-	availableTools := toolNames(toolset)
-	system, err := o.systemPrompt(ctx, ranBy, channel, availableTools)
-	if err != nil {
-		details.Error = textfmt.RedactSecrets(err.Error())
-		return o.persistEvalRun(ctx, &caseID, &userID, status, output, started, details)
-	}
-	rules, skills, _ := o.turnRetrievalContext(ctx, ranBy, channel, evalCase.UserInput, true)
-	system += rules + o.peopleContext(ctx, ranBy, channel)
-	toolset = simulatedEvalTools(toolset, assertions.ToolResults)
-	model := o.runtimeModel(ctx)
-	details.Model = model
-	result, runErr := o.engine.RunTurn(ctx, &ai.TurnRequest{
-		Mode:           ai.TurnModeDeep,
-		SessionID:      fmt.Sprintf("eval:%d:%d", evalCase.ID, started.UnixNano()),
-		DisableSession: true,
-		System:         system,
-		UserText:       modelUserContent(evalCase.UserInput, started, o.tz),
-		Model:          model,
-		Tools:          toolset,
-		Experiences:    skills,
-	})
-	if runErr != nil {
-		details.Error = textfmt.RedactSecrets(runErr.Error())
-		return o.persistEvalRun(ctx, &caseID, &userID, status, output, started, details)
-	}
-	rawOutput := result.Text
-	output = normalizeAssistantReply(channel, rawOutput)
-	details.InputTokens = result.Usage.InputTokens
-	details.OutputTokens = result.Usage.OutputTokens
-	for _, step := range result.Steps {
-		if step.Kind != ai.StepToolCall {
-			continue
-		}
-		details.ToolCalls = append(details.ToolCalls, step.ToolName)
-		if step.Err == "" && !step.Replayed && !tools.ToolResultRejected(step.Result) {
-			details.SuccessfulTools++
-		}
-	}
-	details.Failures = evaluateAssertions(assertions, output, details.ToolCalls, details.SuccessfulTools)
-	if assertions.NoMarkdownTable && rawOutput != output && hasMarkdownTable(rawOutput) &&
-		!slices.Contains(details.Failures, "输出包含 Markdown 表格") {
-		details.Failures = append(details.Failures, "输出包含 Markdown 表格")
-	}
-	details.Passed = len(details.Failures) == 0
-	if details.Passed {
-		status = "passed"
-	} else {
-		status = "failed"
-	}
-	return o.persistEvalRun(ctx, &caseID, &userID, status, output, started, details)
+// RunEvalCase retains the original single-case API. Comparisons do not change
+// the configured production model or publish the proposed guidance.
+func (o *Orchestrator) RunEvalCase(ctx context.Context, by *store.User, c *store.ConversationEvalCase) (*store.ConversationEvalRun, error) {
+	return o.RunEvalVariant(ctx, by, c, EvalVariant{})
 }
 
 func (o *Orchestrator) persistEvalRun(
@@ -132,7 +54,7 @@ func (o *Orchestrator) persistEvalRun(
 	persistCtx, cancel := evalPersistenceContext(ctx)
 	defer cancel()
 	return o.store.CreateConversationEvalRun(persistCtx, store.ConversationEvalRun{
-		CaseID: caseID, Status: status, Output: output, Details: raw, RanBy: ranBy,
+		CaseID: caseID, Status: status, Output: evalspec.Redact(textfmt.TruncateRunes(output, 4000)), Details: raw, RanBy: ranBy,
 	})
 }
 
@@ -146,7 +68,8 @@ func evalPersistenceContext(ctx context.Context) (context.Context, context.Cance
 func simulatedEvalTools(toolset []ai.Tool, results map[string]string) []ai.Tool {
 	out := make([]ai.Tool, len(toolset))
 	for i, original := range toolset {
-		tool := original
+		// Avoid retaining any production callback in the simulated definition.
+		tool := ai.Tool{Name: original.Name, Description: original.Description, InputSchema: original.InputSchema, Domain: original.Domain, Effect: original.Effect, Completion: original.Completion, LoadMode: original.LoadMode, Maturity: original.Maturity, GroupSensitive: original.GroupSensitive}
 		name := tool.Name
 		completion := tool.Completion
 		tool.Handler = func(context.Context, json.RawMessage) (string, error) {

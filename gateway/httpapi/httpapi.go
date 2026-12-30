@@ -78,7 +78,7 @@ func workerFinalization(id, claimID, kind string, payload any) store.WorkerRunFi
 var indexHTML []byte
 
 //go:embed web/mark.svg web/horizon.svg web/flight.svg web/shell.css web/shell.js
-//go:embed web/today.js web/waits.js web/expenses.js web/expenses.css web/expense-forms.js
+//go:embed web/today.js web/waits.js web/evals.js web/expenses.js web/expenses.css web/expense-forms.js
 //go:embed web/app.css web/icons.svg web/app.js web/task-board.js web/login.js web/http-client.js web/team.js
 //go:embed web/task-compose.js web/task-detail.js web/task-followups.js web/uploads.js web/inbox.js web/model-check.js web/assistant.js web/library.js web/schedules.js web/learning.js
 var webAssets embed.FS
@@ -239,6 +239,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/practices/{id}/preview", s.handlePracticePreview)
 	mux.HandleFunc("POST /api/admin/practices/{id}/suggest", s.handlePracticeSuggestion)
 	mux.HandleFunc("GET /api/admin/evals", s.handleAdminEvals)
+	mux.HandleFunc("POST /api/admin/evals/{id}/review", s.handleReviewEvalCase)
 	mux.HandleFunc("POST /api/admin/evals/run", s.handleAdminRunEvals)
 	mux.HandleFunc("GET /api/admin/decisions", s.handleAdminDecisions)
 	mux.HandleFunc("GET /api/admin/approvals", s.handleAdminApprovals)
@@ -885,7 +886,8 @@ func (s *Server) handleAdminLearning(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAdminEvals(w http.ResponseWriter, r *http.Request) {
-	if s.requireSuper(w, r) == nil {
+	u := s.evalAdmin(w, r)
+	if u == nil {
 		return
 	}
 	cases, err := s.store.ListConversationEvalCases(r.Context(), false, 100)
@@ -903,11 +905,19 @@ func (s *Server) handleAdminEvals(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取评测状态失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"cases": cases, "runs": runs, "stats": stats})
+	seeds, err := s.store.EvalSeeds(r.Context(), u.ID)
+	if err != nil {
+		writeJSON(w, 500, map[string]string{"error": "读取失败案例摘要失败"})
+		return
+	}
+	for i := range seeds {
+		seeds[i].Tools = slices.DeleteFunc(seeds[i].Tools, func(name string) bool { return !tools.IsBuiltinTool(name) })
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"cases": cases, "runs": runs, "stats": stats, "seeds": seeds})
 }
 
 func (s *Server) handleAdminRunEvals(w http.ResponseWriter, r *http.Request) {
-	u := s.requireSuper(w, r)
+	u := s.evalAdmin(w, r)
 	if u == nil {
 		return
 	}
@@ -915,11 +925,13 @@ func (s *Server) handleAdminRunEvals(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "AI 编排器不可用"})
 		return
 	}
-	var req struct {
-		CaseID int64 `json:"case_id"`
-	}
+	var req evalRunRequest
 	if err := decodeJSON(w, r, &req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求体必须是 JSON 对象"})
+		return
+	}
+	if err := s.validateEvalRequest(r, &req); err != nil {
+		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
 	var cases []*store.ConversationEvalCase
@@ -931,6 +943,10 @@ func (s *Server) handleAdminRunEvals(w http.ResponseWriter, r *http.Request) {
 				code = http.StatusNotFound
 			}
 			writeJSON(w, code, map[string]string{"error": "评测案例不存在"})
+			return
+		}
+		if !evalCase.Enabled {
+			writeJSON(w, 409, map[string]string{"error": "请先核对脱敏内容并启用案例"})
 			return
 		}
 		cases = []*store.ConversationEvalCase{evalCase}
@@ -963,6 +979,24 @@ func (s *Server) handleAdminRunEvals(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		runs = append(runs, run)
+		if req.Compare {
+			model := req.Model
+			if model == "" {
+				var baseline struct {
+					Model string `json:"model"`
+				}
+				if json.Unmarshal(run.Details, &baseline) == nil {
+					model = baseline.Model
+				}
+			}
+			candidate, err := s.orch.RunEvalVariant(r.Context(), u, evalCase, chat.EvalVariant{Baseline: run.ID, Model: model, Guidance: req.Guidance})
+			if err != nil {
+				s.failHTTPAction(r.Context(), receipt.Key, err)
+				writeJSON(w, 500, map[string]string{"error": "基准结果已保存，对照未完成，请查看评测记录"})
+				return
+			}
+			runs = append(runs, candidate)
+		}
 	}
 	response := map[string]any{"runs": runs}
 	if err := s.completeHTTPActionWithResult(r.Context(), receipt.Key, response); err != nil {

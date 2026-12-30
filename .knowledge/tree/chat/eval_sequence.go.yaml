@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: chat/eval_sequence.go
+      level: file
+      anchor:
+        file: chat/eval_sequence.go
+        hash: sha256:b71fc9555fb9be55cbbce759c121134f05e69f9284591cb963615a421cfc654c
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:04:19.349665Z

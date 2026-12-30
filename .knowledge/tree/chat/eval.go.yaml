@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: chat/eval.go
-        hash: sha256:874d41d8fd70fd6ff6c974f244ac2103972c36c0d1d5b787f8b7811a2b4633cd
+        hash: sha256:e90e7d9a2e5b1d3840fe093cac2d02a912f7cc639ee9505f8739f791d919b282
         lines: [0, 0]
       status: undigested
       since: 2026-08-20T06:37:28.571506Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: chat/eval.go
         symbol: EvalAssertions
-        hash: sha256:b2e5901d97333eb9c84e175fa06c870e7c392df21980b6ab2ecd6e7d32e73224
-        struct_hash: sha256:219a109a40dffe2a8e418763f4ebffe9ef3d77459bb9d98db4beb6e772c9fabe
-        doc_struct_hash: sha256:eeaf5b42da4e770bfee8a6f75dcf38e86a92cbbbc2ac19c8a1498b249506850c
-        lines: [17, 29]
+        hash: sha256:6632e32da9d07f833b6049ba8f6b26dc83243a5e1a988607f7e9ec2c630ec377
+        struct_hash: sha256:9c3833af543c418f7444b0df026b24d493bc52fcacf72bc3acd9c5924bfcfe8f
+        doc_struct_hash: sha256:bb3e4cd9595036f118c0ae46d1db11310c72dd9b26d96d78e8dde4de5bd1c124
+        lines: [17, 19]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: chat/eval.go#evalRunDetails
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: chat/eval.go
         symbol: evalRunDetails
-        hash: sha256:65c3796d58e3bbe1299de698030a9241d37f120bda7dc9bbcd1bebba7fda1c2b
-        struct_hash: sha256:0d608321921d1a4c733567bc993e271582b535fb9ad75a7b37839be6939381ff
-        doc_struct_hash: sha256:0d608321921d1a4c733567bc993e271582b535fb9ad75a7b37839be6939381ff
-        lines: [31, 41]
+        hash: sha256:0888aac1309e000dd431f7e9ea4bcc79638fa42b7801d63f50061c924a91f29b
+        struct_hash: sha256:213b17e8cc8487457971e1d07e00fdf8e7bb88ee8598a92912a915cfc55fbb62
+        doc_struct_hash: sha256:213b17e8cc8487457971e1d07e00fdf8e7bb88ee8598a92912a915cfc55fbb62
+        lines: [21, 37]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: chat/eval.go#Orchestrator.RunEvalCase
@@ -35,21 +35,33 @@ nodes:
       anchor:
         file: chat/eval.go
         symbol: Orchestrator.RunEvalCase
-        hash: sha256:cc7d36e2603489e4d3061640c3262e71a7c6f30ebdaca3ce9a8288f8b3d70fe7
-        struct_hash: sha256:a82a451ba87e537c4f0860d5a80b9b74b48308cf9a89b70df2efaf3bb70339c9
-        doc_struct_hash: sha256:fdcd9258124e20c328e913f55918f1d7d16ec1c1c756518229003cd90c2b6a07
-        lines: [43, 121]
+        hash: sha256:d88e630bd8d7d285822beccdde5176553b3a41902a7e4fcec40ab1e0dad920ca
+        struct_hash: sha256:6e833858536eb539c6e2c9387c6d8607e41e54cbc6478878be60f767c30da0d0
+        doc_struct_hash: sha256:daf5965d7f85a9b2b8038f4d3b63e01a0545bfb0ec0731fd871d3a6e3481dc58
+        lines: [39, 43]
       status: fresh
       since: 2026-08-20T06:37:28.571482Z
+      entries:
+        - id: e_997281c5
+          kind: contract
+          text: 评测必须使用静态工具的描述和参数白名单、合成用户和内存状态。不得加载生产个人资料、经验检索、外部插件，不能把真实工具的执行/恢复/落库回调带入。历史隔离到角色和渠道。候选对照存基准运行 ID，不覆盖线上基准判定。
+          confidence: inferred
+          at: 2026-12-30T17:04:23.561437Z
+          author: codex
+      keywords:
+        - 多轮评测
+        - 脱敏回放
+        - 模型对照
+        - 模拟工具
     - id: chat/eval.go#Orchestrator.persistEvalRun
       level: function
       anchor:
         file: chat/eval.go
         symbol: Orchestrator.persistEvalRun
-        hash: sha256:9390e558167667b8883914ad549bd860785c347ec0fd1f5da6818ffe9fddbd94
-        struct_hash: sha256:c58f8b8d4eb28199e796349cb9217db1512695c43488c12809eb0f46053de85d
-        doc_struct_hash: sha256:c58f8b8d4eb28199e796349cb9217db1512695c43488c12809eb0f46053de85d
-        lines: [123, 137]
+        hash: sha256:c249d388d911eb2fe7b5c32633bab400a37e9e70ff422c60e9c7ccc48284f0c5
+        struct_hash: sha256:1d21e37e038d41c00095d20b8474d641b81473a6abc7dfa8dedde2f28f0581e4
+        doc_struct_hash: sha256:1d21e37e038d41c00095d20b8474d641b81473a6abc7dfa8dedde2f28f0581e4
+        lines: [45, 59]
       status: fresh
       since: 2026-08-20T06:37:28.572796Z
     - id: chat/eval.go#evalPersistenceContext
@@ -68,10 +80,10 @@ nodes:
       anchor:
         file: chat/eval.go
         symbol: simulatedEvalTools
-        hash: sha256:6fdf5979f9d4727a2ca0758e07aa89a5c1a6a332b97561bced826a99bd00bda3
-        struct_hash: sha256:8acd60316c61ac07c98ba853587fb7bf9559dc536850a41d076f2070f7c02c7b
-        doc_struct_hash: sha256:8acd60316c61ac07c98ba853587fb7bf9559dc536850a41d076f2070f7c02c7b
-        lines: [146, 168]
+        hash: sha256:15e6121ae6a2f872f4d205e0bec7467f84aee3def60b0b2af3bca6d7e5735361
+        struct_hash: sha256:ea4bd2ec9c2362b7e6489a70c67af13d0441ea5fdb5d65fd5c4a2b3203bdafc3
+        doc_struct_hash: sha256:ea4bd2ec9c2362b7e6489a70c67af13d0441ea5fdb5d65fd5c4a2b3203bdafc3
+        lines: [68, 91]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: chat/eval.go#evaluateAssertions

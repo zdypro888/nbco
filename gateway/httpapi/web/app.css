@@ -1442,3 +1442,21 @@ body:has(.action-dialog[open]) { overflow: hidden; }
   .practice-dialog header { padding: 10px 14px; }
   .practice-method { grid-template-columns: minmax(0, 1fr); gap: 5px; }
 }
+
+.eval-panel {min-width:0;overflow-wrap:anywhere}
+.eval-panel>p,.eval-seeds>p {font-size:13px;color:var(--muted);line-height:1.65;margin:4px 0 12px}
+.eval-seeds,.eval-result {padding:14px 4px;border-bottom:1px solid var(--line)}
+.eval-panel summary,.eval-dialog summary {cursor:pointer;font-size:13px;color:var(--blue);padding:5px 0}
+.eval-panel .learning-row {padding:14px 4px;flex-wrap:wrap}
+.eval-panel .learning-copy {flex:1 1 210px}
+.eval-panel .learning-copy small {line-height:1.6;color:var(--muted)}
+.eval-actions {display:flex;gap:6px;flex-wrap:wrap}
+.eval-actions .btn {min-height:32px;padding:5px 10px;font-size:13px}
+.eval-result .learning-meta strong,.eval-step strong {font-size:14px;color:var(--text)}
+.eval-result p {margin:6px 0;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.eval-diff,.eval-step,.eval-dialog pre {background:var(--panel-soft);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}
+.eval-step {margin:7px 0}
+.eval-dialog {width:min(620px,calc(100% - 28px))}
+.eval-dialog pre,.eval-code {font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-width:100%}
+.eval-dialog .eval-code {min-height:190px}
+.eval-dialog .form-error:empty {display:none}

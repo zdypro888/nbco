@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: evalspec/spec.go
+      level: file
+      anchor:
+        file: evalspec/spec.go
+        hash: sha256:59a0b4ff4ccc5c4b5946278eb80e029d6ef2afa515c6e101fa11bbdcbca5123e
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:04:19.35061Z

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/zdypro888/nbco/ai"
+	"github.com/zdypro888/nbco/evalspec"
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/textfmt"
 )
@@ -361,7 +362,7 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 				return strings.TrimSpace(b.String()), nil
 			}),
 
-		tool("create_eval_case", "创建对话回归测试用例。assertions 是 JSON 对象，如 forbidden_substrings/required_substrings/channel/no_markdown。", obj(map[string]any{
+		tool("create_eval_case", "仅用合成输入起草评测，禁用真实个人信息、对话原文、网址和凭据。审核启用前不能运行。assertions 可设 role（employee、finance、admin）、required_tools、forbidden_tools、sequence（tool 和 args）、max_questions 和 turns 数组。后续每轮需 input，可更改 role 和断言，合计最多 8 轮。", obj(map[string]any{
 			"name":       p("string", "用例名"),
 			"channel":    p("string", "telegram/api，默认 telegram"),
 			"user_input": p("string", "输入"),
@@ -377,17 +378,23 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
 				}
+				if args.Assertions == nil {
+					args.Assertions = map[string]any{}
+				}
 				assertions, _ := json.Marshal(args.Assertions)
+				if _, _, err := evalspec.Parse(args.Channel, args.UserInput, assertions); err != nil {
+					return rejectedToolResult("invalid_eval", err.Error()), nil
+				}
 				by := u.ID
 				c, err := d.Store.CreateConversationEvalCase(ctx, store.ConversationEvalCase{
 					Name: strings.TrimSpace(args.Name), Channel: strings.TrimSpace(args.Channel),
 					UserInput: strings.TrimSpace(args.UserInput), Assertions: assertions,
-					Enabled: true, CreatedBy: &by,
+					Enabled: false, CreatedBy: &by,
 				})
 				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("已创建 eval case（%s）：%s。", internalRef("eval", c.ID), c.Name), nil
+				return fmt.Sprintf("已起草评测（%s）%s，请在学习中心核对脱敏内容后启用。", internalRef("eval", c.ID), c.Name), nil
 			}),
 	}
 }

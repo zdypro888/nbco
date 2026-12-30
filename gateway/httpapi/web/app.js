@@ -7,6 +7,7 @@ import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
+import { evalPanel, evalAction } from "./evals.js";
 import { mountWaits } from "./waits.js";
 import { mountToday, openDayMaterial } from "./today.js";
 import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
@@ -845,26 +846,7 @@ function renderLearningRoute() {
       </div>` +
       queueSection("对话中的规则与技能", state.learning?.asset_effectiveness_30d?.length || 0, renderAssetEffectiveness(), "");
   }
-  const cases = state.evals?.cases || [];
-  const runs = state.evals?.runs || [];
-  return tabs + queueSection("模型行为评测", cases.length, renderEvalCases(cases),
-    `<button class="btn primary" data-action="run-evals" ${cases.length ? "" : "disabled"}>${icon("player-play")}运行全部启用案例</button>`) +
-    queueSection("最近评测结果", runs.length, renderEvalRuns(runs), "");
-}
-
-function renderEvalCases(cases) {
-	if (!cases.length) return `<div class="empty">暂无评测案例。</div>`;
-	return `<table class="data-table"><thead><tr><th>ID</th><th>案例</th><th>渠道</th><th>输入</th><th>状态</th><th></th></tr></thead>
-		<tbody>${cases.map(item => `<tr><td>EVAL-${item.ID || item.id}</td><td class="td-title"><div class="title-strong">${esc(item.Name || item.name)}</div></td><td>${esc(item.Channel || item.channel)}</td><td>${esc(truncate(item.UserInput || item.user_input, 120))}</td><td>${(item.Enabled ?? item.enabled) ? '<span class="pill green">启用</span>' : '<span class="pill">停用</span>'}</td><td><button class="btn" data-action="run-eval" data-id="${item.ID || item.id}">${icon("player-play")}运行</button></td></tr>`).join("")}</tbody></table>`;
-}
-
-function renderEvalRuns(runs) {
-	if (!runs.length) return `<div class="empty">还没有评测记录。</div>`;
-	return `<table class="data-table"><thead><tr><th>时间</th><th>案例</th><th>结果</th><th>工具轨迹</th><th>耗时</th><th>输出</th></tr></thead>
-		<tbody>${runs.map(run => {
-			const details = run.details || {};
-			return `<tr><td>${fmtTime(run.created_at)}</td><td>${esc(run.case_name || `#${run.case_id || ""}`)}</td><td>${run.status === "passed" ? '<span class="pill green">通过</span>' : '<span class="pill red">未通过</span>'}</td><td>${esc((details.tool_calls || []).join(" → ") || "无")}</td><td>${Number(details.duration_ms || 0)}ms</td><td class="td-title">${esc(truncate((details.failures || []).join("；") || run.output, 180))}</td></tr>`;
-		}).join("")}</tbody></table>`;
+  return tabs + evalPanel(state.evals,Boolean(state.evaluating),{esc,fmtTime,queueSection});
 }
 
 function renderLearningCandidates() {
@@ -2010,18 +1992,24 @@ async function loadAdminData(parts) {
   await settleLoads("管理数据", jobs);
 }
 
-async function runEvals(caseID = 0) {
-	try {
-		setResult(caseID ? `正在运行评测 EVAL-${caseID}…` : "正在运行全部启用评测…");
-		renderApp();
-		const data = await api("/api/admin/evals/run", { method: "POST", body: JSON.stringify({ case_id: Number(caseID || 0) }) });
-		const passed = (data.runs || []).filter(run => run.status === "passed").length;
-		setResult(`评测完成：${passed}/${(data.runs || []).length} 通过。`, passed === (data.runs || []).length);
-		await loadAdminData(["learning", "evals", "ops"]);
-	} catch (err) {
-		setResult(err.message, false);
-	}
-	renderApp();
+async function runEvals(caseID=0, options={}) {
+  const owner=state;
+  if(owner.evaluating)return;
+  owner.evaluating=true;
+  setResult(options.compare?"正在运行两组独立评测…":caseID?"正在运行所选案例…":"正在评测启用的案例…");
+  renderApp();
+  try {
+    const {runs=[]}=await api("/api/admin/evals/run",{method:"POST",body:JSON.stringify({case_id:Number(caseID),...options})});
+    if(state!==owner)return;
+    const passed=runs.filter(r=>r.status==="passed").length;
+    setResult(`本次 ${runs.length} 组评测，${passed} 组通过。${options.compare?"结果详见下方对照，线上设置未改变。":""}`, passed===runs.length);
+    if(state.route==="learning")await loadAdminData(["evals"]);
+  }catch(err){
+    if(state===owner)setResult(err.message,false);
+  }finally{
+    owner.evaluating=false;
+    if(state===owner&&state.route==="learning")renderApp();
+  }
 }
 
 async function runMaintenance(mode) {
@@ -2713,6 +2701,16 @@ document.addEventListener("click", async event => {
     await loadRoute(routeBtn.dataset.route);
     return;
   }
+  const ev=event.target.closest("[data-eval]");
+  if(ev && state.route==="learning" && state.me.is_superadmin){
+    const signal=state.controller.signal;
+    evalAction(ev.dataset,state.evals,{api,invoke:invokeTool,esc,signal,run:runEvals,done:message=>{
+      if(signal.aborted)return;
+      setResult(message);
+      void loadRoute("learning");
+    }});
+    return;
+  }
   const learning = event.target.closest("[data-learning-tab],[data-practice-status],[data-practice-offset],[data-practice],[data-learning-candidate]");
   if (learning && state.route === "learning" && state.me.is_superadmin) {
     const data = learning.dataset;
@@ -2905,10 +2903,6 @@ document.addEventListener("click", async event => {
     await checkSavedModel(state, api, updateModelDisplay);
   } else if (action === "apply-model") {
     await applyModel();
-	} else if (action === "run-evals") {
-		await runEvals();
-	} else if (action === "run-eval") {
-		await runEvals(btn.dataset.id);
 	} else if (action === "inspect-maintenance") {
 		await runMaintenance("inspect");
 	} else if (action === "apply-maintenance") {

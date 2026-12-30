@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/zdypro888/nbco/evalspec"
 )
 
 type WorkerCapability struct {
@@ -586,6 +587,13 @@ func (s *Store) CreateConversationEvalCase(ctx context.Context, c ConversationEv
 	if len(c.Assertions) == 0 {
 		c.Assertions = json.RawMessage(`{}`)
 	}
+	c.Name, c.UserInput, c.Channel = strings.TrimSpace(c.Name), strings.TrimSpace(c.UserInput), strings.TrimSpace(c.Channel)
+	if c.Name == "" || !evalspec.Synthetic(c.Name, 100) {
+		return nil, errors.New("请输入 100 字内的脱敏案例名称")
+	}
+	if _, _, err := evalspec.Parse(c.Channel, c.UserInput, c.Assertions); err != nil {
+		return nil, err
+	}
 	return scanConversationEvalCase(s.pool.QueryRow(ctx,
 		`INSERT INTO conversation_eval_cases (name, channel, user_input, assertions, enabled, created_by)
 		 VALUES ($1,$2,$3,$4,$5,$6)
@@ -701,7 +709,7 @@ func (s *Store) ConversationEvalStats(ctx context.Context) (*ConversationEvalSta
 	err := s.pool.QueryRow(ctx,
 		`WITH latest AS (
 		   SELECT DISTINCT ON (case_id) case_id, status, created_at
-		     FROM conversation_eval_runs WHERE case_id IS NOT NULL
+		     FROM conversation_eval_runs WHERE case_id IS NOT NULL AND (details->>'variant') IS DISTINCT FROM 'candidate'
 		    ORDER BY case_id, id DESC
 		 )
 		 SELECT count(*) FILTER (WHERE c.enabled),
