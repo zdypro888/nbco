@@ -922,12 +922,40 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.mineMemory
-        hash: sha256:494dd6f99c15467bac0cd4334a33b12d4f78af2fa7c30d385007b6dc2aa89968
-        struct_hash: sha256:3367f799a14917693ecdcececfdb4b9f3a4fb0e578f77fefa67d728951ec5a45
-        doc_struct_hash: sha256:3367f799a14917693ecdcececfdb4b9f3a4fb0e578f77fefa67d728951ec5a45
-        lines: [1474, 1516]
-      status: undigested
+        hash: sha256:f79474eaafd132c7f0260a5592382a55358e9707363c1f9d9c9b78e1c128f8a6
+        struct_hash: sha256:33759ccfbc98dc2a29aafc925fecad9c680fa57035407fe9c26cb2cd33b0b1fa
+        doc_struct_hash: sha256:33759ccfbc98dc2a29aafc925fecad9c680fa57035407fe9c26cb2cd33b0b1fa
+        lines: [1539, 1581]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_d874f15b
+          kind: usage
+          text: 用户对话交付后，长期记忆提炼独立请求 JSON 对象。没有可提炼的内容也要按 memoryMinerSystem 返回 learning_intent 为 none 的对象。顶层空数组会导致反序列化失败并重试。
+          confidence: verified
+          at: 2026-12-30T10:10:12.550931Z
+          confirmed_at: 2026-12-30T10:10:12.872021Z
+          author: codex
+      keywords:
+        - memory miner
+        - memory miner json
+        - minedmemory
+        - 记忆提炼
+        - 空结果结构体
+      era_summary: |-
+        2026-07-19 至 08-06。移除 PreferredTools 后，以 Eino 原生 Deep 和 tool_search 按授权发现能力。174 个工具零预选时真实模型能找到并调用工作机，早期故障来自产品指令覆盖原生 Deep 契约。记忆提炼限定 JSON、关闭推理、约束输出。memory_class 由提炼和复核共同判定，只有双方同意为 durable 才能进入长期语义记忆，按类别查重。主数据由业务表负责，轨迹提供 domain 和 effect。
+        已否决的做法逐项如下。
+        1. 按用户原话、关键词、问号或句尾路由，无法覆盖多语言和新场景。
+        2. 在 Deep 前再用模型预选工具，增加重复规划、时延及故障点。
+        3. 首轮加载全部工具完整定义，会占用大量上下文。
+        4. 删除权限、输入结构、会话隔离或执行证据校验，会造成越权和虚假完成。
+        5. 按知识盘点工具数量硬编码成功，无法判断目标和真实结果是否一致。
+        6. 评估 JSON 失败就重跑业务 Agent，可能重复写入。仅对无工具无状态的评估重试。
+        7. 无限重试等待合法 JSON，耗尽调度预算。评估仅重试一次。
+        8. 用提示词枚举手机号、职位等字段禁止入库，会遗漏动态主数据并误伤长期制度。
+        9. 调用人员工具后整轮关闭学习，会丢掉同轮的长期规则。
+        10. 全靠静态类型决定复用价值，无法取代语义判断。模型提炼和独立复核，程序约束事实归属与状态变化。
+      era_until: 2026-08-06T07:19:33.027074Z
     - id: chat/chat.go#Orchestrator.reviewMinedMemory
       level: function
       anchor:

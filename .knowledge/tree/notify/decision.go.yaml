@@ -19,3 +19,16 @@ nodes:
         lines: [16, 37]
       status: fresh
       since: 2026-08-21T09:43:44.225244Z
+      entries:
+        - id: e_4aae364b
+          kind: usage
+          text: 成员加入等系统事件会在主对话之外触发独立只读模型轮次。events.directive 要求提供 notify 布尔值，返回普通对话文本会触发降级。模拟端需独立处理该调用。
+          confidence: verified
+          at: 2026-12-30T10:10:11.698872Z
+          confirmed_at: 2026-12-30T10:10:12.016595Z
+          author: codex
+      keywords:
+        - decode notification decision
+        - 通知决策
+        - 事件 ai 决策格式无效
+        - 只读通知决策

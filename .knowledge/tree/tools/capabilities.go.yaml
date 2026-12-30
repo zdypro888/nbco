@@ -206,6 +206,12 @@ nodes:
         lines: [279, 460]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      era_summary: |-
+        2026-07-23。工具目录分开登记 update_schedule 和 cancel_schedule 两项写操作。直接改期沿用原日程 ID、受众、内容、模式和来源，避免取消后重建时把个人投递扩大到全员。已否决三项做法。
+        1. 按“给我”“全体”匹配并改写 target，无法覆盖多种表述或保留来源。
+        2. 所有 _all 日程强制跨轮审批，干扰明确群发需求且无法提供改期能力。
+        3. 仅强化 schedule_recurring_push 提示词，仍无法保证原有记录身份与来源。
+      era_until: 2026-07-23T14:41:23.073397Z
     - id: tools/capabilities.go#capabilityTools
       level: function
       anchor:

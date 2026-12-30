@@ -1416,12 +1416,28 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: httpToolResponse
-        hash: sha256:74c681c897fcd1a46884127f1178cf3c01d94e05a7972d61189cc912702defa3
-        struct_hash: sha256:3989cc46f5322e481144e2b8e539b86ec27bd36f6aa7844b3a30e90a99d876be
-        doc_struct_hash: sha256:3989cc46f5322e481144e2b8e539b86ec27bd36f6aa7844b3a30e90a99d876be
-        lines: [1203, 1217]
+        hash: sha256:7a8718abd4f14fe0b4d95515a526326e46030bcc0f9c046eeeaf3b9b1f132ebe
+        struct_hash: sha256:1d24b381a82bc4c2308aa1860d26b4d6c1888a939622a60e0b670b13fae0b424
+        doc_struct_hash: sha256:1d24b381a82bc4c2308aa1860d26b4d6c1888a939622a60e0b670b13fae0b424
+        lines: [1286, 1300]
       status: fresh
       since: 2026-12-28T17:07:33.446392Z
+      entries:
+        - id: e_9578d969
+          kind: contract
+          text: HTTP 调用工具时，result 兼容文本和 JSON 字符串。仅 ParseToolResult 识别业务信封时才有 status 等字段。公开检索和只读浏览成功可只返回 result，客户端要保留这种读取路径。
+          confidence: verified
+          at: 2026-12-30T10:10:13.355942Z
+          confirmed_at: 2026-12-30T10:10:13.673499Z
+          author: codex
+      keywords:
+        - httptoolresponse
+        - 公开查询
+        - 工具返回结构
+        - read tool
+        - status
+        - search_web
+        - browse_web
     - id: gateway/httpapi/httpapi.go#workerModelRoute
       level: decl
       anchor:
