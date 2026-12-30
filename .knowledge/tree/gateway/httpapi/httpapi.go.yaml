@@ -6,8 +6,23 @@ nodes:
         file: gateway/httpapi/httpapi.go
         hash: sha256:f5aa1a612792b86d72702b73dd16f7c562069069ee86e2816e19b90eecaeb5ab
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_84ed4bbe
+          kind: pitfall
+          text: 中枢 webAssets 的 //go:embed 和根 .dockerignore 的 Docker 构建输入要同步。宿主机测试能读到仓库全部文件，Dockerfile 的 COPY . . 只读白名单。新增资源类型时用 BuildKit 导出实际上下文，再对照 embed 清单或执行 Compose 冒烟，避免只在镜像编译时缺文件。
+          confidence: verified
+          at: 2026-12-30T12:38:55.227009Z
+          confirmed_at: 2026-12-30T12:39:05.81672Z
+          author: codex
+      keywords:
+        - .dockerignore
+        - dockerfile
+        - go embed
+        - svg
+        - compose 构建
+        - webassets
     - id: gateway/httpapi/httpapi.go#Channel
       level: decl
       anchor:

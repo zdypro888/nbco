@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/assets_test.go
-        hash: sha256:d74f94035e94bcbd34c09f8de536a09977207e85a156c0b99953b801f1c95894
+        hash: sha256:72406da640507f327cbdaafc9ba27fa22d848ad2ca28b799d182babedf518ed3
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T17:54:01.392127Z

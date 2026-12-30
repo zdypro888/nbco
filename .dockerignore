@@ -5,8 +5,8 @@
 !**/*.go
 !store/migrations/*.sql
 !gateway/httpapi/web/index.html
-!gateway/httpapi/web/app.css
-!gateway/httpapi/web/icons.svg
+!gateway/httpapi/web/*.css
+!gateway/httpapi/web/*.svg
 !gateway/httpapi/web/*.js
 !scripts/build-worker-releases.sh
 !deploy/worker-sandbox/entrypoint.sh
