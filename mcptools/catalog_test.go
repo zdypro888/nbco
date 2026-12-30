@@ -78,7 +78,8 @@ func TestLiveCatalog(t *testing.T) {
 		return len(m) == 3 && m["office__later"].ApprovalRequired && strings.Contains(m["office__post"].Description, "replacement")
 	})
 	for _, old := range []ai.Tool{find, post} {
-		if _, err := run(old); err == nil {
+		_, err := run(old)
+		if rejected, ok := err.(*ai.ToolRejection); !ok || rejected.Code != "tool_changed" {
 			t.Fatal("stale call allowed", old.Name)
 		}
 	}
@@ -122,8 +123,9 @@ func TestCatalogRecovery(t *testing.T) {
 		t.Fatal(e)
 	}
 	online.Store(false)
-	if _, e := live.Handler(ctx, json.RawMessage(`{}`)); e == nil {
-		t.Fatal("offline call succeeded")
+	_, err := live.Handler(ctx, json.RawMessage(`{}`))
+	if outcome, ok := err.(*ai.ToolRejection); !ok || outcome.Code != "execution_state_unknown" {
+		t.Fatal("missing uncertain outcome", err)
 	}
 	waitCatalog(t, c, func(m map[string]ai.Tool) bool { return len(m) == 0 })
 	online.Store(true)

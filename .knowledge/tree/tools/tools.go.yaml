@@ -365,10 +365,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: withAudit
-        hash: sha256:c5871a3f827597d050da893f4eeaee4eec1c4f33b2d55781f1eb03b794277cec
-        struct_hash: sha256:491c62eb941beffb24137bbab388ff9d147f3b871d3671bfc89a813583926b79
-        doc_struct_hash: sha256:491c62eb941beffb24137bbab388ff9d147f3b871d3671bfc89a813583926b79
-        lines: [672, 697]
+        hash: sha256:51be6a607d190665198b165ee019472f4494f722434dee75aebacc1d35ba670e
+        struct_hash: sha256:11f0a2cee3705b29f445a9ed8a66ecb0fba1bbcb0decf31747249f29e66ef1f1
+        doc_struct_hash: sha256:11f0a2cee3705b29f445a9ed8a66ecb0fba1bbcb0decf31747249f29e66ef1f1
+        lines: [683, 711]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#boundedAuditArgs

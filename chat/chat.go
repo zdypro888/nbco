@@ -744,9 +744,6 @@ func (o *Orchestrator) runTurn(
 		req.RequireApproval = true
 		req.EngineSession = resume.approval.EngineSession
 		req.Resume = &ai.ResumeRequest{CheckPointID: resume.approval.CheckPointID, Decisions: resume.approval.Decisions}
-		if err := validateResumedTools(toolset, resume.approval.Tools); err != nil {
-			return TurnReply{TurnID: durableTurn.ID}, err
-		}
 	}
 	// eino 引擎需要重放历史：只取摘要位点之后的消息。
 	replayMsgs, inertMsgs := buildModelReplayHistory(msgs)
@@ -774,7 +771,13 @@ func (o *Orchestrator) runTurn(
 		"catalog_schema_chars", diag.ToolSchemaChars, "system_chars", diag.SystemChars,
 		"history_chars", diag.HistoryChars)
 
-	res, err := o.engine.RunTurn(ctx, req)
+	var res *ai.TurnResult
+	invokeEngine := resume == nil || validateResumedTools(toolset, resume.approval.Tools) == nil
+	if invokeEngine {
+		res, err = o.engine.RunTurn(ctx, req)
+	} else {
+		res = invalidatedApprovalResult(resume.approval.Tools, req.OnEvent)
+	}
 	if err != nil {
 		slog.Warn("轮次失败", "session", sess.ID, "dur", time.Since(start).Round(time.Millisecond), "err", err)
 		o.noteEngineResult(req.Model, false, err)
@@ -823,8 +826,8 @@ func (o *Orchestrator) runTurn(
 		"model_calls", diag.ModelCalls, "context_compactions", diag.ContextCompactions,
 		"peak_tools", diag.ModelPeakToolCount, "peak_schema_chars", diag.ModelPeakSchemaChars,
 		"peak_tool_names", diag.ModelPeakTools)
-	engineOK := true
-	if shouldRepairTurnOutput(res, automationOptions.JSONOutput) {
+	engineOK := invokeEngine
+	if invokeEngine && shouldRepairTurnOutput(res, automationOptions.JSONOutput) {
 		slog.Warn("模型可见答复疑似截断，准备兜底",
 			"session", sess.ID, "reply_len", len(res.Text), "out_tokens", res.Usage.OutputTokens,
 			"finish_reason", res.FinishReason, "tool_calls", countToolCalls(res.Steps))

@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: mcptools/mcptools.go
         symbol: source.adapt
-        hash: sha256:abd1d4cc433751abc5945a999c096e1cfd8ee4548c34c9a6987075e73a7f0783
-        struct_hash: sha256:e0bee8e27315ea0d990db68f73616d547c95808af15f40f3e94a2fb054e1333e
-        doc_struct_hash: sha256:e0bee8e27315ea0d990db68f73616d547c95808af15f40f3e94a2fb054e1333e
-        lines: [81, 125]
+        hash: sha256:d21cd54350cf6948f632e67009b0ed156d14980d1721650ba889c276282aff7d
+        struct_hash: sha256:92113cfc0f9783346e587959e1b948ee68e81086aff1161cdd33c9aa1de630ba
+        doc_struct_hash: sha256:92113cfc0f9783346e587959e1b948ee68e81086aff1161cdd33c9aa1de630ba
+        lines: [81, 128]
       status: fresh
       since: 2026-12-30T10:45:53.561379Z
     - id: mcptools/mcptools.go#source.list

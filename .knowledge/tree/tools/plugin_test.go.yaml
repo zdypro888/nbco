@@ -19,3 +19,14 @@ nodes:
         lines: [14, 50]
       status: fresh
       since: 2026-12-30T10:45:53.582511Z
+    - id: tools/plugin_test.go#TestPluginOutcomeIsNotInferredFromText
+      level: function
+      anchor:
+        file: tools/plugin_test.go
+        symbol: TestPluginOutcomeIsNotInferredFromText
+        hash: sha256:73c0fb38c1266324612663bca084adf3fad78fddf022bff03e4a0073910a3bb7
+        struct_hash: sha256:94b2878b6790fdce73db4071c5d5a55c0f227e27c1bc0203d426480dcb53b6a8
+        doc_struct_hash: sha256:94b2878b6790fdce73db4071c5d5a55c0f227e27c1bc0203d426480dcb53b6a8
+        lines: [14, 25]
+      status: fresh
+      since: 2026-12-30T11:30:19.689671Z

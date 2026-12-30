@@ -46,6 +46,8 @@ func TestIHTMLResultUsesBusinessStatus(t *testing.T) {
 		{ai.Step{Result: `{"status":"accepted","message":"等待取件。","completion":"asynchronous"}`, Completion: ai.ToolCompletionAsynchronous}, ihtml.ChatToolAccepted, "等待取件。"},
 		{ai.Step{Result: `{"status":"succeeded","message":"已保存。","data":{"id":1}}`}, ihtml.ChatToolSuccess, "已保存。"},
 		{ai.Step{Result: `{"status":"rejected","message":"等待核实。","error_type":"execution_state_unknown"}`}, ihtml.ChatToolUnknown, "等待核实。"},
+		{ai.Step{Result: `{"status":"rejected","message":"未执行。","error_type":"approval_changed"}`}, ihtml.ChatToolCancelled, "未执行。"},
+		{ai.Step{Result: `{"status":"rejected","message":"未执行。","error_type":"tool_changed"}`}, ihtml.ChatToolCancelled, "未执行。"},
 		{ai.Step{Result: `{"status":"pending_approval"}`}, ihtml.ChatToolUnknown, "等待确认，尚未执行。"},
 		{ai.Step{Result: `{"status":"accepted","completion":"asynchronous"}`}, ihtml.ChatToolAccepted, "已接收，请稍后查看执行结果。"},
 		{ai.Step{ApprovalRejected: true, Err: "internal", Result: "test"}, ihtml.ChatToolCancelled, "已拒绝，未执行该操作。"},

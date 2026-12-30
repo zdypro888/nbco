@@ -19,6 +19,14 @@ import (
 	"github.com/zdypro888/nbco/interaction"
 )
 
+// ToolRejection lets adapters report a safe business outcome to the host
+// without interpreting error prose or depending on the host's wire format.
+type ToolRejection struct {
+	Code, Message string
+}
+
+func (e *ToolRejection) Error() string { return e.Message }
+
 // Tool 是领域能力暴露给 AI 的最小单元。
 type Tool struct {
 	Name        string

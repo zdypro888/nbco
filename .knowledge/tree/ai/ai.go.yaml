@@ -423,3 +423,25 @@ nodes:
         lines: [293, 295]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: ai/ai.go#ToolRejection
+      level: decl
+      anchor:
+        file: ai/ai.go
+        symbol: ToolRejection
+        hash: sha256:58cebf228685393fa5d80cbdbc70feb2080576dae07e2f1ee45a1c06c9678e72
+        struct_hash: sha256:f20beeb59b401c499e4fd5ae3166c188b015652f6cb4ec7e976462000e6bb375
+        doc_struct_hash: sha256:8d66254dbaec38b14f8bd36e343c705aec87c963aa32c242b68e41829531574a
+        lines: [22, 26]
+      status: fresh
+      since: 2026-12-30T11:30:19.68296Z
+    - id: ai/ai.go#ToolRejection.Error
+      level: function
+      anchor:
+        file: ai/ai.go
+        symbol: ToolRejection.Error
+        hash: sha256:5a911a0d9a01d2addcbca5188c25fdfc88f3a75aa8aa3b6d0661a70b3b26f7d2
+        struct_hash: sha256:b5cceef6a6d7b93a38cc257d3a5ca92b8b8be67a738b4cf573571e6bee9a4d1d
+        doc_struct_hash: sha256:b5cceef6a6d7b93a38cc257d3a5ca92b8b8be67a738b4cf573571e6bee9a4d1d
+        lines: [28, 28]
+      status: fresh
+      since: 2026-12-30T11:30:19.683894Z

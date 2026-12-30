@@ -52,3 +52,28 @@ nodes:
         lines: [114, 133]
       status: fresh
       since: 2026-12-30T10:45:53.587633Z
+    - id: chat/approval.go#invalidatedApprovalResult
+      level: function
+      anchor:
+        file: chat/approval.go
+        symbol: invalidatedApprovalResult
+        hash: sha256:ef41fc99a28c25e11cc909611b906b2c374b4218caf1dbc32cafd7a8521e895b
+        struct_hash: sha256:ddf08bfd437c5124a82fed921e30a97f31f8d6b39db42ec451a50b234a4d8576
+        doc_struct_hash: sha256:08e33b8c5c40b33cac2ab44e27d1d090a9dacd77f280a927cd5eed531a67192e
+        lines: [135, 150]
+      status: fresh
+      since: 2026-12-30T11:30:19.678809Z
+      entries:
+        - id: e_30891a39
+          kind: contract
+          text: 只有在进入原 checkpoint 前整批校验不通过，才可回送每个原 ToolCallID 的 approval_changed。该批未执行，但保留先前进度和用量。通信中断不走此分支，执行型请求应报告 execution_state_unknown，禁止用业务文案推断是否执行。
+          confidence: verified
+          at: 2026-12-30T11:30:32.758067Z
+          confirmed_at: 2026-12-30T11:30:33.096429Z
+          author: codex
+      keywords:
+        - 确认卡失效
+        - 工具定义变化
+        - 审批恢复
+        - 结果未知
+        - 未执行

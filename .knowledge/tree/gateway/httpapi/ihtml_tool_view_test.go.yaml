@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view_test.go
         symbol: TestIHTMLResultUsesBusinessStatus
-        hash: sha256:4c91b344656975dd36209f6540a0ee02fbf3d0859737892bb9a8ea0472cdb985
-        struct_hash: sha256:ef15abec8acff62d2819028dfacb453c4441a91eb91b289c3068fe01496de95f
-        doc_struct_hash: sha256:ef15abec8acff62d2819028dfacb453c4441a91eb91b289c3068fe01496de95f
-        lines: [39, 61]
+        hash: sha256:cf7a124ef71b07b46bef7e8c654a440d3a5410c9324ec61ef9892110a42fe229
+        struct_hash: sha256:74326949760395d7cee5076e589d55703178cba81fc3658219570146a3fe3704
+        doc_struct_hash: sha256:74326949760395d7cee5076e589d55703178cba81fc3658219570146a3fe3704
+        lines: [39, 63]
       status: fresh
       since: 2026-12-28T19:04:37.842045Z
     - id: gateway/httpapi/ihtml_tool_view_test.go#TestIHTMLApprovalIdentifiesTargetOnReconnect

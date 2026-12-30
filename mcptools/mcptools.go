@@ -108,12 +108,15 @@ func (s *source) adapt(t *mcp.Tool, effect string) (ai.Tool, error) {
 		Handler: func(ctx context.Context, args json.RawMessage) (string, error) {
 			set := s.current.Load()
 			if set == nil || set.bindings[name] != binding {
-				return "", errors.New("外部工具不可用或已变更，请重新加载工具目录")
+				return "", &ai.ToolRejection{Code: "tool_changed", Message: "外部工具不可用或已变更，本次操作未执行。请重新加载工具目录。"}
 			}
 			res, err := set.session.CallTool(ctx, &mcp.CallToolParams{Name: t.Name, Arguments: args})
 			if err != nil || res == nil {
 				s.notify()
-				return "", fmt.Errorf("外部工具 %s 通信失败，结果未知，请先核实执行状态", name)
+				if effect == ai.ToolEffectRead {
+					return "", &ai.ToolRejection{Code: "read_unavailable", Message: "外部服务通信中断，未取得查询结果。"}
+				}
+				return "", &ai.ToolRejection{Code: "execution_state_unknown", Message: "外部服务通信中断，无法确认操作是否生效。请先核对外部记录，避免重复执行。"}
 			}
 			text := contentText(res.Content, res.StructuredContent)
 			if res.IsError {

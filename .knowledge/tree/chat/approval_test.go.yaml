@@ -30,3 +30,14 @@ nodes:
         lines: [17, 51]
       status: fresh
       since: 2026-12-30T10:45:53.590624Z
+    - id: chat/approval_test.go#TestOrchestratorApprovalResumePreservesTurnAndDomainGate
+      level: function
+      anchor:
+        file: chat/approval_test.go
+        symbol: TestOrchestratorApprovalResumePreservesTurnAndDomainGate
+        hash: sha256:b65d571ccf29f8837b63ef3f87f03a9a522e236e7aa4cefcdaed798cc4560385
+        struct_hash: sha256:e4573d07c9688272048a2f7f43aef5825efa898bfd5e0fc8d22353e7a6db5dc4
+        doc_struct_hash: sha256:e4573d07c9688272048a2f7f43aef5825efa898bfd5e0fc8d22353e7a6db5dc4
+        lines: [126, 230]
+      status: fresh
+      since: 2026-12-30T11:30:19.680818Z

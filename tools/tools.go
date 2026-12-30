@@ -685,6 +685,9 @@ func withAudit(s *store.Store, userID int64, sessionID *int64, t ai.Tool) ai.Too
 	name := t.Name
 	t.Handler = func(ctx context.Context, args json.RawMessage) (string, error) {
 		out, err := inner(ctx, args)
+		if rejection, ok := err.(*ai.ToolRejection); ok {
+			out, err = rejectedToolResult(rejection.Code, rejection.Message), nil
+		}
 		result, ok := out, toolInvocationSucceeded(out, err)
 		if err != nil {
 			result = err.Error()

@@ -132,6 +132,23 @@ func validateResumedTools(toolset []ai.Tool, pending []store.ConversationApprova
 	return nil
 }
 
+// The entire checkpoint is validated before re-entering the engine. Only
+// here can we say that none of this batch ran. A transport failure after
+// dispatch must keep its own, potentially unknown, outcome.
+func invalidatedApprovalResult(pending []store.ConversationApprovalTool, emit func(ai.Step)) *ai.TurnResult {
+	const reason = "工具定义、参数或权限已变化，本次待确认的操作均未执行。"
+	out, _ := json.Marshal(tools.ToolResultEnvelope{Status: "rejected", ErrorType: "approval_changed", Message: reason})
+	result := &ai.TurnResult{Text: reason + "如需继续，请重新发起操作并核对最新内容。"}
+	for _, call := range pending {
+		step := ai.Step{Kind: ai.StepToolCall, ToolCallID: call.ToolCallID, ToolName: call.ToolName, Result: string(out)}
+		result.Steps = append(result.Steps, step)
+		if emit != nil {
+			emit(step)
+		}
+	}
+	return result
+}
+
 func mergeApprovalProgress(result, previous *ai.TurnResult) {
 	if previous == nil {
 		return

@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlToolEvent
-        hash: sha256:4b2f5db61b9517653dee689138b1222f1bb125f12b22cc4839a42830fbd2740c
-        struct_hash: sha256:e6d21d5826865fb58cf1780fe82b9546992addef22af419b49174c6d6dd5dd4a
-        doc_struct_hash: sha256:4ba99b1e1f7637f5e2f59701cdb3a78519c8db00303b57e966f86968f7160f8f
-        lines: [22, 67]
+        hash: sha256:e7f2787f072efaa3e528a9455eed1c5e8ecccf211ee50bede89def48de9438cd
+        struct_hash: sha256:4e8ff85375add408e8ca21746645a36f1b14d46082db4fbbbb23c706afd4457d
+        doc_struct_hash: sha256:a08231810529f68bf89df6b0551669f71c52601a71ccf6fc60f5193f3051b790
+        lines: [25, 73]
       status: fresh
       since: 2026-12-28T19:04:37.837622Z
       entries:
@@ -36,7 +36,7 @@ nodes:
           text: 成功完成 HTTP 传输并不证明业务完成。业务 rejected 表示未通过，带 asynchronous 的 accepted 表示仅已接收。标题要提供与内部标识不同的用户文案，否则 ihtml 会统一显示工具调用。
           confidence: verified
           at: 2026-12-28T19:05:12.062957Z
-          confirmed_at: 2026-12-30T09:42:39.284104Z
+          confirmed_at: 2026-12-30T11:30:21.708935Z
           author: nbco-local
       keywords:
         - tooltitle

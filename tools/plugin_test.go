@@ -11,6 +11,19 @@ import (
 	"github.com/zdypro888/nbco/store"
 )
 
+func TestPluginOutcomeIsNotInferredFromText(t *testing.T) {
+	for _, code := range []string{"tool_changed", "execution_state_unknown", "read_unavailable"} {
+		plugin := ai.Tool{Name: "test__action", Handler: func(context.Context, json.RawMessage) (string, error) {
+			return "", &ai.ToolRejection{Code: code, Message: "同一段提示"}
+		}}
+		out, err := withAudit(nil, 1, nil, plugin).Handler(t.Context(), json.RawMessage(`{}`))
+		result, ok := ParseToolResult(out)
+		if err != nil || !ok || result.ErrorType != code || toolInvocationSucceeded(out, err) {
+			t.Fatal(code, out, err)
+		}
+	}
+}
+
 func TestPluginApprovalBoundToContract(t *testing.T) {
 	ctx := t.Context()
 	s := openToolsTestStore(t)

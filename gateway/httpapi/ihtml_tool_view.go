@@ -42,8 +42,11 @@ func ihtmlToolEvent(step ai.Step) ihtml.ChatStreamEvent {
 			switch result.Status {
 			case "rejected":
 				event.ToolStatus, message = ihtml.ChatToolError, result.Message
-				if result.ErrorType == "execution_state_unknown" || result.ErrorType == "submission_uncertain" {
+				switch result.ErrorType {
+				case "execution_state_unknown", "submission_uncertain":
 					event.ToolStatus = ihtml.ChatToolUnknown
+				case "tool_changed", "approval_changed":
+					event.ToolStatus = ihtml.ChatToolCancelled
 				}
 				if strings.TrimSpace(message) == "" {
 					message = "请求未通过。"

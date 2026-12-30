@@ -146,8 +146,9 @@ func TestOrchestratorApprovalResumePreservesTurnAndDomainGate(t *testing.T) {
 		_, _ = conn.Exec(context.Background(), `SELECT pg_advisory_unlock($1)`, 7767002)
 		conn.Release()
 	})
-	for _, approve := range []bool{true, false} {
-		t.Run(fmt.Sprint(approve), func(t *testing.T) {
+	for _, decision := range []string{"approve", "decline", "contract_changed", "removed"} {
+		t.Run(decision, func(t *testing.T) {
+			approve := decision != "decline"
 			u, err := s.CreateUser(ctx, "approval-owner", true, store.Identity{Provider: "test", ExternalID: fmt.Sprintf("approval-%d", time.Now().UnixNano())})
 			if err != nil {
 				t.Fatal(err)
@@ -176,29 +177,48 @@ func TestOrchestratorApprovalResumePreservesTurnAndDomainGate(t *testing.T) {
 			if err != nil || len(pending) != 1 {
 				t.Fatalf("restore: %v %v", pending, err)
 			}
+			var events []ai.Step
+			extension.OnEvent = func(step ai.Step) { events = append(events, step) }
+			switch decision {
+			case "contract_changed":
+				extension.Tools[0].ApprovalBinding = "replacement"
+			case "removed":
+				extension.Tools = nil
+			}
 			resumed, err := o.ResumeApprovalWithExtension(ctx, u, "web:ihtml", pending[0].ID, map[string]bool{"danger-call": approve}, nil, extension)
 			if err != nil || resumed.PendingApproval != nil || resumed.TurnID != reply.TurnID {
 				t.Fatalf("resume: %+v %v", resumed, err)
 			}
 			wantRuns := 0
-			if approve {
+			if decision == "approve" {
 				wantRuns = 1
 			}
 			if runs != wantRuns {
 				t.Fatalf("runs=%d want=%d", runs, wantRuns)
 			}
-			if len(eng.requests) != 2 || eng.requests[1].SessionID != eng.requests[0].SessionID || eng.requests[1].InvocationScope != eng.requests[0].InvocationScope || eng.requests[1].EngineSession != turn.EngineSession {
+			wantUsage := int64(8)
+			if decision == "contract_changed" || decision == "removed" {
+				wantUsage = 3
+				if len(eng.requests) != 1 || !strings.Contains(resumed.Text, "均未执行") || len(events) != 1 ||
+					events[0].ToolName != "host_danger" || !tools.ToolResultRejected(events[0].Result) {
+					t.Fatalf("stale approval resumed or lost its outcome: %+v events=%v", resumed, events)
+				}
+				var grants int
+				if err := s.Pool().QueryRow(ctx, `SELECT count(*) FROM pending_approvals WHERE user_id=$1`, u.ID).Scan(&grants); err != nil || grants != 0 {
+					t.Fatal("unused approvals", grants, err)
+				}
+			} else if len(eng.requests) != 2 || eng.requests[1].SessionID != eng.requests[0].SessionID || eng.requests[1].InvocationScope != eng.requests[0].InvocationScope || eng.requests[1].EngineSession != turn.EngineSession {
 				t.Fatal("resume changed execution identity")
 			}
 			if _, err := o.ResumeApprovalWithExtension(ctx, u, "web:ihtml", pending[0].ID, map[string]bool{"danger-call": approve}, nil, extension); err == nil {
 				t.Fatal("duplicate resume accepted")
 			}
 			turn, _ = s.ConversationTurnByID(ctx, reply.TurnID)
-			if turn.Status != "completed" {
+			if turn.Status != "completed" || turn.ResultText != resumed.Text {
 				t.Fatalf("turn=%+v", turn)
 			}
 			var usage int64
-			if err := s.Pool().QueryRow(ctx, `SELECT input_tokens FROM ai_usage WHERE conversation_turn_id=$1`, turn.ID).Scan(&usage); err != nil || usage != 8 {
+			if err := s.Pool().QueryRow(ctx, `SELECT input_tokens FROM ai_usage WHERE conversation_turn_id=$1`, turn.ID).Scan(&usage); err != nil || usage != wantUsage {
 				t.Fatalf("usage=%d err=%v", usage, err)
 			}
 			messages, _ := s.MessagesAfter(ctx, turn.SessionID, 0, 0)
