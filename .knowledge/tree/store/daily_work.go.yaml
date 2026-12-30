@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/daily_work.go
-        hash: sha256:0066969c4e6aa1c5eb5a8b5d3d14d302e512af36aaca8162fceb8224fc548121
+        hash: sha256:c31dc072f382d36239cdcfbe5bdec372e587fb6ca1771d81557a22586bf418b3
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:30:09.726546Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: DailyWork
-        hash: sha256:a12baac5cf53883e0e9d7bef23e671afef090eec90e09d9b336e5882ea3d7c7e
-        struct_hash: sha256:a46616590b74109538ccc12f827c234dfcef7569798dec838b01b3763149d590
-        doc_struct_hash: sha256:a46616590b74109538ccc12f827c234dfcef7569798dec838b01b3763149d590
-        lines: [29, 32]
+        hash: sha256:e98caaef0a567450c9a226c4d4e7fe98d7bcfe2d1be877dd2768bb9c2e1c1cbf
+        struct_hash: sha256:584c17b3fd3cbc72d9fdd75d9a76db56d709d301c299b6c6a035e70eff4c523b
+        doc_struct_hash: sha256:584c17b3fd3cbc72d9fdd75d9a76db56d709d301c299b6c6a035e70eff4c523b
+        lines: [29, 37]
       status: fresh
       since: 2026-12-28T15:30:09.727102Z
     - id: store/daily_work.go#DailyWorkItem
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: DailyWorkItem
-        hash: sha256:bdbbdf01a571fc464759457b37f96e70c0f81d2cec0f2c2a27aa2d9e14667edc
-        struct_hash: sha256:0eddd2d0da27e4b8f957c8b81e6c4b425c298e38081a5c0ef1a9bc34b2f4ee28
-        doc_struct_hash: sha256:0eddd2d0da27e4b8f957c8b81e6c4b425c298e38081a5c0ef1a9bc34b2f4ee28
-        lines: [57, 63]
+        hash: sha256:ec57eb1c318144d08d3b5eae6c2873516760b276e9a43a349b4e134c1c7bc602
+        struct_hash: sha256:d122d41e42e52fe711cdf56752b3ee563c90f02dfeebc9c38ba7038a21904683
+        doc_struct_hash: sha256:d122d41e42e52fe711cdf56752b3ee563c90f02dfeebc9c38ba7038a21904683
+        lines: [62, 76]
       status: fresh
       since: 2026-12-28T15:30:09.727724Z
     - id: store/daily_work.go#Store.DailyWorkFor
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: Store.DailyWorkFor
-        hash: sha256:d2ae075cf6b1b79b8bcfd42672509446d40fc745f25c65e5466c5c353b3d1747
-        struct_hash: sha256:9dc956158075d06797fa6550ce1ebca12a7580ed87045d0b8937d28d413d54d3
-        doc_struct_hash: sha256:6fcd3797f11ad63e73420495781c35dd3c59b2edb13d7bb5dc5278ac2da79962
-        lines: [65, 111]
+        hash: sha256:bdf9529c895b9cacc8e992fdd8bd2d584f83f843c6322f82325cafe99992191e
+        struct_hash: sha256:55fc8fe5857f2c25084537be90d1d8d71e6b6ee7176bef8c49c991a85babf09e
+        doc_struct_hash: sha256:9f971f6d88c2650482abc2c600ebfd23a5f2576fb7aad7b84f4c8713b08f8449
+        lines: [78, 84]
       status: fresh
       since: 2026-12-28T15:30:09.728263Z
       entries:
@@ -48,14 +48,18 @@ nodes:
           confidence: inferred
           at: 2026-12-28T15:31:07.086012Z
           author: nbco-local
+        - id: e_72e0a2bf
+          kind: contract
+          text: 网页、Telegram 私聊与日报对同一个人读取同一来源集合。群聊须在查询与发出稍后提醒时复用 followupScopeSQL 的实时接收人权限。延后只约束本人和原版本，处理或换版立即使旧提醒失效，材料转任务后只走任务流程。
+          confidence: inferred
+          at: 2026-12-30T16:40:59.467189Z
+          author: codex
       keywords:
-        - 每日待办
-        - 验收
-        - 提醒
-        - 补充信息
-        - 优先级
-        - 前置阻塞
-        - rendertodos
+        - 跨月待办
+        - 今日待办
+        - my_day
+        - 个人待办
+        - 稍后提醒
     - id: store/daily_work.go#Store.DueReportUsers
       level: function
       anchor:

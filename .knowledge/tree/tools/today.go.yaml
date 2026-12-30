@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/today.go
+      level: file
+      anchor:
+        file: tools/today.go
+        hash: sha256:73ad8bd4e8a4123ac3a07ce18a66561643bcd6632e896e40cc508bce9ea6edd5
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:40:59.84274Z

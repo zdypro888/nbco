@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/telegram/telegram.go
-        hash: sha256:6c248845c211abe10b717f5c8c03f7e7109c5cab2f3efe2c1b255e5543432d74
+        hash: sha256:79b753601c7e2c3b0f90c57d3afcc64b525b8f9efa7700f03f7220eeb4da5e3c
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -430,10 +430,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.setupCommands
-        hash: sha256:a63bf91bde3f7c30e6927340105760daba54020706b043ca7fa0d3a6c358689b
-        struct_hash: sha256:1864534c9aa6e94b62528e856e70ad23f70e69e46badc09d2efd82191f352ef4
-        doc_struct_hash: sha256:0d13873766ef9e93a877532d56325ee6048a64576916c2ec48a9008beb895819
-        lines: [488, 512]
+        hash: sha256:5c32116eeca3cdb7a82d33abc539c93f625f55a90a1786d6df41a672e28ccaf5
+        struct_hash: sha256:366e95d0e7cd27430238db1ad38de6900206b8b2aeb0d339236e8ab9fdb1f294
+        doc_struct_hash: sha256:a8768c24c600c6f907f6ad766392c3c331e430449a587f4a6e63e9cdb18b3353
+        lines: [488, 513]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/telegram/telegram.go#Gateway.botUsername
@@ -1067,10 +1067,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.processGroupMessages
-        hash: sha256:9a77c67a0d46d6bb1e19d4a11143bfad1914df4cfca9706984f24dd1557d2bbb
-        struct_hash: sha256:c698b2eb9e4b587a055b89eab082ae66b43c1f068656779b0eaab90efa565e94
-        doc_struct_hash: sha256:c698b2eb9e4b587a055b89eab082ae66b43c1f068656779b0eaab90efa565e94
-        lines: [1484, 1710]
+        hash: sha256:daf0a0fa22c3909498ca35d6c09628ffd2e88eaaf4e36d6c74ecf40419e834a7
+        struct_hash: sha256:b8c0f0493c443220a11260220adf4d4f496bd8658cc19a02329fde847fdd1f78
+        doc_struct_hash: sha256:b8c0f0493c443220a11260220adf4d4f496bd8658cc19a02329fde847fdd1f78
+        lines: [1502, 1728]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#Gateway.groupTranscriptOwner
@@ -1433,10 +1433,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: isTelegramPrivateDirectCommand
-        hash: sha256:12a3378b17ff6089a71617d085503acfbbd088ddebe763d5c49dd2681e75bbfd
-        struct_hash: sha256:1b76fd9fa9c689bcd57822cea196e098736d6305f39f8da8617ccbd047e7681f
-        doc_struct_hash: sha256:1b76fd9fa9c689bcd57822cea196e098736d6305f39f8da8617ccbd047e7681f
-        lines: [2573, 2580]
+        hash: sha256:af9a220a3f016c303a436f5fcecb4e90478d878e9b6d9dd78de23faed1853ad3
+        struct_hash: sha256:27a062c818c23d7df58634a11e352f45e7c445952b1dcba3e29b3886b3a3f4f6
+        doc_struct_hash: sha256:27a062c818c23d7df58634a11e352f45e7c445952b1dcba3e29b3886b3a3f4f6
+        lines: [2591, 2598]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#displayName
@@ -1532,10 +1532,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.processMessages
-        hash: sha256:23c83a41203969f5a06bbbb2a5193b81e7f976e152cbec9149398f2a924acfe0
-        struct_hash: sha256:071787a2001a09beac09d969d3ce5e661fa19263f771f4c5273b6ad13e190858
-        doc_struct_hash: sha256:071787a2001a09beac09d969d3ce5e661fa19263f771f4c5273b6ad13e190858
-        lines: [2674, 2812]
+        hash: sha256:b941787742e2c41eab4beba9bce4c0c009a01422f84faf6a8f02b7f723dbfd11
+        struct_hash: sha256:0bf5f11f89bc8d62605fcf31d1ac6a57a0066dbdb7bc93918c72b5e71a4670c9
+        doc_struct_hash: sha256:0bf5f11f89bc8d62605fcf31d1ac6a57a0066dbdb7bc93918c72b5e71a4670c9
+        lines: [2692, 2834]
       status: undigested
       since: 2026-08-20T13:40:03.420324Z
     - id: gateway/telegram/telegram.go#telegramTurnSourceKey

@@ -7,6 +7,7 @@ import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
+import { mountToday, openDayMaterial } from "./today.js";
 import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
 import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes, workerSummary, workerDiagnostics } from "./model-check.js";
@@ -191,6 +192,7 @@ function syncBrowserLocation() {
   const next = new URL(window.location.href);
   next.searchParams.set("view", state.route);
   next.searchParams.delete("followups");
+  for(const key of ["expense","month","scope","focus","material"])next.searchParams.delete(key);
   if (state.route === "workspace" && state.workspacePage) {
     next.searchParams.set("workspace_page", state.workspacePage);
   } else {
@@ -353,6 +355,7 @@ function renderContent(question) {
     break;
   default:
     el.innerHTML = renderCommandRoute();
+    mountToday(el.querySelector("[data-today]"),state,{esc,icon,fmtTime,api,invoke:invokeTool,open:openDayItem});
     break;
   }
   if (state.route === "ops" || state.route === "learning") labelTables(el);
@@ -383,6 +386,26 @@ function analysisActions() {
     <button class="btn subtle" data-action="clear-analysis" ${state.selectedFiles.size ? "" : "hidden"}>清空选择</button>`;
 }
 
+function openDayItem(item) {
+  switch (item.kind) {
+  case "task": return loadRoute("tasks",{taskID:item.id});
+  case "followup": return loadRoute("tasks",{followups:true,focus:item.id});
+  case "expense":
+    Object.assign(state.expenses,{open:item.id,month:item.month,team:!!item.team});
+    return loadRoute("expenses");
+  case "material": return openDayMaterial(item.id,state,{api,esc,fmtTime,invoke:invokeTool,downloadFile,
+      canSelect:canStartWorkflow()&&!state.workflowPending,
+      select(files) {
+        changeSelection(files,true);
+        state.selected={kind:"file",id:files[0].id};
+        renderInspector();
+        revealInspector();
+        document.querySelector("#materialInstruction")?.focus();
+      },
+      done:()=>loadRoute("command")});
+  }
+}
+
 function renderCommandRoute() {
 	const materialCases = state.me?.is_superadmin ? (state.ops?.materials?.active || state.materials) : state.materials;
 	const pendingMaterials = materialCases.length;
@@ -409,6 +432,7 @@ function renderCommandRoute() {
     ${greeting(state.me.name, state.homeDraft, { esc, icon })}
     <div class="home-columns">
       <div class="home-feed">
+        ${state.me.is_worker ? "" : '<section class="surface section day-panel" data-today hidden></section>'}
         ${boardSection()}
         ${decisions.length ? `<details class="surface section decision-list">
           <summary>待决策（${decisions.length === 50 ? "最近 50" : decisions.length}）</summary>
@@ -640,8 +664,8 @@ function startTask(followup) {
   }, { once: true });
 }
 
-function showFollowups() {
-  openFollowups({
+function showFollowups(focus) {
+  openFollowups({ focus,
     owner: state, api, ui: boardUI(), startTask,
     openTask: taskID => loadRoute("tasks", { taskID }),
   });
@@ -1690,12 +1714,21 @@ async function enter(token) {
   }, { signal: owner.session.signal });
   addLog("auth", "INFO", `登录 ${data.name}`);
   const params = new URLSearchParams(window.location.search);
+  if (owner.route==="expenses") {
+    const expense=Number(params.get("expense"));
+    const month=params.get("month")||"";
+    if (Number.isSafeInteger(expense) && expense>0 && /^\d{4}-\d{2}$/.test(month)) {
+      Object.assign(owner.expenses,{open:expense,month,team:params.get("scope")==="team"});
+    }
+  }
   const id = Number(params.get("schedule"));
   if (owner.route === "schedules" && Number.isSafeInteger(id) && id > 0) owner.schedulePage = scheduleFilter(id);
-  await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params), followups: params.get("followups") === "1" });
+  await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params), followups: params.get("followups") === "1", focus:Number(params.get("focus")) });
+  const material=Number(params.get("material"));
+  if(owner===state && owner.route==="command" && !owner.me.is_worker && Number.isSafeInteger(material) && material>0) openDayItem({kind:"material",id:material});
 }
 
-async function loadRoute(route, { taskID, scope, message = "", followups = false, question } = {}) {
+async function loadRoute(route, { taskID, scope, message = "", followups = false, focus, question } = {}) {
   if (route === "expenses" && state.me?.is_worker) route = "command";
   state.controller.abort();
   const controller = state.controller = new AbortController();
@@ -1759,7 +1792,7 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
       renderApp();
       if (route === "tasks" && !state.me.is_worker) {
         watchFollowups(state, api, !followups);
-        if (followups) showFollowups();
+        if (followups) showFollowups(Number.isSafeInteger(focus)&&focus>0?focus:0);
       }
       if (exact && state.selected?.kind === "task") revealInspector();
       if (route === "schedules" && state.selected && state.schedulePage.query === `#${state.selected.id}`) revealInspector();

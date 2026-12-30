@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/tools.go
-        hash: sha256:6518901a208cd2c661a83caa088e2adcbf190c1518d97035c98157217420a386
+        hash: sha256:2d5aaf190da9d1b8150b02fa7d37ac473df347b45e70a4dcab4e3f72787ae785
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -222,10 +222,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: baseStaticTools
-        hash: sha256:4f5417357e225142fa598aefe1bf3cca64e3b21b516b0d2b275028f6edb49ee2
-        struct_hash: sha256:3a41590e48d6276caab5c1db571a849c9a591ab36a8da3ef2f75c028313ff28e
-        doc_struct_hash: sha256:50c94af6cb1889c98290233fbe69295b1575c8fc7c6fd7076453dd8d4f44a073
-        lines: [293, 329]
+        hash: sha256:04e2c39f4c39409f3a652bfbb955b16c6330cec96ddddb4b9e355bee818122a2
+        struct_hash: sha256:879b0f55d98a9416ebaa2fb0013d6b95fdd7b4e07763f5da393fad23a6c3f25a
+        doc_struct_hash: sha256:1e2eff9802265d314c661a95a3ae70f276c3aa48896ce6c9417ce1b7dc014c65
+        lines: [293, 331]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#withPermissionTargetResolvers

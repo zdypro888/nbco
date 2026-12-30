@@ -86,6 +86,8 @@ var domainOrder = []string{
 }
 
 var toolDomain = map[string]string{
+	"complete_material": CapabilityWork,
+	"my_day":            CapabilityWork, "defer_day_item": CapabilityWork,
 	"record_expense":  CapabilityFinance,
 	"review_expense":  CapabilityFinance,
 	"expense_report":  CapabilityFinance,
@@ -286,6 +288,8 @@ var toolDomain = map[string]string{
 }
 
 var toolEffect = map[string]string{
+	"complete_material": ToolEffectWrite,
+	"my_day":            ToolEffectRead, "defer_day_item": ToolEffectWrite,
 	"record_expense":                  ToolEffectWrite,
 	"review_expense":                  ToolEffectWrite,
 	"expense_report":                  ToolEffectRead,

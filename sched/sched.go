@@ -466,6 +466,7 @@ func (s *Scheduler) tick(ctx context.Context) {
 	s.goalDeadlinePass(ctx, now)
 	s.nudgePass(ctx, now)
 	s.orphanTaskPass(ctx)
+	s.dayReminderPass(ctx)
 	s.maybeDailySummary(ctx)
 	s.maybeWeeklyReport(ctx)
 	s.maybeProfileRefresh(ctx)
@@ -1960,6 +1961,11 @@ func renderTodos(work *store.DailyWork, tz *time.Location) string {
 		}
 	}
 	for _, item := range work.Items {
+		if item.Kind != "" && item.Kind != "task" {
+			title := textfmt.TruncateRunes(strings.Join(strings.Fields(item.Title), " "), 68)
+			fmt.Fprintf(&b, "\n- [%s] %s", item.Action, title)
+			continue
+		}
 		label := "待处理"
 		switch {
 		case item.NeedsInput:

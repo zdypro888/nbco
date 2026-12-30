@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/product_loop.go
-        hash: sha256:750168cef2b158e47a37911e6a37eacd20bfec2c0eda8786d2704eb4155d9a12
+        hash: sha256:9cec24a910b495a7652d8d14dc2c6241215a500b74b5e67e1a8f0bf26efd8d01
         lines: [0, 0]
       status: undigested
       since: 2026-08-20T06:37:01.374657Z
@@ -394,10 +394,10 @@ nodes:
       anchor:
         file: store/product_loop.go
         symbol: Store.MaterialCases
-        hash: sha256:e55ba2890679c0b582643b26c597e37ff4b0988a3a9322467e85363560d47694
-        struct_hash: sha256:5bbd099d1878b3377bda6de664538acb2ca950110c6886101843109c849f568d
-        doc_struct_hash: sha256:5bbd099d1878b3377bda6de664538acb2ca950110c6886101843109c849f568d
-        lines: [373, 421]
+        hash: sha256:f8c96ca9b4194abba2d100154a5eb6c3198bf2cdec8a8389c531313028856180
+        struct_hash: sha256:298e8cceca59008c8cb4f0f5d3dee82d744ad14227582520ad6e242af5804aa1
+        doc_struct_hash: sha256:298e8cceca59008c8cb4f0f5d3dee82d744ad14227582520ad6e242af5804aa1
+        lines: [475, 477]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: store/product_loop.go#MaterialCaseStats

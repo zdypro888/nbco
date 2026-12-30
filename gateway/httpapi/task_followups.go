@@ -41,11 +41,17 @@ func (s *Server) handleTaskFollowups(w http.ResponseWriter, r *http.Request) {
 			*target = int(n)
 		}
 	}
+	var focus int64
+	if q.Has("focus") {
+		id, err := parseID(q.Get("focus"))
+		valid = valid && err == nil
+		focus = id
+	}
 	if !valid || limit > 50 {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "无效的跟进筛选或分页参数"})
 		return
 	}
-	page, err := s.store.TelegramFollowups(r.Context(), u.ID, view == "handled", limit, offset)
+	page, err := s.store.TelegramFollowupsAt(r.Context(), u.ID, view == "handled", limit, offset, focus)
 	if err != nil {
 		if canceledRead(r, err) {
 			return

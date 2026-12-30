@@ -306,6 +306,7 @@ func baseStaticTools(d Deps, u *store.User) []ai.Tool {
 	ts = append(ts, memoryTools(d, u)...)
 	ts = append(ts, fileTools(d, u)...)
 	ts = append(ts, expenseTools(d, u)...)
+	ts = append(ts, dayTools(d, u)...)
 	ts = append(ts, ruleTools(d, u)...)
 	ts = append(ts, skillTools(d, u)...)
 	ts = append(ts, learningTools(d, u)...)

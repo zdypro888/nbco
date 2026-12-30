@@ -109,13 +109,19 @@ const followupHintSQL = `
 // Resolve task details only for the displayed rows. Limit zero returns
 // counts only so opening the task board never preloads group text.
 func (s *Store) TelegramFollowups(ctx context.Context, userID int64, handled bool, limit, offset int) (TelegramFollowupPage, error) {
+	return s.TelegramFollowupsAt(ctx, userID, handled, limit, offset, 0)
+}
+
+// TelegramFollowupsAt pins a requested source inside the same authorised page.
+// It never adds an item or changes the pending/handled counts.
+func (s *Store) TelegramFollowupsAt(ctx context.Context, userID int64, handled bool, limit, offset int, focus int64) (TelegramFollowupPage, error) {
 	page := TelegramFollowupPage{Items: []TelegramFollowup{}}
 	rows, err := s.pool.Query(ctx, followupScopeSQL+`,
  queue AS MATERIALIZED (SELECT id,event_at,reviewed_at FROM candidates),
  counts AS (SELECT EXISTS(SELECT FROM recipients),count(*) FILTER (WHERE reviewed_at IS NULL),
           count(reviewed_at) FROM queue),
  shown AS (SELECT id FROM queue WHERE (reviewed_at IS NOT NULL)=$2
-           ORDER BY reviewed_at DESC,event_at DESC,id DESC LIMIT $3 OFFSET $4)
+           ORDER BY (id=$5) DESC,reviewed_at DESC,event_at DESC,id DESC LIMIT $3 OFFSET $4)
  SELECT counts.*, c.id,coalesce(c.kind,''),coalesce(c.group_title,''),coalesce(c.title,''),coalesce(c.content,''),
         c.event_at,c.project_id,c.review_id,coalesce(c.outcome,''),c.reviewed_at,
         t.id,coalesce(t.title,''),coalesce(t.status,''),coalesce(u.name,''),t.deadline,
@@ -124,7 +130,7 @@ func (s *Store) TelegramFollowups(ctx context.Context, userID int64, handled boo
  LEFT JOIN tasks t ON t.id=c.task_id AND `+followupTaskVisibleSQL+`
  LEFT JOIN users u ON u.id=t.assignee_id
  LEFT JOIN chat_messages cm ON cm.id=c.source_message_id AND cm.provider='telegram' AND cm.external_chat_ref=c.chat`+followupHintSQL+`
- ORDER BY c.reviewed_at DESC,c.event_at DESC,c.id DESC`, userID, handled, min(max(limit, 0), 50), max(offset, 0))
+ ORDER BY (c.id=$5) DESC,c.reviewed_at DESC,c.event_at DESC,c.id DESC`, userID, handled, min(max(limit, 0), 50), max(offset, 0), focus)
 	if err != nil {
 		return page, err
 	}

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: sched/today.go
+      level: file
+      anchor:
+        file: sched/today.go
+        hash: sha256:851d4a98509f33f0b45bd02704573ee5dd13000d327368847b82e275ea7d1722
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:40:59.839754Z

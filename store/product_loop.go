@@ -473,11 +473,14 @@ func normalizeMaterialTaskState(taskID int64, status, detail string) (string, st
 }
 
 func (s *Store) MaterialCases(ctx context.Context, ownerID int64, includeClosed bool, limit int) ([]*MaterialCase, error) {
+	return s.materialCases(ctx, ownerID, includeClosed, limit, 0)
+}
+func (s *Store) materialCases(ctx context.Context, ownerID int64, includeClosed bool, limit int, id int64) ([]*MaterialCase, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
 	query := `WITH selected AS (
-		 SELECT c.id FROM material_cases c WHERE ($1 = 0 OR c.owner_id = $1)`
+		 SELECT c.id FROM material_cases c WHERE ($1 = 0 OR c.owner_id = $1) AND ($3::bigint = 0 OR c.id = $3)`
 	if !includeClosed {
 		query += ` AND c.status NOT IN ('completed','ignored')`
 	}
@@ -490,7 +493,7 @@ func (s *Store) MaterialCases(ctx context.Context, ownerID int64, includeClosed 
 	    LEFT JOIN material_case_files cf ON cf.case_id = c.id
 	    LEFT JOIN files f ON f.id = cf.file_id
 	   ORDER BY c.id DESC, f.id`
-	rows, err := s.pool.Query(ctx, query, ownerID, limit)
+	rows, err := s.pool.Query(ctx, query, ownerID, limit, id)
 	if err != nil {
 		return nil, err
 	}

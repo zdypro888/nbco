@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/day_items.go
+      level: file
+      anchor:
+        file: store/day_items.go
+        hash: sha256:6d0945ee25aed0dc60657dad6a906bc5c75f971c1aa3956a2e64bd9299953015
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:40:59.841042Z

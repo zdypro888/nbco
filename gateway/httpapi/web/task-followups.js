@@ -75,7 +75,7 @@ function pager(total, offset, size) {
   </div>`;
 }
 
-export function openFollowups({ owner, api, ui, startTask, openTask }) {
+export function openFollowups({ owner, api, ui, startTask, openTask, focus }) {
   const { esc, statusPill } = ui;
   const signal = owner.controller.signal;
   const dialog = openForm("群聊跟进", '<div role="status">正在读取…</div>', signal);
@@ -102,7 +102,7 @@ export function openFollowups({ owner, api, ui, startTask, openTask }) {
 
   function list(notice = "", keepScroll = false) {
     choosing = null;
-    return read(`${path}?view=${view}&limit=${pageSize}&offset=${offset}`, page => {
+    return read(`${path}?view=${view}&limit=${pageSize}&offset=${offset}` + (focus ? '&focus='+encodeURIComponent(focus) : ''), page => {
       owner.followupPage(page);
       const pending = view === "pending";
       const total = pending ? page.pending : page.handled;
@@ -111,6 +111,8 @@ export function openFollowups({ owner, api, ui, startTask, openTask }) {
         return list(notice);
       }
       items = page.items;
+      if (focus && !offset && pending && items[0]?.id !== focus && !notice) notice = '这条待办已处理或已不可见。';
+      focus = pending && items[0]?.id !== focus && !offset ? 0 : focus;
       const empty = !page.enabled ? "你还没有负责的群事件监控。" :
         pending ? "暂无待跟进的约定或风险。" : "已关联和已忽略的事项会显示在这里。";
       body.innerHTML = `<fieldset>
@@ -160,6 +162,7 @@ export function openFollowups({ owner, api, ui, startTask, openTask }) {
     formBusy(dialog, true);
     try {
       await api(path + "/" + item.id, { method: "POST", body: JSON.stringify(payload) });
+      focus = 0;
       if (live()) await list(notice, payload.action !== "link");
     } catch (err) {
       if (live()) await list(err.message);

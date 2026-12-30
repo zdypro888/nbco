@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/task_followups.go
-        hash: sha256:1a4e5bf9c3ed624876b4cbe21b10ad385cbb3446909897e7f86856d8ff83010c
+        hash: sha256:b11c72c4ce011e411c920c03000a00857c6215210e7290880788531fc0fee2c7
         lines: [0, 0]
       status: undigested
       since: 2026-12-29T08:14:42.826886Z
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/task_followups.go
         symbol: Server.handleTaskFollowups
-        hash: sha256:dc48bcb4b66d35afa82b382b428d56b2e3182760b60c3590cac017b04f295897
-        struct_hash: sha256:9e1ca30adc2d93326edc4ae56d5a0671a5ec5e15beef2c302cb698025101bc22
-        doc_struct_hash: sha256:9e1ca30adc2d93326edc4ae56d5a0671a5ec5e15beef2c302cb698025101bc22
-        lines: [24, 58]
+        hash: sha256:ec3897a8335b7a2e269fe0d6c008ac9ac3aeb43ee511631f1419041c94376b63
+        struct_hash: sha256:fa1fdfbacf1ed0e967dedd4d1e5c2b5349a783061987174aad2804a7ba2084be
+        doc_struct_hash: sha256:fa1fdfbacf1ed0e967dedd4d1e5c2b5349a783061987174aad2804a7ba2084be
+        lines: [24, 64]
       status: fresh
       since: 2026-12-29T08:14:42.827257Z
     - id: gateway/httpapi/task_followups.go#Server.handleTaskFollowupReview

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: sched/sched.go
-        hash: sha256:caf3b3aff679f2abbbf4ce7ac66f112d12874a6fd78ff6741a4a31a9ea074179
+        hash: sha256:012d1b7ad9825c645bc3a2f12bdec14dae342c8e18ca4b1b018427e6f6ebfa21
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -503,10 +503,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.tick
-        hash: sha256:b5e485b1c60cc4e560b5953cee5ea2910c465fe4cc9017fd79bd5f5f7f60b424
-        struct_hash: sha256:b1f406de3c497d59c2ba1a8f8185504ef0ae048a76518728ee7bab7bc5a3a7f6
-        doc_struct_hash: sha256:b1f406de3c497d59c2ba1a8f8185504ef0ae048a76518728ee7bab7bc5a3a7f6
-        lines: [450, 467]
+        hash: sha256:5a3551d6111e95c3b21e274a9da08af51922f9aa27d6cf8c0984f4ace98a0360
+        struct_hash: sha256:98d41b0294b7b169149a93feb16ad12081d704778547f8be75d08947de7d321f
+        doc_struct_hash: sha256:98d41b0294b7b169149a93feb16ad12081d704778547f8be75d08947de7d321f
+        lines: [456, 474]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.fireSchedule
@@ -1053,10 +1053,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: renderTodos
-        hash: sha256:605e65b84b4dae4caa10768e562c737df18bd7eed6befda8fff052c48055cbf9
-        struct_hash: sha256:45ef43d57f7ae7375acdefcc71b48ee4b5712911b9a56d1a1adb64d177a5097c
-        doc_struct_hash: sha256:9d1c8f2d4339f13040b83280ab60b3699349aa1ccfe2b32b18e83a4a041468a5
-        lines: [1909, 1950]
+        hash: sha256:db8f8fc709798d46b53d9dd859695e90b00e3b925ae39d7b098d2eea4a5c7953
+        struct_hash: sha256:9214d33407dfac0f563b0a752577fc5694b84d632b611c93c0b22f286ae54010
+        doc_struct_hash: sha256:7fb74558e9914966d8b463275e11e954290491979d8c20818beff3f1d9af9479
+        lines: [1951, 1997]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#renderDigest

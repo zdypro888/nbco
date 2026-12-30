@@ -640,3 +640,29 @@ body:has(.login, .connecting) { background: white; }
   #ihtmlAssistant .ihtml-chat-foot { margin-block: 2px; padding-block: 0 3px; }
   #ihtmlAssistant .ihtml-chat-foot .hint { display: none; }
 }
+
+/* One action per underlying source, shared with the private daily digest. */
+.day-panel {margin-bottom:var(--gap);min-width:0}
+.day-panel[hidden] {display:none}
+.day-panel .section-head {margin-bottom:8px}
+.day-panel .text-link,.day-line select {font-size:13px;padding:6px 8px;color:var(--muted);cursor:pointer}
+.day-line,.day-open,.day-pager {display:flex;align-items:center;gap:10px}
+.day-line {border-top:1px solid var(--line);padding:5px 0}
+.day-open {flex:1;min-width:0;border:0;background:transparent;color:var(--text);text-align:left;border-radius:10px;padding:8px 6px}
+.day-open:hover,.day-panel .text-link:hover {background:var(--panel-soft)}
+.day-open > .ti {color:var(--muted)}
+.day-icon {width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;color:var(--blue);background:var(--blue-soft);border-radius:10px}
+.day-body {min-width:0;display:grid;gap:4px;flex:1;font-size:14px;font-weight:550}
+.day-body > span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.day-body small,.day-pager {font-size:12px;color:var(--muted);font-weight:400}
+.day-body small.is-overdue {color:var(--red)}
+.day-line select {border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:76px}
+.day-pager {justify-content:center}
+.day-panel[aria-busy=true] {opacity:.65}
+@media(max-width:550px){
+ .day-line,.day-open {gap:6px}
+ .day-open {padding-inline:0}
+ .day-panel .section-head {flex-wrap:wrap;gap:4px}
+ .day-open > .ti {display:none}
+ .day-line select {width:62px}
+}

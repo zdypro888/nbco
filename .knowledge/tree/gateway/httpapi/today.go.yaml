@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/today.go
+      level: file
+      anchor:
+        file: gateway/httpapi/today.go
+        hash: sha256:e43af2fdfa0fdbe750eee225f232c3b1bbc8c2bf2c7d628a2df7ee82c64a6bed
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:40:59.838122Z

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/telegram/today.go
+      level: file
+      anchor:
+        file: gateway/telegram/today.go
+        hash: sha256:87b23e171fee058a99416d02141c4906dc71b4cb0df8256f0e77dd49d4b45781
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:40:59.839054Z

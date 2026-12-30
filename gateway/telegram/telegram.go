@@ -491,6 +491,7 @@ func (g *Gateway) setupCommands(ctx context.Context) {
 	private := []models.BotCommand{
 		{Command: "start", Description: "开始使用 / 查看说明"},
 		{Command: "new", Description: "开启新会话（清空对话上下文）"},
+		{Command: "today", Description: "查看个人待办、跨月核对和待补材料"},
 		{Command: "followups", Description: "查看我的群聊待跟进事项"},
 		{Command: "model", Description: "查看/切换模型（超管私聊）"},
 		{Command: "token", Description: "查看/换发 Access Token"},
@@ -1516,7 +1517,7 @@ func (g *Gateway) processGroupMessages(ctx context.Context, msg *models.Message,
 	}
 	cmd := commandOf(text, g.botUsername())
 	// Never forward a private follow-up query to the group model or history.
-	if cmd == "/followups" {
+	if cmd == "/followups" || cmd == "/today" {
 		return nil
 	}
 	listenOn, monitorOn, digestOn, err := telegramGroupCaptureSettings(ctx, g.store, chatID)
@@ -2589,7 +2590,7 @@ func isTelegramGroupDirectCommand(command string) bool {
 
 func isTelegramPrivateDirectCommand(command string) bool {
 	switch command {
-	case "/new", "/start", "/superadmin", "/model", "/token", "/followups":
+	case "/new", "/start", "/superadmin", "/model", "/token", "/followups", "/today":
 		return true
 	default:
 		return false
@@ -2782,6 +2783,10 @@ func (g *Gateway) processMessages(ctx context.Context, msg *models.Message, sour
 				g.handleModelCommand(ctx, chatID, u, commandArgs(text))
 			case "/token":
 				g.handleTokenCommand(ctx, chatID, u, commandArgs(text))
+			case "/today":
+				if msg.Chat.Type == models.ChatTypePrivate && chatID == msg.From.ID && !u.IsWorker {
+					g.reply(ctx, chatID, g.todaySummary(ctx, u.ID))
+				}
 			case "/followups":
 				if msg.Chat.Type == models.ChatTypePrivate && chatID == msg.From.ID {
 					g.reply(ctx, chatID, g.followupSummary(ctx, u.ID))
