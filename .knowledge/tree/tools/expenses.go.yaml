@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expenses.go
-        hash: sha256:0119a0245feca13c0b6a9f79c5d1c28ff0ec38fdb1603a554f10bb07ce2777d2
+        hash: sha256:b25855ab4b8cb4cd804398de860be1ef4d4a488dbd844652f555ced0ac65a207
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.556765Z
@@ -29,9 +29,9 @@ nodes:
       anchor:
         file: tools/expenses.go
         symbol: expenseTools
-        hash: sha256:ad0c69825638e50f7e6d1da1e080ca49ea0fb80af87cffa2c36a03871d848210
-        struct_hash: sha256:947c4588a0eb409e7ce98b6c8609f1541d16d8797e464c331978d55a03ae403c
-        doc_struct_hash: sha256:947c4588a0eb409e7ce98b6c8609f1541d16d8797e464c331978d55a03ae403c
+        hash: sha256:1d827d4c6826785e634c85901509e245cd878afda8a0f50241efdf0c4f04a458
+        struct_hash: sha256:298eb73ee04fb6832c47acd9dd05ae989969bd7e82209b16822cb9ea5e40d619
+        doc_struct_hash: sha256:298eb73ee04fb6832c47acd9dd05ae989969bd7e82209b16822cb9ea5e40d619
         lines: [32, 108]
       status: fresh
       since: 2026-12-30T16:53:21.464221Z

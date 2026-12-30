@@ -43,7 +43,7 @@ func dayTools(d Deps, u *store.User) []ai.Tool {
 			if err := d.Store.CompleteDayMaterial(ctx, u.ID, in.ID, in.Revision); err != nil {
 				return rejectedToolResult("item_changed", "请刷新今日待办后核对材料"), nil
 			}
-			return "这份材料已标为处理完成，原文件已保留。", nil
+			return completedToolResult(ctx, "这份材料已标为处理完成，原文件已保留。", map[string]any{"id": in.ID, "kind": "material"}), nil
 		}),
 		tool("defer_day_item", "按本人明确要求推迟提醒或恢复一条 my_day 中的事项，不变更业务状态和截止时间。更新版本会自动重新出现。", obj(map[string]any{
 			"kind": enumP("来源", "task", "expense", "material", "followup"), "id": p("integer", "事项编号"), "revision": p("integer", "my_day 返回的版本"),
@@ -62,10 +62,15 @@ func dayTools(d Deps, u *store.User) []ai.Tool {
 			if err := d.Store.DelayDayItem(ctx, u.ID, in.DayDelay); err != nil {
 				return rejectedToolResult("item_changed", "请刷新今日待办，核对版本和提醒时间"), nil
 			}
-			if in.Until == nil {
-				return "已恢复到今日待办。", nil
+			msg := "已恢复到今日待办。"
+			if in.Until != nil {
+				at := *in.Until
+				if d.TZ != nil {
+					at = at.In(d.TZ)
+				}
+				msg = "已推迟提醒至 " + at.Format("2006-01-02 15:04 MST") + "，截止时间保持不变。"
 			}
-			return "已推迟提醒至 " + in.Until.Format("2006-01-02 15:04 MST") + "，截止时间保持不变。", nil
+			return completedToolResult(ctx, msg, map[string]any{"id": in.ID, "kind": in.Kind, "action": in.Action, "until": in.Until}), nil
 		}),
 	}
 	for i, t := range ts {

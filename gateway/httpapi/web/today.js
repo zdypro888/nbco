@@ -20,8 +20,8 @@ export function todayRows(page, later, offset, {icon,esc,fmtTime}) {
         `<select data-delay="${index}" aria-label="稍后提醒 · ${esc(item.title)}"><option value="">稍后</option><option value="1">1 小时后</option><option value="3">3 小时后</option><option value="24">明天此时</option></select>`}
     </div>`;
   }).join("");
-  return `<div class="section-head"><h2>今日待办</h2><span class="count">${page.total}</span><span class="spacer"></span>
-    ${later || page.later?`<button class="text-link" data-later>${later?"返回今日":"稍后 · "+page.later}</button>`:""}
+  return `<div class="section-head"><h2>${later?"稍后提醒":"今日待办"}</h2><span class="count">${count}</span><span class="spacer"></span>
+    ${later || page.later?`<button class="text-link" data-later>${later?"返回今日 · "+page.total:"稍后 · "+page.later}</button>`:""}
     <button class="text-link" data-refresh>刷新</button></div>
     ${rows||'<p class="form-hint">当前没有需处理的事项。</p>'}
     ${count>size?`<div class="day-pager"><button class="text-link" data-to="${offset-size}" ${offset===0?"disabled":""}>上一页</button>

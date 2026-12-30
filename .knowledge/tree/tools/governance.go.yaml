@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/governance.go
-        hash: sha256:1a160fa741e375023030c33487fad9c5adbd98c67c462804098774a4443b85e4
+        hash: sha256:59ea2af7ae3a106a28cd98bd1484dfa8954864b73e31619f2e952c38b98acd98
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/governance.go
         symbol: governanceTools
-        hash: sha256:5e146f1b00e6ec9045f015babbf6929432096a4815a6adf2a765a4d16f59d377
-        struct_hash: sha256:107ad52f6202ea5138dbe936474f849f5e0cf7dcce31eb9df44366cd400cc9a7
-        doc_struct_hash: sha256:107ad52f6202ea5138dbe936474f849f5e0cf7dcce31eb9df44366cd400cc9a7
-        lines: [17, 400]
+        hash: sha256:dcf64472f31f5c39fa8c5fc5eb6af814e675ae89c41fa1bee66ffdb9aae56aad
+        struct_hash: sha256:35dbb70f9f204d4235f44797c46184a50d0d1c7e141c50e479bd37935cda7e9d
+        doc_struct_hash: sha256:35dbb70f9f204d4235f44797c46184a50d0d1c7e141c50e479bd37935cda7e9d
+        lines: [17, 404]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/governance.go#renderDecisionItems

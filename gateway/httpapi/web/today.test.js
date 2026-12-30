@@ -11,6 +11,8 @@ test("today keeps counts when paging and escapes titles",()=>{
   assert.doesNotMatch(html,/<a href/);
   const later=todayRows({...page,items:[{...item,until:"明天"}]},true,0,ui);
   assert.match(later,/明天 再提醒/);
+  assert.match(later,/稍后提醒<\/h2><span class="count">1<\/span>/);
+  assert.match(later,/返回今日 · 7/);
   assert.match(later,/data-restore/);
   assert.equal(todayRows({items:[],total:0,later:0},false,0,ui),"");
 });

@@ -79,7 +79,7 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 			if err != nil {
 				return expenseFailure(err)
 			}
-			return fmt.Sprintf("费用制度草稿 #%d 已送审。管理员在全公司费用页审核发布后才生效。", id), nil
+			return completedToolResult(ctx, fmt.Sprintf("费用制度草稿 #%d 已送审。管理员在全公司费用页审核发布后才生效。", id), map[string]any{"id": id, "status": "draft"}), nil
 		}),
 		tool("expense_report", "私聊查费用、发票和月报。引用制度时注明编号和范围，只使用已发布内容。制度及个案不授权付款或免除核对。按币种看已入账、待核对及分类，查看购买数量变化和待追问事项。列表条件只过滤明细，id 取当月完整一笔。", obj(map[string]any{
 			"statement": p("string", "用户明确要求对账时，传入本月最多 100 条 CSV。表头日期,金额,币种,商家,方向。日期 YYYY-MM-DD，金额为正，方向为支出或退款。仅预览，不记账。"),

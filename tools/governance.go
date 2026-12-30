@@ -376,7 +376,11 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 					Assertions map[string]any `json:"assertions"`
 				}
 				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+					return invalidToolArgumentsResult(err), nil
+				}
+				args.Name = strings.TrimSpace(args.Name)
+				if args.Name == "" || !evalspec.Synthetic(args.Name, 100) {
+					return rejectedToolResult("invalid_eval", "请输入 100 字内的脱敏案例名称"), nil
 				}
 				if args.Assertions == nil {
 					args.Assertions = map[string]any{}
@@ -394,7 +398,7 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("已起草评测（%s）%s，请在学习中心核对脱敏内容后启用。", internalRef("eval", c.ID), c.Name), nil
+				return completedToolResult(ctx, fmt.Sprintf("已起草评测（%s）%s，请在学习中心核对脱敏内容后启用。", internalRef("eval", c.ID), c.Name), map[string]any{"id": c.ID, "enabled": c.Enabled}), nil
 			}),
 	}
 }

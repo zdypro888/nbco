@@ -4,7 +4,18 @@ nodes:
       level: file
       anchor:
         file: tools/today.go
-        hash: sha256:73ad8bd4e8a4123ac3a07ce18a66561643bcd6632e896e40cc508bce9ea6edd5
+        hash: sha256:abd21c26cae677ff2e418e89e3fdb5731bd2ac38451c5372de8328ecdaa3efbb
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.84274Z
+      entries:
+        - id: e_1dc21d9a
+          kind: contract
+          text: formTool 仅将 status=succeeded 视为成功。写操作需要 completedToolResult 保留 HTTP 与幂等回放的状态和 data，私聊仍可展示原生文案。
+          confidence: inferred
+          at: 2026-12-30T17:37:40.097915Z
+          author: codex
+      keywords:
+        - daytools
+        - defer_day_item
+        - complete_material
