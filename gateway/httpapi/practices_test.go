@@ -118,16 +118,34 @@ func TestWorkerReferenceLines(t *testing.T) {
 	for i, tag := range []string{"scope:user:42", "scope:user:37", "scope:telegram", "RISK:HIGH", "requires:superadmin", "worker:admin", "admin_worker", "requires:admin_worker", "high_risk", "superadmin_only", "disabled"} {
 		ks = append(ks, &store.Knowledge{ID: int64(i + 1), Kind: store.KnowledgeKindSkill, Active: tag != "disabled", Content: raw, Tags: []string{tag}})
 	}
-	got := workerReferenceLines(u, []string{"首要规则"}, ks, []string{"普通参考"})
-	if len(got) != 3 || got[0] != "首要规则" || got[2] != "普通参考" || !strings.Contains(got[1], "#1") || !strings.Contains(got[1], "核验明细") || !strings.Contains(got[1], "不要发布") {
+	got, catalog := workerReferenceLines(u, []string{"首要规则"}, ks, []string{"普通参考"}, false)
+	if len(catalog) != 0 || len(got) != 3 || got[0] != "首要规则" || got[2] != "普通参考" || !strings.Contains(got[1], "#1") || !strings.Contains(got[1], "核验明细") || !strings.Contains(got[1], "不要发布") {
 		t.Fatalf("wrong advice %q", got)
+	}
+	ks = append(ks, nil, ks[0])
+	for _, admin := range []bool{false, true} {
+		u.IsSuperadmin = admin
+		lines, refs := workerReferenceLines(u, []string{"首要规则"}, ks, []string{"普通参考"}, true)
+		if strings.Join(lines, "/") != "首要规则/普通参考" || len(refs) != 1 || refs[0].ID != 1 ||
+			refs[0].Summary != "数据检查" || refs[0].Trigger != "月报" || !strings.Contains(refs[0].Text, "核验明细") || !strings.Contains(refs[0].Text, "不要发布") {
+			t.Fatalf("bad catalog for admin=%t: %+v %q", admin, refs, lines)
+		}
 	}
 	rules := make([]string, 9)
 	for i := range rules {
 		rules[i] = strings.Repeat("规", workerContextLineRunes)
 	}
-	if full := workerReferenceLines(u, rules, ks, nil); len(full) != len(rules) {
+	if full, refs := workerReferenceLines(u, rules, ks, nil, true); len(full) != len(rules) || len(refs) != 0 {
 		t.Fatal("reference displaced rule")
+	}
+	ks[0].Content, err = store.EncodeSkillContent(store.NewSkillContent("月报", "数据检查", strings.Repeat("核", 2*workerContextLineRunes), "不能截断本条限制"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, onDemand := range []bool{true, false} {
+		if lines, refs := workerReferenceLines(u, nil, ks, nil, onDemand); len(lines)+len(refs) != 0 {
+			t.Fatal("partial method exposed without constraints")
+		}
 	}
 }
 

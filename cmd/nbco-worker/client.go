@@ -265,25 +265,26 @@ func (c *Client) RegisterCapabilities(ctx context.Context, report CapabilityRepo
 // Run is one claimed execution. TaskID is present only for delegated business
 // work; direct commands have an independent execution lifecycle.
 type Run struct {
-	ID             int64                 `json:"id"`
-	ModelWireAPI   string                `json:"model_wire_api,omitempty"`
-	TaskID         *int64                `json:"task_id,omitempty"`
-	Executor       workerproto.Executor  `json:"executor"`
-	ClaimID        string                `json:"claim_id"`
-	Title          string                `json:"title"`
-	Goal           string                `json:"goal"`
-	Description    string                `json:"description"`
-	Acceptance     string                `json:"acceptance"`
-	ReviewFeedback string                `json:"review_feedback,omitempty"`
-	Practice       *workerproto.Practice `json:"practice,omitempty"`
-	Kind           string                `json:"kind,omitempty"`
-	ResultRequired bool                  `json:"result_required"`
-	ResultSchema   json.RawMessage       `json:"result_schema,omitempty"`
-	ResultHandler  string                `json:"result_handler,omitempty"`
-	Command        string                `json:"command"`
-	CommandPTY     bool                  `json:"command_pty"`
-	Attachments    []Attachment          `json:"attachments"`
-	Session        SessionInfo           `json:"session"`
+	ID             int64                        `json:"id"`
+	ModelWireAPI   string                       `json:"model_wire_api,omitempty"`
+	TaskID         *int64                       `json:"task_id,omitempty"`
+	Executor       workerproto.Executor         `json:"executor"`
+	ClaimID        string                       `json:"claim_id"`
+	Title          string                       `json:"title"`
+	Goal           string                       `json:"goal"`
+	Description    string                       `json:"description"`
+	Acceptance     string                       `json:"acceptance"`
+	ReviewFeedback string                       `json:"review_feedback,omitempty"`
+	Practice       *workerproto.Practice        `json:"practice,omitempty"`
+	Skills         []workerproto.SkillReference `json:"-"`
+	Kind           string                       `json:"kind,omitempty"`
+	ResultRequired bool                         `json:"result_required"`
+	ResultSchema   json.RawMessage              `json:"result_schema,omitempty"`
+	ResultHandler  string                       `json:"result_handler,omitempty"`
+	Command        string                       `json:"command"`
+	CommandPTY     bool                         `json:"command_pty"`
+	Attachments    []Attachment                 `json:"attachments"`
+	Session        SessionInfo                  `json:"session"`
 }
 
 // SessionInfo is the server-owned topic context this run belongs to.
@@ -315,7 +316,7 @@ type Attachment struct {
 // Next 认领下一个执行；无待执行项时返回全 nil。knowledge 是相关历史经验，
 // 新中枢单独提供验收意见，旧中枢仍通过 history 附带。
 func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []string, error) {
-	u := c.base + "/api/worker/next?feedback=separate&practice=v1&responses=v1"
+	u := c.base + "/api/worker/next?feedback=separate&practice=v1&responses=v1&skills=v1"
 	if strings.TrimSpace(engine) != "" {
 		u += "&engine=" + url.QueryEscape(strings.TrimSpace(engine))
 	}
@@ -333,16 +334,25 @@ func (c *Client) Next(ctx context.Context, engine string) (*Run, []string, []str
 		return nil, nil, nil, c.errStatus(resp)
 	}
 	var body struct {
-		Run       Run      `json:"run"`
-		Legacy    Run      `json:"task"`
-		Knowledge []string `json:"knowledge"`
-		History   []string `json:"history"`
+		Run       Run                          `json:"run"`
+		Legacy    Run                          `json:"task"`
+		Knowledge []string                     `json:"knowledge"`
+		Skills    []workerproto.SkillReference `json:"skills"`
+		History   []string                     `json:"history"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
 		return nil, nil, nil, err
 	}
 	if body.Run.ID == 0 {
 		body.Run = body.Legacy
+	}
+	seen := make(map[int64]bool)
+	for _, skill := range body.Skills {
+		if skill.ID <= 0 || seen[skill.ID] || strings.TrimSpace(skill.Text) == "" {
+			continue
+		}
+		seen[skill.ID] = true
+		body.Run.Skills = append(body.Run.Skills, skill)
 	}
 	return &body.Run, body.Knowledge, body.History, nil
 }

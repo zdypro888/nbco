@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/practices_test.go
         symbol: TestWorkerReferenceLines
-        hash: sha256:7df5fe949e7ab94e8cdb6460cdda96108ba192474411d445fb7f87187c858cde
-        struct_hash: sha256:b087e206eda0f7651ec1ccb80291f363d11b787278230ad8e82a27911d9e2831
-        doc_struct_hash: sha256:b087e206eda0f7651ec1ccb80291f363d11b787278230ad8e82a27911d9e2831
-        lines: [86, 107]
+        hash: sha256:f2f1a630c552d47b24c327edc91cab1125b2251f578c364f0a6cfdb31b4bc579
+        struct_hash: sha256:2b1a55f0a6ba57ebb796576acfcc1b75fda00965e011dbfdb7c032bc29ce78ab
+        doc_struct_hash: sha256:2b1a55f0a6ba57ebb796576acfcc1b75fda00965e011dbfdb7c032bc29ce78ab
+        lines: [111, 150]
       status: fresh
       since: 2026-12-29T04:41:01.216827Z
     - id: gateway/httpapi/practices_test.go#TestPracticeAdminLifecycleAndLegacyClients

@@ -1,0 +1,54 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/skill_references.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/skill_references.go
+        hash: sha256:e08425b27d1040bc2cc0fa663d5aeaf7f773b2eb6676ab9b90ff1b98705227fa
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T06:59:12.753203Z
+    - id: cmd/nbco-worker/skill_references.go#Run.skillCatalog
+      level: function
+      anchor:
+        file: cmd/nbco-worker/skill_references.go
+        symbol: Run.skillCatalog
+        hash: sha256:83bccb57e6099d381d2289b389cae18b7125b98a83f7b89940e495a7cb7e3919
+        struct_hash: sha256:d7176a8438f9df7a749cfaa489a13a11bd4f6df7b9dc7f562d707a9454bfe459
+        doc_struct_hash: sha256:a2548d276565d9cc147fd8d4c7560e098d11b310045df73210b6756317186e14
+        lines: [19, 36]
+      status: fresh
+      since: 2026-12-30T06:59:12.753126Z
+    - id: cmd/nbco-worker/skill_references.go#Run.builtinTools
+      level: function
+      anchor:
+        file: cmd/nbco-worker/skill_references.go
+        symbol: Run.builtinTools
+        hash: sha256:b5ca172050c7aff47ec3079e5b603b0c02416eff6ad8d298c46278a586b10106
+        struct_hash: sha256:75a8c2a11b0fba388e14e0b39a1f0cffa90c3cede8d1871b08b91d50f085d047
+        doc_struct_hash: sha256:75a8c2a11b0fba388e14e0b39a1f0cffa90c3cede8d1871b08b91d50f085d047
+        lines: [38, 55]
+      status: fresh
+      since: 2026-12-30T06:59:12.753602Z
+    - id: cmd/nbco-worker/skill_references.go#Run.stageCLISkills
+      level: function
+      anchor:
+        file: cmd/nbco-worker/skill_references.go
+        symbol: Run.stageCLISkills
+        hash: sha256:d101509de458f5776b584277a7ffd19e7553722fbdef051d16ca2d9b96b2e293
+        struct_hash: sha256:33357805c037eef3e205241709cbcad0dfeca97739f6d3f2a8d9eca55917395e
+        doc_struct_hash: sha256:809cedcaa769d36b8cd4c5afcf6545638db3a6ee4fa358f7ec3db844b2410b61
+        lines: [72, 107]
+      status: fresh
+      since: 2026-12-30T06:59:12.753994Z
+    - id: cmd/nbco-worker/skill_references.go#Run.loadSkill
+      level: function
+      anchor:
+        file: cmd/nbco-worker/skill_references.go
+        symbol: Run.loadSkill
+        hash: sha256:1d5352f69216abd5af33c5a31af8d52f7a18555dbce501f21e497aaddbb13961
+        struct_hash: sha256:e350725c8420ae09026403fb90467aae3b339d22d033785aeb015cedf7fbdbed
+        doc_struct_hash: sha256:e350725c8420ae09026403fb90467aae3b339d22d033785aeb015cedf7fbdbed
+        lines: [57, 70]
+      status: fresh
+      since: 2026-12-30T06:59:12.754394Z

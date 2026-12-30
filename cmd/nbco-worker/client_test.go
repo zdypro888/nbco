@@ -93,7 +93,7 @@ func TestWorkerLLMRetryKeepsIdempotencyKey(t *testing.T) {
 	agentRetryBackoff = []time.Duration{0, 0}
 	t.Cleanup(func() { agentRetryBackoff = previousBackoff })
 	w := &Worker{client: newClient(srv.URL, "tok-worker-a")}
-	msg, err := w.llmWithRetry(context.Background(), []chatMessage{{Role: "user", Content: "test"}})
+	msg, err := w.llmWithRetry(context.Background(), []chatMessage{{Role: "user", Content: "test"}}, agentTools)
 	if err != nil {
 		t.Fatal(err)
 	}

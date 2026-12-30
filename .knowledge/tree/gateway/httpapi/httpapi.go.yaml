@@ -1036,10 +1036,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerNext
-        hash: sha256:4d45a7f292bab677e6e6c3b67cea42e41c155deb135468efb0687baedcd38e99
-        struct_hash: sha256:5d43e92a6022157767456620d2d353a6fce42e74a260471b6e591c2fd0c5f29d
-        doc_struct_hash: sha256:834d05261d871343094dcd8adcfdc0ad5432be2318758f8b38eda8cec5181b9d
-        lines: [2782, 3081]
+        hash: sha256:63f417f0fee0dfe9a7e1c29279f376516283d842a3254ba0d8629565c7c6989a
+        struct_hash: sha256:24c405e3d4257316d110dfead41eec29ccfebf0d2131f03968f1659780db54cf
+        doc_struct_hash: sha256:71a01852c4fa733deb6ac41f069fd2f937fc5d27558b43c651aac50fabdf54ff
+        lines: [2782, 3089]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -1506,12 +1506,26 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: workerReferenceLines
-        hash: sha256:acf5c657920528bc27a066707d31818c91e9a381db4181ece40abe82640b04e4
-        struct_hash: sha256:e25368608332ad463f6fc5ae6175ffe38e321ce898979957681059ff26afe461
-        doc_struct_hash: sha256:e25368608332ad463f6fc5ae6175ffe38e321ce898979957681059ff26afe461
-        lines: [3560, 3582]
+        hash: sha256:680fdb3e527999fee931a514517be8dfe274417b41593e20a1a723be5fc33ff5
+        struct_hash: sha256:bd702671e637737f238555014fd6331a146eed875ef80c7d7497e80263a65588
+        doc_struct_hash: sha256:bd702671e637737f238555014fd6331a146eed875ef80c7d7497e80263a65588
+        lines: [3728, 3767]
       status: fresh
       since: 2026-12-29T04:41:01.215256Z
+      entries:
+        - id: e_f9d84c6d
+          kind: contract
+          text: skills=v1 只改变当前 claim 已授权普通技能的展现。中枢发完整方法快照给工作机，首轮仅给模型摘要，内置引擎本地 load_skill，交互引擎的参考文件不能上传或计为执行产物。旧工作机仍取完整的参考行。两者都先保规则且不得截掉方法末尾的限制。
+          confidence: verified
+          at: 2026-12-30T06:59:22.48234Z
+          confirmed_at: 2026-12-30T06:59:32.148786Z
+          author: codex
+      keywords:
+        - worker技能
+        - 按需加载
+        - skills=v1
+        - load_skill
+        - 技能目录
       lineage:
         - gateway/httpapi/httpapi.go#workerSkillSummary
     - id: gateway/httpapi/httpapi.go#Server.postWorkerOpenAI

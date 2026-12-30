@@ -30,3 +30,14 @@ nodes:
         lines: [3, 5]
       status: fresh
       since: 2026-12-29T05:14:39.49134Z
+    - id: workerproto/practice.go#SkillReference
+      level: decl
+      anchor:
+        file: workerproto/practice.go
+        symbol: SkillReference
+        hash: sha256:0d7f8180c22a1d7eaf9fae9c3532a1f720ae8c69b39a0024a045dd01867d1d69
+        struct_hash: sha256:c5c57d86a23e9f94ee7eff05950632c6661c947ccf63b64ec7a90dde37e67845
+        doc_struct_hash: sha256:ab320dddb8a1662483d262aa56596e6dd36edf9dfa06e6e712f45269c0850533
+        lines: [15, 23]
+      status: fresh
+      since: 2026-12-30T06:59:12.739419Z

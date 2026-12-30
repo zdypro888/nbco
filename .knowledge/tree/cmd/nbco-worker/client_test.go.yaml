@@ -129,3 +129,14 @@ nodes:
         lines: [265, 291]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: cmd/nbco-worker/client_test.go#TestWorkerLLMRetryKeepsIdempotencyKey
+      level: function
+      anchor:
+        file: cmd/nbco-worker/client_test.go
+        symbol: TestWorkerLLMRetryKeepsIdempotencyKey
+        hash: sha256:19b517ffe5b2ab79767b506a39d36b30ef2d6b1c1ca9b185d1baec332b4253bc
+        struct_hash: sha256:69efa8828acded9f7fea1f7c6eda26cfbc22fc41397dec5df4f499523b03b1fd
+        doc_struct_hash: sha256:69efa8828acded9f7fea1f7c6eda26cfbc22fc41397dec5df4f499523b03b1fd
+        lines: [74, 103]
+      status: fresh
+      since: 2026-12-30T06:59:12.757746Z

@@ -79,9 +79,9 @@ nodes:
       anchor:
         file: gateway/httpapi/practices.go
         symbol: Server.practiceMatcher
-        hash: sha256:ecaf1f2e1f588fa4922f363a9f11c032b3146c38700d551f0436c97d6fa65e78
-        struct_hash: sha256:4d4cc5d207575204f96e0acc007af1558abbdb9963672be6b761196e25a36a7d
-        doc_struct_hash: sha256:4d4cc5d207575204f96e0acc007af1558abbdb9963672be6b761196e25a36a7d
-        lines: [24, 57]
+        hash: sha256:0e8b2a46bd548cb444105921ce535e2764791eb63480c30434bea07ebd0c244d
+        struct_hash: sha256:40fb64ff84b1eec1a746782d30216da0cbe4ac647ba72413358b5f471b87f0d4
+        doc_struct_hash: sha256:40fb64ff84b1eec1a746782d30216da0cbe4ac647ba72413358b5f471b87f0d4
+        lines: [24, 61]
       status: fresh
       since: 2026-12-30T06:40:31.053319Z

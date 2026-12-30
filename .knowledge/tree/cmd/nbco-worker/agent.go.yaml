@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: chatMessage
-        hash: sha256:7a8137c38dba05fad52263ce2ab1088de1b4568e85ee16d8212fa8efbec02cfc
-        struct_hash: sha256:ff4eb3a393d70ba860f4049c5344cf7824de0bf91d8eb67598c9c9a64a743f4a
-        doc_struct_hash: sha256:ff4eb3a393d70ba860f4049c5344cf7824de0bf91d8eb67598c9c9a64a743f4a
-        lines: [43, 53]
+        hash: sha256:e44bfcabfe499358f3e6cddd8262538dce4b2b7df9a155313de4b2fab943f433
+        struct_hash: sha256:d98464708604b61ad10bb56bf96c542a3bd61d69ee59b6bae0aa9b4f5b36ffef
+        doc_struct_hash: sha256:d98464708604b61ad10bb56bf96c542a3bd61d69ee59b6bae0aa9b4f5b36ffef
+        lines: [44, 56]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/agent.go#toolCall
@@ -156,10 +156,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: agentTools
-        hash: sha256:9b51403e5031a27e94f4b45e22efda62808157654c0a49385ce442e6fe0f9439
-        struct_hash: sha256:9a83f58dab2a55fa1ccf2f4e121ea83e1b8ee85b3755b870b099c12074c3084b
-        doc_struct_hash: sha256:852d5454466d5f4d8a3ca4e324a76752755b0a1805c2972b1e10abb700aa6d46
-        lines: [61, 89]
+        hash: sha256:c76dc178de78eea0cec4ceaa2e127bbdae6f4afc61819ae56af78a968de41993
+        struct_hash: sha256:5ce7d8818a5e166c0a1215c23e7be38bca08add8bf830953e0eb5e3d6f281c08
+        doc_struct_hash: sha256:8d4d59f370c476275448f861b4c39e547f826d4f92841096a0b4d5b3ffc0496a
+        lines: [69, 96]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/agent.go#agentSystemPrompt
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: agentSystemPrompt
-        hash: sha256:380152eb19f33465c062221b17064af632b7424ced4cdf1f4462eaaac94b8161
-        struct_hash: sha256:99b7aa159192e61e937fa7cd0db357e68d9135a4169941564ab495f73bde6ca6
-        doc_struct_hash: sha256:99b7aa159192e61e937fa7cd0db357e68d9135a4169941564ab495f73bde6ca6
-        lines: [89, 99]
+        hash: sha256:8d3b18783ef13a73583473c5e6c8913776905bc1dfda66b85a918d9759855467
+        struct_hash: sha256:391dc3e94552d9387873119c1a5cf212da9cb8b053f70ff97a056708536adc61
+        doc_struct_hash: sha256:391dc3e94552d9387873119c1a5cf212da9cb8b053f70ff97a056708536adc61
+        lines: [98, 107]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/agent.go#agentTaskText
@@ -178,10 +178,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: agentTaskText
-        hash: sha256:5f2a9e759d5896310103a36062cd0374583ebbf46b75769a4385b223dd1aad92
-        struct_hash: sha256:4d1377982ab738c3db67bed9cac7442926af508c5a65b38072ca514b65f7623b
-        doc_struct_hash: sha256:6e49257824027dfb82ce4c68b60d3790e680afb9ade0f75ca60c5992721013b4
-        lines: [101, 106]
+        hash: sha256:b9b93f0fcdf2d5af1eacaa7c016c4e5e003aba3be4348494dbbca4c33b6f6b74
+        struct_hash: sha256:bf3dbef0787c7077fc5a4700021164c3546698c971176d182603fd3da4ff28eb
+        doc_struct_hash: sha256:41186a2bc762666820afc13d3ab397d57857af1058427076e6d3bdbce5ad197d
+        lines: [109, 113]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/agent.go#Worker.executeBuiltin
@@ -189,10 +189,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: Worker.executeBuiltin
-        hash: sha256:441e94548f30d113bcc2155ccdbbd83b5d4c0017c7e0e6fc22bcb7a4d0af2482
-        struct_hash: sha256:3e4279593bd466c53846bf6abb68b95135c6ebff78f674a749db261a55b36b4b
-        doc_struct_hash: sha256:0b74d6fe4bdabea864b60460d646c157310cc7ef563d5e1ec652e9b7b81f03a4
-        lines: [113, 273]
+        hash: sha256:a231d8b8958d3268a7e47f33bc8d81b512855503b049eea51904e03ee034e0af
+        struct_hash: sha256:20ad7bc41750415679e715397e7c766cba130e916de142b3f7d71dc7c6fad5ba
+        doc_struct_hash: sha256:d0223f3ef3879bf33dc0804043e207da667cce69378e6df02d2b85833d2ff066
+        lines: [115, 279]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/agent.go#builtinAgentEvidence
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: builtinAgentEvidence
-        hash: sha256:8af4e59d98417bc29ebc4fabcfa63802fdcf0184890d0993eea2a74110a2dab9
-        struct_hash: sha256:984be64709571ac87291215628eaeb90d1b1b2d55ed62d1d448606d762a16f91
-        doc_struct_hash: sha256:984be64709571ac87291215628eaeb90d1b1b2d55ed62d1d448606d762a16f91
-        lines: [254, 262]
+        hash: sha256:0b9c9fa2e070b458268e0fe8d5133775b5ae939313f6ea03661e013501de4607
+        struct_hash: sha256:71589bbefa7a5be9d95680ede9fff7a4caa3aba1dc0d80b3bd0a7ee917bfbf8b
+        doc_struct_hash: sha256:71589bbefa7a5be9d95680ede9fff7a4caa3aba1dc0d80b3bd0a7ee917bfbf8b
+        lines: [281, 295]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: cmd/nbco-worker/agent.go#Worker.llmWithRetry
@@ -211,10 +211,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/agent.go
         symbol: Worker.llmWithRetry
-        hash: sha256:a50d05f261e3152d00eabd240ef9890ca74d07e6cd1c25c962a9570752e2dbf5
-        struct_hash: sha256:9ce905efae0e16307c3db2302ba6da6cf1d777d2dccbf757fb9fc4b9eeb5e548
-        doc_struct_hash: sha256:871c16ac7453850b34607efa6e6ceb862d12e85a254be1fadd3eb4fb6d0ae015
-        lines: [285, 312]
+        hash: sha256:f825cbc2dcffc3d82b1e26d5f341aa04ea8cad080a4debab791a7bc889c0c5a5
+        struct_hash: sha256:db33d386427a8de0ee6e100c0adea4b1843794735f6a32151adaaf9c0f33e61a
+        doc_struct_hash: sha256:a7685e07a42166bacc9b55b0b2667a991c066c0d17a37944a389ad820b29fc4c
+        lines: [297, 324]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/agent.go#compactTranscript

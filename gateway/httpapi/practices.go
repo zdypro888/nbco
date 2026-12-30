@@ -42,7 +42,11 @@ func (s *Server) practiceMatcher(workerID int64) store.PracticeMatcher {
 		defer cancel()
 		raw, err := s.orch.SummarizeJSON(ctx, workerID, "practice_match", practiceMatchSystem, string(data))
 		if err != nil {
-			return 0, err
+			if ctx.Err() != nil {
+				return 0, ctx.Err()
+			}
+			// Upstream errors may quote request data. Keep it out of claim logs.
+			return 0, errors.New("项目经验匹配模型调用失败")
 		}
 		match := practiceChoice.FindStringSubmatch(raw)
 		if match == nil {

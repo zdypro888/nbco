@@ -11,3 +11,13 @@ type Practice struct {
 	Version int    `json:"version"`
 	Text    string `json:"text"`
 }
+
+// SkillReference is an optional method snapshot for this claim. Only the
+// title, trigger and summary are shown before the agent chooses to read it.
+type SkillReference struct {
+	ID      int64  `json:"id"`
+	Title   string `json:"title"`
+	Trigger string `json:"trigger"`
+	Summary string `json:"summary"`
+	Text    string `json:"text"`
+}

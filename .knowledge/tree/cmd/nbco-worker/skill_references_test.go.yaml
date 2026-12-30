@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/skill_references_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/skill_references_test.go
+        hash: sha256:e93f06414ad90368805b008f7aa9cc13c5fe91d11f6025cef315046e689c9f49
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T06:59:12.755283Z

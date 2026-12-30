@@ -321,10 +321,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.execute
-        hash: sha256:d3ad0f0770c456ff1196151156f088bac9b2f6c6a8d226ecf4d0f49763165dd9
-        struct_hash: sha256:dca77a87ad2e17de1b7f6ab901a31aaafa08ebcb957762fccbcfba4e98820b24
-        doc_struct_hash: sha256:03b25bf8e9fcc93d55dd47266f83b11cda44d3e42ac02306e91b046fd29c03e7
-        lines: [291, 505]
+        hash: sha256:d0cdc453551632e0e92080326b32d4d9f31a9cf679577684904965fe95efedd5
+        struct_hash: sha256:58b6c29ece695c4a18a56a9a13a1400f658b9ee9c4d084f37effe5900776bd22
+        doc_struct_hash: sha256:141c6c9bfcfbc06dc8175b4a8d0978a21a493da42ad727589b4d20193e73b403
+        lines: [291, 513]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#driveAgentTurns
@@ -538,10 +538,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.prepareFiles
-        hash: sha256:2ef925f66ecd0b21c101604460fa6279cf3ef73f49a2eeaea216cb341af83114
-        struct_hash: sha256:bdc69726800667c7839c3cf0ac55474565f7ab40eaa2047271144ca0e4a8e752
-        doc_struct_hash: sha256:bdc69726800667c7839c3cf0ac55474565f7ab40eaa2047271144ca0e4a8e752
-        lines: [774, 811]
+        hash: sha256:755cdb473450b3959eb637ec8af5b3f1fb1f84ac4152d9070f9832a9a5b9d84e
+        struct_hash: sha256:58bf34975fd47bafa144f10994349950dd9ecaba05aed8a62330011074c266d4
+        doc_struct_hash: sha256:58bf34975fd47bafa144f10994349950dd9ecaba05aed8a62330011074c266d4
+        lines: [909, 950]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#attachmentFileName
@@ -670,10 +670,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: buildPromptWithMarks
-        hash: sha256:e809fcdd3e9f5d757c8f838c80b9342f50d17b6882b4416603d8e534c06fedc7
-        struct_hash: sha256:07b6ec903f17009f9406e65d16ba2b164716e1392c4459014506b385e2af85e0
-        doc_struct_hash: sha256:07b6ec903f17009f9406e65d16ba2b164716e1392c4459014506b385e2af85e0
-        lines: [1156, 1173]
+        hash: sha256:f4bf433f939cc7b9cd000255f6831a8e77f8c60e1e7d34ebc98d6dddb547995d
+        struct_hash: sha256:fe971833ed46b4aa7e23002c3d54a2a1c45912b26e0610ffacc417e7434dabec
+        doc_struct_hash: sha256:fe971833ed46b4aa7e23002c3d54a2a1c45912b26e0610ffacc417e7434dabec
+        lines: [1169, 1187]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/worker.go#agentContinuationWithMarks

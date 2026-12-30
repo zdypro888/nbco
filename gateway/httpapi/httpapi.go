@@ -2845,10 +2845,13 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 	// 进化：注入服务端托管的 worker/project 记忆。每个任务仍干净启动 PTY，
 	// 长期经验由中枢检索后下发，避免本地记忆分裂、不可审计。
 	var lessons []string
-	query := run.Title
-	if strings.TrimSpace(run.Description) != "" {
-		query += " " + run.Description
+	// Give each field its own budget. Long instructions should not push
+	// the goal or acceptance criteria out of the retrieval query.
+	field := func(s string, limit int) string {
+		return boundedWorkerText(textfmt.RedactSecrets(textfmt.StripReasoning(s)), limit)
 	}
+	query := strings.TrimSpace(strings.Join([]string{field(run.Title, 260), field(run.Goal, 480),
+		field(run.Acceptance, 640), field(run.Description, 980)}, " "))
 	if ps, err := s.store.ProfilesBy(ctx, u.ID, u.ID); err == nil {
 		for i, p := range ps {
 			if i >= workerKnowledgeHits {
@@ -2948,14 +2951,15 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 			ruleLines = append(ruleLines, "公司规则（必须遵守）："+k.Title+"："+boundedWorkerText(k.Content, workerContextLineRunes))
 		}
 	}
-	// The built-in worker cannot call load_skill. Send a whole, eligible
-	// method or skip it entirely, especially when constraints would be cut.
+	// Explicit skill runs already include their chosen method.
 	var skills []*store.Knowledge
 	if run.Executor == workerproto.ExecutorAgent && run.ScopeType != "skill" {
+		// Leave room for results excluded by the scope and risk checks below.
+		const skillCandidates = 4 * workerKnowledgeHits
 		if s.deps.Knowledge != nil {
-			skills, _ = s.deps.Knowledge.SearchSkills(enrichmentCtx, query, workerKnowledgeHits)
+			skills, _ = s.deps.Knowledge.SearchSkills(enrichmentCtx, query, skillCandidates)
 		} else {
-			skills, _ = s.store.SearchSkills(enrichmentCtx, query, workerKnowledgeHits)
+			skills, _ = s.store.SearchSkills(enrichmentCtx, query, skillCandidates)
 		}
 	}
 	enrichmentErr := enrichmentCtx.Err()
@@ -2964,7 +2968,7 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("worker 可选语义上下文达到预算，使用已取得内容继续交付", "worker", u.ID, "run", run.ID,
 			"limit", workerContextEnrichmentLimit)
 	}
-	lessons = workerReferenceLines(u, ruleLines, skills, lessons)
+	lessons, catalog := workerReferenceLines(u, ruleLines, skills, lessons, r.URL.Query().Get("skills") == "v1")
 	if err := ctx.Err(); err != nil {
 		slog.Warn("worker 领取上下文组装被客户端取消，将释放 claim", "worker", u.ID, "run", run.ID, "err", err)
 		return
@@ -3039,7 +3043,7 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slog.Info("worker 领取执行", "worker", u.ID, "run", run.ID, optionalNumber("task", run.TaskID), "session", ws.ID, "scope", ws.ScopeKey,
-		"prepare_dur", time.Since(startedAt).Round(time.Millisecond), "knowledge_hits", len(lessons), "history", len(history), "attachments", len(attachments))
+		"prepare_dur", time.Since(startedAt).Round(time.Millisecond), "knowledge_hits", len(lessons), "skill_options", len(catalog), "history", len(history), "attachments", len(attachments))
 	payload := map[string]any{
 		"id": run.ID, "task_id": run.TaskID, "executor": run.Executor,
 		"title": run.Title, "goal": run.Goal, "description": run.Description,
@@ -3071,9 +3075,13 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 			payload["review_feedback"] = feedback
 		}
 	}
-	if err := writeJSON(w, http.StatusOK, map[string]any{
+	response := map[string]any{
 		"run": payload, "task": payload, "knowledge": lessons, "history": history,
-	}); err != nil {
+	}
+	if len(catalog) > 0 {
+		response["skills"] = catalog
+	}
+	if err := writeJSON(w, http.StatusOK, response); err != nil {
 		slog.Warn("worker 执行响应写回失败，将释放 claim", "worker", u.ID, "run", run.ID, "err", err)
 		return
 	}
@@ -3717,14 +3725,19 @@ func resolveWorkerSubmissionOutcome(value string, exitCode, legacyExitCode *int)
 	return outcome, exitCode, ok
 }
 
-func workerReferenceLines(u *store.User, rules []string, skills []*store.Knowledge, notes []string) []string {
+func workerReferenceLines(u *store.User, rules []string, skills []*store.Knowledge, notes []string, onDemand bool) ([]string, []workerproto.SkillReference) {
 	lines := boundedWorkerLines(rules, workerContextLineRunes, workerContextTotalRunes)
+	var catalog []workerproto.SkillReference
+	seen := make(map[int64]bool)
 	left := workerContextTotalRunes
 	for _, line := range lines {
 		left -= utf8.RuneCountInString(line)
 	}
 	for _, k := range skills {
-		if !tools.AutomaticWorkerSkill(k, u) {
+		if len(seen) == workerKnowledgeHits {
+			break
+		}
+		if k == nil || k.ID <= 0 || seen[k.ID] || !tools.AutomaticWorkerSkill(k, u) {
 			continue
 		}
 		method, err := store.DecodeSkillContent(k.Content)
@@ -3732,13 +3745,25 @@ func workerReferenceLines(u *store.User, rules []string, skills []*store.Knowled
 			slog.Warn("worker 上下文跳过无效 skill", "skill", k.ID, "err", err)
 			continue
 		}
-		line := fmt.Sprintf("参考技能 #%d · %s\n%s", k.ID, k.Title, store.RenderSkillContent(method))
-		if n := utf8.RuneCountInString(line); n <= min(2*workerContextLineRunes, left) {
+		// Never cut the method short. Its constraints come last.
+		text := store.RenderSkillContent(method)
+		line := fmt.Sprintf("参考技能 #%d · %s\n%s", k.ID, k.Title, text)
+		n := utf8.RuneCountInString(line)
+		if n > min(2*workerContextLineRunes, left) {
+			continue
+		}
+		seen[k.ID] = true
+		left -= n
+		if onDemand {
+			catalog = append(catalog, workerproto.SkillReference{
+				ID: k.ID, Title: boundedWorkerText(k.Title, 96), Trigger: boundedWorkerText(method.Trigger, 160),
+				Summary: boundedWorkerText(method.Summary, 200), Text: text,
+			})
+		} else {
 			lines = append(lines, line)
-			left -= n
 		}
 	}
-	return append(lines, boundedWorkerLines(notes, workerContextLineRunes, left)...)
+	return append(lines, boundedWorkerLines(notes, workerContextLineRunes, left)...), catalog
 }
 
 type workerLearningPayload struct {

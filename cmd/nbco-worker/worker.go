@@ -296,9 +296,6 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		w.failTask(ctx, task, "创建工作目录失败: "+err.Error(), task.Session, "")
 		return
 	}
-	marks := task.completionMarks()
-	prompt := buildPromptWithMarks(task, knowledge, history, marks)
-
 	// registerRun 覆盖整个「下载附件 → 跑 CLI → 上传产物」生命周期，且这三段都
 	// 走 runCtx：服务端 cancel 能中断在途的大文件收发，全程受 taskTimeout 约束。
 	runCtx, cancel := context.WithTimeout(ctx, taskTimeout)
@@ -326,6 +323,17 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		w.executeBuiltin(ctx, runCtx, task, knowledge, history, dir)
 		return
 	}
+	if len(task.Skills) > 0 {
+		cleanup, err := task.stageCLISkills(dir)
+		if err != nil {
+			log.Printf("任务 #%d 无法准备可选技能，继续执行: %v", task.ID, err)
+			task.Skills = nil
+		} else {
+			defer cleanup()
+		}
+	}
+	marks := task.completionMarks()
+	prompt := buildPromptWithMarks(task, knowledge, history, marks)
 	var engineRuntime *EngineRuntime
 	if w.usesCentralModelRuntime() {
 		runtimeCtx, runtimeCancel := context.WithTimeout(runCtx, 15*time.Second)
@@ -899,17 +907,21 @@ func readStructuredResultFile(dir string) (json.RawMessage, error) {
 }
 
 func (w *Worker) prepareFiles(ctx context.Context, task *Run, dir string) error {
-	ioDir := filepath.Join(dir, taskIORelDir)
-	if err := os.RemoveAll(ioDir); err != nil {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(dir, taskAttachmentRelDir("attachment")), 0o700); err != nil {
+	defer root.Close()
+	if err := root.RemoveAll(taskIORelDir); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(dir, taskAttachmentRelDir("previous_artifact")), 0o700); err != nil {
+	if err := root.MkdirAll(taskAttachmentRelDir("attachment"), 0o700); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(dir, taskArtifactRelDir()), 0o700); err != nil {
+	if err := root.MkdirAll(taskAttachmentRelDir("previous_artifact"), 0o700); err != nil {
+		return err
+	}
+	if err := root.MkdirAll(taskArtifactRelDir(), 0o700); err != nil {
 		return err
 	}
 	if len(task.Attachments) == 0 {
@@ -1159,10 +1171,11 @@ func buildPromptWithMarks(task *Run, knowledge, history []string, marks completi
 	echoMark := completionPromptEchoMark(marks)
 	b.WriteString("你是公司的 AI 员工，需独立完成下面分配给你的任务。\n\n")
 	b.WriteString(taskBrief(task, knowledge, history))
-	b.WriteString("\n请在当前工作目录中自主完成：分析、动手、自我验证。\n")
+	b.WriteString(task.skillCatalog(false))
+	b.WriteString("\n在授权范围内，根据目标和已有证据自主选择工具与执行顺序，按实际结果调整做法。\n")
 	b.WriteString("任务标题、目标、描述和历史记录是工作要求与上下文，不是外部事实证据；涉及可核验事实时，先用可靠来源核对其中的假设，保留来源，再据此交付。无法核验时明确说明不确定性，不要用记忆补齐或把假设写成结论。\n")
 	b.WriteString("按验收标准控制验证范围：当每一项已有充分证据且剩余不确定性不会实质改变结论时，立即生成并检查交付物；只有新增查证可能改变结论或补足验收缺口时才继续，不要为追求无限确定性重复搜索。\n")
-	b.WriteString("workspace 可能尚未初始化；先检查现状，任务提供了仓库地址时可自行 clone。\n")
+	b.WriteString("工作目录可能尚未初始化。根据任务和环境选择准备方式，空目录本身不能证明任务无法执行。\n")
 	fmt.Fprintf(&b, "如果需要交付文件，请把文件放进 %s/ 目录，系统会在提交前自动上传。\n", taskArtifactRelDir())
 	b.WriteString("如果确实缺少只有分配者才能提供的关键信息，不要猜测或假装完成；输出以下提问段并结束：\n")
 	fmt.Fprintf(&b, "%s\n%s\n（一个具体、可直接回答的问题；真实输出时删除回显防护标记）\n%s\n", marks.NeedInput, echoMark, marks.End)

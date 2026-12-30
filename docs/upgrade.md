@@ -142,7 +142,8 @@ go test -run '^$' -bench '^BenchmarkMigrateCurrent$' -benchtime=300x -benchmem -
 
 先升级中枢。`0106_worker_practices.sql` 新增经验、版本、任务试用记录及 `ai_usage.worker_attempt_id`。历史验收和用量保留，旧记录不补造试用样本。随后更新工作机。无需新服务、新凭据或训练任务。
 
-- 旧工作机继续领单和提交。新版通过 `GET /api/worker/next?feedback=separate&practice=v1&engine=builtin` 声明支持，`engine` 按实际配置填写。只有下发组和直接匹配的任务收到 `run.practice`，其内容为 `id`、`version`、`text`。未命中或可选查询超时仍可执行任务。
+- 旧工作机继续领单和提交。新版通过 `GET /api/worker/next?feedback=separate&practice=v1&responses=v1&skills=v1&engine=builtin` 声明支持，`engine` 按实际配置填写。只有下发组和直接匹配的任务收到 `run.practice`，其内容为 `id`、`version`、`text`。未命中或可选查询超时仍可执行任务。
+- `skills=v1` 把可选技能独立放在领单响应的 `skills` 字段。模型按需读取，旧工作机仍从 `knowledge` 获得完整参考。普通技能不参与项目经验试验的采纳统计。
 - 交付时可提交布尔字段 `practice_used`。内置执行通过 `task_done` 填写。外部 CLI 在本次带随机标记的经验段开头填写 `practice_used=true` 或 `practice_used=false`。省略表示未知。中枢仅按本任务、当前领取和实际下发情况记录。
 - 更新后，已有版本的采纳统计只计成功交付的报告。失败提交中的原始报告保留，未交付和缺少人工验收的任务分开显示。首次人工验收的计算方式不变。
 - 发布前可用 **试匹配历史任务** 验证适用范围。`POST /api/admin/practices/{id}/preview` 只需 `revision` 和 `trigger`，合并改版时另传 `base_id` 和 `base_revision`。接口沿用审核权限，仅读取本地数据库，不需要另做迁移。
