@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {programDiff,programReview} from "./extensions.js";
+import {programDiff,programReview,connectionPanel} from "./extensions.js";
 
 test("review displays complete changes and escapes submitted content",()=>{
   assert.equal(programDiff("a\nb","a\nb"),"");
@@ -26,4 +26,18 @@ test("review displays complete changes and escapes submitted content",()=>{
   assert.doesNotMatch(programReview(data,null,admin),/确认发布|断网试跑/);
   review.status="published";
   assert.match(programReview(data,null,admin),/停用此版本/);
+});
+
+test("external identity shows scope and disconnect even while offline",()=>{
+  const esc=s=>String(s).replaceAll("<","&lt;");
+  const item={name:"docs",account:"<账号>",required:"use_toolbox",access:"<范围>",available:true,personal:true,
+    operations:[{name:"<操作>",approval:true,effect:"write"}],preview:"internal"};
+  const ui=connectionPanel([item],esc);
+  assert.match(ui,/个人账号/);
+  assert.match(ui,/写入 · 逐次确认 · 仅私聊/);
+  assert.match(ui,/允许此连接/);
+  assert.doesNotMatch(ui,/断开连接|<账号>|<范围>|<操作>|internal/);
+  const offline=connectionPanel([{...item,can_disconnect:true,available:false,operations:null}],esc);
+  assert.match(offline,/断开连接/);
+  assert.doesNotMatch(offline,/允许此连接/);
 });

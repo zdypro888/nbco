@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: config/mcp_test.go
-        hash: sha256:ff854d2d6efe4274603726f1983ee98145ec33ab74e6609158534f9316f07d93
+        hash: sha256:b946be06985ac707e5b61f0bb5dc20155d98dab6454f022d81237d0b2d2df0e1
         lines: [0, 0]
       status: undigested
       since: 2026-12-30T10:45:53.569693Z

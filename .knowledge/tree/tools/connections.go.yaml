@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/connections.go
+      level: file
+      anchor:
+        file: tools/connections.go
+        hash: sha256:b9ad94e257939b72ef5b4236905f0ec90e3a08f9485ea52d73fca4b9a05c8f8a
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:25:38.137826Z

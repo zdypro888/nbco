@@ -1478,3 +1478,8 @@ body:has(.action-dialog[open]) { overflow: hidden; }
 .ext-people { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:8px; max-height:30vh; overflow:auto; }
 .ext-dialog form { border-top:1px solid var(--line); padding-top:14px; }
 .ext-dialog[aria-busy=true] .dialog-body { opacity:.65; pointer-events:none; }
+
+.ext-connection { display:grid; min-width:0; gap:10px; padding:15px; border:1px solid var(--line); border-radius:12px; }
+.ext-connection ul { list-style:none; padding:0; margin:0; max-height:35vh; overflow:auto; }
+.ext-connection li { border-top:1px solid var(--line); padding:8px 0; }
+.ext-connection h3 { margin-bottom:6px; }

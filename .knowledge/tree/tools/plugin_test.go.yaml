@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/plugin_test.go
-        hash: sha256:13480f6e61a8097c30682665be35e97e627d235e4d192387d805e3adacf616a5
+        hash: sha256:5c2bdb3255cbe0e756e4da3ee113643929016a141b33b45b5c89d58431fcf017
         lines: [0, 0]
       status: undigested
       since: 2026-12-30T10:45:53.582538Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/plugin_test.go
         symbol: TestPluginApprovalBoundToContract
-        hash: sha256:d118dc35648eaea19b8b1f92a55b32474a1485ef5dfa46c13bda9ca6fe9e9991
-        struct_hash: sha256:a92671d1f7ce3f0c33d4af7de4b5232db8ee43ccdca560962e18c548750e8bcc
-        doc_struct_hash: sha256:a92671d1f7ce3f0c33d4af7de4b5232db8ee43ccdca560962e18c548750e8bcc
-        lines: [14, 50]
+        hash: sha256:1bf84c7a9ed3a05b90b138d47505d61e070e9e837fcbbbeae45fafb647ff646e
+        struct_hash: sha256:be216cf70cd300cd71395f0398fa1358779770fa620d6eec159d374253d5ee3e
+        doc_struct_hash: sha256:be216cf70cd300cd71395f0398fa1358779770fa620d6eec159d374253d5ee3e
+        lines: [27, 63]
       status: fresh
       since: 2026-12-30T10:45:53.582511Z
     - id: tools/plugin_test.go#TestPluginOutcomeIsNotInferredFromText

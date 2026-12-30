@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/connection_access.go
+      level: file
+      anchor:
+        file: store/connection_access.go
+        hash: sha256:037e3b5a966d5445f4709c7512aac13d70eb21a6eec6747e7c21a1fb0015bf4c
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:25:38.141492Z

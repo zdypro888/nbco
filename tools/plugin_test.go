@@ -39,7 +39,7 @@ func TestPluginApprovalBoundToContract(t *testing.T) {
 	if err := s.GrantPerm(ctx, store.Grant{Kind: store.KindActive, Action: perm.ActManageWorker, Target: store.TargetAll, UserID: u.ID, GrantedBy: admin.ID}); err != nil {
 		t.Fatal(err)
 	}
-	if namesOf(staticToolsForScript(d, admin))[plugin.Name] || namesOf(StripApprovalRequired(ForUser(d, admin, nil)))[plugin.Name] || namesOf(StripGroupSensitive(ForUser(d, u, nil)))[plugin.Name] {
+	if namesOf(staticToolsForScript(ctx, d, admin))[plugin.Name] || namesOf(StripApprovalRequired(ForUser(d, admin, nil)))[plugin.Name] || namesOf(StripGroupSensitive(ForUser(d, u, nil)))[plugin.Name] {
 		t.Fatal("confirmation bypass")
 	}
 	call := func(turn int64) string {

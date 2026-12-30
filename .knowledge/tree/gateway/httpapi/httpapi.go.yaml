@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:bb1d77006396f000610c98d6630b942027e1cd347382e16b101c32e6c6f3bd9b
+        hash: sha256:cfbcfdd0888cf211ef61346171870f50019fff8b22e793446a0554aa3cd8e5e4
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -127,10 +127,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.Handler
-        hash: sha256:0a3989d0f4eceac3901f64ee26a9f512c1ccfd3b4038e72c745b6ebde05801eb
-        struct_hash: sha256:c42dd6720e9b4a6ee4f0fe25581ad1a8e1f391f9cab9fb26c409467ce4fb6636
-        doc_struct_hash: sha256:968393803cf8fba0294b7e640d68a55ea92dca8c94e791e2693ec63cc1abec82
-        lines: [156, 293]
+        hash: sha256:f1e40ed5746625369a5a4aaeb2a71e7b263ae6eea65e595b8273d70e31f814c9
+        struct_hash: sha256:482a02675b05def09b57c27d558c104d36480545ca7b4be9b92860eea4a75d0c
+        doc_struct_hash: sha256:36feaec91985edd093417194e818287a16b107e3eb0c7ccbf72485263e0afa7f
+        lines: [156, 295]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleReady
@@ -259,10 +259,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleMe
-        hash: sha256:7b0a4c76aa2e146ff999a685f17c9fef658f9d286e6a833e384eb6839d72b175
-        struct_hash: sha256:88ab6711fc525b00b85c325c2878761a03293065bf739d8b89fd91ef594bf263
-        doc_struct_hash: sha256:88ab6711fc525b00b85c325c2878761a03293065bf739d8b89fd91ef594bf263
-        lines: [559, 581]
+        hash: sha256:ba5f964514e490a7a35798aa1d92b8995381a6de3d98ac45167592d18a5831aa
+        struct_hash: sha256:23305937c43050a743c309f1a47752ddfeefb9732d2c147dcc0aaf2669aa23da
+        doc_struct_hash: sha256:23305937c43050a743c309f1a47752ddfeefb9732d2c147dcc0aaf2669aa23da
+        lines: [561, 586]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleUsers

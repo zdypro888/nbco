@@ -218,6 +218,7 @@ func run(configPath string, checkConfig bool) error {
 		catalog := mcptools.Watch(ctx, cfg.MCPServers)
 		defer catalog.Close()
 		deps.Plugins = catalog.Tools
+		deps.Accounts = catalog.Accounts()
 	}
 
 	engine, err := buildEngine(ctx, cfg, st)

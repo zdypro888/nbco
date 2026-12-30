@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/connections_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/connections_test.go
+        hash: sha256:da70427256f7cd6592e7210a5dfb4d3e9c8983bbf8a3bef81ed0d1f6406df114
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:25:38.140608Z

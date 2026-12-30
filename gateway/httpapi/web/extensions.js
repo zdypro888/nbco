@@ -96,20 +96,44 @@ function list(data,mode,before,{esc,fmtTime}){
        ${data.before?`<button class="btn" data-page="${data.before}">下一页</button>`:""}</div>`;
 }
 
+const connectionsURL="/api/me/connections";
+const effects={read:"只读",write:"写入",execute:"执行"};
+
+export function connectionPanel(items,esc) {
+  return `<p>账号和访问范围由管理员配置。断开只会停止 NBCO 以你的身份发起新调用，不影响同事或已开始的操作。如需撤销第三方平台授权，请在该平台管理。</p>
+    ${items.map((v,i)=>{
+      const status=!v.available?"当前不可用":v.enabled?"已连接":v.can_disconnect?"需重新确认":"未连接";
+      const operations=(v.operations||[]).map(op=>`<li><code>${esc(op.name)}</code>
+        <small>${effects[op.effect]||"未分类"} · ${op.approval?"逐次确认":op.effect==="read"?"读取无需逐次确认":"无需逐次确认，请核对"} · ${op.group?"允许群聊":"仅私聊"}</small></li>`).join("");
+      return `<section class="ext-connection">
+        <div><h3>${esc(v.name)} · ${status}</h3>
+          <p>${!v.required?"已有授权":v.personal?"个人账号":"共用账号"}　${esc(v.account||"未标注账号")}</p>
+          ${v.required?`<small>所需权限　${esc(v.required)}</small>`:""}</div>
+        <p>${esc(v.access||"未提供访问说明，请向管理员核对。")}</p>
+        ${operations?`<details ${v.enabled?"":"open"}><summary>允许的操作 · ${v.operations.length}</summary><ul>${operations}</ul></details>`:""}
+        ${v.available&&!v.enabled?decision("connect","允许此连接",
+          `<input type="hidden" name="index" value="${i}">${check("我已核对账号及上述操作，允许助手按该范围调用。")}`,true):""}
+        ${v.can_disconnect?decision("disconnect","断开连接",
+          `<input type="hidden" name="index" value="${i}">${check("停止我的后续调用。")}`):""}
+      </section>`;
+    }).join("")||'<p class="empty">暂无可用连接。</p>'}`;
+}
+
 export function openExtensions(ui) {
   const {me,esc,api,signal}=ui;
   const dialog=openForm("工具与连接",`<div class="ext-nav"></div><div class="ext-view"></div><div role="alert" class="form-error"></div>`,signal);
   dialog.classList.add("ext-dialog");
   const nav=dialog.querySelector(".ext-nav"), view=dialog.querySelector(".ext-view"), error=dialog.querySelector("[role=alert]");
-  let mode=me.is_superadmin?"open":"mine", before=0, data, busy=false;
+  const pages={...(me.can_review_programs?tabs:{}),...(me.has_connections?{connections:"外部账号"}:{})};
+  let mode=!me.can_review_programs?"connections":me.is_superadmin?"open":"mine", before=0, data, busy=false;
   const active=()=>dialog.open && !signal.aborted;
   async function load(id=0,test=null){
     const url=id?(mode==="mine"?`?preview=${id}`:`/${id}`):`?mode=${mode}${before?"&before="+before:""}`;
-    data=await api(base+url,{signal,quiet:true});
+    data=await api(mode==="connections"?connectionsURL:base+url,{signal,quiet:true});
     if(!active())return;
     nav.innerHTML=id?'<button class="btn" data-back>‹ 返回列表</button>':
-      Object.entries(tabs).map(([key,title])=>`<button aria-pressed="${key===mode}" data-tab="${key}">${title}</button>`).join("");
-    view.innerHTML=!id?list(data,mode,before,ui):mode==="mine"?proposal(data,esc):programReview(data,test,ui);
+      Object.entries(pages).map(([key,title])=>`<button aria-pressed="${key===mode}" data-tab="${key}">${title}</button>`).join("");
+    view.innerHTML=mode==="connections"?connectionPanel(data.connections,esc):!id?list(data,mode,before,ui):mode==="mine"?proposal(data,esc):programReview(data,test,ui);
     dialog.scrollTop=0;
   }
   async function run(action){
@@ -119,6 +143,13 @@ export function openExtensions(ui) {
     catch(err){
       if(active()){
         error.textContent=err.message;
+        if(err.status===409 || !data){
+          const refresh=document.createElement("button");
+          refresh.textContent="刷新列表";
+          refresh.className="btn";
+          refresh.dataset.page="0";
+          error.append(" ",refresh);
+        }
         error.scrollIntoView({block:"nearest"});
       }
     } finally {busy=false;if(active())formBusy(dialog,false);}
@@ -138,6 +169,13 @@ export function openExtensions(ui) {
     const fields=new FormData(e.target);
     void run(async()=>{
       let body={confirmed:fields.has("confirmed")}, url=base;
+      if(mode==="connections"){
+        const item=data.connections[Number(fields.get("index"))];
+        await api(connectionsURL,{method:"POST",quiet:true,body:JSON.stringify({...body,name:item.name,
+          revision:item.revision,enable:action==="connect",preview:item.preview})});
+        if(active())await load();
+        return;
+      }
       if(action==="submit"){
         let args;
         try {args=JSON.parse(fields.get("args"));} catch {throw new Error("请填写有效的 JSON 参数对象。");}

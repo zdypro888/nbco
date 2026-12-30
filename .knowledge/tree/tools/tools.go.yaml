@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/tools.go
-        hash: sha256:550e267f9cd6e9a7d892615f2dfca21a1f0e8a7bd8a75595795921d380813909
+        hash: sha256:717f6cf47ad3cb5dfb75ac74ee20699b9b05e15fb0295a3a8b03203348847436
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: ForUserContextWithTools
-        hash: sha256:05dd35cf2e4e3e0d847f8832f974658378f12b392e298b5e1e09ccf23ac8817c
-        struct_hash: sha256:ba5386d68d1bf9d2da332c04cbcb20af814e30aa83d2a324f51a89b73be15028
-        doc_struct_hash: sha256:d7be58051d754377570d9c1db7897192aee3149079e63304776c446f178558b4
-        lines: [230, 262]
+        hash: sha256:32d287d895ace19ee27fa9bbf2b203ffaa11ad5897c686acacef3d240f1b1c57
+        struct_hash: sha256:f00d91bdc46adcc070a1830e0bbc1a00275de8d5a8dc39983156c706f7ba2809
+        doc_struct_hash: sha256:6a629108f8cbca0a106fec75410f76f853e7551ec3d76108218d51c34c5f5638
+        lines: [234, 266]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#dedupeTools
@@ -310,10 +310,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: filterByPerm
-        hash: sha256:031809c2dbcd72d73f462d7d198167a9950f163b1567829e8cde261adac22142
-        struct_hash: sha256:d212461107d903bafea41238d448cf77daa2367c392e83ba7f6eee6555792cd7
-        doc_struct_hash: sha256:8b3ba950930d3146b1d317ec720b750e11a8873760a7de54bc9af7d3484fb557
-        lines: [578, 599]
+        hash: sha256:77de0fac47a025be1938bd3bf442e253da4b398932fb7d5d0eacebc73359a1e9
+        struct_hash: sha256:4568906e9b771a23e13b495be1937cf658f6501a56bc6bd9d54b919b666b59dd
+        doc_struct_hash: sha256:661cf0a6939c34c6dc345616de7b23afc18e2d880bf8fa61108be1710f112e9b
+        lines: [596, 620]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#requiredActionForTool
@@ -332,10 +332,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: withCurrentPermission
-        hash: sha256:06355ca2c51ccba0e3165be9c50e250fae53533d1b190d52df83646d0b836ba2
-        struct_hash: sha256:2ed598a0fe72fe6eb8672279339729dc6f0aa6f7543cb7c54629544ab8832c0c
-        doc_struct_hash: sha256:fb5814b6d7b426641f0ffaabf192be3c2c5ee0e84fe2e2dce98d653fc21e6868
-        lines: [540, 593]
+        hash: sha256:9a442001569bbe4208b430d4099616e52c9055654594990e7fd195ca48c8b08b
+        struct_hash: sha256:0739e1bc1cd2dea753f44f28a39fac14f72f8a93543c98a3bdc53064eeaa27d8
+        doc_struct_hash: sha256:4e8b30b1073601fb39da86e9b2cd8eec23a95c2030ee474996372ca7348dba05
+        lines: [630, 686]
       status: undigested
       since: 2026-08-19T17:30:41.606625Z
     - id: tools/tools.go#toolOutputLimit

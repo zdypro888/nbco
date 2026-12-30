@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -32,6 +33,7 @@ type snapshot struct {
 	session  *mcp.ClientSession
 	tools    []ai.Tool
 	bindings map[string]string
+	scope    string
 }
 
 func Watch(parent context.Context, servers []config.MCPServer) *Catalog {
@@ -56,6 +58,25 @@ func (c *Catalog) Tools() []ai.Tool {
 		}
 	}
 	return out
+}
+
+// Accounts also includes temporarily offline services so an employee can
+// withdraw permission without waiting for a successful network connection.
+func (c *Catalog) Accounts() []ai.ToolConnection {
+	out := make([]ai.ToolConnection, 0, len(c.sources))
+	for _, s := range c.sources {
+		out = append(out, s.account())
+	}
+	return out
+}
+
+func (s *source) account() ai.ToolConnection {
+	srv := s.server
+	required := strings.TrimSpace(srv.RequiredAction)
+	if required == "" {
+		required = "superadmin"
+	}
+	return ai.ToolConnection{Service: srv.Name, Label: srv.AccountLabel, Access: srv.AccessDescription, UserID: srv.UserID, RequiredAction: required}
 }
 
 func (c *Catalog) Close() { c.cancel(); c.wg.Wait() }

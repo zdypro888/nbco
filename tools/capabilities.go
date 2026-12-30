@@ -561,6 +561,7 @@ func CapabilityRegistry(ctx context.Context, d Deps, u *store.User, includeUnava
 		all = append(all, dynamicScriptTools(ctx, d, u, grants)...)
 		all = dedupeTools(all)
 	}
+	all = bindConnectionAccess(ctx, d.Store, u, all)
 	usage := map[string]store.ToolUsageStat{}
 	if !scoped && d.Store != nil {
 		var err error

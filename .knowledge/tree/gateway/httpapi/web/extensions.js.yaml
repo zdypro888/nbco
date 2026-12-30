@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/extensions.js
-        hash: sha256:bc0c9c8409d2fb53a1de3e0db62d97395702f30214ff6a5652784623e17be472
+        hash: sha256:92bf6dc2652d0356d858d3fd7a5dd01f04e3e46138f4903d0a6dab5f28263442
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T17:16:22.311578Z

@@ -131,9 +131,9 @@ func dynamicScriptTools(ctx context.Context, d Deps, u *store.User, grants []sto
 	return out
 }
 
-func scriptValidationBuiltins(d Deps, u *store.User, grants []store.Grant, selfName string) starlark.StringDict {
+func scriptValidationBuiltins(ctx context.Context, d Deps, u *store.User, grants []store.Grant, selfName string) starlark.StringDict {
 	allowed := make(map[string]ai.Tool)
-	for _, tool := range filterByPerm(staticToolsForScript(d, u), u, grants) {
+	for _, tool := range filterByPerm(staticToolsForScript(ctx, d, u), u, grants) {
 		allowed[tool.Name] = tool
 	}
 	toolCalls, aiCalls := 0, 0
@@ -211,7 +211,7 @@ func scriptBuiltins(ctx context.Context, d Deps, u *store.User, grants []store.G
 			if err != nil {
 				return nil, err
 			}
-			for _, t := range filterByPerm(staticToolsForScript(d, u), u, grants) {
+			for _, t := range filterByPerm(staticToolsForScript(ctx, d, u), u, grants) {
 				if t.Name != name {
 					continue
 				}
@@ -320,7 +320,7 @@ func validateScriptToolSpec(ctx context.Context, d Deps, u *store.User, st *stor
 	if err != nil {
 		return "加载脚本权限失败：" + err.Error()
 	}
-	if err := scripttool.Validate(ctx, name, source, scripttool.RunOptions{Predeclared: scriptValidationBuiltins(d, u, grants, name)}); err != nil {
+	if err := scripttool.Validate(ctx, name, source, scripttool.RunOptions{Predeclared: scriptValidationBuiltins(ctx, d, u, grants, name)}); err != nil {
 		return "脚本自检失败：" + err.Error()
 	}
 	return ""
@@ -344,7 +344,7 @@ func staticToolNames(d Deps, u *store.User) map[string]bool {
 	return out
 }
 
-func staticToolsForScript(d Deps, u *store.User) []ai.Tool {
+func staticToolsForScript(ctx context.Context, d Deps, u *store.User) []ai.Tool {
 	ts := []ai.Tool{}
 	ts = append(ts, profileTools(d, u)...)
 	ts = append(ts, permTools(d, u)...)
@@ -364,7 +364,7 @@ func staticToolsForScript(d Deps, u *store.User) []ai.Tool {
 	ts = append(ts, telegramGroupTools(d, u)...)
 	ts = append(ts, adminTools(d, u)...)
 	ts = withPermissionTargetResolvers(ts, d)
-	return StripApprovalRequired(d.withExtensions(ts))
+	return StripApprovalRequired(bindConnectionAccess(ctx, d.Store, u, d.withExtensions(ts)))
 }
 
 func checkedScriptArgs(name string, schema map[string]any, raw json.RawMessage) (json.RawMessage, error) {
@@ -408,7 +408,7 @@ func runStoredScriptTool(ctx context.Context, d Deps, u *store.User, grants []st
 		return out, err
 	}
 	return scripttool.Run(ctx, st.Name, st.Source, raw, scripttool.RunOptions{
-		Predeclared: scriptValidationBuiltins(d, u, grants, st.Name),
+		Predeclared: scriptValidationBuiltins(ctx, d, u, grants, st.Name),
 	})
 }
 

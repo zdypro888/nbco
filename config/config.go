@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/zdypro888/nbco/branding"
+	"github.com/zdypro888/nbco/textfmt"
 )
 
 var (
@@ -93,12 +94,15 @@ type AIConfig struct {
 // MCPServer 外接 MCP 工具服务（Streamable HTTP）。
 // 其工具经统一权限与审计层并入工具集，各引擎通吃；默认仅超管可用且不进入群共享会话。
 type MCPServer struct {
-	Name           string            `json:"name"`
-	URL            string            `json:"url"`
-	Headers        map[string]string `json:"headers"`         // 可选，如 Authorization
-	RequiredAction string            `json:"required_action"` // 默认 superadmin；可填主动权限名
-	AllowInGroups  bool              `json:"allow_in_groups"` // 仅明确确认无敏感影响时开启
-	Tools          MCPToolPolicies   `json:"tools,omitzero"`  // 原名到 read/write/execute 的白名单，省略兼容原配置
+	UserID            int64             `json:"user_id,omitempty"` // 非零时限该员工本人确认和使用
+	AccountLabel      string            `json:"account_label,omitempty"`
+	AccessDescription string            `json:"access_description,omitempty"`
+	Name              string            `json:"name"`
+	URL               string            `json:"url"`
+	Headers           map[string]string `json:"headers"`         // 可选，如 Authorization
+	RequiredAction    string            `json:"required_action"` // 默认 superadmin；可填主动权限名
+	AllowInGroups     bool              `json:"allow_in_groups"` // 仅明确确认无敏感影响时开启
+	Tools             MCPToolPolicies   `json:"tools,omitzero"`  // 原名到 read/write/execute 的白名单，省略兼容原配置
 }
 
 type MCPToolPolicies map[string]string
@@ -558,6 +562,17 @@ func (c *Config) validate() error {
 		m := &c.MCPServers[i]
 		m.Name = strings.TrimSpace(m.Name)
 		m.URL = strings.TrimSpace(m.URL)
+		m.AccountLabel = strings.TrimSpace(m.AccountLabel)
+		m.AccessDescription = strings.TrimSpace(m.AccessDescription)
+		if m.UserID < 0 || m.UserID > 0 && (m.AccountLabel == "" || m.AccessDescription == "" || m.AllowInGroups || m.Tools == nil) {
+			errs = append(errs, fmt.Errorf("mcp_servers[%d]: 个人连接需要正整数 user_id、账号标记、访问说明和工具白名单，且不允许群聊", i))
+		}
+		if utf8.RuneCountInString(m.AccountLabel) > 80 || utf8.RuneCountInString(m.AccessDescription) > 400 ||
+			strings.IndexFunc(m.AccountLabel+m.AccessDescription, invalidBrandRune) >= 0 ||
+			textfmt.RedactSecrets(m.AccountLabel) != m.AccountLabel || textfmt.RedactSecrets(m.AccessDescription) != m.AccessDescription ||
+			strings.Contains(strings.ToLower(m.AccountLabel+m.AccessDescription), "credential:") {
+			errs = append(errs, fmt.Errorf("mcp_servers[%d]: 账号标记和访问说明不能含凭据、控制字符，分别限 80、400 字", i))
+		}
 		if m.Name == "" || m.URL == "" {
 			errs = append(errs, fmt.Errorf("mcp_servers[%d]: name 与 url 必填", i))
 			continue

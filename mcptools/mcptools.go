@@ -73,6 +73,16 @@ func (s *source) list(ctx context.Context, session *mcp.ClientSession) (*snapsho
 		}
 		cursor = page.NextCursor
 		if cursor == "" {
+			// Member consent applies to the complete reviewed set. An added
+			// operation or a definition change requires fresh authorization.
+			data, err := json.Marshal(set.bindings)
+			if err != nil {
+				return nil, errors.New("无法识别工具目录")
+			}
+			set.scope = fmt.Sprintf("%x", sha256.Sum256(data))
+			for i := range set.tools {
+				set.tools[i].Connection.Scope = set.scope
+			}
 			return set, nil
 		}
 	}
@@ -84,9 +94,10 @@ func (s *source) adapt(t *mcp.Tool, effect string) (ai.Tool, error) {
 	if err != nil {
 		return ai.Tool{}, err
 	}
-	required := strings.TrimSpace(srv.RequiredAction)
-	if required == "" {
-		required = "superadmin"
+	account := s.account()
+	required := account.RequiredAction
+	if srv.UserID < 0 || srv.UserID > 0 && (srv.Tools == nil || srv.AllowInGroups || srv.AccountLabel == "" || srv.AccessDescription == "") {
+		return ai.Tool{}, errors.New("个人连接配置不完整")
 	}
 	schema := toSchemaMap(t.InputSchema)
 	if schema["type"] != "object" {
@@ -96,18 +107,23 @@ func (s *source) adapt(t *mcp.Tool, effect string) (ai.Tool, error) {
 	// annotations are hints, never proof that a call has no side effects.
 	reviewed := srv.Tools != nil
 	confirm := reviewed && effect != ai.ToolEffectRead
-	def, err := json.Marshal([]any{srv.URL, srv.Headers, required, effect, confirm, t.Name, t.Description, schema})
+	def, err := json.Marshal([]any{srv.URL, srv.Headers, account, srv.AllowInGroups, effect, confirm, t.Name, t.Description, schema})
 	if err != nil {
 		return ai.Tool{}, errors.New("无法识别外部工具定义")
 	}
 	binding := fmt.Sprintf("%x", sha256.Sum256(def))
+	display := srv.Name
+	if account.Label != "" {
+		display += " · " + account.Label
+	}
 	return ai.Tool{
-		Name: name, Description: fmt.Sprintf("[外部工具·%s] %s", srv.Name, t.Description),
+		Name: name, Description: fmt.Sprintf("[外部工具·%s] %s", display, t.Description),
 		Effect: effect, RequiredAction: required, GroupSensitive: !srv.AllowInGroups || confirm,
 		ApprovalRequired: confirm, ApprovalBinding: binding, InputSchema: schema,
+		Connection: &account, AuditMetadataOnly: account.UserID != 0,
 		Handler: func(ctx context.Context, args json.RawMessage) (string, error) {
 			set := s.current.Load()
-			if set == nil || set.bindings[name] != binding {
+			if set == nil || set.bindings[name] != binding || set.scope != account.Scope {
 				return "", &ai.ToolRejection{Code: "tool_changed", Message: "外部工具不可用或已变更，本次操作未执行。请重新加载工具目录。"}
 			}
 			res, err := set.session.CallTool(ctx, &mcp.CallToolParams{Name: t.Name, Arguments: args})

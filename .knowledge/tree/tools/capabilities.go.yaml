@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/capabilities.go
-        hash: sha256:b3d13dfaeb80a7f22f110a814e0b9bbbfb9bd427cabfd910acf1208389c9e593
+        hash: sha256:26ead874cab29b5ac1ef6f84fd08b267894e5f34f493506cb767a2d303ba1552
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -228,10 +228,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: CapabilityRegistry
-        hash: sha256:39a678a9e9fc888913fc60902fe52b08808324b19ee043480ee4cfd1e6546967
-        struct_hash: sha256:150a0a8a7a8a726d73ebe22416f118ac868f3e5b06b82535240e34573cda6cb9
-        doc_struct_hash: sha256:150a0a8a7a8a726d73ebe22416f118ac868f3e5b06b82535240e34573cda6cb9
-        lines: [525, 595]
+        hash: sha256:55d600f6bb4368d5ca046542f697185cd22731beafe6fd801ffaa5ce2685e01e
+        struct_hash: sha256:b705be6d77942528ce187d8eb766c5039e70661daf44c695cedfeb125f1a4949
+        doc_struct_hash: sha256:b705be6d77942528ce187d8eb766c5039e70661daf44c695cedfeb125f1a4949
+        lines: [546, 617]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#grantedTargets

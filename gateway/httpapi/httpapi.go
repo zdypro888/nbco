@@ -209,6 +209,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/assistant/history", s.handleAssistantHistory)
 	mux.HandleFunc("POST /api/assistant/new-topic", s.handleNewTopic)
 	mux.HandleFunc("GET /api/me", s.handleMe)
+	mux.HandleFunc("GET /api/me/connections", s.handleConnections)
+	mux.HandleFunc("POST /api/me/connections", s.handleConnectionDecision)
 	mux.HandleFunc("GET /api/me/programs", s.handlePrograms)
 	mux.HandleFunc("POST /api/me/programs", s.handleSubmitProgram)
 	mux.HandleFunc("GET /api/me/programs/{id}", s.handleProgramReview)
@@ -568,6 +570,9 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	}
 	if !u.IsWorker && strings.TrimSpace(r.Header.Get("X-Ihtml-User")) == "" {
 		data["can_review_programs"] = tools.CanReviewPrograms(r.Context(), s.deps, u)
+		if views, err := tools.ConnectionViews(r.Context(), s.deps, u); err == nil && len(views) > 0 {
+			data["has_connections"] = true
+		}
 	}
 	if unread, err := s.store.InboxUnread(r.Context(), u.ID); err == nil {
 		data["unread_notifications"] = unread

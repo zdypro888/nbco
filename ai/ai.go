@@ -27,6 +27,14 @@ type ToolRejection struct {
 
 func (e *ToolRejection) Error() string { return e.Message }
 
+// ToolConnection describes the reviewed account, never an endpoint or
+// credentials. Scope identifies a complete, immutable provider tool list.
+type ToolConnection struct {
+	Service, Label, Access, RequiredAction string
+	UserID                                 int64
+	Scope                                  string `json:"-"`
+}
+
 // Tool 是领域能力暴露给 AI 的最小单元。
 type Tool struct {
 	Name        string
@@ -65,7 +73,9 @@ type Tool struct {
 	ApprovalRequired bool
 	// ApprovalBinding invalidates pending confirmation if a plugin changes
 	// its definition while the user is reviewing a proposed call.
-	ApprovalBinding string `json:"-"`
+	ApprovalBinding    string          `json:"-"`
+	Connection         *ToolConnection `json:"-"`
+	ConnectionRevision int64           `json:"-"`
 	// AuditMetadataOnly keeps source code and private inputs/outputs out of
 	// the shared activity index. The actor, time, tool and outcome remain.
 	AuditMetadataOnly bool

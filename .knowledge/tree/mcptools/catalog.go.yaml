@@ -4,10 +4,22 @@ nodes:
       level: file
       anchor:
         file: mcptools/catalog.go
-        hash: sha256:958a7c5feaf3c285ca69572b020cd9bdeb9e07b31bd2380c1e0919b242a99466
+        hash: sha256:480a215be9b10a5d88b640610cf22950d2ab3a01caa84df788b4b1f6f5403b7b
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-12-30T10:45:53.554347Z
+      entries:
+        - id: e_072967d6
+          kind: contract
+          text: 动态目录提供定义而非调用许可。离线账号标记仍可查看并断开。个人连接由 user_id 和本人同意共同限定；完整目录签名和授权修订还须在工具装配及调用前复核。网页不可返回 URL、headers 或内部定义指纹。
+          confidence: inferred
+          at: 2026-12-30T17:25:32.557537Z
+          author: codex
+      keywords:
+        - 个人连接
+        - 外部账号
+        - 授权范围
+        - mcp 断开
     - id: mcptools/catalog.go#Watch
       level: function
       anchor:
@@ -17,7 +29,7 @@ nodes:
         struct_hash: sha256:0295140f8fc372bc9d2721a231bf7bf7a19f098658223e1f7e8b528c26d8fd3a
         doc_struct_hash: sha256:0295140f8fc372bc9d2721a231bf7bf7a19f098658223e1f7e8b528c26d8fd3a
         lines: [37, 49]
-      status: fresh
+      status: suspect
       since: 2026-12-30T10:45:53.554245Z
       entries:
         - id: e_5a07fe95

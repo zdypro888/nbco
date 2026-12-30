@@ -64,6 +64,8 @@ type Deps struct {
 	Extra []ai.Tool
 	// Plugins snapshots the live, operator-configured extension catalog.
 	Plugins func() []ai.Tool
+	// Accounts holds only public operator labels, including offline services.
+	Accounts []ai.ToolConnection
 	// SubcallAI is a constrained, tool-free AI subcall used by semantic planners
 	// and exposed to script tools. Purpose keeps usage attributable by subsystem;
 	// the caller identity is always preserved.
@@ -247,7 +249,7 @@ func ForUserContextWithTools(ctx context.Context, d Deps, u *store.User, session
 	ts = append(ts, dynamicScriptTools(ctx, d, u, grants)...)
 	ts = appendExtensions(ts, hostTools)
 	ts = dedupeTools(ts)
-	ts = filterByPerm(ts, u, grants)
+	ts = filterByPerm(bindConnectionAccess(ctx, d.Store, u, ts), u, grants)
 
 	for i := range ts {
 		ts[i].ApprovalRequired = requiresApproval(ts[i])
@@ -595,6 +597,9 @@ func StripApprovalRequired(ts []ai.Tool) []ai.Tool {
 func filterByPerm(ts []ai.Tool, u *store.User, grants []store.Grant) []ai.Tool {
 	out := ts[:0]
 	for _, t := range ts {
+		if c := t.Connection; c != nil && (u.IsWorker || c.UserID != 0 && (c.UserID != u.ID || t.ConnectionRevision == 0)) {
+			continue
+		}
 		if u.IsWorker && !u.IsSuperadmin && !workerAllowed[t.Name] {
 			continue
 		}
@@ -648,6 +653,9 @@ func withCurrentPermission(s *store.Store, actor *store.User, t ai.Tool) ai.Tool
 		}
 		if current.IsWorker && !current.IsSuperadmin && !workerAllowed[t.Name] {
 			return "", fmt.Errorf("%w: 当前 Worker 身份不能调用该能力", store.ErrForbidden)
+		}
+		if t.Connection != nil && !connectionStillAllowed(ctx, s, current, t) {
+			return "", fmt.Errorf("%w: 外部账号已停用或授权变化，请核对工具与连接", store.ErrForbidden)
 		}
 		if !gated || current.IsSuperadmin {
 			return inner(ctx, args)
