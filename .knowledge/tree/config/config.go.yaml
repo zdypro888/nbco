@@ -200,11 +200,11 @@ nodes:
       anchor:
         file: config/config.go
         symbol: load
-        hash: sha256:a0307694c59abb4b1a5a11e1ae3adbd6b020bf0a6306516e08f32e374a245db3
-        struct_hash: sha256:52496b71915903568d326263ec7e2337c2001fb6adb490a9e9c99dbb19bbfce0
-        doc_struct_hash: sha256:52496b71915903568d326263ec7e2337c2001fb6adb490a9e9c99dbb19bbfce0
-        lines: [184, 219]
-      status: suspect
+        hash: sha256:f96d510c417ee5203ffbd69a4c96699283f67ae9f1c9860b53018f298b548d47
+        struct_hash: sha256:65827c5b0b2d61216a1e4843d11041fb694a6ab9ce7282bd84e7df6c61c76346
+        doc_struct_hash: sha256:65827c5b0b2d61216a1e4843d11041fb694a6ab9ce7282bd84e7df6c61c76346
+        lines: [208, 243]
+      status: fresh
       since: 2026-12-28T14:53:43.524388Z
       entries:
         - id: e_36b8212e
@@ -231,11 +231,11 @@ nodes:
       anchor:
         file: config/config.go
         symbol: QdrantConfig.loadTLS
-        hash: sha256:9e45af3677daeed157e7e54e73fdc6d0e490639d64114637aa96d2aa45f7be1d
-        struct_hash: sha256:e71d539c902d205750b6abb92c6d476e5014fc308107b6f7cc0b2d69f6107c17
-        doc_struct_hash: sha256:70940a90362a43b0f1f648bd4de209e824032181c131b8badb3eab911a9579f8
-        lines: [221, 241]
-      status: suspect
+        hash: sha256:5dd1bd30e2a09e4eee1f2462af5a9ff05764321b016263778802c3c0723e4931
+        struct_hash: sha256:8c5336347b8b3fd5979d9b21a5f414f97797e25aae2c61d49b9f4f9aab8120ac
+        doc_struct_hash: sha256:40d2565744e0cf4fbcd907c867fc742b8bc00eb20a2289b6a10b920f3df95cd5
+        lines: [245, 265]
+      status: fresh
       since: 2026-12-29T16:16:28.778619Z
       entries:
         - id: e_9cbfe313

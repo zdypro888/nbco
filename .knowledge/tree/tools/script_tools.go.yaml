@@ -107,8 +107,9 @@ nodes:
         - id: e_5589d7f7
           kind: contract
           text: 审核发布版只认 shared_with 中的当前活跃授权成员，超管无成员豁免。发现仅加载元数据，调用重读 share_id、成员、版本、运行环境和文件所有者，记录审计元数据。个人脚本与旧团队工具沿用原逻辑。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:16:20.592673Z
+          confirmed_at: 2026-12-30T17:58:05.626493Z
           author: codex
       keywords:
         - 限成员共享

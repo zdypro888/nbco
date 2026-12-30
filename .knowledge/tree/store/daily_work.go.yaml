@@ -51,8 +51,9 @@ nodes:
         - id: e_72e0a2bf
           kind: contract
           text: 网页、Telegram 私聊与日报对同一个人读取同一来源集合。群聊须在查询与发出稍后提醒时复用 followupScopeSQL 的实时接收人权限。延后只约束本人和原版本，处理或换版立即使旧提醒失效，材料转任务后只走任务流程。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T16:40:59.467189Z
+          confirmed_at: 2026-12-30T17:58:02.744883Z
           author: codex
       keywords:
         - 跨月待办

@@ -12,8 +12,9 @@ nodes:
         - id: e_072967d6
           kind: contract
           text: 动态目录提供定义而非调用许可。离线账号标记仍可查看并断开。个人连接由 user_id 和本人同意共同限定；完整目录签名和授权修订还须在工具装配及调用前复核。网页不可返回 URL、headers 或内部定义指纹。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:25:32.557537Z
+          confirmed_at: 2026-12-30T17:58:02.260802Z
           author: codex
       keywords:
         - 个人连接
@@ -25,11 +26,11 @@ nodes:
       anchor:
         file: mcptools/catalog.go
         symbol: Watch
-        hash: sha256:7a01466a62a236a27b375830bed2ae0ca19f5663997c5b157b9d75bd52a757b7
-        struct_hash: sha256:0295140f8fc372bc9d2721a231bf7bf7a19f098658223e1f7e8b528c26d8fd3a
-        doc_struct_hash: sha256:0295140f8fc372bc9d2721a231bf7bf7a19f098658223e1f7e8b528c26d8fd3a
-        lines: [37, 49]
-      status: suspect
+        hash: sha256:3124b81190ccd6bdfc6b61e31f2b9c929b0abe65a1706d0736f6b3da164c0a68
+        struct_hash: sha256:ab512eeec4c850f9d07d3fdfd6776c03312c6eff26621c37778babbaeea37162
+        doc_struct_hash: sha256:ab512eeec4c850f9d07d3fdfd6776c03312c6eff26621c37778babbaeea37162
+        lines: [39, 51]
+      status: fresh
       since: 2026-12-30T10:45:53.554245Z
       entries:
         - id: e_5a07fe95

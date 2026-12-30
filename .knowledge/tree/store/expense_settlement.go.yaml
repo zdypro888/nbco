@@ -12,8 +12,9 @@ nodes:
         - id: e_e18c57d7
           kind: contract
           text: 登记和审核均锁经办人而非复核人的用户行。确认时要重算该经办人最近的已入账历史；新增疑点保留待核对并升级版本。合并转移凭据哈希和票号，原件状态变动作废与目标更新须同事务提交。退款单以正数存储并保留原单版本，负号仅在现金流汇总和导出时应用。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T16:30:05.66271Z
+          confirmed_at: 2026-12-30T17:58:03.692466Z
           author: codex
       keywords:
         - 补票

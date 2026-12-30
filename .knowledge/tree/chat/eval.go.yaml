@@ -45,8 +45,9 @@ nodes:
         - id: e_997281c5
           kind: contract
           text: 评测必须使用静态工具的描述和参数白名单、合成用户和内存状态。不得加载生产个人资料、经验检索、外部插件，不能把真实工具的执行/恢复/落库回调带入。历史隔离到角色和渠道。候选对照存基准运行 ID，不覆盖线上基准判定。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:04:23.561437Z
+          confirmed_at: 2026-12-30T17:58:01.294399Z
           author: codex
       keywords:
         - 多轮评测

@@ -152,6 +152,37 @@ func TestPrintedAndTypedPackSizes(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+func TestExplicitPackNotationSharesHistoryWithoutChangingReceipt(t *testing.T) {
+	base := []Entry{purchase("2026-10-02", 2, 4000), purchase("2026-11-01", 2, 4000)}
+	base[0].Items[0].Spec = "500ml×24瓶/箱"
+	base[1].Items[0].Spec = "５００ ml／瓶，２４ 瓶／箱"
+	current := purchase("2026-12-02", 4, 8000)
+	for _, spec := range []string{"500ml×24瓶/箱", "500ml/瓶，24瓶/箱", "24瓶/箱；500ML/瓶"} {
+		current.Items[0].Spec = spec
+		if checks := Assess(current.Draft, base); len(checks) != 1 || checks[0].Kind != "quantity" {
+			t.Errorf("equivalent spec %q lost cumulative change: %v", spec, checks)
+		}
+		r := Summarize(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), true, append(base, current))
+		if len(r.Trends) != 1 || r.Trends[0].Quantities != ([3]Quantity{2000, 2000, 4000}) || r.Entries[0].Items[0].Spec != spec {
+			t.Errorf("wrong team aggregate or original spec %q: %+v", spec, r.Trends)
+		}
+	}
+	for _, spec := range []string{"500ml/瓶，12瓶/箱", "500ml/罐，24罐/箱", "500ml/瓶，24瓶/盒", "500ml/罐，24瓶/箱", "500ml/瓶", "0.5L/瓶，24瓶/箱", "500ml/瓶，24瓶/箱，另赠2瓶", "500ml×24"} {
+		current.Items[0].Spec = spec
+		if checks := Assess(current.Draft, base); len(checks) != 0 {
+			t.Errorf("incompatible or ambiguous %q matched: %v", spec, checks)
+		}
+	}
+	// The notation also applies to different goods and units.
+	prev := purchase("2026-11-02", 1, 2000)
+	prev.Items[0].Name, prev.Items[0].Spec, prev.Items[0].Unit = "复印纸", "500张×5包/件", "件"
+	now := purchase("2026-12-02", 1, 4000)
+	now.Items[0].Name, now.Items[0].Spec, now.Items[0].Unit = "复印纸", "500张/包，5包/件", "件"
+	if checks := Assess(now.Draft, []Entry{prev}); len(checks) != 1 || checks[0].Kind != "price" {
+		t.Fatal("unit price comparison lost", checks)
+	}
+}
+
 func TestReportingDoesNotMixMoneyOrStatus(t *testing.T) {
 	items := []Entry{purchase("2026-11-30", 2, 4000), purchase("2026-12-31", 2, 4000), purchase("2027-01-02", 4, 8000),
 		purchase("2027-01-15", 2, 4000), purchase("2027-01-16", 1, 1200), purchase("2027-01-17", 1, 9000)}

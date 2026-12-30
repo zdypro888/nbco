@@ -3,6 +3,7 @@ package ledger
 import (
 	"fmt"
 	"math/bits"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -33,12 +34,38 @@ type observations map[comparableItem]*observation
 // Preserve both factors and the unit. Never infer a pack-to-piece ratio.
 var packSigns = strings.NewReplacer("×", "x", "*", "x", "✕", "x")
 
+// Join two explicit ratios only when the inner units agree and the outer
+// unit is the one purchased. Leave missing units, extra terms, conversions
+// and the original display text alone.
+var perPiece = regexp.MustCompile(`^([0-9]+(?:\.[0-9]+)?\pL+)/(\pL+)$`)
+var perPack = regexp.MustCompile(`^([1-9][0-9]*)(\pL+)/(\pL+)$`)
+
+func comparisonSpec(spec, unit string) string {
+	key := packSigns.Replace(MatchKey(spec))
+	if unit == "" || strings.Count(key, "/") != 2 {
+		return key
+	}
+	first, second, ok := strings.Cut(strings.ReplaceAll(key, ";", ","), ",")
+	if !ok {
+		return key
+	}
+	if strings.HasSuffix(first, "/"+unit) {
+		first, second = second, first
+	}
+	piece, pack := perPiece.FindStringSubmatch(first), perPack.FindStringSubmatch(second)
+	if piece == nil || pack == nil || piece[2] != pack[2] || pack[3] != unit || piece[2] == unit {
+		return key
+	}
+	return piece[1] + "x" + second
+}
+
 func (o observations) add(d Draft, index int) {
 	for _, item := range d.Items {
 		if item.Quantity <= 0 {
 			continue
 		}
-		k := comparableItem{MatchKey(item.Name), packSigns.Replace(MatchKey(item.Spec)), MatchKey(item.Unit), d.Currency}
+		unit := MatchKey(item.Unit)
+		k := comparableItem{MatchKey(item.Name), comparisonSpec(item.Spec, unit), unit, d.Currency}
 		if o[k] == nil {
 			o[k] = &observation{Trend: Trend{Name: item.Name, Spec: item.Spec, Unit: item.Unit, Currency: d.Currency}}
 		}

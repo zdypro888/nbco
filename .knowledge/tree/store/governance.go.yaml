@@ -266,11 +266,11 @@ nodes:
       anchor:
         file: store/governance.go
         symbol: Store.BuildDecisionQueue
-        hash: sha256:26b52daf2f55e9ff2b02659f53a161f79df3801407ae2a383e7ea96da5d6bc5a
-        struct_hash: sha256:9a75eca63fea758e8b55eb804fc4d81057073bb34c6a94e605d30785159bd39e
-        doc_struct_hash: sha256:9991b8d0533bb03ff721df6e400cf74a7c3e4850d96e1d09aecdfcf9e117ef41
-        lines: [392, 431]
-      status: suspect
+        hash: sha256:da762d3d40871d23c77b8db5c6ab928d1b33a1223504b4522209aff46b658a40
+        struct_hash: sha256:41f40a17695dd915858afd99fb958ecede10d7eb313b0a34dd3b811c4f3d3f44
+        doc_struct_hash: sha256:af349fa0abe10f0f6e6728cc9267d53f3aa2ddc99389ef4146950433a9e8f103
+        lines: [393, 432]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_ca3c85ef

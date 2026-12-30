@@ -12,8 +12,9 @@ nodes:
         - id: e_9381cbb3
           kind: contract
           text: 草稿与起草人仅在获准团队视图中出现。发布只允许管理员本人审核已保存的不可变草稿，模型只能提议。强制说明按分类和生效状态匹配，在确认时重查，不能抵扣相似单据、价格或数量疑点。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T16:53:24.099883Z
+          confirmed_at: 2026-12-30T17:58:03.215435Z
           author: codex
       keywords:
         - 费用制度

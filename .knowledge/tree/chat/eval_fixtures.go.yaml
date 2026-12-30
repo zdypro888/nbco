@@ -12,8 +12,9 @@ nodes:
         - id: e_5f8406b7
           kind: contract
           text: 合成财务案例要复用 ExpenseReview.ApplyPendingDecision 和实际助手的报表渲染。财务视角 team 和 can_review 必须为真，退回或重提要体现在模型能读取的记录里。只用独立内存账本和纯函数，禁止调用真实工具或正式库。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:51:46.655465Z
+          confirmed_at: 2026-12-30T17:58:01.777441Z
           author: codex
       keywords:
         - evalfixture

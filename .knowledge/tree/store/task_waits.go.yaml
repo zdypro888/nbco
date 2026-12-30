@@ -12,8 +12,9 @@ nodes:
         - id: e_7b23656e
           kind: contract
           text: task_flow_spans 只在自身状态或有效依赖变化时切段。必须按 unmetDependencyCountSQL 的非 accepted 谓词计算前置交集，并合并连续时间，不能对每个依赖的时长求和。窗口统计只含可测段，当前可行动人与历史用时不可归因为同一人。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T16:46:04.867051Z
+          confirmed_at: 2026-12-30T17:58:05.13581Z
           author: codex
       keywords:
         - 状态耗时

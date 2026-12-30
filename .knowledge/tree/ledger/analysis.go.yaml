@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/analysis.go
-        hash: sha256:985fbed4990f21fef7a6ae9e76b32d26001deab52744fd0f3d001d7d420e253c
+        hash: sha256:cd6e70bd334f0cd94dc283a9a74455ab68b626bba2a23611a4f782a0340272e9
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:13:57.01439Z
@@ -16,17 +16,20 @@ nodes:
           at: 2026-12-30T13:14:04.659124Z
           confirmed_at: 2026-12-30T13:16:35.537689Z
           author: codex
+        - id: e_43a6c098
+          kind: contract
+          text: 比较规格仅在两段单位链完全闭合且外单位与实际购买单位一致时等同乘号格式。比较键只用于趋势与异常，不能改写票据、转换单位、猜测缺失包装或放宽个人别名。
+          confidence: verified
+          at: 2026-12-30T18:05:43.418639Z
+          confirmed_at: 2026-12-30T18:05:55.096048Z
+          author: codex
       keywords:
-        - 财务
-        - 发票
-        - 报销
-        - 自动记账
-        - 异常价格
-        - 价格基线
-        - 跨月用量
-        - 记账
-        - expense
-        - invoice
+        - observations.add
+        - packsigns
+        - comparisonspec
+        - testprintedandtypedpacksizes
+        - 规格单位
+        - 购买数量增加
     - id: ledger/analysis.go#Report
       level: decl
       anchor:

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expense_recognition.go
-        hash: sha256:da6acf52c86dfcf5d502f8ca296fa978e54ffadb68e15dc9c87b44403aab034b
+        hash: sha256:9ca092191bae91335bd6df07318dbb980991a8d201a4d54090c5a8f9d942b7d9
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.558306Z

@@ -12,8 +12,9 @@ nodes:
         - id: e_d8eec219
           kind: contract
           text: 退回后只有本人待补充，重提后只有获授权复核人可确认。任一版本上 returned 与 resubmitted 同时存在会使双方待办都丢失，需跨两轮验证 Today。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:44:05.787625Z
+          confirmed_at: 2026-12-30T17:58:04.173915Z
           author: codex
       keywords:
         - testexpenserecheckpriceanddelegation

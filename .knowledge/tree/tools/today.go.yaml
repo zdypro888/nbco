@@ -12,8 +12,9 @@ nodes:
         - id: e_1dc21d9a
           kind: contract
           text: formTool 仅将 status=succeeded 视为成功。写操作需要 completedToolResult 保留 HTTP 与幂等回放的状态和 data，私聊仍可展示原生文案。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:37:40.097915Z
+          confirmed_at: 2026-12-30T17:58:06.132653Z
           author: codex
       keywords:
         - daytools

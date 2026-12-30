@@ -12,8 +12,9 @@ nodes:
         - id: e_4aaa6b96
           kind: contract
           text: 共享版的授权、启停和测试只能通过审核记录变更。事务重读作者个人版本和运行身份，提交新版本只在发布时原子替换旧版。快照不得序列化完整 ScriptTool（含私有试跑记录）。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-30T17:17:35.432329Z
+          confirmed_at: 2026-12-30T17:58:04.653865Z
           author: codex
       keywords:
         - 共享工具
