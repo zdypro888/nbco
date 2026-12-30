@@ -1035,8 +1035,22 @@ nodes:
         struct_hash: sha256:7fc504c87f02ab611b36048992581450c6dff75f8daa59c56c5e9b8e7678bb73
         doc_struct_hash: sha256:b15a527f13461dab8a3e37e2f5842332d85461476ef89948528e452fdb094ea7
         lines: [1839, 1880]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_ac7ebd4e
+          kind: contract
+          text: buildDigest 结果由同轮超级管理员共享，仅包含全局可见的任务或结构化工作事实。个人待办和团队等待分别在收件人上下文读取，后者只追加到超级管理员日报。仅有原始沟通证据不能触发全局摘要。
+          confidence: verified
+          at: 2026-12-30T18:26:40.250593Z
+          confirmed_at: 2026-12-30T18:26:40.554176Z
+          author: codex
+      keywords:
+        - 任务等待
+        - 日报
+        - dailyworkfor
+        - taskwaits
+        - 团队等待
     - id: sched/sched.go#renderWorkEvidenceDigest
       level: function
       anchor:

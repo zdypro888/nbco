@@ -534,8 +534,22 @@ nodes:
         struct_hash: sha256:26363640efc52c0c99f37a247d59373c6cb5413b134fb15064f67dd83a7f7e0d
         doc_struct_hash: sha256:5d607436c152f90169c9e1070437cfe5a6fbf326c0a8fb9e6eee6efcc2050c79
         lines: [1029, 1067]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_690660fa
+          kind: pitfall
+          text: 终端冒烟同时断言完成段和工作目录里的实际文件。仅解析到完成段不足以证明交付，模拟模型即使工具返回错误也可能宣称写入成功。新 CLI 尚停留在主题选择或登录引导时，warmup 会返回未就绪。
+          confidence: verified
+          at: 2026-12-30T18:26:39.484321Z
+          confirmed_at: 2026-12-30T18:26:39.78733Z
+          author: codex
+      keywords:
+        - cli
+        - claude code
+        - 交付文件
+        - warmup
+        - hello.txt
     - id: cmd/nbco-worker/worker_test.go#TestArtifactEntriesSkipsSymlink
       level: function
       anchor:
