@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: documentindex/extractor.go
-        hash: sha256:af26d7d55836df2ae6f4779cdb1e130297b2fa800fb9b28a42e4719396819940
+        hash: sha256:b97ed3995e75058eb4d58f62c0ab1d992558056febb3dfcf3b23f599ccf26239
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

@@ -58,6 +58,10 @@ func toFileJSON(f store.File, downloadURL string) fileJSON {
 		out.Purpose = "task_delivery"
 	} else if f.Source == store.FileSourceToolbox {
 		out.Purpose = "toolbox"
+	} else if f.Source == store.FileSourceReceipt {
+		out.Purpose = "receipt"
+	} else if f.Source == store.FileSourceExpenseReport {
+		out.Purpose = "expense_report"
 	}
 	return out
 }
@@ -386,6 +390,8 @@ func (s *Server) saveMultipartFile(w http.ResponseWriter, r *http.Request, userI
 		case "", "material":
 		case "task_delivery":
 			fileSource = store.FileSourceTaskDelivery
+		case "receipt":
+			fileSource = store.FileSourceReceipt
 		default:
 			return nil, errors.New("上传用途无效")
 		}
@@ -458,8 +464,8 @@ func (s *Server) publishAPIUpload(ctx context.Context, file *store.File, request
 		file.OriginalName, file.MIMEType, file.SizeBytes, file.SHA256, batchRef)
 	// Preserve hashes for existing uploads while rejecting a replay that
 	// changes the purpose of a previously confirmed upload.
-	if file.Source == store.FileSourceTaskDelivery {
-		identity = store.FileSourceTaskDelivery + "\x00" + identity
+	if file.Source == store.FileSourceTaskDelivery || file.Source == store.FileSourceReceipt {
+		identity = file.Source + "\x00" + identity
 	}
 	receipt, created, err := s.beginHTTPAction(ctx, *file.CreatedBy, "file-upload", []byte(identity), requestKey)
 	if err != nil {

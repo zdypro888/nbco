@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: documentindex/receipt_test.go
+      level: file
+      anchor:
+        file: documentindex/receipt_test.go
+        hash: sha256:f16f9199ae3bd54b9874fcb8619b8809023ad21230d8f67703d5ba32ea8915b7
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:23:33.191109Z

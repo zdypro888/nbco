@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ledger/workbook_test.go
+      level: file
+      anchor:
+        file: ledger/workbook_test.go
+        hash: sha256:2ea909ea5f88f24a0fc8658a1b55fb24539d738c1a7f86220349215d4a76c00b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:34:39.056011Z

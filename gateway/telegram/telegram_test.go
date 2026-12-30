@@ -1080,3 +1080,10 @@ func TestTelegramFileIntakeHelpers(t *testing.T) {
 		t.Fatalf("insecure file center URL must not become a Telegram WebApp: %q", got)
 	}
 }
+
+func TestTelegramReceiptKeepsIntentAndInternalFileID(t *testing.T) {
+	got := telegramFileContext([]store.File{{ID: 8, OriginalName: "receipt.png"}}, nil, "帮我记账")
+	if !strings.Contains(got, "file_id=8") || !strings.HasSuffix(got, "帮我记账") || strings.Contains(got, "analyze_company_materials") || strings.Contains(got, "record_expense") {
+		t.Fatal(got)
+	}
+}

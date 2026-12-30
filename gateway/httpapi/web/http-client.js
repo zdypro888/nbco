@@ -36,6 +36,7 @@ function canReplay(path) {
 
 function requestTimeout(path, read) {
   if (read) return 20000;
+  if (path === "/api/tools/record_expense") return 180000;
   if (["/api/files", "/api/admin/evals/run", "/api/admin/maintenance"].includes(path)) return 600000;
   return 60000;
 }

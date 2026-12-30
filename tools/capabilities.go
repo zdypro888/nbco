@@ -21,6 +21,7 @@ const (
 	CapabilityWorkers    = "workers"
 	CapabilityMemory     = "memory"
 	CapabilityComms      = "comms"
+	CapabilityFinance    = "finance"
 	CapabilityAutomation = "automation"
 	CapabilityOps        = "ops"
 	CapabilityResearch   = "research"
@@ -64,6 +65,7 @@ var domainLabels = map[string]string{
 	CapabilityWorkers:    "AI Worker",
 	CapabilityMemory:     "知识/规则/学习",
 	CapabilityComms:      "沟通/文件/群",
+	CapabilityFinance:    "费用与票据",
 	CapabilityAutomation: "自动化/脚本/工作流",
 	CapabilityOps:        "运维",
 	CapabilityResearch:   "公开信息检索",
@@ -76,6 +78,7 @@ var domainOrder = []string{
 	CapabilityWorkers,
 	CapabilityMemory,
 	CapabilityComms,
+	CapabilityFinance,
 	CapabilityAutomation,
 	CapabilityOps,
 	CapabilityResearch,
@@ -83,6 +86,10 @@ var domainOrder = []string{
 }
 
 var toolDomain = map[string]string{
+	"record_expense":  CapabilityFinance,
+	"review_expense":  CapabilityFinance,
+	"expense_report":  CapabilityFinance,
+	"export_expenses": CapabilityFinance,
 	// people
 	"get_my_profile":          CapabilityPeople,
 	"update_my_profile":       CapabilityPeople,
@@ -279,6 +286,10 @@ var toolDomain = map[string]string{
 }
 
 var toolEffect = map[string]string{
+	"record_expense":                  ToolEffectWrite,
+	"review_expense":                  ToolEffectWrite,
+	"expense_report":                  ToolEffectRead,
+	"export_expenses":                 ToolEffectWrite,
 	"accept_task":                     ToolEffectWrite,
 	"activate_role":                   ToolEffectWrite,
 	"add_info_field":                  ToolEffectWrite,
@@ -488,7 +499,7 @@ func capabilityTools(d Deps, u *store.User) []ai.Tool {
 		immediateTool(tool("list_capabilities", fmt.Sprintf("发现 %s 在本轮实际提供的工具、权限和风险。可按目的关键词、领域和效果筛选，再按名称查工具定义。查找执行环境可结合可用的工作机目录。", instanceBrand(d)),
 			obj(map[string]any{
 				"query":               p("string", "名称或用途关键词，例如表格、网页、Python；多个词用空格分开"),
-				"domain":              p("string", "people/work/workers/memory/comms/automation/ops/research/extension 或宿主领域"),
+				"domain":              p("string", "people/work/workers/memory/comms/finance/automation/ops/research/extension 或宿主领域"),
 				"effect":              enumP("按实际效果筛选", ToolEffectRead, ToolEffectWrite, ToolEffectExecute, ToolEffectUnknown),
 				"limit":               p("integer", "每页条数，默认 18，最多 40"),
 				"offset":              p("integer", "起点，从 0 开始，续读时保持其他筛选条件"),

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ledger/ledger_test.go
+      level: file
+      anchor:
+        file: ledger/ledger_test.go
+        hash: sha256:a68be84d803dbad83468d77d2b862bfd41cbac43a30982d10d8d9a77d5477121
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:13:57.015713Z

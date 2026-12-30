@@ -1,0 +1,26 @@
+schema: 1
+nodes:
+    - id: tools/expenses.go
+      level: file
+      anchor:
+        file: tools/expenses.go
+        hash: sha256:1a15b12348809d3f77e70c41befe71c2e85f79764bc8bcfea4bf788026ba12f9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:34:41.556765Z
+      entries:
+        - id: e_226bce11
+          kind: pitfall
+          text: 私聊工具以用户原话或本人 file_id 做无工具识别。所有带票自动结果待本人核对，待核对和作废不进入实付。费用不属于脚本嵌套、群聊或工作机工具，审计隐藏输入输出。
+          confidence: verified
+          at: 2026-12-30T13:42:25.449429Z
+          confirmed_at: 2026-12-30T13:58:14.153229Z
+          author: codex
+      keywords:
+        - expense_report
+        - record_expense
+        - 财务
+        - 发票
+        - 单价
+        - 记账
+        - 购买量

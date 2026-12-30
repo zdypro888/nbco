@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/expenses_test.go
+      level: file
+      anchor:
+        file: tools/expenses_test.go
+        hash: sha256:cbae740dca75221b2ba54357b9be8013dc8940e1fbb3497ac0864e81430de4ea
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:34:41.55996Z

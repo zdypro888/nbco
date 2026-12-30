@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/expense_receipt_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/expense_receipt_test.go
+        hash: sha256:de77430668a51159b875d5b324b8f7544189a0d2074bfe7856fcfb8fa51398a3
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:23:33.200442Z

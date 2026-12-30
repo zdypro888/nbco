@@ -75,14 +75,18 @@ func extract(ctx context.Context, root string, file store.File) (extraction, err
 	case isOfficeArchive(ext, mimeType):
 		return extractOffice(ctx, root, file, officeKind(ext, mimeType))
 	case strings.HasPrefix(mimeType, "image/") || slices.Contains([]string{".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}, ext):
-		args := []string{"{file}", "stdout"}
-		if language := preferredTesseractLanguage(ctx); language != "" {
-			args = append(args, "-l", language)
-		}
-		return extractCommand(ctx, root, file, "tesseract", args, "tesseract-ocr", maxOCRImageBytes)
+		return extractImage(ctx, root, file, preferredTesseractLanguage(ctx))
 	default:
 		return extraction{}, fmt.Errorf("%w: mime=%s ext=%s", ErrUnsupported, mimeType, ext)
 	}
+}
+
+func extractImage(ctx context.Context, root string, file store.File, language string) (extraction, error) {
+	args := []string{"{file}", "stdout"}
+	if language != "" {
+		args = append(args, "-l", language)
+	}
+	return extractCommand(ctx, root, file, "tesseract", args, "tesseract-ocr", maxOCRImageBytes)
 }
 
 func preferredTesseractLanguage(ctx context.Context) string {
@@ -354,11 +358,21 @@ func copyXMLText(ctx context.Context, dst io.Writer, src io.Reader) (int64, erro
 }
 
 func extractPDF(ctx context.Context, root string, file store.File) (extraction, error) {
+	return readPDF(ctx, root, file, pdfRender{"-r", "150", maxOCRPages, preferredTesseractLanguage})
+}
+
+type pdfRender struct {
+	scaleFlag, scale string
+	pages            int
+	language         func(context.Context) string
+}
+
+func readPDF(ctx context.Context, root string, file store.File, render pdfRender) (extraction, error) {
 	textLayer, textErr := extractCommand(ctx, root, file, "pdftotext", []string{"-layout", "{file}", "-"}, "pdftotext", maxPDFInputBytes)
 	if textErr == nil && strings.TrimSpace(textLayer.Text) != "" {
 		return textLayer, nil
 	}
-	ocr, ocrErr := extractPDFOCR(ctx, root, file)
+	ocr, ocrErr := extractPDFOCR(ctx, root, file, render)
 	if ocrErr == nil {
 		return ocr, nil
 	}
@@ -371,7 +385,7 @@ func extractPDF(ctx context.Context, root string, file store.File) (extraction, 
 	return extraction{}, errors.Join(textErr, ocrErr)
 }
 
-func extractPDFOCR(ctx context.Context, root string, file store.File) (extraction, error) {
+func extractPDFOCR(ctx context.Context, root string, file store.File, render pdfRender) (extraction, error) {
 	for _, command := range []string{"pdftoppm", "tesseract"} {
 		if _, err := exec.LookPath(command); err != nil {
 			return extraction{}, fmt.Errorf("%w: %s 未安装", ErrUnsupported, command)
@@ -389,7 +403,7 @@ func extractPDFOCR(ctx context.Context, root string, file store.File) (extractio
 	defer os.RemoveAll(dir)
 	prefix := filepath.Join(dir, "page")
 	stderr := newCappedBuffer(32 << 10)
-	cmd := exec.CommandContext(ctx, "pdftoppm", "-png", "-r", "150", "-f", "1", "-l", strconv.Itoa(maxOCRPages), path, prefix)
+	cmd := exec.CommandContext(ctx, "pdftoppm", "-png", render.scaleFlag, render.scale, "-f", "1", "-l", strconv.Itoa(render.pages), path, prefix)
 	cmd.Stdout = io.Discard
 	cmd.Stderr = stderr
 	if err := cmd.Run(); err != nil {
@@ -428,7 +442,7 @@ func extractPDFOCR(ctx context.Context, root string, file store.File) (extractio
 		}
 	}
 	buf := newCappedBuffer(maxExtractedBytes)
-	language := preferredTesseractLanguage(ctx)
+	language := render.language(ctx)
 	for _, image := range images {
 		if err := ctx.Err(); err != nil {
 			return extraction{}, err
@@ -455,7 +469,7 @@ func extractPDFOCR(ctx context.Context, root string, file store.File) (extractio
 	return extraction{
 		Text:      normalizeText(buf.String()),
 		Extractor: "pdf-ocr",
-		Truncated: buf.truncated || len(images) >= maxOCRPages,
+		Truncated: buf.truncated || len(images) >= render.pages,
 	}, nil
 }
 

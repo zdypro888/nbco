@@ -4,10 +4,23 @@ nodes:
       level: file
       anchor:
         file: store/files.go
-        hash: sha256:da5f9eded6254c6e51333763ebcb78fcf88287196b5249536cfdac6951772bff
+        hash: sha256:0a245739ddcd8dc0bfa921ef817b221215d256476e6c971fa0c0740f2885307c
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_18c32bd9
+          kind: pitfall
+          text: api_receipt 和 expense_report 原件留文件库，但不建 file_content_indexes 行，积压统计须同时排除。api_receipt 入箱还要跳过 material_cases，上传用途必须参与幂等身份。
+          confidence: verified
+          at: 2026-12-30T13:23:52.319981Z
+          confirmed_at: 2026-12-30T13:58:13.002476Z
+          author: codex
+      keywords:
+        - 费用凭据
+        - 报表
+        - receipt upload
+        - 索引积压
     - id: store/files.go#fileIndexMaxAttempts
       level: decl
       anchor:
@@ -497,10 +510,10 @@ nodes:
       anchor:
         file: store/files.go
         symbol: deleteUnreferencedFileRowTx
-        hash: sha256:b346f2547947820e1aea0dfa0d3e9f08b20df039cf6a422830e36ada6dd4b827
-        struct_hash: sha256:2d9e5b88d88c70b9bf26780c0bb8cd6df783f3b5d911be7cf324c5de44f836fb
-        doc_struct_hash: sha256:2d9e5b88d88c70b9bf26780c0bb8cd6df783f3b5d911be7cf324c5de44f836fb
-        lines: [896, 936]
+        hash: sha256:bafe76b26ffad63308fe78d0aed13b2a5313725922a94b262d139cd1333589d8
+        struct_hash: sha256:3f0739d035960013805b977c7272aecaa61f717acd26822d4fc7bf570cb1bd2f
+        doc_struct_hash: sha256:3f0739d035960013805b977c7272aecaa61f717acd26822d4fc7bf570cb1bd2f
+        lines: [1025, 1066]
       status: undigested
       since: 2026-08-20T06:41:03.169207Z
     - id: store/files.go#Store.AddWorkerArtifact

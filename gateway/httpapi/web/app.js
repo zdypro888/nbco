@@ -7,6 +7,7 @@ import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
+import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
 import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes, workerSummary, workerDiagnostics } from "./model-check.js";
 import { unreadLabel, watchInbox, openInbox } from "./inbox.js";
@@ -41,7 +42,7 @@ const tg = telegramWebApp && String(telegramWebApp.initData || "").trim() ? tele
 const initialURLParams = new URLSearchParams(window.location.search);
 const requestedView = initialURLParams.get("view");
 const requestedWorkspacePage = normalizeWorkspacePage(initialURLParams.get("workspace_page"));
-const knownViews = new Set(["command", "files", "tasks", "people", "schedules", "workers", "learning", "workspace", "model", "ops", "chat"]);
+const knownViews = new Set(["command", "files", "tasks", "people", "schedules", "expenses", "workers", "learning", "workspace", "model", "ops", "chat"]);
 
 function createState() {
   return {
@@ -78,6 +79,7 @@ function createState() {
     workerRuns: [],
     workerRunHistory: [],
     schedules: [],
+    expenses: newExpenses(),
     schedulePage: scheduleFilter(),
     scheduleZone: "",
     scheduleMessage: "",
@@ -271,7 +273,7 @@ function renderLogin(error = "") {
 }
 
 function navItems() {
-  return pagesFor(state.me?.is_superadmin, canStartWorkflow());
+  return pagesFor(state.me?.is_superadmin, canStartWorkflow(), state.me?.is_worker);
 }
 
 function renderApp(question) {
@@ -319,6 +321,12 @@ function renderContent(question) {
     break;
   case "schedules":
     el.innerHTML = scheduleSection(state, renderScheduleRows(state.schedules), { esc, icon });
+    break;
+  case "expenses":
+    mountExpenses(el, state.expenses, {
+      me: state.me, signal: state.controller.signal, esc, icon, api, invoke: invokeTool,
+      reload: () => loadRoute("expenses"), downloadFile, downloadResource,
+    });
     break;
   case "workers":
     el.innerHTML = renderWorkersRoute();
@@ -1147,7 +1155,7 @@ function renderInspector() {
   const el = document.querySelector("#inspector");
   if (!el) return;
   if (state.loading) { el.replaceChildren(); return; }
-  if (state.search?.query || ["chat", "workspace", "people"].includes(state.route)) {
+  if (state.search?.query || ["chat", "workspace", "people", "expenses"].includes(state.route)) {
     el.replaceChildren();
     return;
   }
@@ -1688,9 +1696,11 @@ async function enter(token) {
 }
 
 async function loadRoute(route, { taskID, scope, message = "", followups = false, question } = {}) {
+  if (route === "expenses" && state.me?.is_worker) route = "command";
   state.controller.abort();
   const controller = state.controller = new AbortController();
   if (state.route !== route) {
+    if (state.route === "expenses") state.expenses = newExpenses();
     const filter = state.route === "command" && route === "tasks" ? state.board.filter : "all";
     state.board = { ...newTaskBoard(), filter };
     state.boardMessage = "";
@@ -1727,6 +1737,7 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
       loadBoardPage(state.board, false, api), loadSchedules("active"),
       loadAdminData(state.me.is_superadmin ? ["workerRuns", "workerRunHistory"] : ["capabilities"]),
     ]);
+    else if (route === "expenses") await loadExpenses(state.expenses, api, controller.signal);
     else if (route === "schedules") await settleLoads("提醒与自动化", [loadSchedules()]);
     else if (route === "people") await settleLoads("成员目录", [loadDirectory(route), ...(!state.me.is_superadmin ? [loadAdminData(["capabilities"])] : [])]);
     else if (route === "workers") {
@@ -2236,14 +2247,18 @@ async function uploadFiles() {
 }
 
 async function downloadFile(id, button, noticeID = 0) {
+  const file = findFile(state, id);
+  const path = noticeID ? `/api/inbox/${noticeID}/file` : `/api/files/${id}`;
+  return downloadResource(path, button.dataset.filename || file?.original_name || `file-${id}`, button);
+}
+
+async function downloadResource(path, filename, button) {
   const owner = state;
   const { signal } = owner.controller;
-  const file = findFile(owner, id);
   const headers = {};
   if (tg && !useAccessToken) headers["X-Telegram-Init-Data"] = tg.initData;
   else headers.Authorization = "Bearer " + storage.token;
-  const target = button.closest(".task-activity, .inbox-dialog")?.querySelector("[role=alert]");
-  const path = noticeID ? `/api/inbox/${noticeID}/file` : `/api/files/${id}`;
+  const target = button.closest(".task-activity, .inbox-dialog, .ex-dialog, .expenses")?.querySelector("[role=alert]");
   if (target) target.textContent = "";
   button.disabled = true;
   const controller = new AbortController();
@@ -2267,7 +2282,7 @@ async function downloadFile(id, button, noticeID = 0) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = button.dataset.filename || file?.original_name || `file-${id}`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();

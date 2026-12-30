@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/telegram/telegram_test.go
-        hash: sha256:f906df1b951fd7b77518f8e3cbeb2a2daef77866005effe0b3533d1f816d0b46
+        hash: sha256:fa2127b6401a7c899becec60715d0b15b96a628ff7cd703201b977ad47f974e4
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

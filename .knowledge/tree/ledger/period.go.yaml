@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ledger/period.go
+      level: file
+      anchor:
+        file: ledger/period.go
+        hash: sha256:8019c9fda01ad1a0308dc1e0b26191f7cbcc90946012a9c375cedf7252f0f872
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:34:39.05679Z

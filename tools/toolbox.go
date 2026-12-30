@@ -185,6 +185,10 @@ func validToolOutputs(files []toolbox.File) bool {
 }
 
 func saveToolFiles(ctx context.Context, d Deps, u *store.User, files []toolbox.File) ([]toolFileRef, error) {
+	return savePrivateFiles(ctx, d, u, files, store.FileSourceToolbox)
+}
+
+func savePrivateFiles(ctx context.Context, d Deps, u *store.User, files []toolbox.File, source string) ([]toolFileRef, error) {
 	if len(files) == 0 {
 		return nil, nil
 	}
@@ -206,7 +210,7 @@ func saveToolFiles(ctx context.Context, d Deps, u *store.User, files []toolbox.F
 		if typ == "" {
 			typ = http.DetectContentType(f.Data)
 		}
-		rows = append(rows, &store.File{Source: store.FileSourceToolbox, OriginalName: f.Name, MIMEType: typ, SizeBytes: int64(len(f.Data)), SHA256: sum, StoragePath: rel, CreatedBy: &u.ID})
+		rows = append(rows, &store.File{Source: source, OriginalName: f.Name, MIMEType: typ, SizeBytes: int64(len(f.Data)), SHA256: sum, StoragePath: rel, CreatedBy: &u.ID})
 	}
 	created, err := d.Store.CreateFiles(ctx, rows)
 	if err != nil {

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/toolbox.go
-        hash: sha256:1f0eb8409c72003cf1d11960724627157ac6a1e5f9106fdf1ae7295a41c54313
+        hash: sha256:02df3ca86f7502667f335c0514b5f6b200f58e8bd00100e101960e19b746c9f1
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T09:18:02.082682Z

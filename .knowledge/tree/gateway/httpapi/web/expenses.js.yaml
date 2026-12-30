@@ -1,0 +1,27 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/expenses.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/expenses.js
+        hash: sha256:0d446767f0d6924d3c500eb5395829190bd4c7db3ec208d95f1b9475067f855f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:58:03.148209Z
+      entries:
+        - id: e_392c5077
+          kind: contract
+          text: 费用页的月份和可见范围决定月报口径。搜索、状态和分页仅作用在本地列表，下载必须保留该月整份快照，写操作返回实际消费月后切换并优先核对待处理记录。
+          confidence: verified
+          at: 2026-12-30T14:02:06.252089Z
+          confirmed_at: 2026-12-30T14:02:18.609214Z
+          author: codex
+      keywords:
+        - 费用
+        - 发票
+        - 账本
+        - 月报
+        - 自动记账
+        - excel
+        - receipt
+        - expenses

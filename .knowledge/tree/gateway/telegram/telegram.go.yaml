@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/telegram/telegram.go
-        hash: sha256:6030ae4dc2b73810f60a13ad6aeea6c0a46547f5e7f1c14ae316bda826eb0f66
+        hash: sha256:6c248845c211abe10b717f5c8c03f7e7109c5cab2f3efe2c1b255e5543432d74
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -2468,12 +2468,25 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: savedFilesPrompt
-        hash: sha256:56f210fddaded0d773d4173779426778cac6ab34e681564aed4d14830901cd1e
-        struct_hash: sha256:92507c5d5eded3fe7b0e3ab11a5c883d8fdd6c2d2a1ed166189a05564d7a3afb
-        doc_struct_hash: sha256:92507c5d5eded3fe7b0e3ab11a5c883d8fdd6c2d2a1ed166189a05564d7a3afb
-        lines: [4194, 4202]
-      status: undigested
+        hash: sha256:7951140a862d72db6ed89f519e5d37041e7111428368a25fcb0a31601c543409
+        struct_hash: sha256:25f7493be540a34dc4b802c40c871874d7c6f51baad1f0faabbcbc5c97ca84fd
+        doc_struct_hash: sha256:25f7493be540a34dc4b802c40c871874d7c6f51baad1f0faabbcbc5c97ca84fd
+        lines: [4365, 4373]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_0a6fbaf2
+          kind: contract
+          text: 上传上下文只交给 Agent 系统文件 ID 和元数据。不能默认派给公司材料分析，私聊凭据可直接用 record_expense，普通暂存也不能自动记账。
+          confidence: verified
+          at: 2026-12-30T14:02:05.850079Z
+          confirmed_at: 2026-12-30T14:02:18.035995Z
+          author: codex
+      keywords:
+        - 发票
+        - 私聊文件
+        - 凭据识别
+        - 按用户意图
     - id: gateway/telegram/telegram.go#nonMediaText
       level: function
       anchor:

@@ -17,6 +17,8 @@ test('mobile and desktop expose the same authorized pages and account controls',
     const desktop = html.split('id="main-nav"')[1].split('</nav>')[0];
     const routes = text => Array.from(text.matchAll(/data-route="(\w+)"/g), match => match[1]);
     assert.deepEqual(routes(mobile), ['command', 'tasks', 'chat', 'files']);
+    assert.ok(routes(more).includes('expenses'));
+    assert.ok(!pagesFor(admin, workflows, true).some(p => p[0] === 'expenses'));
     assert.deepEqual(routes(desktop), [...routes(mobile), ...routes(more)]);
     assert.equal(html.includes('data-route="workers"'), admin || workflows);
     assert.equal(html.includes('data-action="compose-task"'), admin);

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/expense-forms.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/expense-forms.js
+        hash: sha256:3cd106962cf91efde8f82661743bf7c50eb7086ed8e3e0f400032f045f27188f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:58:03.148602Z

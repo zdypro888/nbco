@@ -218,6 +218,19 @@ DNS 必须先指向服务器，并确保公网 `80/443` 可达，Caddy 才能完
 
 `GET /api/task-options` 返回派发可选项。`GET /api/tasks/{id}/activity` 查看进度及交付文件，使用 `before` 和 `file_before` 分别翻页。修改、交付或验收时使用页面读到的 `revision` 作为 `expected_revision`，遇到版本冲突先刷新并核对内容。分享 `/?view=tasks&task=42` 可定位具体任务，仍按访问者权限显示。
 
+### 费用和发票
+
+在工作台打开「费用」（`/?view=expenses`），或在网页助手、Telegram 私聊里说「帮我记账，今天开会买了两箱饮用水，实付人民币 40 元」。每次登记一笔支出，最多 24 项明细。可以附一张小票或发票，也可以选本人已上传的文件。仅上传文件不会记账。
+
+- **自动整理**。AI 提取日期、商家、分类、品名、规格、数量、币种、金额和票号。付款明确、金额有数字依据且未发现疑点的文字记录可直接入账。广告、报价、假设和计划不入账。信息不足时先补充，也能在费用页手填。
+- **核对**。从原件识别的记录先待核对。点开记录可对照原件，填写说明后确认实付、更正或作废。更正待核对记录后仍需确认。系统保留历次修改和说明，同一份有效凭据或同一发票标识不能重复登记。
+- **解释变化**。首次购买时 AI 可以按规格、用途和场景追问。可比历史只看本人已入账、品名、规格、单位及币种一致的明细。单价达到当月和前两月合并加权均价的 1.5 倍，或本月累计购买量达到前两月较高值的 1.5 倍时提示核对。用量比较要求前两个月都有记录。提醒可用来核实临时备货等情况，不能据此推断消耗或认定违规。
+- **导出月报**。切换月份后点「导出 Excel」，或让助手把月报保存到本人文件库。月报按币种分别统计，只计已入账金额。待核对单列，作废不计。导出包含整月汇总、费用流水和品项明细，不受页面搜索条件影响。
+
+成员默认只看本人。超级管理员可查看公司汇总、核对或作废记录，改写明细只能由本人操作。群聊和工作机没有费用工具。此功能用于内部费用登记，不提供发票真伪查验、税务申报、转账或报销付款。
+
+PDF 优先读取文字层，图片和扫描件使用本机 OCR。Docker 中枢镜像已包含 Poppler 和 Tesseract，直接部署时请安装 `pdftotext`、`pdftoppm`、`tesseract` 和 `chi_sim`、`eng` 语言包。单张凭据提取文本上限 12,000 字符，扫描 PDF 最多 4 页。识别会把提取文本交给配置的 AI 模型。费用页专用上传和助手生成的月报不进入材料待办或正文索引，普通文件库和 Telegram 上传沿用原文件处理流程。
+
 ### 模型与运行日志
 
 超管可在 Web 的“模型管理”里搜索和切换模型，也可以在 Telegram 使用 `/model` 查看候选，发送 `/model 模型名` 切换，发送 `/model reset` 恢复配置默认值。新设置对后续轮次生效，保留已开始的工作。供应商目录可能包含向量、音频等专用模型，切换前请确认对话和工具调用能力。
@@ -250,7 +263,8 @@ DNS 必须先指向服务器，并确保公网 `80/443` 可达，Caddy 才能完
 - `GET /api/admin/workers` / `/api/admin/learning` / `/api/admin/decisions` / `/api/admin/ops` / `/api/admin/capabilities` — 运营控制中心数据源
 - `GET /api/admin/evals` / `POST /api/admin/evals/run` — 查看并运行无生产副作用的 Eino 行为回归案例（超管）
 - `POST /api/tools/{name}` / `POST /api/admin/workflows/start` — 调用当前用户有权使用的工具或工作流
-- `POST /api/files`（multipart `file`，最大 200MB）/ `GET /api/files/{id}` — 上传/下载文件（按权限校验）；普通上传进入待处理材料，显式指定 `purpose=task_delivery` 的交付文件不再额外排队
+- `GET /api/expenses?scope=mine&month=2026-12` 获取费用月报。`scope=team` 仅限超级管理员，`format=xlsx` 下载整月表格。登记和核对经 `/api/tools/record_expense`、`/api/tools/review_expense` 写入，网络重试复用 `Idempotency-Key`
+- `POST /api/files`（multipart `file`，最大 200MB）/ `GET /api/files/{id}` 上传或下载有权访问的文件。普通上传进入待处理材料，`purpose=task_delivery` 的交付文件和 `purpose=receipt` 的凭据不额外排队
 - `GET /api/files?scope=library` 查询本人上传的文件，包含较早的文件，可按文件名或 `#编号` 搜索，使用 `before` 翻页
 - `POST /api/tasks/{id}/attachments` `{"file_id":123,"caption":"..."}` — 把文件挂到任务
 - `GET /version` — 当前服务版本与 Go 版本（部署脚本会把 git SHA 写进版本号）
@@ -606,7 +620,8 @@ Telegram 私聊收到 PDF/XLSX/TXT/图片/视频等文件时，nbco 会先下载
 - 纯文件消息没有文字说明时，只暂存文件并等待用户下一步指令，不主动分析
 - 文件消息带说明文字时，本轮上下文会包含刚上传的系统 `file_id`
 - 后续用户说“这几个文件/刚才那两个附件”时，每轮系统提示会注入最近 24 小时的上传文件摘要；AI 也可用 `list_recent_files` 精确查看队列
-- 需要读取文件内容、抽表格、识别图片或跨文件归纳时，AI 再调用 `analyze_company_materials`，由发起人名下 worker 下载任务附件并处理
+- 明确要求记账时，AI 可调用 `record_expense` 直接识别本人凭据。登记后仅移出对应的个人待处理文件，保留同批其他材料
+- 需要做公司材料分析或跨文件归纳时，AI 可调用 `analyze_company_materials`，由发起人名下 worker 下载任务附件并处理
 - 简单文字事实不派 worker，直接走 `save_knowledge` / 信息字段 / 任务工具
 - `send_file` 可把 nbco 文件库里的文件发送回 Telegram 用户；发给自己只需能访问该文件，发给别人需要 `send_msg` 权限。worker 产物、整理后的 XLSX/PDF/TXT 可通过这个工具交付给用户
 
@@ -638,6 +653,7 @@ Python、JavaScript 和 Shell 工具仅在隔离环境可用。个人脚本绑�
 | 所需权限 | 解锁的工具 |
 |----------|-----------|
 | （人人可用） | 自我视角全部：我的任务/项目/验收、清单、进度、画像自助、知识库、角色、提醒、Access Token、list_workers、转授自有权限 |
+| 人员账号的私有会话 | `record_expense` / `review_expense` / `expense_report` / `export_expenses`，团队范围仅超级管理员可用 |
 | `create_project` | `create_project` / `list_worker_candidates`（私聊比较候选员工） / `assign_task` / `delegate_review` |
 | `generate_key` | `invite_employee` |
 | `send_msg` | `send_message` |

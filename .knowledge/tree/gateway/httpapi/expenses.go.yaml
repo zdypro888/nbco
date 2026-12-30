@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/expenses.go
+      level: file
+      anchor:
+        file: gateway/httpapi/expenses.go
+        hash: sha256:4df5f7facd165fc675058a26c4a202207599dce9d30e21d4fe46fceda9c883b0
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:34:41.574093Z

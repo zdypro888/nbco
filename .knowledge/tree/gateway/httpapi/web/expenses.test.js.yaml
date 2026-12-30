@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/expenses.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/expenses.test.js
+        hash: sha256:caa8c66b2958593c85b25a0230fde52b75cc397e2d06fb27b651c712d1fdad02
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:58:03.148979Z

@@ -11,7 +11,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}"
 
 # 运行阶段。中枢只运行 eino API 引擎；AI 员工请把 nbco-worker 装到真实工作机。
 FROM alpine:3.24.4 AS hub
-RUN apk add --no-cache ca-certificates tzdata
+RUN apk add --no-cache ca-certificates tzdata poppler-utils \
+    tesseract-ocr tesseract-ocr-data-chi_sim tesseract-ocr-data-eng
 COPY --from=build /out/nbco /usr/local/bin/nbco
 ENTRYPOINT ["nbco"]
 CMD ["-config", "/etc/nbco/nbco.json"]

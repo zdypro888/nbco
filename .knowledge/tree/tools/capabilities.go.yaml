@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/capabilities.go
-        hash: sha256:adfc46d45ac6f6fb0d425e2d68c163fd1dcd9c2a8020cd18fb587a729d7e69b1
+        hash: sha256:954fa221b55159883b603843f45d6819d4ead0035f163ab43c7495d9a376172f
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

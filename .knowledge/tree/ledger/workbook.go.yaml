@@ -1,0 +1,24 @@
+schema: 1
+nodes:
+    - id: ledger/workbook.go
+      level: file
+      anchor:
+        file: ledger/workbook.go
+        hash: sha256:26b45970dfc833f92fa1409ea69b62f9ea4c17640a9b1cc0a29cf80b09fb8bf1
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:34:39.05521Z
+      entries:
+        - id: e_5b70cece
+          kind: pitfall
+          text: '费用模板第六行是样式样本，工作表顺序、样式号与 XML 的 x: 前缀由流式填表逻辑使用。恢复或更改模板后需同时核对 ID、金额、日期、长票号、筛选范围和复算结果。合计只能引用费用流水，不能累加多品项整笔金额。'
+          confidence: verified
+          at: 2026-12-30T13:42:25.055962Z
+          confirmed_at: 2026-12-30T13:58:13.567212Z
+          author: codex
+      keywords:
+        - xlsx
+        - excelize
+        - monthly.xlsx
+        - 费用月报
+        - sumifs

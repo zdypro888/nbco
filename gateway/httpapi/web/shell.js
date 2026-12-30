@@ -1,10 +1,11 @@
 // Shared navigation and home views. Access comes from the caller's live capabilities.
-export function pagesFor(admin, workflows) {
+export function pagesFor(admin, workflows, worker = false) {
   const pages = [
     ["command", "home", "首页", "工作空间"],
     ["tasks", "checkbox", "任务", ""],
     ["chat", "sparkles", "AI 助手", ""],
     ["files", "folder", "文件", ""],
+    ...(worker ? [] : [["expenses", "receipt", "费用", ""]]),
     ["schedules", "calendar-time", "提醒", ""],
     ["workspace", "apps", "动态工作台", ""],
     ["people", "users", "团队成员", "团队"],

@@ -160,6 +160,11 @@ func createFileTx(ctx context.Context, tx pgx.Tx, f *File) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Receipts are read on demand. Do not copy their contents to search or
+	// vector indexes as a side effect of uploading them.
+	if created.Source == FileSourceReceipt || created.Source == FileSourceExpenseReport {
+		return created, nil
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO file_content_indexes (file_id) VALUES ($1)`, created.ID); err != nil {
 		return nil, err
 	}
@@ -546,7 +551,8 @@ func (s *Store) FileContentIndexStats(ctx context.Context) (FileContentIndexStat
 		        count(*) FILTER (WHERE i.status = 'indexed' AND i.vector_status = 'processing'),
 		        count(*) FILTER (WHERE i.status = 'indexed' AND i.vector_status = 'indexed'),
 		        count(*) FILTER (WHERE i.status = 'indexed' AND i.vector_status = 'failed')
-		   FROM files f LEFT JOIN file_content_indexes i ON i.file_id = f.id`).
+		   FROM files f LEFT JOIN file_content_indexes i ON i.file_id = f.id
+		  WHERE f.source NOT IN ($1,$2)`, FileSourceReceipt, FileSourceExpenseReport).
 		Scan(&stats.Total, &stats.Pending, &stats.Processing, &stats.Indexed,
 			&stats.Empty, &stats.Unsupported, &stats.Failed, &stats.Truncated, &stats.Chunks,
 			&stats.VectorPending, &stats.VectorProcessing, &stats.VectorIndexed, &stats.VectorFailed)
@@ -697,6 +703,9 @@ const FileSourceTaskDelivery = "api_task_delivery"
 // FileSourceToolbox is a private assistant artifact, not a new intake.
 const FileSourceToolbox = "toolbox"
 
+const FileSourceReceipt = "api_receipt"
+const FileSourceExpenseReport = "expense_report"
+
 // CompleteFileIntake publishes an intake exactly once. Concurrent webhook
 // attempts return the already-published canonical file ID so their duplicate
 // file row can be discarded safely by the caller. materialRef groups multiple
@@ -738,7 +747,7 @@ func (s *Store) CompleteFileIntake(ctx context.Context, intakeID, fileID int64, 
 	}
 	// Delivery files stay in the owner's library without opening an unrelated
 	// work item. Keep the intake row for lost-response recovery.
-	if source == FileSourceTaskDelivery {
+	if source == FileSourceTaskDelivery || source == FileSourceReceipt {
 		if err := tx.Commit(ctx); err != nil {
 			return 0, err
 		}
@@ -1046,6 +1055,7 @@ func deleteUnreferencedFileRowTx(ctx context.Context, tx pgx.Tx, fileID int64) (
 		`DELETE FROM files WHERE id = $1
 		   AND NOT EXISTS(SELECT 1 FROM task_attachments WHERE file_id = $1)
 		   AND NOT EXISTS(SELECT 1 FROM task_artifacts WHERE file_id = $1)
+		   AND NOT EXISTS(SELECT 1 FROM expenses WHERE file_id = $1)
 		   AND NOT EXISTS(SELECT 1 FROM worker_run_files WHERE file_id = $1)`, fileID)
 	if err != nil {
 		return false, wrapErr(err)

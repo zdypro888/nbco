@@ -3,6 +3,10 @@ package httpapi
 // The trace UI deliberately hides raw function identifiers. Keep the display
 // strings separate from the names used for permission checks and execution.
 var ihtmlToolTitles = map[string]string{
+	"record_expense":  "识别并登记费用",
+	"review_expense":  "核对费用",
+	"expense_report":  "查看费用月报",
+	"export_expenses": "生成费用表格",
 	// People and permissions
 	"get_my_profile":          "查看我的资料",
 	"update_my_profile":       "更新我的资料",

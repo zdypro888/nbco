@@ -3,6 +3,7 @@
 !go.mod
 !go.sum
 !**/*.go
+!ledger/monthly.xlsx
 !store/migrations/*.sql
 !gateway/httpapi/web/index.html
 !gateway/httpapi/web/*.css

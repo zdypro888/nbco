@@ -1,0 +1,29 @@
+schema: 1
+nodes:
+    - id: ledger/analysis.go
+      level: file
+      anchor:
+        file: ledger/analysis.go
+        hash: sha256:cc76373231287bf06ca044c51ca9e9a7aaa3a773b16ad1fd655fc65b439e6b3b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T13:13:57.01439Z
+      entries:
+        - id: e_0e8b18e2
+          kind: contract
+          text: 费用比较以实付金额和可比明细为准，数量按日历月累计，只使用已入账数据，前两个月缺一个都不报突增。不能从采购量推断实际消耗或判断违规。个人录入仅使用本人历史，团队汇总单独计算。
+          confidence: verified
+          at: 2026-12-30T13:14:04.659124Z
+          confirmed_at: 2026-12-30T13:16:35.537689Z
+          author: codex
+      keywords:
+        - 财务
+        - 发票
+        - 报销
+        - 自动记账
+        - 异常价格
+        - 价格基线
+        - 跨月用量
+        - 记账
+        - expense
+        - invoice
