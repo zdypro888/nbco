@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"os/exec"
+	"regexp"
 	"runtime"
 	"runtime/debug"
 	"strings"
@@ -46,27 +47,13 @@ func collectCapabilities(cfg Config) CapabilityReport {
 	caps := []string{"shell", "files", "text", "run-protocol-v2", workerproto.ResponsesCapability}
 	switch strings.ToLower(engine) {
 	case "claude", "codex":
-		caps = append(caps, "code", "repo", "long-context", "interactive-pty")
+		caps = append(caps, "code", "repo", "interactive-pty")
 	case engineBuiltin:
 		caps = append(caps, "commands", "light-agent")
 	default:
 		caps = append(caps, "interactive-pty", "custom-engine")
 	}
-	if commandExists("python3") || commandExists("python") {
-		caps = append(caps, "python")
-	}
-	if commandExists("go") {
-		caps = append(caps, "go")
-	}
-	if commandExists("git") {
-		caps = append(caps, "git")
-	}
-	if commandExists("pdftotext") || commandExists("python3") {
-		caps = append(caps, "pdf")
-	}
-	if commandExists("python3") {
-		caps = append(caps, "xlsx", "csv", "images")
-	}
+	caps = append(caps, availableTools(cfg.ReportTools, commandExists)...)
 	var version string
 	if engine != engineBuiltin {
 		version = cliVersion(bin)
@@ -83,6 +70,28 @@ func collectCapabilities(cfg Config) CapabilityReport {
 			"worker_version":     workerVersion(),
 		},
 	}
+}
+
+var executableLabel = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,62}$`)
+
+// Report the tool that is present. An interpreter alone does not establish
+// that document libraries, OCR or image processing are installed.
+func availableTools(extra []string, exists func(string) bool) []string {
+	var caps []string
+	if exists("python3") || exists("python") {
+		caps = append(caps, "python")
+	}
+	for _, name := range []string{"go", "git", "pdftotext", "xlsx2csv", "libreoffice", "magick", "tesseract"} {
+		if exists(name) {
+			caps = append(caps, name)
+		}
+	}
+	for _, name := range extra[:min(len(extra), 32)] {
+		if executableLabel.MatchString(name) && exists(name) {
+			caps = append(caps, "tool:"+name)
+		}
+	}
+	return caps
 }
 
 func commandExists(name string) bool {

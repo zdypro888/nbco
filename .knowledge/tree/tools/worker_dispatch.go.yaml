@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/worker_dispatch.go
-        hash: sha256:01bbe4526ee1236b3dd5af2683299a5f472c44829b0faa4f0f5825655f94d780
+        hash: sha256:cc03d717c1e9e3b56318240aa479673aabf9dfb2dc1feb5f3c77cb54d212e9ef
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T14:18:56.170181Z
@@ -20,10 +20,10 @@ nodes:
       anchor:
         file: tools/worker_dispatch.go
         symbol: planDispatchBatch
-        hash: sha256:7cc6b0744355cc8c80de410fe126f3ef9f8991c847d615f2be1b4a3316823716
-        struct_hash: sha256:061efd7e1b153d07d05435d0a204efde8e772ddc7c266ab7802279993a1d3204
-        doc_struct_hash: sha256:061efd7e1b153d07d05435d0a204efde8e772ddc7c266ab7802279993a1d3204
-        lines: [188, 260]
+        hash: sha256:950c488a02ca8957f9e1823b4a58253e4ddc2fef4aae762f10fc7b48050a401a
+        struct_hash: sha256:34314d9e6a87d3de1129a1be0af6fda857bf2b3aab447b1155e68be9ce1c8e58
+        doc_struct_hash: sha256:34314d9e6a87d3de1129a1be0af6fda857bf2b3aab447b1155e68be9ce1c8e58
+        lines: [245, 320]
       status: fresh
       since: 2026-12-28T15:00:05.781564Z
     - id: tools/worker_dispatch.go#dispatchPool.pick
@@ -118,3 +118,36 @@ nodes:
         lines: [208, 218]
       status: fresh
       since: 2026-12-29T11:22:10.517261Z
+    - id: tools/worker_dispatch.go#planWorkerDispatch
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: planWorkerDispatch
+        hash: sha256:1e1be1b262d10be36d385b625718cd01b38eff8d9c21381b51d5b93824a4878e
+        struct_hash: sha256:a6157b19b5b47b59338857466420fe553979f019ebf84237e14536a41eecfc3b
+        doc_struct_hash: sha256:a6157b19b5b47b59338857466420fe553979f019ebf84237e14536a41eecfc3b
+        lines: [241, 243]
+      status: fresh
+      since: 2026-12-30T06:30:33.200114Z
+    - id: tools/worker_dispatch.go#dispatchBrief
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: dispatchBrief
+        hash: sha256:4638a4dfb45b5aee545a9a8145430a1ad3175a0e2ef095d10cc01f12f17898e0
+        struct_hash: sha256:fe2b640e108389fd33d2d42a5e25743461e53dd76efe0cc8aada86fd5355e7b9
+        doc_struct_hash: sha256:59bbb1501e6f85d3dd8a7ff57a13995db882bf08c5cce6b1755e55fd4100e9bd
+        lines: [231, 239]
+      status: fresh
+      since: 2026-12-30T06:30:33.228711Z
+    - id: tools/worker_dispatch.go#dispatchJob
+      level: decl
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: dispatchJob
+        hash: sha256:49c9b52da77bdb932f51f2ac94b3472242e313a271fa8946add1372672e9b126
+        struct_hash: sha256:fa7a89401fcdf145caacd785eea3cb377f0881cff455f53737a777f3762e4994
+        doc_struct_hash: sha256:fa7a89401fcdf145caacd785eea3cb377f0881cff455f53737a777f3762e4994
+        lines: [225, 229]
+      status: fresh
+      since: 2026-12-30T06:30:33.229828Z

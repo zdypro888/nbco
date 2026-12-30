@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/dispatch_context_test.go
+      level: file
+      anchor:
+        file: tools/dispatch_context_test.go
+        hash: sha256:6fab1d721de1ca1bacb9e8502f39e51aa1313815c4c605e947462cd3729300eb
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T06:29:34.631094Z
+    - id: tools/dispatch_context_test.go#TestDispatchBriefPreservesGoalAndAcceptance
+      level: function
+      anchor:
+        file: tools/dispatch_context_test.go
+        symbol: TestDispatchBriefPreservesGoalAndAcceptance
+        hash: sha256:2fe06b1e9c85f8dbfbd3e32a1ab1fdf31235e089bfca257fadcccd5f201ffec9
+        struct_hash: sha256:9539cbc3be0aa1b262a40cf9c74518eea7284f212b9d4ecb48e26b5c9b621a9c
+        doc_struct_hash: sha256:9539cbc3be0aa1b262a40cf9c74518eea7284f212b9d4ecb48e26b5c9b621a9c
+        lines: [13, 19]
+      status: undigested
+      since: 2026-12-30T06:29:34.631094Z
+    - id: tools/dispatch_context_test.go#TestDispatchMaterialUsesAuthorizedEvidence
+      level: function
+      anchor:
+        file: tools/dispatch_context_test.go
+        symbol: TestDispatchMaterialUsesAuthorizedEvidence
+        hash: sha256:15812517c2ad17ff85dbc74211089a421a368f957b0e83a30a28baae7fdbf864
+        struct_hash: sha256:05cbc49056184e8c9869d1c7ab558024d84e3dc2d15f8e7478a95809f06d6b5c
+        doc_struct_hash: sha256:05cbc49056184e8c9869d1c7ab558024d84e3dc2d15f8e7478a95809f06d6b5c
+        lines: [21, 91]
+      status: undigested
+      since: 2026-12-30T06:29:34.631094Z

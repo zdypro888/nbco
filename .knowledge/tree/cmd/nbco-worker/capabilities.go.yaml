@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/capabilities.go
         symbol: collectCapabilities
-        hash: sha256:33afb9ce2e3095c0b9f95e78f5f001ed8623aba9ac91d94d56135e861c58d10c
-        struct_hash: sha256:21431b4b5cbe0ef48bbb3de264b8120645992ba2961d9e08776d2b3c2c4038a3
-        doc_struct_hash: sha256:21431b4b5cbe0ef48bbb3de264b8120645992ba2961d9e08776d2b3c2c4038a3
-        lines: [38, 86]
+        hash: sha256:0f1cfbd2fb75f818834558a50565e8db59b60c7dad52011425b1bc8462ba5354
+        struct_hash: sha256:2d2580938a0b307a5562cedd2207b438b49272b51e1cbfae9ab03f2973a799b7
+        doc_struct_hash: sha256:2d2580938a0b307a5562cedd2207b438b49272b51e1cbfae9ab03f2973a799b7
+        lines: [39, 73]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/capabilities.go#commandExists
@@ -63,3 +63,14 @@ nodes:
         lines: [16, 36]
       status: fresh
       since: 2026-12-29T11:18:11.278368Z
+    - id: cmd/nbco-worker/capabilities.go#availableTools
+      level: function
+      anchor:
+        file: cmd/nbco-worker/capabilities.go
+        symbol: availableTools
+        hash: sha256:f37e66266815af0253618df3c233af3663d622cc6959e9c0da1e5c1c5cb6de62
+        struct_hash: sha256:01b63981f15812936b391ca313264b8896cb1cce07e0b6ea0ad95eec89e8ae9a
+        doc_struct_hash: sha256:3b0b8239d206c3b8614399ce0873afb494fc5d88fcbbf89706cfbd08646b3277
+        lines: [77, 95]
+      status: fresh
+      since: 2026-12-30T06:30:33.212872Z

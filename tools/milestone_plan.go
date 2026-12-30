@@ -134,7 +134,7 @@ func planMilestone(ctx context.Context, d Deps, u *store.User, in milestonePlanI
 			Priority: st.Priority, Deadline: deadline, DependsOn: st.DependsOn, MilestoneID: &m.ID,
 		}, DependsOnSteps: st.DependsOnSteps}
 		if st.AssigneeID == 0 {
-			jobs = append(jobs, dispatchJob{Kind: st.Kind, Text: strings.Join([]string{st.Title, st.Description, st.Acceptance}, "\n")})
+			jobs = append(jobs, dispatchJob{Kind: st.Kind, Text: dispatchBrief(st.Title, st.Goal, st.Description, st.Acceptance)})
 		} else {
 			explicit = append(explicit, st.AssigneeID)
 		}

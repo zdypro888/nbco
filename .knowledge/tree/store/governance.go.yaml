@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: store/governance.go
         symbol: Store.UpsertWorkerCapability
-        hash: sha256:94d81b5540a17b5f6ad9e2e8d6e8bad325322b42ca2f2fa25d00dc3993d735e9
-        struct_hash: sha256:ede0ec5ce07c694c40c58c75a4644f904a4eb126151f52eefda177b99defbce1
-        doc_struct_hash: sha256:ede0ec5ce07c694c40c58c75a4644f904a4eb126151f52eefda177b99defbce1
-        lines: [51, 79]
+        hash: sha256:6e8f66b4037ff2504d4f8837f18c154aa760d160819f0c06d175fed3d6dfa315
+        struct_hash: sha256:502b4fde8ee948f589d79bdf16a400c58419a759624a1f2fbc333cc016260cd6
+        doc_struct_hash: sha256:502b4fde8ee948f589d79bdf16a400c58419a759624a1f2fbc333cc016260cd6
+        lines: [51, 75]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/governance.go#Store.WorkerCapabilityByID
@@ -266,10 +266,10 @@ nodes:
       anchor:
         file: store/governance.go
         symbol: Store.BuildDecisionQueue
-        hash: sha256:2db85fba63e6da20e2630bd78d80a5b67786d00eba80d246d8fc365625147a22
-        struct_hash: sha256:6945723d63d0e8c3d6d3c0923985f4a7a4ec52f942c897b2e183cb791100dacc
-        doc_struct_hash: sha256:65d79caf6afd31261a14bfa2ca97e983fea5e01c8559d5bbee9eb530f2c9a1bc
-        lines: [397, 436]
+        hash: sha256:26b52daf2f55e9ff2b02659f53a161f79df3801407ae2a383e7ea96da5d6bc5a
+        struct_hash: sha256:9a75eca63fea758e8b55eb804fc4d81057073bb34c6a94e605d30785159bd39e
+        doc_struct_hash: sha256:9991b8d0533bb03ff721df6e400cf74a7c3e4850d96e1d09aecdfcf9e117ef41
+        lines: [392, 431]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/capabilities_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/capabilities_test.go
+        hash: sha256:d38af7c26db8b84ba6ed62aa74ceff58256e3b9442f932d61837caa7cab7650e
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T06:29:34.631094Z
+    - id: cmd/nbco-worker/capabilities_test.go#TestAvailableToolsReportOnlyExecutableEvidence
+      level: function
+      anchor:
+        file: cmd/nbco-worker/capabilities_test.go
+        symbol: TestAvailableToolsReportOnlyExecutableEvidence
+        hash: sha256:3f5568b1aac41a65bdafd4dc92e3433af79be96b4c290baadbc53f8fda746e75
+        struct_hash: sha256:e38b69cc0075c6d8a7f6f0808623a94f1313ee820b78aa7dcf645001c52d8879
+        doc_struct_hash: sha256:e38b69cc0075c6d8a7f6f0808623a94f1313ee820b78aa7dcf645001c52d8879
+        lines: [8, 31]
+      status: undigested
+      since: 2026-12-30T06:29:34.631094Z

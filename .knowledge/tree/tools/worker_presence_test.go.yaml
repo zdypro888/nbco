@@ -19,3 +19,14 @@ nodes:
         lines: [95, 136]
       status: fresh
       since: 2026-12-29T17:36:17.26707Z
+    - id: tools/worker_presence_test.go#TestMaterialDispatchPreservesOwnershipAndExplicitChoice
+      level: function
+      anchor:
+        file: tools/worker_presence_test.go
+        symbol: TestMaterialDispatchPreservesOwnershipAndExplicitChoice
+        hash: sha256:40a3ff9e031cf56be52c73d9a675e6bdfd17cbad62d54265d93502b912eb0dbc
+        struct_hash: sha256:c85804bffad32a8d54fa72577a304349e176c5739178d979ca953f6386b6c557
+        doc_struct_hash: sha256:c85804bffad32a8d54fa72577a304349e176c5739178d979ca953f6386b6c557
+        lines: [53, 94]
+      status: fresh
+      since: 2026-12-30T06:30:33.234577Z

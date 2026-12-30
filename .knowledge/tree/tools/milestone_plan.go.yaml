@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: tools/milestone_plan.go
         symbol: planMilestone
-        hash: sha256:30fbea6c73c6567d569ea7b64805bab409ad49f3038105269123ef3299aa59d5
-        struct_hash: sha256:3c5ce6b0d7a3286bd873623c88e70cc46bbd8d7ec360f6427763bc6341516a20
-        doc_struct_hash: sha256:0b9efeec7466811d2a7a4b3443db09d562f637ee9be58a0766df96c1c3d61542
+        hash: sha256:80590290ef381cdb4f9fa51c995c7892ffdf65896ab7fc6e15982e63774bbfb0
+        struct_hash: sha256:d520c4b8c4f5be0bb0af121716c97df1878b3393d09a869653e67602ba179d20
+        doc_struct_hash: sha256:b64f5018c86718f4a144e93e74b9e7599087efa83dfdc7c038ab541619268ae0
         lines: [66, 220]
       status: fresh
       since: 2026-12-28T15:00:05.77819Z

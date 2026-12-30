@@ -68,6 +68,9 @@ type Config struct {
 	// codebase workspace while unrelated document-analysis tasks use their own
 	// nbco-work session directory.
 	SessionWorkspaces map[string]string `json:"session_workspaces,omitempty"`
+	// ReportTools adds names to look up on PATH. Never start these programs
+	// or publish paths, arguments or environment values during discovery.
+	ReportTools []string `json:"report_tools,omitempty"`
 }
 
 func configPath(override string) string {

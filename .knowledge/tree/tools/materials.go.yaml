@@ -57,21 +57,10 @@ nodes:
       anchor:
         file: tools/materials.go
         symbol: startMaterialAnalysis
-        hash: sha256:0404369aa8688714328a5e0bef01c4c0658942d336dacc3cebed152bfe2543ba
-        struct_hash: sha256:9d29295162fc78e91493df862ad4b940d88226e26c327324d5172aca6b0a683f
-        doc_struct_hash: sha256:9d29295162fc78e91493df862ad4b940d88226e26c327324d5172aca6b0a683f
-        lines: [60, 111]
-      status: undigested
-      since: 2026-07-19T18:32:51.345695Z
-    - id: tools/materials.go#pickMaterialWorker
-      level: function
-      anchor:
-        file: tools/materials.go
-        symbol: pickMaterialWorker
-        hash: sha256:f753b6349f2e6d648a2af921939bc9b3dcf35f856d6ba26334f1e5b85861813e
-        struct_hash: sha256:8da77bd128c49fa9b896c7a31958cc2f01c8dfc4d7c80af068b53080267cdac4
-        doc_struct_hash: sha256:8da77bd128c49fa9b896c7a31958cc2f01c8dfc4d7c80af068b53080267cdac4
-        lines: [113, 150]
+        hash: sha256:cceb50c349b9ccf71102831b9390c5a179b175c16060b5e2facad3b095d52c5a
+        struct_hash: sha256:7bf898ecb7f5f779ef7437ba533c02f335c76b9812e1a2218d91f123cf33f6fb
+        doc_struct_hash: sha256:7bf898ecb7f5f779ef7437ba533c02f335c76b9812e1a2218d91f123cf33f6fb
+        lines: [60, 106]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/materials.go#materialAnalysisPrompt
@@ -85,3 +74,27 @@ nodes:
         lines: [151, 175]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/materials.go#checkWorkerInputs
+      level: function
+      anchor:
+        file: tools/materials.go
+        symbol: checkWorkerInputs
+        hash: sha256:852c49cedef007f9e0df9424d9c4a88021fbe6c4b675725d25ad5f8ed6ebddcf
+        struct_hash: sha256:77336b8dcb31bf2343f0f12fbe2b8f92ca618815c6085cf562b9feb5d07b762b
+        doc_struct_hash: sha256:77336b8dcb31bf2343f0f12fbe2b8f92ca618815c6085cf562b9feb5d07b762b
+        lines: [108, 119]
+      status: fresh
+      since: 2026-12-30T06:30:33.230677Z
+    - id: tools/materials.go#pickOwnedWorker
+      level: function
+      anchor:
+        file: tools/materials.go
+        symbol: pickOwnedWorker
+        hash: sha256:4c506421ca3b9fd5edb8ecfba32b250df9167b6a280c1538eb39ee81cae2a8d9
+        struct_hash: sha256:93bd3d07facc9afda326f32c806aa3dbf97c37cfe0b5f7b7e51be1b325244d00
+        doc_struct_hash: sha256:93bd3d07facc9afda326f32c806aa3dbf97c37cfe0b5f7b7e51be1b325244d00
+        lines: [121, 168]
+      status: fresh
+      since: 2026-12-30T06:30:33.231458Z
+      lineage:
+        - tools/materials.go#pickMaterialWorker

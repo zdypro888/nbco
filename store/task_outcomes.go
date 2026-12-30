@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -109,26 +110,21 @@ func (s *Store) TaskOutcomeStatsFor(ctx context.Context, assigneeID int64, taskK
 	return &st, err
 }
 
+// TaskKinds is the shared vocabulary for validation, tool schemas and
+// dispatch. These labels group observed results, not words to route by.
+func TaskKinds() []string {
+	return []string{TaskKindEngineering, TaskKindMaterials, TaskKindReview,
+		TaskKindResearch, TaskKindOperations, TaskKindProductDesign, TaskKindGeneral}
+}
+
 func NormalizeTaskKind(kind string) string {
 	k := strings.ToLower(strings.TrimSpace(kind))
-	switch k {
-	case TaskKindEngineering, TaskKindMaterials, TaskKindReview, TaskKindResearch,
-		TaskKindOperations, TaskKindProductDesign, TaskKindGeneral:
+	if k == "" || slices.Contains(TaskKinds(), k) {
 		return k
-	case "":
-		return ""
-	default:
-		return TaskKindGeneral
 	}
+	return TaskKindGeneral
 }
 
 func IsTaskKind(kind string) bool {
-	kind = strings.ToLower(strings.TrimSpace(kind))
-	switch kind {
-	case TaskKindEngineering, TaskKindMaterials, TaskKindReview, TaskKindResearch,
-		TaskKindOperations, TaskKindProductDesign, TaskKindGeneral:
-		return true
-	default:
-		return false
-	}
+	return slices.Contains(TaskKinds(), strings.ToLower(strings.TrimSpace(kind)))
 }

@@ -540,6 +540,18 @@ func (s *Store) FileByID(ctx context.Context, id int64) (*File, error) {
 		 FROM files WHERE id = $1`, id))
 }
 
+// DispatchFileTypes accepts previously authorized inputs only. Do not expose
+// file names, storage paths or MIME parameters (which can contain names).
+func (s *Store) DispatchFileTypes(ctx context.Context, ids []int64) ([]string, error) {
+	var types []string
+	err := s.pool.QueryRow(ctx, `SELECT ARRAY(
+		SELECT DISTINCT media_type FROM (
+			SELECT lower(trim(split_part(mime_type,';',1))) AS media_type FROM files WHERE id=ANY($1)
+		) f WHERE media_type ~ '^[a-z0-9][a-z0-9.+-]{0,30}/[a-z0-9][a-z0-9.+_-]{0,126}$'
+		ORDER BY media_type LIMIT 24)`, ids).Scan(&types)
+	return types, err
+}
+
 // RecentFilesByUser returns recently uploaded files for a user. It is the input
 // buffer for "I just uploaded two files, now do X" style workflows.
 func (s *Store) RecentFilesByUser(ctx context.Context, userID int64, limit int, since time.Time) ([]File, error) {

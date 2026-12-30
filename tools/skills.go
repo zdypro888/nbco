@@ -128,6 +128,9 @@ func skillTools(d Deps, u *store.User) []ai.Tool {
 				if highRisk && !args.Confirm {
 					return "这条 skill 标记为高风险或需要 admin worker，必须由用户明确确认。确认后再次调用 start_worker_skill，并设置 confirm=true。", nil
 				}
+				if msg, err := checkWorkerInputs(ctx, d, u, args.FileIDs); err != nil || msg != "" {
+					return msg, err
+				}
 				var worker *store.User
 				if requiresAdmin {
 					w, msg, err := pickAdminWorkflowWorker(ctx, d, u, args.WorkerID)
@@ -139,20 +142,12 @@ func skillTools(d Deps, u *store.User) []ai.Tool {
 					}
 					worker = w
 				} else {
-					w, err := pickMaterialWorker(ctx, d, u, args.WorkerID)
+					job := dispatchJob{Kind: store.TaskKindGeneral, Text: dispatchBrief(args.Title, instruction, k.Title, "")}
+					w, err := pickOwnedWorker(ctx, d, u, args.WorkerID, job, args.FileIDs)
 					if err != nil {
 						return err.Error(), nil
 					}
 					worker = w
-				}
-				for _, id := range args.FileIDs {
-					ok, err := userCanAccessFile(ctx, d, u, id)
-					if err != nil {
-						return "", err
-					}
-					if !ok {
-						return fmt.Sprintf("你无权访问%s。", internalRef("文件", id)), nil
-					}
 				}
 				pj, err := d.Store.EnsureWorkerOperationsProject(ctx, u.ID)
 				if err != nil {

@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: store/task_outcomes.go
         symbol: NormalizeTaskKind
-        hash: sha256:bc0c51afd8162b0185117367608cc9b6ad7013612387c84818738f6878d8d01d
-        struct_hash: sha256:b77005845b561fa5ca25a8b7fe431f7da9d98e6d6af99cfbe47d5d71fcc51cf9
-        doc_struct_hash: sha256:b77005845b561fa5ca25a8b7fe431f7da9d98e6d6af99cfbe47d5d71fcc51cf9
-        lines: [105, 116]
+        hash: sha256:c6ad0f16df6fd5362e9e952616b7c310e3c6cdb0d433cc694cd0d260f2dbb1f6
+        struct_hash: sha256:300cddadc388f668632ea3b93bb367b4530e6e8f8e3659a03ebb7cd04b4495dd
+        doc_struct_hash: sha256:300cddadc388f668632ea3b93bb367b4530e6e8f8e3659a03ebb7cd04b4495dd
+        lines: [120, 126]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/task_outcomes.go#insertTaskOutcome
@@ -162,3 +162,25 @@ nodes:
         lines: [70, 86]
       status: fresh
       since: 2026-12-28T14:13:29.142225Z
+    - id: store/task_outcomes.go#TaskKinds
+      level: function
+      anchor:
+        file: store/task_outcomes.go
+        symbol: TaskKinds
+        hash: sha256:563ff389e0f1a8cf20eb39532a7bb8b883ce7f19c6ae1069bcce5aa34e9ac31a
+        struct_hash: sha256:dc3da0368442b8fd7fa2decebb361753cf74bc63e0576f578e795be289f2622b
+        doc_struct_hash: sha256:3222ab6c981676b943ceb4c8f606cb46a865f85bdb6bebe86132669800fcf629
+        lines: [113, 118]
+      status: fresh
+      since: 2026-12-30T06:30:33.213531Z
+    - id: store/task_outcomes.go#IsTaskKind
+      level: function
+      anchor:
+        file: store/task_outcomes.go
+        symbol: IsTaskKind
+        hash: sha256:e7743fd60e395061badb8195e8038444d7e8f81c9ad0142f45bff5a9cec40f5c
+        struct_hash: sha256:8bc2a8e9ac01e876d141f3558a97e650f5b093c9a543d69f26f20ae7b022f5fa
+        doc_struct_hash: sha256:8bc2a8e9ac01e876d141f3558a97e650f5b093c9a543d69f26f20ae7b022f5fa
+        lines: [128, 130]
+      status: fresh
+      since: 2026-12-30T06:30:33.213979Z

@@ -794,7 +794,7 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				activeRun, _ := d.Store.ActiveWorkerRunForTask(ctx, t.ID)
 				autoPickNote := ""
 				if args.AssigneeID == 0 {
-					picked, note, _, perr := pickWorkerAssignee(ctx, d, u, oldAssigneeID, t.Kind, t.Title, t.Description, t.Acceptance)
+					picked, note, _, perr := pickWorkerAssignee(ctx, d, u, oldAssigneeID, t.Kind, dispatchBrief(t.Title, t.Goal, t.Description, t.Acceptance))
 					if perr != nil {
 						return dispatchError(perr)
 					}
@@ -967,7 +967,7 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				}
 				autoPickNote := ""
 				if args.AssigneeID == 0 {
-					picked, note, plannedKind, perr := pickWorkerAssignee(ctx, d, u, 0, args.Kind, args.Title, args.Description, args.Acceptance)
+					picked, note, plannedKind, perr := pickWorkerAssignee(ctx, d, u, 0, args.Kind, dispatchBrief(args.Title, args.Goal, args.Description, args.Acceptance))
 					if perr != nil {
 						return dispatchError(perr)
 					}
@@ -1534,10 +1534,7 @@ func renderTree(ctx context.Context, s *store.Store, t *store.Task, depth int, b
 }
 
 func taskKindParam(description string) map[string]any {
-	return enumP(description,
-		store.TaskKindEngineering, store.TaskKindMaterials, store.TaskKindReview,
-		store.TaskKindResearch, store.TaskKindOperations, store.TaskKindProductDesign,
-		store.TaskKindGeneral)
+	return enumP(description, store.TaskKinds()...)
 }
 
 func nonEmptyTaskKind(kind, fallback string) string {

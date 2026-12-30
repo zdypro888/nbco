@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: tools/tasks.go
         symbol: taskTools
-        hash: sha256:cfd1099f3da6eec1b23185417e8aec15250bf320c7ca52fe8c36797aae166693
-        struct_hash: sha256:01cdbdfd975362c531a0488a66d123f2b700f9e3fc3e2f29bdc3191642da9372
-        doc_struct_hash: sha256:ec7a5a07ff9f4adf1ed4ae6106aac916bf48d17b58608009a28ed1a503546beb
+        hash: sha256:359bdff0edbfbc61f47185b71b358eb07bf0b066dd8c0d47db5d69932461e910
+        struct_hash: sha256:a22028e9fbd8cfe813cb90c021472a654974becf18477a7591dc7994d1328d78
+        doc_struct_hash: sha256:1aeaf75b411d97c92b8d4819283d50b3277fa72a07861f2b4cb88bb3c14b7a03
         lines: [28, 1121]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -377,3 +377,14 @@ nodes:
         lines: [22, 26]
       status: fresh
       since: 2026-12-29T08:14:42.837068Z
+    - id: tools/tasks.go#taskKindParam
+      level: function
+      anchor:
+        file: tools/tasks.go
+        symbol: taskKindParam
+        hash: sha256:24ff43f2117cc68f1b2d084485e5ee5d1156645bc7787073e6e3c388bc8c5462
+        struct_hash: sha256:edb879639f0f3b2c5e71a9975cc4684ae3cb2ff68fac037bb73a55b408de05a0
+        doc_struct_hash: sha256:edb879639f0f3b2c5e71a9975cc4684ae3cb2ff68fac037bb73a55b408de05a0
+        lines: [1536, 1538]
+      status: fresh
+      since: 2026-12-30T06:30:33.227314Z

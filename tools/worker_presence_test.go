@@ -67,7 +67,8 @@ func TestMaterialDispatchPreservesOwnershipAndExplicitChoice(t *testing.T) {
 	must(f.s.WorkerHeartbeat(ctx, f.b.ID))
 	d := Deps{Store: f.s, Workers: workerhub.New(), WorkerRequiresResponses: func(context.Context) bool { return true }}
 	d.Workers.Attach(outsider.ID, presenceConn{})
-	got, err := pickMaterialWorker(ctx, d, f.boss, 0)
+	job := dispatchJob{Kind: store.TaskKindMaterials}
+	got, err := pickOwnedWorker(ctx, d, f.boss, 0, job, nil)
 	must(err)
 	if got.ID != f.b.ID {
 		t.Fatal("neither an offline admin nor another owner's worker should take precedence")
@@ -77,17 +78,17 @@ func TestMaterialDispatchPreservesOwnershipAndExplicitChoice(t *testing.T) {
 	must(err)
 	_, err = f.s.UpsertWorkerCapability(ctx, store.WorkerCapabilityInput{WorkerID: f.b.ID, Engine: "builtin", Capabilities: []string{workerproto.ResponsesCapability}})
 	must(err)
-	got, err = pickMaterialWorker(ctx, d, f.boss, 0)
+	got, err = pickOwnedWorker(ctx, d, f.boss, 0, job, nil)
 	must(err)
 	if got.ID != f.b.ID {
 		t.Fatal("an old client cannot automatically take a Responses job over a compatible worker")
 	}
-	got, err = pickMaterialWorker(ctx, d, f.boss, f.a.ID)
+	got, err = pickOwnedWorker(ctx, d, f.boss, f.a.ID, job, nil)
 	must(err)
 	if got.ID != f.a.ID {
 		t.Fatal("must preserve explicit assignments")
 	}
-	if _, err = pickMaterialWorker(ctx, d, other, f.a.ID); err == nil {
+	if _, err = pickOwnedWorker(ctx, d, other, f.a.ID, job, nil); err == nil {
 		t.Fatal("member assigned a worker they do not own")
 	}
 }

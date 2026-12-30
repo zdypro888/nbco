@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/main.go
         symbol: Config
-        hash: sha256:e2f9873dba66a5bf0d76ede70a6feb031e65e3e367936a4574ec642e15789844
-        struct_hash: sha256:fd56bf08ac5a78de68c074e8011ed1ac63db69fd4a5638d42f82293335ed5b98
-        doc_struct_hash: sha256:b76594a2fef0204462ab7bdc6a4f3bdb8f52c40842251719c696f606a70cd38c
-        lines: [38, 71]
+        hash: sha256:c34f9983913d488c7074c29e001ac4d94e5ee1e1d00e9dc0b9a49195af14673b
+        struct_hash: sha256:9834efd9f7e69ed90b81e0cca5adc13671092a362444dea3f8b201e12d4f160c
+        doc_struct_hash: sha256:fc00400f3dd59d58d0d3d2de86e185eb8b5969e58af7f89aa94eab5d778631e8
+        lines: [38, 74]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/main.go#configPath

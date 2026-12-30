@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/skills.go
         symbol: skillTools
-        hash: sha256:dabf8a7d52a6b6760f97e1dc8289d9c2a231d9059327add215fe99bbc564a218
-        struct_hash: sha256:73646e857b3913739c437419a84e48d22b887e3174ee4bc37ab747948b3f5157
-        doc_struct_hash: sha256:8b12b85092c3490f9e0c3cce665ca71804ec0de581b3cce334f06faab3358d63
-        lines: [20, 293]
+        hash: sha256:c0a6a8ce1911d0e52ec22492a70d0bed92cd0ab121e4c993b37de60fe5e4b2fc
+        struct_hash: sha256:19f2b536eecc7c3db548a12d2400425fde520a72ecb03187e6b1044258b031a4
+        doc_struct_hash: sha256:7e41b4a20a938c8f52d8416b4b212f9b58a37a5faea80c01c4610ff6e3c33399
+        lines: [20, 288]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/skills.go#skillArgs

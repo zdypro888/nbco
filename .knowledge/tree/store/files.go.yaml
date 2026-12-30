@@ -647,3 +647,14 @@ nodes:
         lines: [549, 586]
       status: fresh
       since: 2026-12-28T17:04:29.638184Z
+    - id: store/files.go#Store.DispatchFileTypes
+      level: function
+      anchor:
+        file: store/files.go
+        symbol: Store.DispatchFileTypes
+        hash: sha256:0f138c3f4d00dab911e36ab751a8c13f24114fe4fc22b7682727d3b1b2de9612
+        struct_hash: sha256:50bddf6f995f93e904d5d11398f1557410171c9ccc65e69c584cd777177d602e
+        doc_struct_hash: sha256:6d49c57d4bba402e07249d86675ae539bb3c926b8137ee9db504cec78929cefe
+        lines: [543, 553]
+      status: fresh
+      since: 2026-12-30T06:30:33.217708Z

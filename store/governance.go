@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"runtime"
 	"strings"
 	"time"
 
@@ -50,12 +49,8 @@ func scanWorkerCapability(row interface{ Scan(...any) error }) (*WorkerCapabilit
 }
 
 func (s *Store) UpsertWorkerCapability(ctx context.Context, in WorkerCapabilityInput) (*WorkerCapability, error) {
-	if in.OS == "" {
-		in.OS = runtime.GOOS
-	}
-	if in.Arch == "" {
-		in.Arch = runtime.GOARCH
-	}
+	// An older client may omit its platform. The hub's own OS and CPU
+	// cannot describe a remote worker and would mislead dispatch.
 	if len(in.Metadata) == 0 {
 		in.Metadata = json.RawMessage(`{}`)
 	}

@@ -68,18 +68,13 @@ func startMaterialAnalysis(ctx context.Context, d Deps, u *store.User, args mate
 	if instruction == "" {
 		return "instruction 不能为空。", nil
 	}
-	worker, err := pickMaterialWorker(ctx, d, u, args.WorkerID)
+	if msg, err := checkWorkerInputs(ctx, d, u, args.FileIDs); err != nil || msg != "" {
+		return msg, err
+	}
+	job := dispatchJob{Kind: store.TaskKindMaterials, Text: dispatchBrief(args.Title, instruction, "", "")}
+	worker, err := pickOwnedWorker(ctx, d, u, args.WorkerID, job, args.FileIDs)
 	if err != nil {
 		return err.Error(), nil
-	}
-	for _, id := range args.FileIDs {
-		ok, err := userCanAccessFile(ctx, d, u, id)
-		if err != nil {
-			return "", err
-		}
-		if !ok {
-			return fmt.Sprintf("你无权访问%s。", internalRef("文件", id)), nil
-		}
 	}
 	pj, err := d.Store.EnsureCompanyIntelligenceProject(ctx, u.ID)
 	if err != nil {
@@ -90,7 +85,7 @@ func startMaterialAnalysis(ctx context.Context, d Deps, u *store.User, args mate
 		title = "整理公司资料"
 	}
 	t, err := d.Store.CreateMaterialTaskWithWorkerRun(ctx, &store.Task{
-		ProjectID: pj.ID, AssignerID: u.ID, AssigneeID: worker.ID,
+		ProjectID: pj.ID, AssignerID: u.ID, AssigneeID: worker.ID, Kind: job.Kind,
 		Title:       title,
 		Goal:        fmt.Sprintf("把公司资料读成可复用、可审计、可检索的 %s 学习资产。", instanceBrand(d)),
 		Description: materialAnalysisPrompt(instanceBrand(d), instruction),
@@ -110,7 +105,20 @@ func startMaterialAnalysis(ctx context.Context, d Deps, u *store.User, args mate
 	return acceptedTaskResult(ctx, t.ID, fmt.Sprintf("已创建资料分析任务（%s），分配给 AI 员工 %s（%s），附带 %d 个文件。提交结果后 %s 会抽取学习候选。", internalRef("任务", t.ID), worker.Name, internalRef("worker", worker.ID), len(args.FileIDs), instanceBrand(d))), nil
 }
 
-func pickMaterialWorker(ctx context.Context, d Deps, u *store.User, workerID int64) (*store.User, error) {
+func checkWorkerInputs(ctx context.Context, d Deps, u *store.User, ids []int64) (string, error) {
+	for _, id := range ids {
+		ok, err := userCanAccessFile(ctx, d, u, id)
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return fmt.Sprintf("你无权访问%s。", internalRef("文件", id)), nil
+		}
+	}
+	return "", nil
+}
+
+func pickOwnedWorker(ctx context.Context, d Deps, u *store.User, workerID int64, job dispatchJob, fileIDs []int64) (*store.User, error) {
 	if workerID > 0 {
 		w, err := d.Store.UserByID(ctx, workerID)
 		if err != nil || !w.IsWorker {
@@ -146,7 +154,17 @@ func pickMaterialWorker(ctx context.Context, d Deps, u *store.User, workerID int
 	if err != nil {
 		return nil, err
 	}
-	return pool.pick(d, workerDispatchPlan{Kind: store.TaskKindMaterials}).w, nil
+	if len(fileIDs) > 0 && len(active) > 1 && d.SubcallAI != nil {
+		job.FileTypes, err = d.Store.DispatchFileTypes(ctx, fileIDs)
+		if err != nil {
+			return nil, err
+		}
+	}
+	plan := planDispatchBatch(ctx, d, u, []dispatchJob{job}, pool.workers, pool.caps)[0]
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return pool.pick(d, plan).w, nil
 }
 
 func materialAnalysisPrompt(brandName, instruction string) string {
