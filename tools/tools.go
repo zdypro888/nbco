@@ -307,6 +307,9 @@ func baseStaticTools(d Deps, u *store.User) []ai.Tool {
 	ts = append(ts, fileTools(d, u)...)
 	ts = append(ts, expenseTools(d, u)...)
 	ts = append(ts, dayTools(d, u)...)
+	if u != nil && u.IsSuperadmin && !u.IsWorker {
+		ts = append(ts, taskWaitTool(d, u))
+	}
 	ts = append(ts, ruleTools(d, u)...)
 	ts = append(ts, skillTools(d, u)...)
 	ts = append(ts, learningTools(d, u)...)

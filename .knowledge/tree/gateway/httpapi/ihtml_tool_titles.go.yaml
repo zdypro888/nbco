@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_tool_titles.go
-        hash: sha256:2a31b371b9287ca2c3d2fbc1ca4846bb2c82467b7d7f8bb76e8faa475e5e4fec
+        hash: sha256:7153a2a2609f2094c2428bfbec1475934afcf3d6914ab92729b6a568078a4c84
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T19:04:37.836459Z
@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_titles.go
         symbol: ihtmlToolTitles
-        hash: sha256:359ec4413d5b1d6b18ad53fa2ff8c3e38fc47d31004a0cc9b944dfb6c13510c7
-        struct_hash: sha256:19efcbd1f1e43f936e265da6fc72efe75c69a4cbae919867944ce615ca1f95d4
-        doc_struct_hash: sha256:c3a24ff049bd3a0ee949e432468f86aef253eec21c6ba84abce68fdf49c2e34d
-        lines: [3, 214]
+        hash: sha256:377ae368003b98f733c21315f4359cf99bc2ae00a49681b78637c004196a2ac0
+        struct_hash: sha256:e3293e087515e476cd292759e16067a56de69cd294890b61114397152f5d01a0
+        doc_struct_hash: sha256:ffd50bec63052594a5b023b9a54fc59867538fb0a31b2f132cd001c029dec9f9
+        lines: [3, 222]
       status: fresh
       since: 2026-12-28T19:04:37.836421Z

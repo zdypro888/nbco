@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: sched/sched.go
-        hash: sha256:012d1b7ad9825c645bc3a2f12bdec14dae342c8e18ca4b1b018427e6f6ebfa21
+        hash: sha256:7632802d6c7c79c443e37d514b1eeef32120410623beddafa587d6cbb3b09cf2
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -1020,10 +1020,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.maybeDailySummary
-        hash: sha256:da8fdf380888ebc233e2597f86200631ded4d9aa9a3e38364ccccdae22faf052
-        struct_hash: sha256:b650d3c59446046510b1629f166dffa066130b82eeb2dc6d7d52ed7be8d35206
-        doc_struct_hash: sha256:5e0b8f34eef5d31061166ad6c64841a3b7a3fefdbdc8b738ace56177d4d94d7e
-        lines: [1765, 1837]
+        hash: sha256:1d816d5a678f59483dee7468a4331a60807bcba8305ed772f72aa0a65c035568
+        struct_hash: sha256:f7eb4677cec38579e36e08546f11fffdab319cfb343e4565d0585bdaa7c3e178
+        doc_struct_hash: sha256:684b4464984eb5740fbea4a00957298e759231d2b5743f2cfc720a8c10a933d9
+        lines: [1807, 1887]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#Scheduler.buildDigest

@@ -666,3 +666,15 @@ body:has(.login, .connecting) { background: white; }
  .day-open > .ti {display:none}
  .day-line select {width:62px}
 }
+
+.wait-item, .wait-stats {border-top:1px solid var(--line);padding:12px 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere;line-height:1.65}
+.wait-item>div {display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.wait-item b {margin-left:auto;font-size:12px;font-weight:500}
+.wait-item :is(p,details),.wait-stats p {margin:3px 0}
+.wait-item summary,.wait-stats summary {cursor:pointer;width:fit-content;max-width:100%}
+.wait-item .text-link,.wait-stats .text-link {text-align:left;overflow-wrap:anywhere;color:var(--blue);padding:1px 3px;max-width:100%}
+.wait-item>div .text-link,.wait-stats strong {font-weight:600;color:var(--text)}
+.wait-stage,.wait-stats [aria-pressed=true] {color:var(--blue);background:var(--blue-soft);padding:2px 8px;border-radius:6px}
+.wait-stats {padding-bottom:0}
+.wait-stats>div {margin-top:10px}
+.wait-stats [data-days] {padding:4px 8px}

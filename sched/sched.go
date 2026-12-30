@@ -1848,6 +1848,14 @@ func (s *Scheduler) maybeDailySummary(ctx context.Context) {
 				parts = append(parts, renderTodos(work, s.tz))
 			}
 			if u.IsSuperadmin {
+				waits, err := s.store.TaskWaits(ctx, u.ID, 7, 3, 0)
+				if err != nil {
+					s.retryAutomation(ctx, run, "管理日报读取等待任务失败: "+err.Error())
+					return
+				}
+				if waits.Total > 0 {
+					parts = append(parts, renderTaskWaits(waits))
+				}
 				report, err := digest()
 				if err != nil {
 					s.retryAutomation(ctx, run, "汇总全局日报失败: "+err.Error())

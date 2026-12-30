@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/task_waits.go
+      level: file
+      anchor:
+        file: tools/task_waits.go
+        hash: sha256:fd75042896d3fc12a191a785aada56f38490ff2ddd6f797c07a7212da7dec7dd
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:46:03.816659Z

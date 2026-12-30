@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/task_waits_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/task_waits_test.go
+        hash: sha256:9d253de3286d7129f57773cc2bb91c801edad7fbfd294bd48665e24c7770ce92
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:46:03.815354Z

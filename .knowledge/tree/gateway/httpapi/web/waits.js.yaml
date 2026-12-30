@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/waits.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/waits.js
+        hash: sha256:92518e7d23e0c988df9451ee624d76dbf01060d941d6af3b52b1caf6cc453226
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:46:03.815557Z

@@ -7,6 +7,7 @@ import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
+import { mountWaits } from "./waits.js";
 import { mountToday, openDayMaterial } from "./today.js";
 import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
@@ -356,6 +357,7 @@ function renderContent(question) {
   default:
     el.innerHTML = renderCommandRoute();
     mountToday(el.querySelector("[data-today]"),state,{esc,icon,fmtTime,api,invoke:invokeTool,open:openDayItem});
+    mountWaits(el.querySelector("[data-waits]"),state.controller.signal,{esc,fmtTime,api,open:id=>loadRoute("tasks",{taskID:id})});
     break;
   }
   if (state.route === "ops" || state.route === "learning") labelTables(el);
@@ -433,6 +435,7 @@ function renderCommandRoute() {
     <div class="home-columns">
       <div class="home-feed">
         ${state.me.is_worker ? "" : '<section class="surface section day-panel" data-today hidden></section>'}
+        ${state.me.is_superadmin && !state.me.is_worker ? '<section class="surface section day-panel" data-waits hidden></section>' : ""}
         ${boardSection()}
         ${decisions.length ? `<details class="surface section decision-list">
           <summary>待决策（${decisions.length === 50 ? "最近 50" : decisions.length}）</summary>
