@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/workers.go
         symbol: workerTools
-        hash: sha256:191a1a568cb6e3e37f071aaeaac8af8ea706bf54369e3ea52a1e493e42171499
-        struct_hash: sha256:109f36dc025e71465ecdf2fbc3315f7a114623bee71a0b2dbe8d3c43d5fdfb71
-        doc_struct_hash: sha256:ce8f634caa120f14416494bfb1771c8a8366460b9867dcffdbcb5c5dc5d7c658
-        lines: [72, 499]
+        hash: sha256:ccd01d5fb314ce86a18655ad6a1dc7d7faccf63a43e3703ebf1f137d26edaa3c
+        struct_hash: sha256:7683fb1afa29f93f617267962be4b6beffe30cad4ab07e54f154e665c5a76544
+        doc_struct_hash: sha256:5c54864737377f1a06439c2d3042e66fef8150aeff0db58f35464d9d2d052ff5
+        lines: [72, 504]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -81,12 +81,14 @@ nodes:
       anchor:
         file: tools/workers.go
         symbol: accessibleWorkerFiles
-        hash: sha256:bf98f84810666223f56f14da8ce00ca3478551117e2b73cf1d8f935119156e67
-        struct_hash: sha256:1efec51e1cbe4b25d6f24479f6aced101b2101d99e14ee1b7a20a8504c8e3930
-        doc_struct_hash: sha256:1efec51e1cbe4b25d6f24479f6aced101b2101d99e14ee1b7a20a8504c8e3930
-        lines: [502, 523]
+        hash: sha256:2242adb60e8b011ed767f27ba3f74509cb96dde24c8b77111e5c74ef9e5d555d
+        struct_hash: sha256:54bb625b26a1936b5554b7249ab436b9c7c75eb6ab1494bee8308d7413fe3254
+        doc_struct_hash: sha256:54bb625b26a1936b5554b7249ab436b9c7c75eb6ab1494bee8308d7413fe3254
+        lines: [578, 599]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      lineage:
+        - tools/materials.go#checkWorkerInputs
     - id: tools/workers.go#mustOwnWorker
       level: function
       anchor:

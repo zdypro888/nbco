@@ -68,9 +68,11 @@ func startMaterialAnalysis(ctx context.Context, d Deps, u *store.User, args mate
 	if instruction == "" {
 		return "instruction 不能为空。", nil
 	}
-	if msg, err := checkWorkerInputs(ctx, d, u, args.FileIDs); err != nil || msg != "" {
+	ids, msg, err := accessibleWorkerFiles(ctx, d, u, args.FileIDs)
+	if err != nil || msg != "" {
 		return msg, err
 	}
+	args.FileIDs = ids
 	job := dispatchJob{Kind: store.TaskKindMaterials, Text: dispatchBrief(args.Title, instruction, "", "")}
 	worker, err := pickOwnedWorker(ctx, d, u, args.WorkerID, job, args.FileIDs)
 	if err != nil {
@@ -103,19 +105,6 @@ func startMaterialAnalysis(ctx context.Context, d Deps, u *store.User, args mate
 	}
 	wakeWorker(d, worker)
 	return acceptedTaskResult(ctx, t.ID, fmt.Sprintf("已创建资料分析任务（%s），分配给 AI 员工 %s（%s），附带 %d 个文件。提交结果后 %s 会抽取学习候选。", internalRef("任务", t.ID), worker.Name, internalRef("worker", worker.ID), len(args.FileIDs), instanceBrand(d))), nil
-}
-
-func checkWorkerInputs(ctx context.Context, d Deps, u *store.User, ids []int64) (string, error) {
-	for _, id := range ids {
-		ok, err := userCanAccessFile(ctx, d, u, id)
-		if err != nil {
-			return "", err
-		}
-		if !ok {
-			return fmt.Sprintf("你无权访问%s。", internalRef("文件", id)), nil
-		}
-	}
-	return "", nil
 }
 
 func pickOwnedWorker(ctx context.Context, d Deps, u *store.User, workerID int64, job dispatchJob, fileIDs []int64) (*store.User, error) {

@@ -49,8 +49,8 @@ type TaskOutcomeInput struct {
 }
 
 type TaskOutcomeStats struct {
-	Accepted int64
-	Rejected int64
+	Accepted int64 `json:"accepted"`
+	Rejected int64 `json:"rejected"`
 }
 
 func (s TaskOutcomeStats) Total() int64 { return s.Accepted + s.Rejected }

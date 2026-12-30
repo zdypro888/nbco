@@ -128,9 +128,11 @@ func skillTools(d Deps, u *store.User) []ai.Tool {
 				if highRisk && !args.Confirm {
 					return "这条 skill 标记为高风险或需要 admin worker，必须由用户明确确认。确认后再次调用 start_worker_skill，并设置 confirm=true。", nil
 				}
-				if msg, err := checkWorkerInputs(ctx, d, u, args.FileIDs); err != nil || msg != "" {
+				ids, msg, err := accessibleWorkerFiles(ctx, d, u, args.FileIDs)
+				if err != nil || msg != "" {
 					return msg, err
 				}
+				args.FileIDs = ids
 				var worker *store.User
 				if requiresAdmin {
 					w, msg, err := pickAdminWorkflowWorker(ctx, d, u, args.WorkerID)

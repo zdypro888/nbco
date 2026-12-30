@@ -73,7 +73,7 @@ func workerBindCodeToolResult(code string) string {
 // 停用按 manage_worker 主动权限裁剪（toolPerm 注册表），且 handler 内做目标级
 // 校验——非超管只能操作自己名下（owner）的 worker。
 func workerTools(d Deps, u *store.User) []ai.Tool {
-	list := immediateTool(tool("list_workers", "查看 AI 员工（client 用交互式 PTY 驱动 CLI 干活的虚拟成员）及其在线状态。", obj(nil),
+	list := immediateTool(tool("list_workers", "查看已登记 AI 员工的身份、能力、绑定与在线状态，含停用或尚未接入的员工。", obj(nil),
 		func(ctx context.Context, _ json.RawMessage) (string, error) {
 			owner := u.ID
 			if u.IsSuperadmin {
@@ -134,8 +134,12 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 					if w.Status == store.UserActive && needsResponses && !slices.Contains(c.Capabilities, workerproto.ResponsesCapability) {
 						status += "，上次上报的客户端需更新后才能领取 AI 任务"
 					}
-					capText = fmt.Sprintf("；%s/%s %s，engine=%s，能力=%s，更新 %s",
-						c.OS, c.Arch, c.CLIName, c.Engine, strings.Join(c.Capabilities, "/"), fmtTime(c.UpdatedAt, d.TZ))
+					profile := profileForDispatch(w.ID, c)
+					capText = fmt.Sprintf("；%s/%s，engine=%s，能力=%s，更新 %s",
+						profile.OS, profile.Arch, profile.Engine, strings.Join(profile.Capabilities, "/"), fmtTime(c.UpdatedAt, d.TZ))
+					if profile.Truncated {
+						capText += "（部分上报内容过长，已省略）"
+					}
 				}
 				fmt.Fprintf(&b, "- %s：%s（%s%s%s）\n", internalRef("worker", w.ID), w.Name, status, admin, capText)
 			}
@@ -244,6 +248,7 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 
 	return []ai.Tool{
 		list,
+		workerCandidatesTool(d, u),
 		createWorker,
 		issueBindCode,
 

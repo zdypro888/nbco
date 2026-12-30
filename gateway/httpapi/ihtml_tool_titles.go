@@ -93,6 +93,7 @@ var ihtmlToolTitles = map[string]string{
 
 	// Workers
 	"list_workers":              "查看 AI 员工",
+	"list_worker_candidates":    "比较可派单的 AI 员工",
 	"create_worker":             "创建 AI 员工",
 	"issue_worker_bind_code":    "补发工作机绑定码",
 	"run_worker_command":        "提交工作机命令",

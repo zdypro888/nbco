@@ -168,6 +168,7 @@ var toolDomain = map[string]string{
 
 	// workers
 	"list_workers":              CapabilityWorkers,
+	"list_worker_candidates":    CapabilityWorkers,
 	"create_worker":             CapabilityWorkers,
 	"issue_worker_bind_code":    CapabilityWorkers,
 	"run_worker_command":        CapabilityWorkers,
@@ -369,6 +370,7 @@ var toolEffect = map[string]string{
 	"list_telegram_groups":            ToolEffectRead,
 	"list_users":                      ToolEffectRead,
 	"list_workers":                    ToolEffectRead,
+	"list_worker_candidates":          ToolEffectRead,
 	"list_worker_runs":                ToolEffectRead,
 	"list_workflows":                  ToolEffectRead,
 	"low_level_db_exec":               ToolEffectWrite,

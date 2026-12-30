@@ -189,10 +189,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: toolDomain
-        hash: sha256:6fc437378d827c61a7837f1c497f4c6e740373667b77dd7841f69eaa45bd36c1
-        struct_hash: sha256:825b61fcbdf6dc76bca60c8cebad7d9e6bc9cfe1207c33ddfb13df7683908f14
-        doc_struct_hash: sha256:825b61fcbdf6dc76bca60c8cebad7d9e6bc9cfe1207c33ddfb13df7683908f14
-        lines: [80, 268]
+        hash: sha256:b2ebbe6fd3cc2af7ec0a728861447b2ad9a5ad8b15e81a0e5ef9f52980ba8225
+        struct_hash: sha256:e12cbaeb452deea0e2eb1f8adecd5722ab4644c91a5d326d594f27d86f981c95
+        doc_struct_hash: sha256:e12cbaeb452deea0e2eb1f8adecd5722ab4644c91a5d326d594f27d86f981c95
+        lines: [80, 269]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#toolEffect
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: toolEffect
-        hash: sha256:a102f7743523a6a1fd2399098a97d033b55040799edc07fddf22f2f8e79a5c88
-        struct_hash: sha256:b758d45eb91602963d9240ed9feac66e7c2714e6cafb820c40e7a496eaaf22fe
-        doc_struct_hash: sha256:b758d45eb91602963d9240ed9feac66e7c2714e6cafb820c40e7a496eaaf22fe
-        lines: [270, 445]
+        hash: sha256:975b28acd6ffc4bac9e9fc2ca708779deae3b132acabafc52c3dbb3d424b112b
+        struct_hash: sha256:51445fcb25e6a73a81d8b3d97863db965dfaaf0c896e6293f057f94fe65971c5
+        doc_struct_hash: sha256:51445fcb25e6a73a81d8b3d97863db965dfaaf0c896e6293f057f94fe65971c5
+        lines: [271, 447]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#capabilityTools

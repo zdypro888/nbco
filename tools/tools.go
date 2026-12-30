@@ -329,13 +329,14 @@ const reqSuper = "superadmin"
 // 单一事实来源，README 的权限矩阵与之对应。
 var toolPerm = map[string]string{
 	// 派活能力（含战略目标/里程碑拆解——能派活的人才能下目标）
-	"create_project":      perm.ActCreateProject,
-	"assign_task":         perm.ActCreateProject,
-	"delegate_review":     perm.ActCreateProject,
-	"create_goal":         perm.ActCreateProject,
-	"add_milestone":       perm.ActCreateProject,
-	"decompose_milestone": perm.ActCreateProject,
-	"preview_milestone":   perm.ActCreateProject,
+	"create_project":         perm.ActCreateProject,
+	"assign_task":            perm.ActCreateProject,
+	"list_worker_candidates": perm.ActCreateProject,
+	"delegate_review":        perm.ActCreateProject,
+	"create_goal":            perm.ActCreateProject,
+	"add_milestone":          perm.ActCreateProject,
+	"decompose_milestone":    perm.ActCreateProject,
+	"preview_milestone":      perm.ActCreateProject,
 	// 人事/沟通能力
 	"invite_employee":                 perm.ActGenerateKey,
 	"send_message":                    perm.ActSendMsg,
@@ -460,6 +461,7 @@ var groupSensitive = map[string]bool{
 	"bulk_update_user_info":           true,
 	"save_infos_on_user":              true,
 	"create_worker":                   true,
+	"list_worker_candidates":          true, // 负荷和分类型验收记录只用于私聊决策
 	"issue_worker_bind_code":          true,
 	"run_worker_command":              true,
 	"delegate_worker_agent":           true,

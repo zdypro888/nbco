@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: tools/materials.go
         symbol: startMaterialAnalysis
-        hash: sha256:cceb50c349b9ccf71102831b9390c5a179b175c16060b5e2facad3b095d52c5a
-        struct_hash: sha256:7bf898ecb7f5f779ef7437ba533c02f335c76b9812e1a2218d91f123cf33f6fb
-        doc_struct_hash: sha256:7bf898ecb7f5f779ef7437ba533c02f335c76b9812e1a2218d91f123cf33f6fb
-        lines: [60, 106]
+        hash: sha256:2d73abdf54e3e13446f7acf896eac8b97c92d485209959e1e5837290df644fea
+        struct_hash: sha256:339838f8bf4b67dce7b002a5272cdc60c6c05a00241ad81e3fc9ab7e71a34186
+        doc_struct_hash: sha256:339838f8bf4b67dce7b002a5272cdc60c6c05a00241ad81e3fc9ab7e71a34186
+        lines: [60, 108]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/materials.go#materialAnalysisPrompt
@@ -74,17 +74,6 @@ nodes:
         lines: [151, 175]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
-    - id: tools/materials.go#checkWorkerInputs
-      level: function
-      anchor:
-        file: tools/materials.go
-        symbol: checkWorkerInputs
-        hash: sha256:852c49cedef007f9e0df9424d9c4a88021fbe6c4b675725d25ad5f8ed6ebddcf
-        struct_hash: sha256:77336b8dcb31bf2343f0f12fbe2b8f92ca618815c6085cf562b9feb5d07b762b
-        doc_struct_hash: sha256:77336b8dcb31bf2343f0f12fbe2b8f92ca618815c6085cf562b9feb5d07b762b
-        lines: [108, 119]
-      status: fresh
-      since: 2026-12-30T06:30:33.230677Z
     - id: tools/materials.go#pickOwnedWorker
       level: function
       anchor:

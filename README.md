@@ -604,7 +604,7 @@ Starlark 脚本工具默认仍是受限纯逻辑运行时，但可以通过两�
 | 所需权限 | 解锁的工具 |
 |----------|-----------|
 | （人人可用） | 自我视角全部：我的任务/项目/验收、清单、进度、画像自助、知识库、角色、提醒、Access Token、list_workers、转授自有权限 |
-| `create_project` | `create_project` / `assign_task` / `delegate_review`（派活三件套） |
+| `create_project` | `create_project` / `list_worker_candidates`（私聊比较候选员工） / `assign_task` / `delegate_review` |
 | `generate_key` | `invite_employee` |
 | `send_msg` | `send_message` |
 | `edit_info` | `update_user_info` |

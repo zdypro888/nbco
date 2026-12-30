@@ -104,21 +104,28 @@ func loadDispatchPool(ctx context.Context, d Deps, eligible []*store.User) (*dis
 	return pool, nil
 }
 
+// An observation is read-only. Only pick reserves a slot for a batch.
+func (pool *dispatchPool) observe(d Deps, w *store.User, now time.Time) workerCandidate {
+	stats := pool.stats[w.ID]
+	c := workerCandidate{
+		w: w, open: stats.Open, accepted: stats.Accepted,
+		online:   d.Workers != nil && d.Workers.Online(w.ID),
+		recent:   w.WorkerRecentlyActive(now),
+		reserved: pool.reserved[w.ID], cap: pool.caps[w.ID],
+	}
+	c.upgrade = pool.needsResponses && c.cap != nil && !slices.Contains(c.cap.Capabilities, workerproto.ResponsesCapability)
+	return c
+}
+
 // The model supplies bounded fit estimates only. The final choice, including
 // previous reservations in this batch, is deterministic and linear in workers.
 func (pool *dispatchPool) pick(d Deps, plan workerDispatchPlan) workerCandidate {
 	var best workerCandidate
 	now := time.Now()
 	for _, w := range pool.workers {
-		stats := pool.stats[w.ID]
-		c := workerCandidate{
-			w: w, open: stats.Open, accepted: stats.Accepted,
-			online:   d.Workers != nil && d.Workers.Online(w.ID),
-			recent:   w.WorkerRecentlyActive(now),
-			reserved: pool.reserved[w.ID], cap: pool.caps[w.ID],
-			capScore: plan.Scores[w.ID], kind: plan.Kind, outcome: stats.Outcomes[plan.Kind],
-		}
-		c.upgrade = pool.needsResponses && c.cap != nil && !slices.Contains(c.cap.Capabilities, workerproto.ResponsesCapability)
+		c := pool.observe(d, w, now)
+		c.capScore, c.kind = plan.Scores[w.ID], plan.Kind
+		c.outcome = pool.stats[w.ID].Outcomes[plan.Kind]
 		c.rank = workerDispatchRank(c)
 		if best.w == nil || workerCandidateLess(c, best) {
 			best = c
@@ -253,14 +260,7 @@ func planDispatchBatch(ctx context.Context, d Deps, u *store.User, jobs []dispat
 	if d.SubcallAI == nil || len(jobs) == 0 {
 		return plans
 	}
-	type candidate struct {
-		WorkerID     int64    `json:"worker_id"`
-		Engine       string   `json:"engine,omitempty"`
-		OS           string   `json:"os,omitempty"`
-		Arch         string   `json:"arch,omitempty"`
-		Capabilities []string `json:"capabilities,omitempty"`
-	}
-	candidates := make([]candidate, 0, min(maxPairs, len(workers)))
+	candidates := make([]dispatchProfile, 0, min(maxPairs, len(workers)))
 	for _, worker := range workers {
 		if worker == nil || worker.Status != store.UserActive {
 			continue
@@ -270,13 +270,11 @@ func planDispatchBatch(ctx context.Context, d Deps, u *store.User, jobs []dispat
 		if len(candidates) == maxPairs {
 			return plans
 		}
-		item := candidate{WorkerID: worker.ID}
-		if capability := caps[worker.ID]; capability != nil {
-			item.Engine = capability.Engine
-			item.OS, item.Arch = capability.OS, capability.Arch
-			item.Capabilities = capability.Capabilities
+		profile := profileForDispatch(worker.ID, caps[worker.ID])
+		if profile.Truncated {
+			return plans // Don't score a partial comparison as if it were complete.
 		}
-		candidates = append(candidates, item)
+		candidates = append(candidates, profile)
 	}
 	if len(candidates) == 0 || (len(candidates) == 1 && !needsKind) {
 		return plans

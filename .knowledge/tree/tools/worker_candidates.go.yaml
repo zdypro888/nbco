@@ -1,0 +1,46 @@
+schema: 1
+nodes:
+    - id: tools/worker_candidates.go
+      level: file
+      anchor:
+        file: tools/worker_candidates.go
+        hash: sha256:0cf6270a169a2ad122186e8c3a034dac81ecb5c0571c8e449f731f0b7f76d983
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T06:49:11.583133Z
+    - id: tools/worker_candidates.go#workerCandidatesTool
+      level: function
+      anchor:
+        file: tools/worker_candidates.go
+        symbol: workerCandidatesTool
+        hash: sha256:f23cb9f609bb67317a1c0b77dea1fd1d775e4d45987e3d4b0c82e73c1502a780
+        struct_hash: sha256:7ccaa6685c6e8ebab3ca8f63bba88645a009f089626b27d6788bcc4c23fe6e8f
+        doc_struct_hash: sha256:7ccaa6685c6e8ebab3ca8f63bba88645a009f089626b27d6788bcc4c23fe6e8f
+        lines: [75, 124]
+      status: fresh
+      since: 2026-12-30T06:49:11.583067Z
+      entries:
+        - id: e_cedf0984
+          kind: contract
+          text: 私聊比较复用 newDispatchPool 的目标权限与 observe 的上报事实，按 ID 翻页。不能调用 pick（它会预留批次名额）、唤醒工作机或发起评分。reviews_by_kind 统计验收次数，accepted_tasks 按任务计，两者不能互算。
+          confidence: verified
+          at: 2026-12-30T06:49:28.068815Z
+          confirmed_at: 2026-12-30T06:49:46.126295Z
+          author: codex
+      keywords:
+        - 候选员工
+        - 负荷
+        - 按需派发
+        - list_worker_candidates
+        - 选择员工
+    - id: tools/worker_candidates.go#profileForDispatch
+      level: function
+      anchor:
+        file: tools/worker_candidates.go
+        symbol: profileForDispatch
+        hash: sha256:6a9832ca05509a7fd356d18c85b5d961ea62f33c38045a21b1c710e1e01a3822
+        struct_hash: sha256:6d90dd924e30a520ddea93c13d2ec57572f78cb54413773786ac82da1a45d7d5
+        doc_struct_hash: sha256:6d90dd924e30a520ddea93c13d2ec57572f78cb54413773786ac82da1a45d7d5
+        lines: [25, 54]
+      status: fresh
+      since: 2026-12-30T06:49:11.583724Z

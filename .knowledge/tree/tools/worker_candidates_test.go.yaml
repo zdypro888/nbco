@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/worker_candidates_test.go
+      level: file
+      anchor:
+        file: tools/worker_candidates_test.go
+        hash: sha256:59950f5e28f3fb3c2ccd18834b798258b96ef7b5be6e0c49af8855fe6a5ecb3b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T06:49:11.584256Z

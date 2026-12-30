@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/worker_dispatch.go
-        hash: sha256:cc03d717c1e9e3b56318240aa479673aabf9dfb2dc1feb5f3c77cb54d212e9ef
+        hash: sha256:c499d71bb0b2588fedece06a1759945646290e204408e16cffa1fed551cd3ea6
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T14:18:56.170181Z
@@ -12,18 +12,25 @@ nodes:
         - id: e_2a072e3d
           kind: contract
           text: 模型匹配在已授权的候选池内打分，不决定权限。整批先预留明确人选，再对自动分配逐项计入预计负载。预览不会预留资源，执行时仍须重新检查权限与依赖。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T14:28:15.620459Z
+          confirmed_at: 2026-12-30T06:49:27.57674Z
           author: nbco-local
+      keywords:
+        - 授权候选池
+        - 只读观察
+        - 工作机能力
+        - 派单评分
+        - 批量预留
     - id: tools/worker_dispatch.go#planDispatchBatch
       level: function
       anchor:
         file: tools/worker_dispatch.go
         symbol: planDispatchBatch
-        hash: sha256:950c488a02ca8957f9e1823b4a58253e4ddc2fef4aae762f10fc7b48050a401a
-        struct_hash: sha256:34314d9e6a87d3de1129a1be0af6fda857bf2b3aab447b1155e68be9ce1c8e58
-        doc_struct_hash: sha256:34314d9e6a87d3de1129a1be0af6fda857bf2b3aab447b1155e68be9ce1c8e58
-        lines: [245, 320]
+        hash: sha256:7b54900a5dd01f503b6a1a855cc231fbf9036f67b7c1d61e82a589424668f414
+        struct_hash: sha256:2a0334492056344e9b50e424226249f26db19f6aa9c8cd587b3d797f48306eb8
+        doc_struct_hash: sha256:2a0334492056344e9b50e424226249f26db19f6aa9c8cd587b3d797f48306eb8
+        lines: [252, 318]
       status: fresh
       since: 2026-12-28T15:00:05.781564Z
     - id: tools/worker_dispatch.go#dispatchPool.pick
@@ -31,10 +38,10 @@ nodes:
       anchor:
         file: tools/worker_dispatch.go
         symbol: dispatchPool.pick
-        hash: sha256:fb211248e07fb7663e501032b9af75f9f85777fc9f97e5eb50cf55cb2a4e1716
-        struct_hash: sha256:1110fe2e8ea34ab379e4ffaf78c7fffeea35bd30adff3326a3b3503d5516a061
-        doc_struct_hash: sha256:c2341f012f6c95bc752880bdc8c21eb55be368e553458273b00d8a4631c11056
-        lines: [107, 129]
+        hash: sha256:8aed2ac0343cbc8e05d61a7d503572afd1673e373bd32ceb76f0e5b4f633a29c
+        struct_hash: sha256:6e8b5606396752fa72a1db46126c5941e873dfb1eb16d3d068580c9397cda528
+        doc_struct_hash: sha256:93345b82354ed3c4ddf39b87e94b9b2b78eb1d595bdd3d85f2984452ed4ccdac
+        lines: [120, 136]
       status: fresh
       since: 2026-12-29T11:22:10.511432Z
       entries:
@@ -151,3 +158,14 @@ nodes:
         lines: [225, 229]
       status: fresh
       since: 2026-12-30T06:30:33.229828Z
+    - id: tools/worker_dispatch.go#dispatchPool.observe
+      level: function
+      anchor:
+        file: tools/worker_dispatch.go
+        symbol: dispatchPool.observe
+        hash: sha256:78c2187215d853e3f784aebeffb8f2816af240aff77f3a85562455f27ef7e859
+        struct_hash: sha256:04bfb2689f6bfc152edcc9a7ab4ef71673dad36497a8589abbf03adeac5d52c5
+        doc_struct_hash: sha256:ab89a0e096f198d77a34a0991fce064c0dcb4a251c668a936f20a39d9a350d33
+        lines: [107, 118]
+      status: fresh
+      since: 2026-12-30T06:49:11.580011Z
