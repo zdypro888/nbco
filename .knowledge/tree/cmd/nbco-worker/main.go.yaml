@@ -233,12 +233,25 @@ nodes:
       anchor:
         file: cmd/nbco-worker/main.go
         symbol: printWorkerStatus
-        hash: sha256:bf62188267f2f38e8865ab67d8bcbd5b810bb0e73ec4f1df5422b03c72a75e17
-        struct_hash: sha256:65d0cd163f8a6ede02e31b93b107d3454173050c16ceca51de69ec5a25b14117
-        doc_struct_hash: sha256:65d0cd163f8a6ede02e31b93b107d3454173050c16ceca51de69ec5a25b14117
-        lines: [424, 445]
+        hash: sha256:4480677e2855521dfd43a66f38dfc863690ecad11afb67d3256c79c2336b013a
+        struct_hash: sha256:382969f6a5e6da9ccd3faaa802ef643de8dd8895eb9d3ed634653fb5cb77e510
+        doc_struct_hash: sha256:382969f6a5e6da9ccd3faaa802ef643de8dd8895eb9d3ed634653fb5cb77e510
+        lines: [428, 449]
       status: fresh
       since: 2026-12-29T11:18:11.270051Z
+      entries:
+        - id: e_1597d53a
+          kind: usage
+          text: engines 仅按程序名寻找默认可执行文件，不读取绑定配置。服务显式指定 bin 时，doctor 需要沿用相同服务账号与配置、启动覆盖项，输出的 bin 和客户端上报的 cli_version 才能定位实际程序。doctor 校验通道路由，无法发现旧版 CLI 针对新模型的元数据回退警告，需结合交互测试核对实际请求和续接。
+          confidence: verified
+          at: 2026-12-30T08:00:01.161211Z
+          confirmed_at: 2026-12-30T08:00:35.553696Z
+          author: codex
+      keywords:
+        - doctor
+        - codex 模型元数据
+        - service cli 版本
+        - 引擎探测
     - id: cmd/nbco-worker/main.go#checkWorkerModels
       level: function
       anchor:
