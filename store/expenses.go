@@ -370,7 +370,11 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 		if !canReview || owner == actor || current.Status != ledger.Pending {
 			return empty, ErrForbidden
 		}
-		current.Checks = append(withoutCheck(current.Checks, "returned"), ledger.Check{Kind: "returned", Question: "复核人请你补充说明或更正明细。"})
+		if hasCheck(current.Checks, "returned") {
+			return empty, ErrOwnerResponse
+		}
+		// Only the responsible party sees this pending item in Today.
+		current.Checks = append(withoutCheck(current.Checks, "resubmitted"), ledger.Check{Kind: "returned", Question: "复核人请你补充说明或更正明细。"})
 	case "void":
 		if actor != owner {
 			var admin bool
@@ -389,6 +393,9 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 		if hasCheck(current.Checks, "returned") && actor != owner {
 			return empty, ErrOwnerResponse
 		}
+		if hasCheck(current.Checks, "resubmitted") && actor == owner {
+			return empty, ErrReviewerRequired
+		}
 		next, changed, err := recheckExpense(ctx, tx, current)
 		if err != nil {
 			return empty, err
@@ -401,9 +408,8 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 		} else if hasCheck(next, "returned") {
 			current.Checks = append(withoutCheck(next, "returned"), ledger.Check{Kind: "resubmitted", Question: "经办人已补充说明，请复核后确认实付。"})
 			review.Action = "recheck"
-		} else if hasCheck(next, "resubmitted") && actor == owner {
-			return empty, ErrReviewerRequired
 		} else {
+			current.Checks = withoutCheck(next, "resubmitted")
 			current.Status = ledger.Posted
 		}
 	case "correct":

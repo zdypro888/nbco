@@ -4,7 +4,18 @@ nodes:
       level: file
       anchor:
         file: store/expense_settlement_test.go
-        hash: sha256:78cce8cb0cffbc0a0787d716eb46f838c01f6929d1af3ed08df765c326cba8fa
+        hash: sha256:468591ddfd4ac94b03170c807121ce19cffa72c6edca1712114fceb6aa39aaf5
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:29:55.003335Z
+      entries:
+        - id: e_d8eec219
+          kind: contract
+          text: 退回后只有本人待补充，重提后只有获授权复核人可确认。任一版本上 returned 与 resubmitted 同时存在会使双方待办都丢失，需跨两轮验证 Today。
+          confidence: inferred
+          at: 2026-12-30T17:44:05.787625Z
+          author: codex
+      keywords:
+        - testexpenserecheckpriceanddelegation
+        - 公司汇总趋势
+        - 多次退回

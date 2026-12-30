@@ -2,10 +2,11 @@ package store
 
 import (
 	"errors"
-	"github.com/zdypro888/nbco/ledger"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/zdypro888/nbco/ledger"
 )
 
 func testExpenseProof(t *testing.T, s *Store, owner int64, hash string) int64 {
@@ -111,6 +112,32 @@ func TestExpenseRecheckPriceAndDelegation(t *testing.T) {
 		t.Fatal(y)
 	}
 	change(u, y, "confirm", ErrReviewerRequired)
+	// The reviewer may request another clarification. Exactly one party
+	// must have the item on their day list at each step of the handoff.
+	checkQueue := func(actor int64, visible bool) {
+		t.Helper()
+		w, err := s.Today(ctx, actor, 10, 0, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if visible && (w.Total != 1 || len(w.Items) != 1 || w.Items[0].Kind != "expense" || w.Items[0].ID != y.ID) ||
+			!visible && w.Total != 0 {
+			t.Fatalf("actor %d, want visible=%t, got %+v", actor, visible, w)
+		}
+	}
+	checkQueue(u, false)
+	checkQueue(f, true)
+	y = change(f, y, "return", nil)
+	checkQueue(u, true)
+	checkQueue(f, false)
+	change(f, y, "return", ErrOwnerResponse)
+	if !hasCheck(y.Checks, "returned") || hasCheck(y.Checks, "resubmitted") {
+		t.Fatal(y.Checks)
+	}
+	y = change(u, y, "confirm", nil)
+	checkQueue(u, false)
+	checkQueue(f, true)
+	change(u, y, "confirm", ErrReviewerRequired)
 	if err := s.RevokePerm(ctx, a, KindActive, f, "review_expenses", TargetAll); err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +145,7 @@ func TestExpenseRecheckPriceAndDelegation(t *testing.T) {
 	if _, err := s.ExpenseReport(ctx, f, true, now); !errors.Is(err, ErrForbidden) {
 		t.Fatal(err)
 	}
-	if z := change(a, y, "confirm", nil); z.Status != ledger.Posted {
+	if z := change(a, y, "confirm", nil); z.Status != ledger.Posted || hasCheck(z.Checks, "resubmitted") {
 		t.Fatal(z)
 	}
 }
@@ -196,5 +223,36 @@ func TestExpenseAttachMergeRefundAndRollback(t *testing.T) {
 	report, err = s.ExpenseReport(ctx, u, false, prev)
 	if err != nil || report.Entries[1].Refunded != 2500 || report.Entries[1].Revision != 6 {
 		t.Fatal(report, err)
+	}
+}
+
+func TestExpenseCompanyVolumeUsesOnlyVisibleHistory(t *testing.T) {
+	s, ctx := openTestStore(t), t.Context()
+	a := mkUser(t, s, "甲", false).ID
+	b := mkUser(t, s, "乙", false).ID
+	f := mkUser(t, s, "财务", false).ID
+	admin := mkUser(t, s, "授权人", true).ID
+	now := time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC)
+	if err := s.GrantPerm(ctx, Grant{Kind: KindActive, UserID: f, GrantedBy: admin, Action: "review_expenses", Target: TargetAll}); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []struct {
+		id  int64
+		day string
+	}{{a, "2026-10-01"}, {a, "2026-11-02"}, {a, "2026-12-03"}, {b, "2026-12-04"}} {
+		v, err := s.RecordExpense(ctx, p.id, expenseData(p.day, 2, 1000), now)
+		if err != nil || v.Status != ledger.Posted || hasCheck(v.Checks, "quantity") {
+			t.Fatal(v, err)
+		}
+	}
+	for _, uid := range []int64{a, b} {
+		r, err := s.ExpenseReport(ctx, uid, false, now)
+		if err != nil || len(r.Entries) != 1 || r.Entries[0].OwnerID != uid || len(r.Trends) != 0 {
+			t.Fatal(r, err)
+		}
+	}
+	r, err := s.ExpenseReport(ctx, f, true, now)
+	if err != nil || len(r.Trends) != 1 || r.Trends[0].Quantities != ([3]ledger.Quantity{2000, 2000, 4000}) {
+		t.Fatal(r, err)
 	}
 }
