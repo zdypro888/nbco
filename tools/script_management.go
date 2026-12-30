@@ -101,6 +101,9 @@ func saveScriptTool(d Deps, u *store.User, update bool) ai.Tool {
 			if err != nil {
 				return scriptFailure(err)
 			}
+			if current.ShareID != 0 {
+				return managedShareResult()
+			}
 			if current.Version != a.Version {
 				return scriptFailure(store.ErrConflict)
 			}
@@ -219,6 +222,9 @@ func scriptAccess(st *store.ScriptTool) string {
 	if st.Personal {
 		return "仅本人 · " + st.RequiredAction
 	}
+	if st.ShareID != 0 {
+		return fmt.Sprintf("限指定成员 · %s · 仅本人文件 · 申请 #%d", st.RequiredAction, st.ShareID)
+	}
 	if st.RequiredAction == "" {
 		return "已加入员工私聊"
 	}
@@ -242,6 +248,9 @@ func testScriptTool(d Deps, u *store.User) ai.Tool {
 		st, err := d.Store.ScriptToolForEditor(ctx, a.ID, u.ID, u.IsSuperadmin)
 		if err != nil {
 			return scriptFailure(err)
+		}
+		if st.ShareID != 0 {
+			return managedShareResult()
 		}
 		grants, err := scriptValidationGrants(ctx, d, u)
 		if err != nil {
@@ -281,6 +290,9 @@ func enableScriptTool(d Deps, u *store.User) ai.Tool {
 		st, err := d.Store.ScriptToolForEditor(ctx, a.ID, u.ID, u.IsSuperadmin)
 		if err != nil {
 			return scriptFailure(err)
+		}
+		if st.ShareID != 0 {
+			return managedShareResult()
 		}
 		if a.Version != st.Version || a.Enabled && (!scriptTestCurrent(d, st) || staticToolNames(d, u)[st.Name]) {
 			return rejectedToolResult("version_conflict", "版本、测试环境或注册名称已变化，请检查定义并重新测试。"), nil

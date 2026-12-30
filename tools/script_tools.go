@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -97,6 +98,7 @@ func dynamicScriptTools(ctx context.Context, d Deps, u *store.User, grants []sto
 				return "", err
 			}
 			if !current.Enabled || current.Version != script.Version || !scriptTestCurrent(d, current) ||
+				current.ShareID != script.ShareID || current.ShareID != 0 && !slices.Contains(current.SharedWith, u.ID) ||
 				current.Personal != script.Personal || current.Personal && current.CreatedBy != u.ID ||
 				current.Name != script.Name || current.TestedSourceHash != script.TestedSourceHash || current.RequiredAction != script.RequiredAction ||
 				current.Runtime != script.Runtime || !bytes.Equal(current.InputSchema, script.InputSchema) {
@@ -123,7 +125,7 @@ func dynamicScriptTools(ctx context.Context, d Deps, u *store.User, grants []sto
 		toolDef.Maturity = ai.ToolMaturityExperimental
 		toolDef.RequiredAction = script.RequiredAction
 		toolDef.GroupSensitive = true
-		toolDef.AuditMetadataOnly = script.Personal
+		toolDef.AuditMetadataOnly = script.Personal || script.ShareID != 0
 		out = append(out, toolDef)
 	}
 	return out
@@ -442,7 +444,7 @@ func runIsolatedScript(ctx context.Context, d Deps, u *store.User, st *store.Scr
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		return invalidToolArgumentsResult(err), nil
 	}
-	return runCode(ctx, d, u, codeInput{Language: st.Runtime, Code: st.Source, FileIDs: fields.FileIDs, Packages: st.Packages}, raw, testing)
+	return runCode(ctx, d, u, codeInput{Language: st.Runtime, Code: st.Source, FileIDs: fields.FileIDs, ownFilesOnly: st.ShareID != 0, Packages: st.Packages}, raw, testing)
 }
 
 func renderScriptToolList(d Deps, items []*store.ScriptTool) string {

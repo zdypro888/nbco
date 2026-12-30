@@ -40,10 +40,11 @@ func toolboxTools(d Deps, u *store.User) []ai.Tool {
 var pythonPackages = []string{"openpyxl", "xlsxwriter", "pypdf", "python-docx", "pillow", "beautifulsoup4"}
 
 type codeInput struct {
-	Language string   `json:"language"`
-	Code     string   `json:"code"`
-	Packages []string `json:"packages,omitempty"`
-	FileIDs  []int64  `json:"file_ids,omitempty"`
+	Language     string   `json:"language"`
+	Code         string   `json:"code"`
+	Packages     []string `json:"packages,omitempty"`
+	FileIDs      []int64  `json:"file_ids,omitempty"`
+	ownFilesOnly bool
 }
 
 func runCodeTool(d Deps, u *store.User) ai.Tool {
@@ -84,7 +85,7 @@ func runCode(ctx context.Context, d Deps, u *store.User, a codeInput, args json.
 	if len(args) > 128<<10 {
 		return rejectedToolResult("invalid_arguments", "脚本参数超过 128 KiB。"), nil
 	}
-	inputs, err := readToolInputs(ctx, d, u, a.FileIDs)
+	inputs, err := loadToolInputs(ctx, d, u, a.FileIDs, a.ownFilesOnly)
 	if err != nil {
 		return rejectedToolResult("file_unavailable", err.Error()), nil
 	}
@@ -132,6 +133,10 @@ func runtimeFailure(ctx context.Context, err error) (string, error) {
 }
 
 func readToolInputs(ctx context.Context, d Deps, u *store.User, ids []int64) ([]toolbox.File, error) {
+	return loadToolInputs(ctx, d, u, ids, false)
+}
+
+func loadToolInputs(ctx context.Context, d Deps, u *store.User, ids []int64, ownOnly bool) ([]toolbox.File, error) {
 	var inputs []toolbox.File
 	remaining := int64(toolbox.MaxBytes)
 	unavailable := errors.New("指定文件不存在、无权读取、已变化或超出总量 8 MiB。")
@@ -143,7 +148,7 @@ func readToolInputs(ctx context.Context, d Deps, u *store.User, ids []int64) ([]
 		}
 		seen[id] = true
 		f, err := d.Store.FileByID(ctx, id)
-		if err != nil || f.SizeBytes < 0 || f.SizeBytes > remaining {
+		if err != nil || ownOnly && (f.CreatedBy == nil || *f.CreatedBy != u.ID) || f.SizeBytes < 0 || f.SizeBytes > remaining {
 			return nil, unavailable
 		}
 		fp, err := safefs.OpenRegular(d.FileRoot, f.StoragePath)

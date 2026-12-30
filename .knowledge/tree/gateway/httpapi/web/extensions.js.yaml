@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/extensions.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/extensions.js
+        hash: sha256:bc0c9c8409d2fb53a1de3e0db62d97395702f30214ff6a5652784623e17be472
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:16:22.311578Z

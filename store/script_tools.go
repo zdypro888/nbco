@@ -31,15 +31,17 @@ type ScriptTool struct {
 	TestedRuntimeID  string
 	CandidateID      *int64
 	Personal         bool
+	ShareID          int64
+	SharedWith       []int64
 }
 
-const scriptToolCols = `id, name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result, tested_source_hash, last_test_ok, created_at, updated_at, version, packages, tested_runtime_id, candidate_id, personal`
+const scriptToolCols = `id, name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result, tested_source_hash, last_test_ok, created_at, updated_at, version, packages, tested_runtime_id, candidate_id, personal, COALESCE(share_id,0), shared_with`
 
 func scanScriptTool(row interface{ Scan(...any) error }) (*ScriptTool, error) {
 	var st ScriptTool
 	if err := row.Scan(&st.ID, &st.Name, &st.Description, &st.Runtime, &st.InputSchema, &st.Source,
 		&st.Enabled, &st.RequiredAction, &st.CreatedBy, &st.LastTestResult, &st.TestedSourceHash,
-		&st.LastTestOK, &st.CreatedAt, &st.UpdatedAt, &st.Version, &st.Packages, &st.TestedRuntimeID, &st.CandidateID, &st.Personal); err != nil {
+		&st.LastTestOK, &st.CreatedAt, &st.UpdatedAt, &st.Version, &st.Packages, &st.TestedRuntimeID, &st.CandidateID, &st.Personal, &st.ShareID, &st.SharedWith); err != nil {
 		return nil, wrapErr(err)
 	}
 	return &st, nil
@@ -92,7 +94,7 @@ func (s *Store) UpdateScriptTool(ctx context.Context, id int64, t ScriptTool) (*
      packages = COALESCE($8::text[], packages),
      enabled = false, last_test_result = '', tested_source_hash = '', tested_runtime_id = '', last_test_ok = false,
      version=version+1, updated_at=now()
-   WHERE id = $1 AND version=$9 AND personal=$10 AND (NOT personal OR created_by=$11)
+   WHERE id = $1 AND share_id IS NULL AND version=$9 AND personal=$10 AND (NOT personal OR created_by=$11)
    RETURNING `+scriptToolCols,
 		id, t.Name, t.Description, t.Runtime, nullableJSON(t.InputSchema), t.Source, t.RequiredAction, t.Packages, t.Version, t.Personal, t.CreatedBy))
 	if err == ErrNotFound {
@@ -114,7 +116,7 @@ func (s *Store) SetScriptToolEnabled(ctx context.Context, id, version, reviewerI
 	if st.Personal && st.CreatedBy != reviewerID {
 		return ErrNotFound
 	}
-	if st.Version != version || reviewerID <= 0 || enabled && (!st.LastTestOK || st.TestedSourceHash != ScriptToolSourceHash(st.Source) || (st.Runtime != "starlark" && st.TestedRuntimeID == "")) {
+	if st.ShareID != 0 || st.Version != version || reviewerID <= 0 || enabled && (!st.LastTestOK || st.TestedSourceHash != ScriptToolSourceHash(st.Source) || (st.Runtime != "starlark" && st.TestedRuntimeID == "")) {
 		return ErrConflict
 	}
 	// A proposal is not published when drafted or tested. Serialize first
@@ -153,7 +155,7 @@ func (s *Store) RecordScriptToolTest(ctx context.Context, tested *ScriptTool, ru
 	st, err := scanScriptTool(s.pool.QueryRow(ctx, `UPDATE script_tools
    SET last_test_result=$3,tested_source_hash=$4,last_test_ok=$5,tested_runtime_id=$6,
        enabled=enabled AND $5 AND tested_runtime_id=$6,version=version+1,updated_at=now()
-   WHERE id=$1 AND version=$2 AND source=$7 AND personal=$8 AND (NOT personal OR created_by=$9) RETURNING `+scriptToolCols,
+   WHERE id=$1 AND share_id IS NULL AND version=$2 AND source=$7 AND personal=$8 AND (NOT personal OR created_by=$9) RETURNING `+scriptToolCols,
 		tested.ID, tested.Version, result, ScriptToolSourceHash(tested.Source), ok, runtimeID, tested.Source, tested.Personal, tested.CreatedBy))
 	if err == ErrNotFound {
 		return nil, ErrConflict
@@ -187,9 +189,10 @@ func (s *Store) ScriptToolForEditor(ctx context.Context, id, actorID int64, team
 // test hash and current permissions before running it.
 func (s *Store) EnabledScriptCatalog(ctx context.Context, actorID int64, admin bool, actions []string) ([]ScriptTool, error) {
 	rows, err := s.pool.Query(ctx, `SELECT id,name,description,runtime,input_schema,required_action,
-		version,tested_source_hash,tested_runtime_id,personal FROM script_tools
+		version,tested_source_hash,tested_runtime_id,personal,COALESCE(share_id,0) FROM script_tools
 		WHERE enabled AND last_test_ok AND tested_source_hash<>''
 		  AND (NOT personal OR created_by=$1)
+		  AND (share_id IS NULL OR $1=ANY(shared_with))
 		  AND ($2 OR required_action='' OR required_action=ANY($3::text[]))
 		ORDER BY id DESC`, actorID, admin, actions)
 	if err != nil {
@@ -198,7 +201,7 @@ func (s *Store) EnabledScriptCatalog(ctx context.Context, actorID int64, admin b
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (ScriptTool, error) {
 		var t ScriptTool
 		err := row.Scan(&t.ID, &t.Name, &t.Description, &t.Runtime, &t.InputSchema, &t.RequiredAction,
-			&t.Version, &t.TestedSourceHash, &t.TestedRuntimeID, &t.Personal)
+			&t.Version, &t.TestedSourceHash, &t.TestedRuntimeID, &t.Personal, &t.ShareID)
 		return t, err
 	})
 }

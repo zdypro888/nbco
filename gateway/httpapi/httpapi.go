@@ -78,7 +78,7 @@ func workerFinalization(id, claimID, kind string, payload any) store.WorkerRunFi
 var indexHTML []byte
 
 //go:embed web/mark.svg web/horizon.svg web/flight.svg web/shell.css web/shell.js
-//go:embed web/today.js web/waits.js web/evals.js web/expenses.js web/expenses.css web/expense-forms.js
+//go:embed web/today.js web/waits.js web/evals.js web/extensions.js web/expenses.js web/expenses.css web/expense-forms.js
 //go:embed web/app.css web/icons.svg web/app.js web/task-board.js web/login.js web/http-client.js web/team.js
 //go:embed web/task-compose.js web/task-detail.js web/task-followups.js web/uploads.js web/inbox.js web/model-check.js web/assistant.js web/library.js web/schedules.js web/learning.js
 var webAssets embed.FS
@@ -209,6 +209,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/assistant/history", s.handleAssistantHistory)
 	mux.HandleFunc("POST /api/assistant/new-topic", s.handleNewTopic)
 	mux.HandleFunc("GET /api/me", s.handleMe)
+	mux.HandleFunc("GET /api/me/programs", s.handlePrograms)
+	mux.HandleFunc("POST /api/me/programs", s.handleSubmitProgram)
+	mux.HandleFunc("GET /api/me/programs/{id}", s.handleProgramReview)
+	mux.HandleFunc("POST /api/me/programs/{id}", s.handleProgramDecision)
 	mux.HandleFunc("GET /api/inbox", s.handleInbox)
 	mux.HandleFunc("POST /api/inbox/read", s.handleReadInbox)
 	mux.HandleFunc("GET /api/inbox/{id}/file", s.handleInboxFile)
@@ -561,6 +565,9 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	data := map[string]any{
 		"id": u.ID, "name": u.Name, "is_superadmin": u.IsSuperadmin,
 		"is_worker": u.IsWorker, "owner_id": u.OwnerID,
+	}
+	if !u.IsWorker && strings.TrimSpace(r.Header.Get("X-Ihtml-User")) == "" {
+		data["can_review_programs"] = tools.CanReviewPrograms(r.Context(), s.deps, u)
 	}
 	if unread, err := s.store.InboxUnread(r.Context(), u.ID); err == nil {
 		data["unread_notifications"] = unread

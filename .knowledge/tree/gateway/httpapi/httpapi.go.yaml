@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:6d1638b47238736c7f82beb39c78713568361dd53e190c0b9834dcd86cf546e9
+        hash: sha256:bb1d77006396f000610c98d6630b942027e1cd347382e16b101c32e6c6f3bd9b
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -86,7 +86,7 @@ nodes:
         hash: sha256:0f8eb1ef0ea5472d202081776d60779a276cc309e4c2c03b4f63f62754ed495f
         struct_hash: sha256:955538bcde47f59e32c0c52e92f80d065124546e795a1a50aef7cbe81a674684
         doc_struct_hash: sha256:955538bcde47f59e32c0c52e92f80d065124546e795a1a50aef7cbe81a674684
-        lines: [80, 82]
+        lines: [80, 84]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#LLMConfig
@@ -127,10 +127,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.Handler
-        hash: sha256:60eb3651e91eb5066fb69711ce878b1778d541e97b7a8e23b052710ba8c02720
-        struct_hash: sha256:98df9bd65a09a98cdf42fffeff31a78178f6fdb29a6f7f7ce89b1d0ccc13fa27
-        doc_struct_hash: sha256:a4cd7e1f307b694bee162f51291f0d99dd848079c45b9bc3ecd5e124fe047b9e
-        lines: [156, 289]
+        hash: sha256:0a3989d0f4eceac3901f64ee26a9f512c1ccfd3b4038e72c745b6ebde05801eb
+        struct_hash: sha256:c42dd6720e9b4a6ee4f0fe25581ad1a8e1f391f9cab9fb26c409467ce4fb6636
+        doc_struct_hash: sha256:968393803cf8fba0294b7e640d68a55ea92dca8c94e791e2693ec63cc1abec82
+        lines: [156, 293]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleReady
@@ -259,10 +259,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleMe
-        hash: sha256:ff4f644c067e8044b3be9eb7d77d9b7afbfe36e762ce0b8fdbbd4d7ced95ba3c
-        struct_hash: sha256:d138151e9bff2373c99143187b9f085ba7feb5264646211ce63132fbd85055c0
-        doc_struct_hash: sha256:d138151e9bff2373c99143187b9f085ba7feb5264646211ce63132fbd85055c0
-        lines: [524, 543]
+        hash: sha256:7b0a4c76aa2e146ff999a685f17c9fef658f9d286e6a833e384eb6839d72b175
+        struct_hash: sha256:88ab6711fc525b00b85c325c2878761a03293065bf739d8b89fd91ef594bf263
+        doc_struct_hash: sha256:88ab6711fc525b00b85c325c2878761a03293065bf739d8b89fd91ef594bf263
+        lines: [559, 581]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleUsers

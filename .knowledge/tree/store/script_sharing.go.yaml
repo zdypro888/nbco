@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/script_sharing.go
+      level: file
+      anchor:
+        file: store/script_sharing.go
+        hash: sha256:fa5db195c34b0a548c0ca48cf277db0c5ed85e375cb63c1cf820c00f8939dda7
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:16:22.289987Z
+      entries:
+        - id: e_4aaa6b96
+          kind: contract
+          text: 共享版的授权、启停和测试只能通过审核记录变更。事务重读作者个人版本和运行身份，提交新版本只在发布时原子替换旧版。快照不得序列化完整 ScriptTool（含私有试跑记录）。
+          confidence: inferred
+          at: 2026-12-30T17:17:35.432329Z
+          author: codex
+      keywords:
+        - 共享工具
+        - scriptshare
+        - 个人脚本送审

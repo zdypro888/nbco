@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/script_tools.go
-        hash: sha256:338e375b9bc78bf5681b2b84a89474c36d82621883a56e1561f2b018318a3077
+        hash: sha256:650cfe3999b6f53a4f5fb32f48d75798fb3bff273f46af899dbba6a3e5969691
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: tools/script_tools.go
         symbol: dynamicScriptTools
-        hash: sha256:f642bdd6ccc24b635a9c1ef8caf8338ccae484fab77a1d5973b22d5e3eb7232c
-        struct_hash: sha256:61c3b0d2701e5d50a048d772d356afddf76d618f1320b0c479b27a6ad0b42995
-        doc_struct_hash: sha256:61c3b0d2701e5d50a048d772d356afddf76d618f1320b0c479b27a6ad0b42995
-        lines: [67, 130]
+        hash: sha256:7ad6a2e0ddb5c61f564b6167a8b74a2907a32b12229ff7c7a6374c378f5159e9
+        struct_hash: sha256:5e7eafbccfaa56b90b13244fb400a2021edcdfaaf4d0aa1274c0fba0b9487438
+        doc_struct_hash: sha256:5e7eafbccfaa56b90b13244fb400a2021edcdfaaf4d0aa1274c0fba0b9487438
+        lines: [68, 132]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -104,14 +104,16 @@ nodes:
           at: 2026-12-30T10:41:02.624588Z
           confirmed_at: 2026-12-30T11:39:27.888174Z
           author: codex
+        - id: e_5589d7f7
+          kind: contract
+          text: 审核发布版只认 shared_with 中的当前活跃授权成员，超管无成员豁免。发现仅加载元数据，调用重读 share_id、成员、版本、运行环境和文件所有者，记录审计元数据。个人脚本与旧团队工具沿用原逻辑。
+          confidence: inferred
+          at: 2026-12-30T17:16:20.592673Z
+          author: codex
       keywords:
-        - 个人脚本
-        - 脚本插件
-        - ai 编程
-        - 自定义工具
-        - use_toolbox
-        - toolbox
-        - script registry
+        - 限成员共享
+        - 工具送审
+        - 共享停用
     - id: tools/script_tools.go#scriptValidationBuiltins
       level: function
       anchor:
@@ -238,10 +240,10 @@ nodes:
       anchor:
         file: tools/script_tools.go
         symbol: runIsolatedScript
-        hash: sha256:41aad66f4e1d569de6b68df1bc271c5a7e45352ccc57001e7d3329b224291f51
-        struct_hash: sha256:08cf904319f414e2a1a80ff6d4b60762e119178427a01a9442937436d8e6eca3
-        doc_struct_hash: sha256:08cf904319f414e2a1a80ff6d4b60762e119178427a01a9442937436d8e6eca3
-        lines: [444, 455]
+        hash: sha256:f66cd34414f530bb05f84a6405d7dfa962780bd2865ec97f31f3ede917772b18
+        struct_hash: sha256:c4741f60fdf3af50f2e6b88b1ce3f0df3b3adf0572048d299f3cbc79eeec3b14
+        doc_struct_hash: sha256:c4741f60fdf3af50f2e6b88b1ce3f0df3b3adf0572048d299f3cbc79eeec3b14
+        lines: [437, 448]
       status: fresh
       since: 2026-12-30T10:40:51.067391Z
     - id: tools/script_tools.go#scriptRuntimeCurrent

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/programs_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/programs_test.go
+        hash: sha256:d5ea84ce3cd04255a1d812862bf3060ff8bc2968d8ab1ff6986384e6f44aed66
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:16:22.303556Z

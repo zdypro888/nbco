@@ -8,6 +8,7 @@ import { openFollowups, watchFollowups } from "./task-followups.js";
 import { taskDraft, actionInput, taskActionsHTML, fileSummary, loadActivity, taskUpdatesHTML } from "./task-detail.js";
 import { uploadBatch, sendBatch } from "./uploads.js";
 import { evalPanel, evalAction } from "./evals.js";
+import { openExtensions } from "./extensions.js";
 import { mountWaits } from "./waits.js";
 import { mountToday, openDayMaterial } from "./today.js";
 import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
@@ -357,6 +358,8 @@ function renderContent(question) {
     break;
   default:
     el.innerHTML = renderCommandRoute();
+    el.querySelector("[data-extensions]")?.addEventListener("click", () =>
+      openExtensions({ me:state.me, signal:state.controller.signal, esc, fmtTime, api }));
     mountToday(el.querySelector("[data-today]"),state,{esc,icon,fmtTime,api,invoke:invokeTool,open:openDayItem});
     mountWaits(el.querySelector("[data-waits]"),state.controller.signal,{esc,fmtTime,api,open:id=>loadRoute("tasks",{taskID:id})});
     break;
@@ -461,6 +464,8 @@ function renderCommandRoute() {
           ${summary.map(([ico, label, value, route]) =>
             `<button ${route ? `data-route="${route}"` : 'data-action="open-inbox"'}>${icon(ico)}${label}
               <b ${route ? "" : "data-unread"}>${esc(value)}</b>${icon("chevron-right")}</button>`).join("")}
+          ${state.me.can_review_programs || state.me.has_connections ?
+            `<button data-extensions>${icon("tools")}工具与连接<b></b>${icon("chevron-right")}</button>` : ""}
         </section>
       </aside>
     </div>

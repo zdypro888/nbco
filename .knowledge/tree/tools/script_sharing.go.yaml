@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/script_sharing.go
+      level: file
+      anchor:
+        file: tools/script_sharing.go
+        hash: sha256:504bdf78c48ce3db0806d8412c449208fb78fd374e7de76c814c82565730866f
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T17:16:22.314319Z

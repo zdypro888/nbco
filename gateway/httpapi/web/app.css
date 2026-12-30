@@ -1460,3 +1460,21 @@ body:has(.action-dialog[open]) { overflow: hidden; }
 .eval-dialog pre,.eval-code {font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-width:100%}
 .eval-dialog .eval-code {min-height:190px}
 .eval-dialog .form-error:empty {display:none}
+
+.ext-dialog { width:min(660px,calc(100% - 24px)); overflow-wrap:anywhere; }
+.ext-dialog .dialog-body,.ext-view { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.ext-dialog h3 { margin:0; font-size:16px; }
+.ext-dialog small { display:block; color:var(--muted); line-height:1.55; margin-top:4px; }
+.ext-nav { display:flex; gap:6px; flex-wrap:wrap; }
+.ext-nav [aria-pressed] { padding:9px 12px; color:var(--muted); border-radius:9px; }
+.ext-nav [aria-pressed=true] { color:var(--blue); background:var(--panel-soft); font-weight:600; }
+.ext-row { display:flex; width:100%; align-items:center; justify-content:space-between; text-align:left; padding:13px 2px; gap:10px; border-bottom:1px solid var(--line); }
+.ext-row span:last-child,.ext-dialog summary { color:var(--blue); cursor:pointer; flex-shrink:0; font-size:14px; padding-block:5px; }
+.ext-dialog pre,.ext-definition,.ext-test { margin:6px 0; background:var(--panel-soft); border-radius:10px; padding:12px; }
+.ext-dialog pre { font:13px/1.6 ui-monospace,monospace; white-space:pre-wrap; overflow:auto; max-height:45vh; }
+.ext-dialog .ext-scope { font-size:13px; border-left:3px solid var(--blue); padding-left:10px; }
+.ext-test.bad { color:var(--red); }
+.ext-dialog .ext-check { display:flex; align-items:baseline; max-width:100%; gap:9px; line-height:1.65; cursor:pointer; }
+.ext-people { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:8px; max-height:30vh; overflow:auto; }
+.ext-dialog form { border-top:1px solid var(--line); padding-top:14px; }
+.ext-dialog[aria-busy=true] .dialog-body { opacity:.65; pointer-events:none; }

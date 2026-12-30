@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/toolbox.go
-        hash: sha256:02df3ca86f7502667f335c0514b5f6b200f58e8bd00100e101960e19b746c9f1
+        hash: sha256:a5bf278480a91ec73b8cebf4c7a88b9d2798d6d3d33487a239d0673657c3b0b9
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T09:18:02.082682Z
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: tools/toolbox.go
         symbol: runCode
-        hash: sha256:9147d858056136e4a38d92c2214d1c0038d605ecc5667f178875808dfb4063b8
-        struct_hash: sha256:af981727b63cb57d6b3387e97add1569889f141397c044b5670b85e0bd0ca0c2
-        doc_struct_hash: sha256:af981727b63cb57d6b3387e97add1569889f141397c044b5670b85e0bd0ca0c2
-        lines: [78, 120]
+        hash: sha256:e5deabd88c16c269df7dd8dec9ac5827c7b08777dcbecadff575ed877d1c025f
+        struct_hash: sha256:a20739cb6aab15ea9fa8ae56b98bef20fb8b6fea4b37cdd62c817a81fabfd514
+        doc_struct_hash: sha256:a20739cb6aab15ea9fa8ae56b98bef20fb8b6fea4b37cdd62c817a81fabfd514
+        lines: [81, 123]
       status: fresh
       since: 2026-12-30T09:29:50.449803Z
     - id: tools/toolbox.go#saveToolFiles
