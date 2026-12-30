@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: store/worker_practices.go
         symbol: Store.DecideWorkerPractice
-        hash: sha256:28d15048026a9524e916536037a6162fe12c4969690d7b06bacc90ddba4dc505
-        struct_hash: sha256:9e1a79b469af5acde1d91fa44807c8b68ffb4e1ae0f7066790e091855aa8feae
-        doc_struct_hash: sha256:9e1a79b469af5acde1d91fa44807c8b68ffb4e1ae0f7066790e091855aa8feae
-        lines: [187, 279]
+        hash: sha256:9ac3ee18c7293a212af293cfa39a405b315e8ef36fca5037d56dbb0d1eb2fab7
+        struct_hash: sha256:174841defee631271d128c98bb5ca285099f529a654b4491b7fb3edf78e76dbe
+        doc_struct_hash: sha256:174841defee631271d128c98bb5ca285099f529a654b4491b7fb3edf78e76dbe
+        lines: [255, 348]
       status: fresh
       since: 2026-12-29T04:34:42.435021Z
     - id: store/worker_practices.go#validatePracticeContent
@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: store/worker_practices.go
         symbol: PracticeBase
-        hash: sha256:61930daf07d700addd3e783131def9423719ad1c26832079f8c09992fa8a1766
-        struct_hash: sha256:4b34f0276e1592764764d0cc19e5d7c6f08109876c845de4eeaffcff1b34d4b4
-        doc_struct_hash: sha256:e7d34b744836c232d9f8c312de3abb19493ad6fcc908df7f78519ae35592faea
-        lines: [281, 290]
+        hash: sha256:91a684e453897405c1cdd5880dd7bcbc4d08e3d1e5511e83df8951dc26cca73a
+        struct_hash: sha256:e30ae04fbc4f92fb9df8eda3b8b6c5ab5b7725de6eb86e48b440692827eb48e6
+        doc_struct_hash: sha256:90bbc9bd814f335a9d30cac7f7a62c68a0cde37afa575b436381c9ad427a37b3
+        lines: [350, 360]
       status: fresh
       since: 2026-12-29T05:02:49.104392Z
     - id: store/worker_practices.go#practiceBase
@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: store/worker_practices.go
         symbol: practiceBase
-        hash: sha256:3c4ced0a9474b1959f2eeaa25ac3af80e8aa86822618a13dfe22e310feee9c1a
-        struct_hash: sha256:a1ad926c2745db48625a79f4fc1179b3fc78e5ae2398e796878ae2151c303053
-        doc_struct_hash: sha256:427d104c85b36e6a9906cea5675bc551370bd54a0795a36fc03c3636181ada03
-        lines: [359, 391]
+        hash: sha256:846f6d6b937d3b1cf84b70a38192e2d6beaa85fe2e809820af9131ef9f3e50fc
+        struct_hash: sha256:44451d153d90995481f09672eb046d88f7ff3ffe6213ee640c644104af7b27a1
+        doc_struct_hash: sha256:4495a819e67b45c02bddcf541fa2f719af0d568f2fdb2247aa81640e13891427
+        lines: [362, 394]
       status: fresh
       since: 2026-12-29T05:02:49.105655Z
       entries:
@@ -113,10 +113,10 @@ nodes:
       anchor:
         file: store/worker_practices.go
         symbol: PracticeDecision
-        hash: sha256:d47fb5dc0686e86874b659c495034c9ae0a76f120e7a90bb28dab9e9b11a50f8
-        struct_hash: sha256:93c2fba49b32a94ebad4d7b6e6e02ae8b6af5f7ac883b3d8922b77192598d035
-        doc_struct_hash: sha256:9ddecfffd8e47d5269aee2e09c4a4533ef8349136ef488f778ebbf8375648039
-        lines: [139, 150]
+        hash: sha256:81e9d9d016533d12e2a07d050314edd1c9c4a249d6515799313aec973619b207
+        struct_hash: sha256:535eefe31cee73eb5ad79dfa9d2e8e2ae284b24aa146fc967544d8141e3c66db
+        doc_struct_hash: sha256:75b11e7835fec6b865190ee3880228ac9b8365300481ee03197dd06c6fb1b85e
+        lines: [157, 169]
       status: fresh
       since: 2026-12-29T05:02:49.106741Z
     - id: store/worker_practices.go#practiceFeedback

@@ -59,10 +59,10 @@ nodes:
       anchor:
         file: store/worker_practice_views.go
         symbol: PracticeVersion.scanArgs
-        hash: sha256:117c8db9283ddd05c72db6ee7c8faf87583d78a45f55b99119829bccab47f68e
-        struct_hash: sha256:52476398388bd578cbd8e0101d0a0a4fe563e62b462b59ebe09a590614512ff8
-        doc_struct_hash: sha256:52476398388bd578cbd8e0101d0a0a4fe563e62b462b59ebe09a590614512ff8
-        lines: [97, 99]
+        hash: sha256:ffac31a6d94f00cb825634908930b07062133eacf16eb5c92dc3f3b3d50f8839
+        struct_hash: sha256:aee5768e797d80f338d3eea87415a109dbdfe4cfc6a44fa99f7af53c8f097ec5
+        doc_struct_hash: sha256:aee5768e797d80f338d3eea87415a109dbdfe4cfc6a44fa99f7af53c8f097ec5
+        lines: [121, 123]
       status: fresh
       since: 2026-12-29T04:34:42.438614Z
     - id: store/worker_practice_views.go#PracticeVersion
@@ -70,10 +70,10 @@ nodes:
       anchor:
         file: store/worker_practice_views.go
         symbol: PracticeVersion
-        hash: sha256:23e80a39dd1c720d486ca72bc188ebfbdb9b6608e2bf455a63100e38eb12ee18
-        struct_hash: sha256:0af6410a839118f6ebe862e0d54d51fe43330ff68e7d27bfe926da43e087e5a1
-        doc_struct_hash: sha256:0af6410a839118f6ebe862e0d54d51fe43330ff68e7d27bfe926da43e087e5a1
-        lines: [22, 32]
+        hash: sha256:3c4da884a092ecd02a7b9c8fd52810c5f2eaf8a6341de4e21dbd4bb81bc00032
+        struct_hash: sha256:fc8e9d87f9e5ebb60993db293a39f3159f41272b0ff9e50d0cf3c7610fe82df8
+        doc_struct_hash: sha256:fc8e9d87f9e5ebb60993db293a39f3159f41272b0ff9e50d0cf3c7610fe82df8
+        lines: [32, 43]
       status: fresh
       since: 2026-12-29T05:02:49.110506Z
     - id: store/worker_practice_views.go#WorkerPractice
@@ -92,10 +92,10 @@ nodes:
       anchor:
         file: store/worker_practice_views.go
         symbol: practiceVersionStatsSQL
-        hash: sha256:5b159aa7d6534da5a8a6ce2b9d2b6fddad71fc90a87653df2b300fe448f0ef91
-        struct_hash: sha256:86bac8b791cfa4b131118ec085476a4b2b3c871c14dcdef63cae88d654439594
-        doc_struct_hash: sha256:a4809b39e791fe4622e5160221979939ade296859afcc90cd0d541ff700a4fcf
-        lines: [81, 118]
+        hash: sha256:46f110b9ff4c48c695082ac4b7d381f84d5e4e1ea3569b6706f1e1f1459381c5
+        struct_hash: sha256:c6b2c1fa283449580773d5ff383acce36f58803826119ead711d618440cc874f
+        doc_struct_hash: sha256:dec7ad62601e459c76273a928b7ad7a6ce7be7e76f172271633ae1433627b8a1
+        lines: [82, 119]
       status: fresh
       since: 2026-12-29T05:14:39.467742Z
       entries:

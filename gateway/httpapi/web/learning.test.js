@@ -139,3 +139,18 @@ test("AI editing sends only the visible method and can shorten long merged steps
   values.set("procedure", "先检查 [redacted]");
   assert.throws(() => practiceDraft(active, values), /脱敏/);
 });
+
+test("semantic matching is a reviewed version setting, separate from history preview and adoption", async () => {
+  const { practiceEditor, practiceDecision, practicePanel } = await import("./learning.js");
+  const values = new Map(Object.entries({ ...method, mode: "compare", matching: "semantic" }));
+  const optedIn = { ...active, current: { ...active.current, semantic_match: true } };
+  assert.match(practiceEditor(optedIn, ui), /value="semantic" selected/);
+  assert.doesNotMatch(practiceEditor(active, ui), /value="semantic" selected/);
+  assert.match(practicePanel({ items: [optedIn] }, ui), /AI 语义匹配/);
+  assert.match(practiceEditor(optedIn, ui), /只代表字面匹配/);
+  assert.equal(practiceDecision(active, "publish", values).semantic_match, true);
+  assert.equal(practiceDecision(active, "publish", values, 1).semantic_match, undefined);
+  assert.equal(practiceDecision(active, "pause", values).semantic_match, undefined);
+  values.set("matching", "literal");
+  assert.equal(practiceDecision(optedIn, "publish", values).semantic_match, undefined);
+});

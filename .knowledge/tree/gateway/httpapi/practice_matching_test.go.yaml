@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/practice_matching_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/practice_matching_test.go
+        hash: sha256:412a252b8c70c3bb919217ee1bdec768f0c401f5a73913a5b5798fd8ae11c7ce
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T06:40:31.055715Z
+    - id: gateway/httpapi/practice_matching_test.go#TestPracticeMatchOnlySeesEligibleSummaries
+      level: function
+      anchor:
+        file: gateway/httpapi/practice_matching_test.go
+        symbol: TestPracticeMatchOnlySeesEligibleSummaries
+        hash: sha256:6b765d946e873811a4bea633472bb8d4d2482de8bc7237ea4df1a531c36a10cf
+        struct_hash: sha256:ac42a7e9c957bb869129807c5d6175a52353a7d6911acd90cba05620850afe97
+        doc_struct_hash: sha256:ac42a7e9c957bb869129807c5d6175a52353a7d6911acd90cba05620850afe97
+        lines: [18, 92]
+      status: fresh
+      since: 2026-12-30T06:40:31.055704Z
+    - id: gateway/httpapi/practice_matching_test.go#TestPracticeMatchRejectsInvalidChoicesAndSkipsBusyModel
+      level: function
+      anchor:
+        file: gateway/httpapi/practice_matching_test.go
+        symbol: TestPracticeMatchRejectsInvalidChoicesAndSkipsBusyModel
+        hash: sha256:a97059f428e130f759c41029bb6666d9eefeea387b2df8f78d2b60257df4df8d
+        struct_hash: sha256:9d4bb41d802c82d442f2ac19e645c58a51d56598cc08205935173c82e97ec5d8
+        doc_struct_hash: sha256:9d4bb41d802c82d442f2ac19e645c58a51d56598cc08205935173c82e97ec5d8
+        lines: [94, 118]
+      status: fresh
+      since: 2026-12-30T06:40:31.05612Z

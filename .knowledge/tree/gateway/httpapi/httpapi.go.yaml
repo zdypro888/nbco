@@ -1036,10 +1036,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerNext
-        hash: sha256:1ea7ceff1c8b2bb8af0362244d23ea20767132e4e68678c62a2d04c8061ce1e2
-        struct_hash: sha256:781fe6ce59eb5e6c1b9902708bf6d840771a185f102a34d5e7739309cb0ee016
-        doc_struct_hash: sha256:9d9049a38f17190f60183f60f2489ffc9e19b0f417e2961da83e8470f86bbed4
-        lines: [2769, 3068]
+        hash: sha256:4d45a7f292bab677e6e6c3b67cea42e41c155deb135468efb0687baedcd38e99
+        struct_hash: sha256:5d43e92a6022157767456620d2d353a6fce42e74a260471b6e591c2fd0c5f29d
+        doc_struct_hash: sha256:834d05261d871343094dcd8adcfdc0ad5432be2318758f8b38eda8cec5181b9d
+        lines: [2782, 3081]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

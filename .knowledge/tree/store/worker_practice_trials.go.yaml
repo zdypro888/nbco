@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/worker_practice_trials.go
         symbol: Store.AssignWorkerPractice
-        hash: sha256:bd9f341510d17e95b359e505d856cdf485c74117c8c46c3878390bfef8e45222
-        struct_hash: sha256:296b4e59c4316faa3addb69caaa1b56e73fe87df4a887d212cbfbb79e76af06e
-        doc_struct_hash: sha256:03b633d741aaf1a37531fb2a8346637fd4e873ea20aeea3ca15fd7fbd8891927
-        lines: [18, 90]
+        hash: sha256:ae6212a486667f2e1ef5fe4030cf2d65f54066f1d2c30667d28f15e14bb293be
+        struct_hash: sha256:5e4bd91da7eae41e0d8d9fb17cfcc6773fa41321ae586ec57dcb8b0f59786aee
+        doc_struct_hash: sha256:8e32609705a45b49417cf141876166f3638b1407ef26ef989d9465424439241a
+        lines: [76, 79]
       status: fresh
       since: 2026-12-29T04:34:42.43606Z
       entries:
@@ -26,6 +26,14 @@ nodes:
           confidence: verified
           at: 2026-12-29T04:34:54.252887Z
           confirmed_at: 2026-12-29T05:21:24.041574Z
+          author: codex
+          superseded_by: e_d496b794
+        - id: e_d496b794
+          kind: contract
+          text: 每个任务最多一条首审试验。原项目、类别、工作主题、活动版本、当前领取有效且未首审，才能用本地短语版或复用已有试验。新语义试验只由 AssignWorkerPracticeWithMatcher 对授权候选选择，模型调用后再核对版本和租约。同一执行重试不能换组或版本，control 不下发。自报采纳、验收和用量分别统计。
+          confidence: verified
+          at: 2026-12-30T06:40:57.211864Z
+          confirmed_at: 2026-12-30T06:41:04.665239Z
           author: codex
       keywords:
         - 策略复用
@@ -41,7 +49,7 @@ nodes:
         hash: sha256:3935a8f56ec8405f4cf29fc99d0dfda0b952ed171d8a26a047c3080bfb3ea884
         struct_hash: sha256:aea74229d8527d431c045ebc250b0b7ca9fa98dfa37c4efa53ac17a5eb66ba67
         doc_struct_hash: sha256:08a3ad5c4085a811ec9f58e9f28aec5d8cfbdd7235ce442221c0a534f84a0918
-        lines: [112, 186]
+        lines: [203, 277]
       status: fresh
       since: 2026-12-29T06:34:10.605036Z
       entries:
@@ -115,3 +123,72 @@ nodes:
         lines: [105, 110]
       status: fresh
       since: 2026-12-29T06:34:10.607738Z
+    - id: store/worker_practice_trials.go#Store.AssignWorkerPracticeWithMatcher
+      level: function
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: Store.AssignWorkerPracticeWithMatcher
+        hash: sha256:a5616ce3322871817b8a75b2573befa262f9b044e9a838c0cc441052ff4bccd0
+        struct_hash: sha256:ad7557d010dff7edc848f6952479d9a88159217f8dba42328d6eb673fc0b7c9b
+        doc_struct_hash: sha256:e46bb6d50be162f09dbb8b75c7faaa2e4ed8f1c6b83652ced545f98361c73974
+        lines: [81, 111]
+      status: fresh
+      since: 2026-12-30T06:40:31.050068Z
+      entries:
+        - id: e_6b44eb0b
+          kind: contract
+          text: 选择器只见本次任务的有界投影和同范围候选摘要，不可指定数据库身份，模型超时或放弃会跳过。短语匹配、已分配试验（含对照）以及历史预览不进选择器。模型调用在锁外进行，返回后重新核实活动版本与当前领取，不能复用过期编号。
+          confidence: verified
+          at: 2026-12-30T06:40:57.523502Z
+          confirmed_at: 2026-12-30T06:41:05.145387Z
+          author: codex
+      keywords:
+        - 语义匹配
+        - 项目经验
+        - 同义改写
+        - practice_match
+        - 重试分组
+    - id: store/worker_practice_trials.go#Store.assignPractice
+      level: function
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: Store.assignPractice
+        hash: sha256:3f579fd232c011353603816ea654e8f338e363c9ffe3f75ad9bcff273ff7e223
+        struct_hash: sha256:fce634dae0e84dd4d29a6fab21b7ae204a50d0c8edb9833eb487d407dee1b286
+        doc_struct_hash: sha256:fce634dae0e84dd4d29a6fab21b7ae204a50d0c8edb9833eb487d407dee1b286
+        lines: [137, 181]
+      status: fresh
+      since: 2026-12-30T06:40:31.050776Z
+    - id: store/worker_practice_trials.go#Store.practiceOptions
+      level: function
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: Store.practiceOptions
+        hash: sha256:eb0c34ca0217af090ef8550be7586e8299f423e0a12bdcf7a23ce6ba6f8429f3
+        struct_hash: sha256:e2e492fd53f879be977597681ede5ffd4522c637d4b997bace3280b50c92aca1
+        doc_struct_hash: sha256:e2e492fd53f879be977597681ede5ffd4522c637d4b997bace3280b50c92aca1
+        lines: [113, 135]
+      status: fresh
+      since: 2026-12-30T06:40:31.051423Z
+    - id: store/worker_practice_trials.go#PracticeMatchInput
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: PracticeMatchInput
+        hash: sha256:355a15ad956abeb9f359617564ff8e7c7e8bd7badc78ee8ecb57a9fa94bc6143
+        struct_hash: sha256:941637ac073858a1db1c25fb64479ea43f6800df89ee9a5bd7e9e7a245886d6d
+        doc_struct_hash: sha256:941637ac073858a1db1c25fb64479ea43f6800df89ee9a5bd7e9e7a245886d6d
+        lines: [29, 35]
+      status: fresh
+      since: 2026-12-30T06:40:31.052046Z
+    - id: store/worker_practice_trials.go#PracticeMatcher
+      level: decl
+      anchor:
+        file: store/worker_practice_trials.go
+        symbol: PracticeMatcher
+        hash: sha256:1c0fa11ac2ec1a32af45c68af929b1a1040988125c7534256c9de3ccc85388b7
+        struct_hash: sha256:077ab5743ef9f8c1fae094d638ac445f0951e202d799d45a8c63c0a2588df9e7
+        doc_struct_hash: sha256:ed33b06641d20688d74924ab4150560f478be0d6851875e24f3668a57d56a566
+        lines: [37, 38]
+      status: fresh
+      since: 2026-12-30T06:40:31.052666Z

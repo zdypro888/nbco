@@ -157,14 +157,15 @@ func recordPracticeReviewTx(ctx context.Context, tx pgx.Tx, t *Task, submittedRe
 // PracticeDecision is intentionally separate from general learning tools.
 // Only a human administrator can make project evidence visible to workers.
 type PracticeDecision struct {
-	Revision     int64        `json:"revision"`
-	Action       string       `json:"action"` // publish, revise, pause, restore, reject
-	BaseID       int64        `json:"base_id,omitempty"`
-	BaseRevision int64        `json:"base_revision,omitempty"`
-	Mode         string       `json:"mode,omitempty"`
-	Content      SkillContent `json:"content,omitempty"`
-	Restore      int          `json:"restore,omitempty"`
-	Note         string       `json:"note,omitempty"`
+	Revision      int64        `json:"revision"`
+	Action        string       `json:"action"` // publish, revise, pause, restore, reject
+	BaseID        int64        `json:"base_id,omitempty"`
+	BaseRevision  int64        `json:"base_revision,omitempty"`
+	Mode          string       `json:"mode,omitempty"`
+	SemanticMatch bool         `json:"semantic_match,omitempty"`
+	Content       SkillContent `json:"content,omitempty"`
+	Restore       int          `json:"restore,omitempty"`
+	Note          string       `json:"note,omitempty"`
 }
 
 func checkPracticeFields(c SkillContent, procedureLimit int) error {
@@ -292,13 +293,14 @@ func (s *Store) DecideWorkerPractice(ctx context.Context, id, adminID int64, dec
 			return ErrInvalidPractice
 		}
 		var restored *int
+		semantic := decision.SemanticMatch
 		var content string
 		if decision.Action == "restore" {
 			if decision.Restore <= 0 || decision.Restore >= version {
 				return ErrInvalidPractice
 			}
-			if err := tx.QueryRow(ctx, `SELECT content FROM worker_practice_versions
-				WHERE practice_id=$1 AND version=$2`, id, decision.Restore).Scan(&content); err != nil {
+			if err := tx.QueryRow(ctx, `SELECT content,semantic_match FROM worker_practice_versions
+				WHERE practice_id=$1 AND version=$2`, id, decision.Restore).Scan(&content, &semantic); err != nil {
 				return wrapErr(err)
 			}
 			restored = &decision.Restore
@@ -331,8 +333,8 @@ func (s *Store) DecideWorkerPractice(ctx context.Context, id, adminID int64, dec
 		version++
 		status = decision.Mode
 		if _, err := tx.Exec(ctx, `INSERT INTO worker_practice_versions
-			(practice_id,version,content,mode,restored_from,author_id,note,source_draft_id)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, id, version, content, status, restored, adminID, note, sourceDraft); err != nil {
+			(practice_id,version,content,mode,restored_from,author_id,note,source_draft_id,semantic_match)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, id, version, content, status, restored, adminID, note, sourceDraft, semantic); err != nil {
 			return err
 		}
 	default:
@@ -348,12 +350,13 @@ func (s *Store) DecideWorkerPractice(ctx context.Context, id, adminID int64, dec
 // PracticeBase distinguishes the version the worker said it used from the
 // current editable release. The latter can change during a long rework cycle.
 type PracticeBase struct {
-	ID          int64        `json:"id"`
-	Revision    int64        `json:"revision"`
-	UsedVersion int          `json:"used_version"`
-	Version     int          `json:"version"`
-	Mode        string       `json:"mode"`
-	Content     SkillContent `json:"content"`
+	ID            int64        `json:"id"`
+	Revision      int64        `json:"revision"`
+	UsedVersion   int          `json:"used_version"`
+	Version       int          `json:"version"`
+	Mode          string       `json:"mode"`
+	SemanticMatch bool         `json:"semantic_match"`
+	Content       SkillContent `json:"content"`
 }
 
 // Reconstruct the link from the two official reviews. Neither a client-supplied
@@ -361,7 +364,7 @@ type PracticeBase struct {
 func practiceBase(ctx context.Context, q interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 }, draftID int64, lock bool) (*PracticeBase, error) {
-	query := `SELECT target.id,target.revision,x.version,target.version,target.status,v.content::jsonb
+	query := `SELECT target.id,target.revision,x.version,target.version,target.status,v.content::jsonb,v.semantic_match
 		FROM worker_practices draft
 		JOIN task_progress accepted ON accepted.id=draft.source_review_id
 		JOIN worker_practice_trials x ON x.task_id=accepted.task_id AND x.used AND x.arm<>'control'
@@ -380,7 +383,7 @@ func practiceBase(ctx context.Context, q interface {
 		query += " FOR UPDATE OF target"
 	}
 	var base PracticeBase
-	err := q.QueryRow(ctx, query, draftID).Scan(&base.ID, &base.Revision, &base.UsedVersion, &base.Version, &base.Mode, &base.Content)
+	err := q.QueryRow(ctx, query, draftID).Scan(&base.ID, &base.Revision, &base.UsedVersion, &base.Version, &base.Mode, &base.Content, &base.SemanticMatch)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}

@@ -15,19 +15,32 @@ import (
 const practiceInputSQL = `lower(concat_ws(E'\n',r.title,r.goal,r.description,r.acceptance))`
 const practiceTermSQL = `strpos(e.input,lower(term))>0`
 
-// AssignWorkerPractice binds a single procedure to the current lease. The
-// client opts in by supporting the practice field. A control receives nothing.
-// Matching, the pin for retries and the eligibility check share one statement.
-// A task already returned for rework must never become a fresh trial.
-func (s *Store) AssignWorkerPractice(ctx context.Context, run *WorkerRun, task *Task, engine string) (*workerproto.Practice, error) {
-	if !run.ProjectAgent(task) || run.ClaimID == "" {
-		return nil, nil
-	}
-	var item workerproto.Practice
-	var content, arm string
-	err := s.pool.QueryRow(ctx, `WITH eligible AS MATERIALIZED (
-		SELECT t.id AS task_id,t.project_id,t.kind,r.scope_type,r.scope_key,a.id AS attempt_id,
-			`+practiceInputSQL+` AS input
+// A model never receives the database identity, procedure, source delivery,
+// assignee, work directory or the scope key. Indices are local to one call.
+type PracticeOption struct {
+	Index       int    `json:"index"`
+	Trigger     string `json:"trigger"`
+	Summary     string `json:"summary"`
+	Constraints string `json:"constraints,omitempty"`
+	id          int64
+	version     int
+}
+
+type PracticeMatchInput struct {
+	Title       string           `json:"title"`
+	Goal        string           `json:"goal,omitempty"`
+	Description string           `json:"description,omitempty"`
+	Acceptance  string           `json:"acceptance,omitempty"`
+	Options     []PracticeOption `json:"options"`
+}
+
+// PracticeMatcher chooses a one-based option, or zero to abstain.
+type PracticeMatcher func(context.Context, PracticeMatchInput) (int, error)
+
+// Both reads use the actual lease and the same project, task kind, topic and
+// review boundaries. Only the final, short assignment statement takes locks.
+const eligiblePracticeSQL = `SELECT t.id AS task_id,t.project_id,t.kind,r.scope_type,r.scope_key,a.id AS attempt_id,
+			` + practiceInputSQL + ` AS input
 		FROM tasks t
 		JOIN projects pr ON pr.id=t.project_id AND pr.status='active'
 		JOIN worker_runs r ON r.task_id=t.id AND r.task_revision=t.revision AND r.worker_id=t.assignee_id
@@ -35,13 +48,9 @@ func (s *Store) AssignWorkerPractice(ctx context.Context, run *WorkerRun, task *
 		WHERE t.id=$1 AND r.id=$2 AND r.worker_id=$3 AND r.claim_id=$4
 		  AND t.status='in_progress' AND r.status='claimed' AND a.status='claimed'
 		  AND r.executor='agent' AND r.scope_type<>ALL($5) AND r.scope_key<>'' AND r.result_handler=''
-		  AND NOT EXISTS (SELECT 1 FROM task_progress WHERE task_id=t.id AND review_outcome IS NOT NULL)
-		FOR UPDATE OF t
-	), choice AS MATERIALIZED (
-		SELECT e.task_id,e.attempt_id,p.id,p.version,v.content,
-			coalesce(prior.arm, CASE WHEN p.status='active' THEN 'direct'
-				WHEN random()<0.5 THEN 'treatment' ELSE 'control' END) AS arm
-		FROM eligible e
+		  AND NOT EXISTS (SELECT 1 FROM task_progress WHERE task_id=t.id AND review_outcome IS NOT NULL)`
+
+const practiceScopeSQL = `FROM eligible e
 		JOIN worker_practices p ON p.project_id=e.project_id AND p.task_kind=e.kind
 		JOIN worker_run_attempts source ON source.id=p.source_attempt_id
 		JOIN worker_runs origin ON origin.id=source.run_id
@@ -51,17 +60,98 @@ func (s *Store) AssignWorkerPractice(ctx context.Context, run *WorkerRun, task *
 		CROSS JOIN LATERAL (
 			SELECT max(char_length(term)) AS specificity
 			FROM unnest(string_to_array(v.content::jsonb->>'trigger','、')) AS term
-			WHERE `+practiceTermSQL+`
+			WHERE ` + practiceTermSQL + `
 		) hit
-		WHERE p.status IN ('active','compare') AND hit.specificity IS NOT NULL
-		  AND (prior.task_id IS NULL OR (prior.practice_id=p.id AND prior.version=p.version AND prior.review_id IS NULL))
-		-- Use reported adoption for ranking, while comparison reports
+		WHERE p.status IN ('active','compare')
+		  AND (prior.task_id IS NULL OR (prior.practice_id=p.id AND prior.version=p.version AND prior.review_id IS NULL))`
+
+const practiceOrderSQL = `-- Use reported adoption for ranking, while comparison reports
 		-- retain *all* reviewed assignments in their original arms.
-		ORDER BY hit.specificity DESC, (
+		ORDER BY hit.specificity DESC NULLS LAST, (
 			SELECT (1.0 + count(*) FILTER (WHERE review.review_outcome='accepted')) / (2 + count(*))
 			FROM worker_practice_trials x JOIN task_progress review ON review.id=x.review_id
 			WHERE x.practice_id=p.id AND x.version=p.version AND x.used AND x.arm<>'control'
-		) DESC, p.updated_at DESC,p.id DESC
+		) DESC, p.updated_at DESC,p.id DESC`
+
+// AssignWorkerPractice retains local matching for callers without a model.
+func (s *Store) AssignWorkerPractice(ctx context.Context, run *WorkerRun, task *Task, engine string) (*workerproto.Practice, error) {
+	return s.AssignWorkerPracticeWithMatcher(ctx, run, task, engine, nil)
+}
+
+// A literal release or pinned trial takes precedence. A control is already
+// assigned even though there is no text to return to the worker.
+func (s *Store) AssignWorkerPracticeWithMatcher(ctx context.Context, run *WorkerRun, task *Task, engine string, choose PracticeMatcher) (*workerproto.Practice, error) {
+	if !run.ProjectAgent(task) || run.ClaimID == "" {
+		return nil, nil
+	}
+	item, assigned, err := s.assignPractice(ctx, run, task, engine, PracticeOption{})
+	if err != nil || assigned || choose == nil {
+		return item, err
+	}
+	opts, err := s.practiceOptions(ctx, run, task)
+	if err != nil || len(opts) == 0 {
+		return nil, err
+	}
+	input := PracticeMatchInput{
+		Title: practiceText(run.Title, 300), Goal: practiceText(run.Goal, 500),
+		Description: practiceText(run.Description, 1000), Acceptance: practiceText(run.Acceptance, 600),
+		Options: opts,
+	}
+	index, err := choose(ctx, input)
+	if err != nil || index == 0 {
+		return nil, err
+	}
+	if index < 1 || index > len(opts) {
+		return nil, ErrInvalidPractice
+	}
+	// The release can have been paused or replaced while inference ran.
+	// A stale decision must not enroll a trial or silently pick a new version.
+	item, _, err = s.assignPractice(ctx, run, task, engine, opts[index-1])
+	return item, err
+}
+
+func (s *Store) practiceOptions(ctx context.Context, run *WorkerRun, task *Task) ([]PracticeOption, error) {
+	rows, err := s.pool.Query(ctx, `WITH eligible AS MATERIALIZED (`+eligiblePracticeSQL+`)
+		SELECT p.id,p.version,v.content::jsonb->>'trigger',v.content::jsonb->>'summary',
+			coalesce(v.content::jsonb->>'constraints','')
+		`+practiceScopeSQL+`
+		  AND v.semantic_match AND prior.task_id IS NULL
+		`+practiceOrderSQL+`
+		LIMIT 12`, task.ID, run.ID, run.WorkerID, run.ClaimID, excludedPracticeScopes)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var options []PracticeOption
+	for rows.Next() {
+		var opt PracticeOption
+		if err := rows.Scan(&opt.id, &opt.version, &opt.Trigger, &opt.Summary, &opt.Constraints); err != nil {
+			return nil, err
+		}
+		opt.Index = len(options) + 1
+		options = append(options, opt)
+	}
+	return options, rows.Err()
+}
+
+func (s *Store) assignPractice(ctx context.Context, run *WorkerRun, task *Task, engine string, selected PracticeOption) (*workerproto.Practice, bool, error) {
+	var item workerproto.Practice
+	var content, arm string
+	err := s.pool.QueryRow(ctx, `WITH eligible AS MATERIALIZED (
+		`+eligiblePracticeSQL+` FOR UPDATE OF t
+	), choice AS MATERIALIZED (
+		SELECT e.task_id,e.attempt_id,p.id,p.version,v.content,
+			coalesce(prior.arm, CASE WHEN p.status='active' THEN 'direct'
+				WHEN random()<0.5 THEN 'treatment' ELSE 'control' END) AS arm
+		`+practiceScopeSQL+`
+		  AND (
+		    (NOT v.semantic_match AND hit.specificity IS NOT NULL AND $7::bigint=0)
+		    OR (v.semantic_match AND (
+		      (p.id=$7 AND p.version=$8 AND prior.task_id IS NULL)
+		      OR EXISTS (SELECT 1 FROM worker_run_attempts pa WHERE pa.id=prior.attempt_id AND pa.run_id=$2)
+		    ))
+		  )
+		`+practiceOrderSQL+`
 		LIMIT 1 FOR SHARE OF p
 	), assigned AS (
 		INSERT INTO worker_practice_trials AS existing(task_id,practice_id,version,arm,attempt_id,builtin)
@@ -74,19 +164,20 @@ func (s *Store) AssignWorkerPractice(ctx context.Context, run *WorkerRun, task *
 		RETURNING practice_id,version,arm
 	)
 	SELECT a.practice_id,a.version,a.arm,c.content FROM assigned a JOIN choice c ON c.id=a.practice_id`,
-		task.ID, run.ID, run.WorkerID, run.ClaimID, excludedPracticeScopes, engine == workerproto.EngineBuiltin).Scan(&item.ID, &item.Version, &arm, &content)
-	if errors.Is(err, pgx.ErrNoRows) || err == nil && arm == "control" {
-		return nil, nil
+		task.ID, run.ID, run.WorkerID, run.ClaimID, excludedPracticeScopes, engine == workerproto.EngineBuiltin,
+		selected.id, selected.version).Scan(&item.ID, &item.Version, &arm, &content)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, false, nil
 	}
-	if err != nil {
-		return nil, err
+	if err != nil || arm == "control" {
+		return nil, true, err
 	}
 	skill, err := DecodeSkillContent(content)
 	if err != nil {
-		return nil, err
+		return nil, true, err
 	}
 	item.Text = RenderSkillContent(skill)
-	return &item, nil
+	return &item, true, nil
 }
 
 type PracticePreviewInput struct {

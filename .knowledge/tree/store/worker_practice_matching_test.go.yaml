@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: store/worker_practice_matching_test.go
+      level: file
+      anchor:
+        file: store/worker_practice_matching_test.go
+        hash: sha256:45f66e33edede62f95e4cdb02557006f2ad883ab316dc9224b10ff9425db8ade
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T06:40:31.054011Z
+    - id: store/worker_practice_matching_test.go#TestSemanticPracticeSelectionRetryAndRestore
+      level: function
+      anchor:
+        file: store/worker_practice_matching_test.go
+        symbol: TestSemanticPracticeSelectionRetryAndRestore
+        hash: sha256:288ca7b02f899334e9990362dedd32d947b5ff0beedef1dcfacc9135b0b476c0
+        struct_hash: sha256:3348529e0d64bc2eabd71845358cad7095f2d0fdd6b109ead9bbc1da023da52c
+        doc_struct_hash: sha256:3348529e0d64bc2eabd71845358cad7095f2d0fdd6b109ead9bbc1da023da52c
+        lines: [24, 76]
+      status: fresh
+      since: 2026-12-30T06:40:31.054Z
+    - id: store/worker_practice_matching_test.go#TestSemanticPracticeAbstainsAndRechecksScope
+      level: function
+      anchor:
+        file: store/worker_practice_matching_test.go
+        symbol: TestSemanticPracticeAbstainsAndRechecksScope
+        hash: sha256:7d0c27aa0d22630cc8d02fc5467ce5508c46915031363cf986123d2ff7c6ee7b
+        struct_hash: sha256:439f14533a8f30d60cb17f800d36f676e72601c454666a1dc6b32276c903e26c
+        doc_struct_hash: sha256:439f14533a8f30d60cb17f800d36f676e72601c454666a1dc6b32276c903e26c
+        lines: [78, 146]
+      status: fresh
+      since: 2026-12-30T06:40:31.054634Z
+    - id: store/worker_practice_matching_test.go#TestSemanticPracticeLiteralPriorityAndCompare
+      level: function
+      anchor:
+        file: store/worker_practice_matching_test.go
+        symbol: TestSemanticPracticeLiteralPriorityAndCompare
+        hash: sha256:181eb6f5bd0f35c23377e0a295b1689763b47183d90445cf42e48a108b7b6ee9
+        struct_hash: sha256:95f94f0f79f9d1346c759c01ab4cb1ad0768081c70f375601d8e660c9804fe53
+        doc_struct_hash: sha256:95f94f0f79f9d1346c759c01ab4cb1ad0768081c70f375601d8e660c9804fe53
+        lines: [148, 176]
+      status: fresh
+      since: 2026-12-30T06:40:31.055238Z

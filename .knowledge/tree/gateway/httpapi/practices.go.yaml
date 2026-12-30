@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/practices.go
-        hash: sha256:1eb87f454df40c83ff7b780cd7e7331d514f3ac39e74f285c137eb353bf0ce0a
+        hash: sha256:387fdb8fa7331eaad07d8da367d2a849b3403a799cf62a41ebd78e843d95b771
         lines: [0, 0]
       status: undigested
       since: 2026-12-29T04:41:01.215945Z
@@ -74,3 +74,14 @@ nodes:
         lines: [88, 108]
       status: fresh
       since: 2026-12-29T06:34:10.630394Z
+    - id: gateway/httpapi/practices.go#Server.practiceMatcher
+      level: function
+      anchor:
+        file: gateway/httpapi/practices.go
+        symbol: Server.practiceMatcher
+        hash: sha256:ecaf1f2e1f588fa4922f363a9f11c032b3146c38700d551f0436c97d6fa65e78
+        struct_hash: sha256:4d4cc5d207575204f96e0acc007af1558abbdb9963672be6b761196e25a36a7d
+        doc_struct_hash: sha256:4d4cc5d207575204f96e0acc007af1558abbdb9963672be6b761196e25a36a7d
+        lines: [24, 57]
+      status: fresh
+      since: 2026-12-30T06:40:31.053319Z

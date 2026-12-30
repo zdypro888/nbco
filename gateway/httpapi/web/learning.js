@@ -45,6 +45,10 @@ function scopeLabel(p) {
   return [p.project, topic, taskKinds.get(p.task_kind) || p.task_kind].filter(Boolean).join(" · ");
 }
 
+function matchLabel(version) {
+  return version.semantic_match ? "AI 语义匹配" : "短语匹配";
+}
+
 function practiceRow(p, { esc, fmtTime }) {
   const v = p.current;
   const pending = p.status === "pending";
@@ -56,7 +60,7 @@ function practiceRow(p, { esc, fmtTime }) {
       <div class="learning-meta">${badge(p.status)}<span>#${p.id} · ${esc(scopeLabel(p))}</span>
         <time>${fmtTime(p.updated_at)}</time></div>
       <h3>${esc(v.content.summary)}</h3>
-      <div class="subline">${esc(p.worker)} · ${sub}</div>
+      <div class="subline">${esc(p.worker)} · ${sub}${v.version ? " · " + matchLabel(v) : ""}</div>
       ${metrics ? `<div class="learning-counts">${metrics}</div>` : ""}
     </div>
     <button class="btn ${pending ? "primary" : ""}" type="button" data-practice="${p.id}">${pending ? "审核经验" : v.version ? "查看与调整" : "查看记录"}</button>
@@ -110,7 +114,7 @@ export function practiceMetrics(v) {
   const sampleNote = compare && rows.some(r => !r.accepted && !r.rejected) ? "两组都有人工验收后才能比较。" :
     (compare ? "请先核对两组的验收覆盖情况，样本少时通过率波动较大。" : "通过率只看首次人工验收。");
   return `<section class="practice-results">
-    <strong>v${v.version} 的首次验收</strong>
+    <strong>v${v.version} 的首次验收 · ${matchLabel(v)}</strong>
     <div class="practice-arms">
       ${rows.map(r => `<div>
         <span>${arms[r.arm]} · ${r.assigned} 项匹配</span><b>${firstPass(r)}</b>
@@ -188,10 +192,17 @@ export function practiceEditor(p, ui) {
       <label class="field">摘要<input class="input" name="summary" required maxlength="160" value="${esc(c.summary)}"></label>
       <label class="field">触发短语<input class="input" name="trigger" required maxlength="120" value="${esc(c.trigger)}"
         placeholder="例如月度对账、对账月报"></label>
-      <span class="form-hint">用顿号分隔 1 至 8 个短语，每个至少两个字或数字。标题、目标、说明或验收要求中出现任一个就能匹配。</span>
+      <span class="form-hint">用顿号分隔 1 至 8 个短语，每个至少两个字或数字。</span>
+      <label class="field">匹配方式
+        <select class="select" name="matching">
+          <option value="literal">短语匹配 · 任务中出现任一短语</option>
+          <option value="semantic" ${v.semantic_match ? "selected" : ""}>AI 语义匹配 · 根据目标和使用限制判断</option>
+        </select>
+      </label>
+      <p class="form-hint">短语版优先。选择 AI 后，没有短语版命中时，当前模型可根据本次任务的标题、目标、说明、验收要求和候选经验的摘要、短语、限制判断是否适用，可能产生用量。换个说法也能匹配，不适用时跳过。</p>
       <div class="practice-preview">
         <button class="btn" type="button" data-preview>试匹配历史任务</button>
-        <span class="form-hint">只查本地记录，不调用模型或执行任务。</span>
+        <span class="form-hint">只查本地的短语命中情况，不调用模型或执行任务。结果只代表字面匹配。</span>
         <div role="status" aria-live="polite"></div>
       </div>
       <label class="field">操作步骤<textarea class="textarea" name="procedure" required maxlength="1400" rows="5">${esc(c.procedure)}</textarea></label>
@@ -234,6 +245,7 @@ export function practiceDecision(item, action, values, restore, revise = false) 
   if (action === "reject" || action === "pause") return data;
   data.mode = read("mode");
   if (restore) return { ...data, action: "restore", restore };
+  if (read("matching") === "semantic") data.semantic_match = true;
   data.content = practiceDraft(item, values).content;
   if ([...data.content.procedure].length > 1400) throw new Error("请把合并后的操作步骤精简到 1400 字以内。");
   if (revise) return { ...data, action: "revise", base_id: item.base.id, base_revision: item.base.revision };
@@ -401,11 +413,11 @@ export async function openPractice(id, { api, signal, done, ...ui }) {
       clearPreview();
       clearSuggestion();
       const b = p.base;
-      const fields = ["summary", "trigger", "procedure", "constraints", "mode", "note"];
+      const fields = ["summary", "trigger", "procedure", "constraints", "mode", "note", "matching"];
       const before = Object.fromEntries(fields.map(key => [key, form.elements[key].value]));
       drafts.set(revise, before);
       revise = !revise;
-      const next = drafts.get(revise) || { ...before, ...b.content, mode: b.mode,
+      const next = drafts.get(revise) || { ...before, ...b.content, mode: b.mode, matching: b.semantic_match ? "semantic" : "literal",
         procedure: [b.content.procedure, before.procedure].filter(Boolean).join("\n\n") };
       for (const key of fields) form.elements[key].value = next[key] || "";
       toggle.setAttribute("aria-pressed", String(revise));
@@ -422,9 +434,10 @@ export async function openPractice(id, { api, signal, done, ...ui }) {
     const choice = p.history.find(v => v.version > 0 && v.version === Number(btn.dataset.restore));
     restore = choice?.version || 0;
     edit.hidden = Boolean(restore);
-    for (const field of edit.querySelectorAll("input,textarea")) field.disabled = Boolean(restore);
+    for (const field of edit.querySelectorAll("input,textarea,select")) field.disabled = Boolean(restore);
     preview.hidden = !restore;
-    preview.innerHTML = choice ? `<strong>恢复 v${restore} 的内容，保留已有版本和统计</strong>
+    preview.innerHTML = choice ? `<strong>恢复 v${restore} 的内容和${matchLabel(choice)}，保留已有版本和统计</strong>
+      ${choice.semantic_match ? '<p class="form-hint">恢复后可由当前模型比较任务要求和候选经验的摘要、短语、限制，可能产生用量。</p>' : ""}
       ${methodHTML(choice.content, ui.esc)}<button type="button" class="btn" data-restore="0">取消恢复</button>` : "";
     save.textContent = restore ? `确认恢复并发布 v${p.current.version + 1}` : original;
     (restore ? preview : edit).scrollIntoView({ block: "center" });

@@ -3058,8 +3058,8 @@ func (s *Server) handleWorkerNext(w http.ResponseWriter, r *http.Request) {
 	if task != nil {
 		payload["kind"] = task.Kind
 		if r.URL.Query().Get("practice") == "v1" && run.ProjectAgent(task) {
-			practiceCtx, cancel := context.WithTimeout(ctx, time.Second)
-			item, err := s.store.AssignWorkerPractice(practiceCtx, run, task, ws.Engine)
+			practiceCtx, cancel := context.WithTimeout(ctx, 6*time.Second)
+			item, err := s.store.AssignWorkerPracticeWithMatcher(practiceCtx, run, task, ws.Engine, s.practiceMatcher(u.ID))
 			cancel()
 			if err != nil {
 				slog.Warn("项目经验暂不可用，继续交付任务", "run", run.ID, "err", err)

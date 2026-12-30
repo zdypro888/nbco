@@ -34,6 +34,7 @@ type PracticeVersion struct {
 	Version       int             `json:"version"`
 	Content       SkillContent    `json:"content"`
 	Mode          string          `json:"mode"`
+	SemanticMatch bool            `json:"semantic_match"`
 	RestoredFrom  *int            `json:"restored_from,omitempty"`
 	Author        string          `json:"author"`
 	Note          string          `json:"note"`
@@ -80,7 +81,7 @@ type WorkerPractice struct {
 
 // Do not join raw model calls onto reviews. Multiple calls must count as one
 // submission. Older releases retain their own results after edits and restores.
-const practiceVersionStatsSQL = `SELECT v.version,v.content::jsonb,v.mode,v.restored_from,author.name,
+const practiceVersionStatsSQL = `SELECT v.version,v.content::jsonb,v.mode,v.semantic_match,v.restored_from,author.name,
 		v.note,v.created_at,v.source_draft_id,coalesce(metrics.stats,'[]'::jsonb)
 	FROM worker_practice_versions v
 	JOIN users author ON author.id=v.author_id
@@ -118,7 +119,7 @@ const practiceVersionStatsSQL = `SELECT v.version,v.content::jsonb,v.mode,v.rest
 	) metrics ON true`
 
 func (v *PracticeVersion) scanArgs() []any {
-	return []any{&v.Version, &v.Content, &v.Mode, &v.RestoredFrom, &v.Author, &v.Note, &v.CreatedAt, &v.SourceDraftID, &v.Stats}
+	return []any{&v.Version, &v.Content, &v.Mode, &v.SemanticMatch, &v.RestoredFrom, &v.Author, &v.Note, &v.CreatedAt, &v.SourceDraftID, &v.Stats}
 }
 
 func (s *Store) ListWorkerPractices(ctx context.Context, status string, limit, offset int) ([]WorkerPractice, error) {
