@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/analysis.go
-        hash: sha256:8c74e61a16e49d7a0348ea3aaf255eb232fee760db12fb43cc1871ecbea7ef64
+        hash: sha256:985fbed4990f21fef7a6ae9e76b32d26001deab52744fd0f3d001d7d420e253c
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:13:57.01439Z
@@ -27,3 +27,25 @@ nodes:
         - 记账
         - expense
         - invoice
+    - id: ledger/analysis.go#Report
+      level: decl
+      anchor:
+        file: ledger/analysis.go
+        symbol: Report
+        hash: sha256:f41be32a32cb61f7b9bd374a84184c04af6b579965b1cfd2071d68d1fa077f90
+        struct_hash: sha256:8b4a06f7d79138fd78b3a125daf353de3255447146b684300cc794b17d5288d7
+        doc_struct_hash: sha256:8b4a06f7d79138fd78b3a125daf353de3255447146b684300cc794b17d5288d7
+        lines: [166, 180]
+      status: fresh
+      since: 2026-12-30T16:53:21.457592Z
+    - id: ledger/analysis.go#Summarize
+      level: function
+      anchor:
+        file: ledger/analysis.go
+        symbol: Summarize
+        hash: sha256:6d724e32aeb50415b0723315ac49e12ca54a4c7cf0a32c48d1563e25807c20fe
+        struct_hash: sha256:ba91776ad59b94fdccf9b6aa1dc520196b6d89d5f3a9ce596ebb1f3efc017fed
+        doc_struct_hash: sha256:ba91776ad59b94fdccf9b6aa1dc520196b6d89d5f3a9ce596ebb1f3efc017fed
+        lines: [182, 223]
+      status: fresh
+      since: 2026-12-30T16:53:21.459248Z

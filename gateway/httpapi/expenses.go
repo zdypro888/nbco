@@ -5,6 +5,7 @@ import (
 	"mime"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/zdypro888/nbco/ledger"
@@ -15,7 +16,7 @@ import (
 // Writes go through the normal idempotent tool endpoint, including manual edits.
 func (s *Server) handleExpenses(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	u := s.requireUser(w, r)
+	u := s.requireExpenseUser(w, r)
 	if u == nil {
 		return
 	}
@@ -59,7 +60,7 @@ func (s *Server) handleExpenses(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleExpenseProof(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	u := s.requireUser(w, r)
+	u := s.requireExpenseUser(w, r)
 	if u == nil {
 		return
 	}
@@ -74,7 +75,7 @@ func (s *Server) handleExpenseProof(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleExpenseHistory(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	u := s.requireUser(w, r)
+	u := s.requireExpenseUser(w, r)
 	if u == nil {
 		return
 	}
@@ -93,7 +94,7 @@ func (s *Server) handleExpenseHistory(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleReconcile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	u := s.requireUser(w, r)
+	u := s.requireExpenseUser(w, r)
 	if u == nil {
 		return
 	}
@@ -126,4 +127,58 @@ func (s *Server) handleReconcile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, preview)
+}
+
+func (s *Server) requireExpenseUser(w http.ResponseWriter, r *http.Request) *store.User {
+	u := s.requireUser(w, r)
+	if u != nil && (u.IsWorker || strings.TrimSpace(r.Header.Get("X-Ihtml-User")) != "") {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "请使用本人账号处理费用"})
+		return nil
+	}
+	return u
+}
+
+func (s *Server) handleExpensePolicy(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	u := s.requireExpenseUser(w, r)
+	if u == nil {
+		return
+	}
+	if !u.IsSuperadmin {
+		writeJSON(w, 403, map[string]string{"error": "仅管理员可审核费用制度"})
+		return
+	}
+	id, err := parseID(r.PathValue("id"))
+	var in struct {
+		Action string `json:"action"`
+	}
+	if err != nil || decodeJSON(w, r, &in) != nil || in.Action != "publish" && in.Action != "reject" && in.Action != "retire" {
+		writeJSON(w, 400, map[string]string{"error": "请核对制度和审核操作"})
+		return
+	}
+	err = s.store.DecideExpensePolicy(r.Context(), u.ID, id, in.Action)
+	switch {
+	case errors.Is(err, store.ErrConflict):
+		writeJSON(w, 409, map[string]string{"error": "制度状态已变更，请刷新后核对"})
+	case errors.Is(err, store.ErrExpensePolicyLimit):
+		writeJSON(w, 409, map[string]string{"error": err.Error()})
+	case err != nil:
+		writeJSON(w, 500, map[string]string{"error": "费用制度处理未完成，请刷新后核对"})
+	default:
+		writeJSON(w, 200, map[string]bool{"ok": true})
+	}
+}
+
+func (s *Server) handleForgetExpenseAlias(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	u := s.requireExpenseUser(w, r)
+	if u == nil {
+		return
+	}
+	id, err := parseID(r.PathValue("id"))
+	if err != nil || s.store.ForgetExpenseAlias(r.Context(), u.ID, id) != nil {
+		writeJSON(w, 404, map[string]string{"error": "未找到该品名记录，请刷新"})
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
 }

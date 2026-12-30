@@ -261,3 +261,9 @@ button.ex-link { font-size: 13px; width: fit-content; }
 .ex-history p {border-top:1px solid var(--line);padding:9px 0}
 .ex-distinct {display:flex;gap:8px;align-items:center;font-size:14px}
 .ex-trends p {margin:8px 18px 13px;font-size:14px;overflow-wrap:anywhere}
+
+.ex-policies article {padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.ex-policies p {margin:4px 0;color:var(--muted);line-height:1.6}
+.ex-policies button.ex-link {color:var(--blue);margin-right:12px}
+.ex-policies button[data-decide=reject],.ex-policies button[data-decide=retire] {color:var(--red)}
+.ex-policies [data-example] {min-height:26px}

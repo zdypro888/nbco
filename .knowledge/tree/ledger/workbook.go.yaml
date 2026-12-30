@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/workbook.go
-        hash: sha256:06727d3cf51e9e7a2e85c67ec1872cd0cfa684abc834059bf00cc8abedd814fa
+        hash: sha256:694c18b627478bf6cf8f3b1a2ac9c620b1e1f7ed2fce890e21f59b38723bf80c
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:39.05521Z
@@ -22,3 +22,14 @@ nodes:
         - monthly.xlsx
         - 费用月报
         - sumifs
+    - id: ledger/workbook.go#Report.summaryRows
+      level: function
+      anchor:
+        file: ledger/workbook.go
+        symbol: Report.summaryRows
+        hash: sha256:c69e2a36ae519c6dac06dfd8a9a61a20f9b115555ababbf57d6c987c86e9848a
+        struct_hash: sha256:a17fedf4ddd803ac96c365dfc7d88eee2de4f8a4ceb1551119188aa2b846c55d
+        doc_struct_hash: sha256:a17fedf4ddd803ac96c365dfc7d88eee2de4f8a4ceb1551119188aa2b846c55d
+        lines: [266, 337]
+      status: fresh
+      since: 2026-12-30T16:53:21.461665Z

@@ -162,6 +162,11 @@ export function expensePage(v,ui) {
     ${v.report.price_alerts?.length?`<details class="ex-trends" open><summary>${icon("activity")}单价上升 · ${v.report.price_alerts.length} 项 ${icon("chevron-down")}</summary>
        <div>${v.report.price_alerts.map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}
     ${trendRows(v.report,ui)}
+    ${policyRows(v,ui)}
+    ${!v.team&&v.report.aliases?.length?`<details class="ex-trends ex-policies"><summary>${icon("checks")}个人品名 · ${v.report.aliases.length} 项${icon("chevron-down")}</summary>
+      <p>智能识别会沿用已确认的品名。移除后不再沿用，历史账目保持原样。</p>
+      <div>${v.report.aliases.map(a=>`<article>${esc(a.name)} → <strong>${esc(a.canonical)}</strong> · ${esc([a.spec,a.unit,a.currency].filter(Boolean).join(" · "))} <button class="ex-link" data-forget="${a.id}">移除</button></article>`).join("")}</div>
+    </details>`:""}
     <section class="ex-register" aria-label="费用记录">
       <div class="ex-filter"><div class="ex-tabs" role="group" aria-label="按状态筛选">
         ${Object.entries({"":"全部",pending:"待核对",posted:"已入账",void:"已作废"}).map(([key,name])=>
@@ -235,7 +240,7 @@ export function mountExpenses(el, v, ui) {
     const [id]=await sendBatch(uploadBatch([file],{limit:1,purpose:"receipt"}),api,signal,progress);
     return id;
   };
-  const context = {...ui, amount, saved, statuses, today:v.report.today, fileID, uploadProof, receiptTypes};
+  const context = {...ui, amount, saved, statuses, today:v.report.today, policies:v.report.policies||[], fileID, uploadProof, receiptTypes};
   const details = id => {
     const e = v.report.entries.find(row => row.id === id);
     if (e) expenseDetail(e,context);
@@ -306,6 +311,23 @@ export function mountExpenses(el, v, ui) {
     if (d.scope && (d.scope==="team") !== v.team) visit(v.month,d.scope==="team");
     if (d.delta) visit(shiftMonth(v.month,Number(d.delta)),v.team);
     if ("reconcile" in d) reconcile(v,context,details);
+    if (d.forget) {
+      const dialog=openForm("移除个人品名",'<p>仅影响今后的识别结果。</p><p role="alert" class="form-error"></p><button class="btn danger" data-remove-alias>确认移除</button>',signal);
+      const remove=dialog.querySelector("[data-remove-alias]");
+      remove.onclick=async()=>{
+        remove.disabled=true;
+        try{
+          await api("/api/expenses/aliases/"+d.forget,{method:"DELETE"});
+          if(!signal.aborted){dialog.close();void reload();}
+        }catch(err){dialog.querySelector("[role=alert]").textContent=err.message;remove.disabled=false;}
+      };
+    }
+    if ("draft" in d) policyDialog(v,ui,null,"draft",d.draft);
+    if ("decide" in d) policyDialog(v,ui,v.report.policies.find(p=>p.id===Number(d.rule)),d.decide);
+    if (d.example) {
+      if(d.month===v.month)details(Number(d.example));
+      else {v.open=Number(d.example);visit(d.month,true);}
+    }
     if ("export" in d) void ui.downloadResource(expensePath(v,true),`${v.team?"全公司":"个人"}费用月报-${v.month}.xlsx`,btn);
     if ("upload" in d) input.click();
     if ("library" in d) chooseReceipt(context,choose,receiptTypes);
@@ -373,5 +395,55 @@ function reconcile(v,ui,details) {
   out.onclick=event=>{
     const id=Number(event.target.closest("[data-show]")?.dataset.show);
     if(id){dialog.close();details(id);}
+  };
+}
+
+function policyRows(v,{esc,icon,me}) {
+  const proposals=v.team?v.report.policy_suggestions||[]:[];
+  const policies=(v.report.policies||[]).filter(p=>v.team||p.status==="active");
+  const drafts=policies.filter(p=>p.status==="draft").length;
+  if(!policies.length&&!v.team)return "";
+  const actions=p=>{
+    if(!v.team||!me.is_superadmin)return "";
+    const button=(key,label)=>`<button class="ex-link" data-rule="${p.id}" data-decide="${key}">${label}</button>`;
+    return p.status==="draft"?button("publish","审核发布")+button("reject","驳回"):button("retire","停用");
+  };
+  return `<details class="ex-trends ex-policies" ${drafts||proposals.length?"open":""}>
+    <summary>${icon("checks")}费用制度 <small>${policies.length-drafts} 条生效中${drafts?" · "+drafts+" 条待审核":""}${proposals.length?" · "+proposals.length+" 项反复核对":""}</small>${icon("chevron-down")}</summary>
+    <div>
+      ${v.team?'<button class="ex-link" data-draft="">起草费用制度</button>':""}
+      ${proposals.map(g=>`<article><strong>${esc(g.item)}</strong> · 近三个月有 ${g.count} 笔相似疑问已说明${g.repeated>1?"，其中 "+g.repeated+" 笔说明相同":""}
+        <p>核对依据 ${g.examples.map(x=>`<button class="ex-link" data-example="${x.id}" data-month="${esc(x.month)}">#${x.id}</button>`).join(" ")}
+        <button class="ex-link" data-draft="${esc(g.category)}">起草该分类的要求</button></p></article>`).join("")}
+      ${policies.map(p=>`<article><strong>#${p.id} ${esc(p.category||"全部分类")}</strong> · ${p.require_note?"逐笔说明":"仅供参考"}${p.status==="draft"?" · 待审核":""}
+        ${p.proposer?" · "+esc(p.proposer)+" 起草":""}<p>${esc(p.body)}</p>${actions(p)}</article>`).join("")}
+    </div>
+  </details>`;
+}
+
+function policyDialog(v,{esc,api,signal,reload},rule,action,category=""){
+  const draft=action==="draft";
+  if(!v.team||(!draft&&!rule))return;
+  const title={draft:"起草费用制度",publish:"审核并发布",reject:"驳回草稿",retire:"停用制度"}[action];
+  const dialog=openForm(title,`<form><fieldset>
+    ${draft?`<label>适用分类<input class="input" name="category" maxlength="32" value="${esc(category)}" placeholder="留空适用于所有分类"></label>
+      <label>制度正文<textarea class="textarea" name="body" maxlength="240" required placeholder="请说明适用情况、需要核对的事实和例外条件"></textarea></label>
+      <label><input type="checkbox" name="note"> 需要经办人逐笔说明</label>
+      <p>草稿仅供财务复核人和管理员审核。发布后全员可见，请移除个人信息和原始票据内容。</p>`:
+      `<strong>#${rule.id} ${esc(rule.category||"全部分类")} · ${rule.require_note?"逐笔说明":"仅供参考"}</strong>
+       <p>${esc(rule.body)}</p>${action==="publish"?'<label><input type="checkbox" required> 我已核实适用范围与内容，确认可向全员公开。</label>':"<p>不会变更已入账记录。</p>"}`}
+    <div role="alert" class="form-error"></div>
+    <button class="btn primary" type="submit">${draft?"提交审核":title}</button>
+  </fieldset></form>`,signal);
+  dialog.classList.add("ex-dialog");
+  dialog.querySelector("form").onsubmit=async event=>{
+    event.preventDefault();
+    const f=event.currentTarget.elements;
+    formBusy(dialog,true);
+    try{
+      if(draft)await v.send("propose_expense_policy",{category:f.category.value.trim(),body:f.body.value.trim(),require_note:f.note.checked});
+      else await api("/api/expenses/policies/"+rule.id,{method:"POST",body:JSON.stringify({action})});
+      if(!signal.aborted){dialog.close();v.notice=draft?"已送审，发布前不生效。":"制度状态已更新。";void reload();}
+    }catch(err){dialog.querySelector("[role=alert]").textContent=err.message;formBusy(dialog,false);}
   };
 }

@@ -22,7 +22,7 @@ var (
 )
 
 func (r ExpenseReview) validateExtras() error {
-	if (r.FileID != 0) != (r.Action == "attach") || (r.TargetID != 0 || r.TargetRevision != 0) != (r.Action == "merge") ||
+	if r.RememberName && r.Action != "correct" || (r.FileID != 0) != (r.Action == "attach") || (r.TargetID != 0 || r.TargetRevision != 0) != (r.Action == "merge") ||
 		(r.RefundDate != "" || r.RefundAmount != 0) != (r.Action == "refund") || r.Separate && r.Action != "confirm" {
 		return ErrConflict
 	}
@@ -50,7 +50,7 @@ func recheckExpense(ctx context.Context, tx pgx.Tx, e ledger.Entry) ([]ledger.Ch
 	}
 	for _, c := range e.Checks {
 		switch c.Kind {
-		case "similar", "price", "quantity", "invoice":
+		case "similar", "price", "quantity", "invoice", "policy":
 			continue
 		}
 		latest = append(latest, c)
@@ -173,5 +173,13 @@ func attachProof(ctx context.Context, tx pgx.Tx, e ledger.Entry, r ExpenseReview
 		}
 		return zero, err
 	}
-	return finishExpense(ctx, tx, e.ID, e.OwnerID, "attach")
+	note := r.Reason
+	if r.Action == "merge" {
+		note = fmt.Sprintf("来自费用 #%d。%s", r.ID, note)
+	}
+	attached, err := snapshotExpenseNote(ctx, tx, e.ID, e.OwnerID, "attach", note)
+	if err != nil {
+		return zero, err
+	}
+	return attached, tx.Commit(ctx)
 }

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expenses.go
-        hash: sha256:ed110625d7ec17ccf5cad4eaa5cda63b40e587bb4f3f812f0b95e6d7b3f815a3
+        hash: sha256:0119a0245feca13c0b6a9f79c5d1c28ff0ec38fdb1603a554f10bb07ce2777d2
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.556765Z
@@ -24,3 +24,36 @@ nodes:
         - 单价
         - 记账
         - 购买量
+    - id: tools/expenses.go#expenseTools
+      level: function
+      anchor:
+        file: tools/expenses.go
+        symbol: expenseTools
+        hash: sha256:ad0c69825638e50f7e6d1da1e080ca49ea0fb80af87cffa2c36a03871d848210
+        struct_hash: sha256:947c4588a0eb409e7ce98b6c8609f1541d16d8797e464c331978d55a03ae403c
+        doc_struct_hash: sha256:947c4588a0eb409e7ce98b6c8609f1541d16d8797e464c331978d55a03ae403c
+        lines: [32, 108]
+      status: fresh
+      since: 2026-12-30T16:53:21.464221Z
+    - id: tools/expenses.go#renderExpenses
+      level: function
+      anchor:
+        file: tools/expenses.go
+        symbol: renderExpenses
+        hash: sha256:e29f29ae74426dbd7ffbb348aeb7c58ba716640e713b1b30fd4f65c7a2c7fc75
+        struct_hash: sha256:86fbb3994699969ec1c1a601d4f6938ec40457c96d5737689130b7e970ee0725
+        doc_struct_hash: sha256:86fbb3994699969ec1c1a601d4f6938ec40457c96d5737689130b7e970ee0725
+        lines: [306, 376]
+      status: fresh
+      since: 2026-12-30T16:53:21.467202Z
+    - id: tools/expenses.go#expenseFailure
+      level: function
+      anchor:
+        file: tools/expenses.go
+        symbol: expenseFailure
+        hash: sha256:28cf4f8d5e46889431affb9fa57860e16d6f5cc1ae2aaf11831dbabdaba505e0
+        struct_hash: sha256:487d18a0a3305c1b0dd5e4882178a16db9d84d6a30d233fd8ed8d34bb5ff1c0c
+        doc_struct_hash: sha256:487d18a0a3305c1b0dd5e4882178a16db9d84d6a30d233fd8ed8d34bb5ff1c0c
+        lines: [116, 134]
+      status: fresh
+      since: 2026-12-30T16:53:21.470131Z

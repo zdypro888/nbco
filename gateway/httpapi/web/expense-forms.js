@@ -95,6 +95,7 @@ export function expenseDetail(e, ui) {
   const canConfirm = pending && !(own ? has("resubmitted") : has("returned"));
   const facts = [["经办人",e.owner],["商家",e.merchant],["发票号码",e.invoice_no],["发票代码",e.invoice_code],
     ["用途",e.purpose],["累计退款",e.refunded],["处理说明",e.explanation],["处理人",e.reviewer]];
+  const guidance=(ui.policies||[]).filter(p=>p.status==="active"&&!p.require_note&&(!p.category||p.category===e.category));
   const files = e.file_id ? [e,...(e.proofs||[])] : [];
   const choices = [];
   if (canConfirm) choices.push(["confirm",own&&has("returned")?"补充并提交复核":"确认已付并入账"]);
@@ -109,6 +110,7 @@ export function expenseDetail(e, ui) {
       ${e.checks?.length ? `<section class="ex-checks ${pending?"active":""}"><strong>${pending?"请核对以下事项":"原核对事项"}</strong>
         ${e.checks.map(c=>`<p>${esc(c.question)}</p>`).join("")}
         ${e.prior_explanation?`<p>仅供参考 · ${esc(e.prior_explanation)}</p>`:""}</section>`:""}
+      ${guidance.length?`<section class="ex-checks"><strong>当前制度参考</strong>${guidance.map(p=>`<p>#${p.id} ${esc(p.body)}</p>`).join("")}</section>`:""}
       <div class="ex-lines">${e.items.map(i=>`<div>
         <strong>${esc(i.name)}</strong><span>${esc([i.spec, i.quantity && i.quantity+i.unit].filter(Boolean).join(" · "))}</span>
         <b>${e.refund_of?"−":""}${amount(i.amount)}</b></div>`).join("")}</div>
@@ -132,7 +134,7 @@ export function expenseDetail(e, ui) {
     try {
       const list = await ui.api(`/api/expenses/${e.id}/history`,{signal});
       const labels = {record:"登记",attach:"补充凭据",merge:"合并",return:"退回",refund:"更新退款",correct:"更正",void:"作废",confirm:"确认",recheck:"重新核对"};
-      body.innerHTML = list.map(({actor,action,at,entry:x})=>`<p><b>v${x.revision} · ${labels[action]||"更新"}</b> ${esc(actor)} · ${esc(new Date(at).toLocaleString())}<br>${esc(x.date)} · ${esc(x.currency)} ${x.refund_of?"−":""}${amount(x.total)} · ${statuses[x.status]} ${esc(x.explanation||"")}</p>`).join("");
+      body.innerHTML = list.map(({actor,action,at,note,entry:x})=>`<p><b>v${x.revision} · ${labels[action]||"更新"}</b> ${esc(actor)} · ${esc(new Date(at).toLocaleString())}<br>${esc(x.date)} · ${esc(x.currency)} ${x.refund_of?"−":""}${amount(x.total)} · ${statuses[x.status]} ${esc(note||x.explanation||"")}</p>`).join("");
       history.dataset.ready="1";
     } catch(err) {body.textContent=err.message;}
   };
@@ -235,6 +237,7 @@ export function expenseForm(entry,ui,filename) {
       <div class="ex-top"><strong>品项明细</strong><button type="button" class="ex-link" data-add>＋ 添加品项</button></div>
       <div class="ex-edits">${(e.items || [{}]).map(i=>lineFields(esc,i)).join("")}</div>
       <div class="ex-grid ex-sum">${field(esc,"实付总额","total",e.total,decimal+' maxlength="12" placeholder="同明细合计"')}<output></output></div>
+      ${entry && e.items.length===1 && e.items[0].unit?`<label data-alias-choice hidden><input type="checkbox" name="remember_name"> 今后把同规格、单位、币种的「${esc(e.items[0].name)}」统一为新名称，仅对我的智能识别生效</label>`:""}
       ${entry ? requiredReason : ""}
       <div class="form-error" role="alert"></div><div role="status"></div>
       <div class="ex-end"><span>${entry ? "更正后会重新核对历史记录" : "仅填写已经支付的费用"}</span>
@@ -247,6 +250,13 @@ export function expenseForm(entry,ui,filename) {
   const items = () => [...edits.children].map(line=>Object.fromEntries([...line.querySelectorAll("input")].map(i=>[i.name,i.value.trim()])));
   const update = () => {
     const rows = items();
+    const alias=dialog.querySelector("[data-alias-choice]");
+    if(alias){
+      const before=e.items[0],after=rows[0];
+      alias.hidden=rows.length!==1||!after.name||after.name===before.name||after.spec!==(before.spec||"")||
+        after.unit!==before.unit||dialog.querySelector('[name="currency"]').value.toUpperCase()!==e.currency;
+      if(alias.hidden)alias.querySelector("input").checked=false;
+    }
     const total = lineSum(rows.map(i=>i.amount));
     dialog.querySelector("output").textContent = total ? "明细合计 "+ui.amount(total) : "";
     add.disabled = rows.length >= 24;
@@ -264,6 +274,7 @@ export function expenseForm(entry,ui,filename) {
     update();
   };
   edits.oninput = update;
+  dialog.querySelector('[name="currency"]').oninput=update;
   update();
   handleForm(dialog,ui,entry?"review_expense":"record_expense",values=>{
     const rows = items();
@@ -274,6 +285,6 @@ export function expenseForm(entry,ui,filename) {
     if (draft.total && lineSum([draft.total])!==sum) throw new Error("实付总额和明细合计不同，请核对税费或折扣。");
     draft.total = sum;
     if (!entry) return {entry:draft};
-    return {id:entry.id,revision:entry.revision,action:"correct",replacement:draft,reason:values.get("reason").trim()};
+    return {id:entry.id,revision:entry.revision,action:"correct",replacement:draft,remember_name:values.has("remember_name"),reason:values.get("reason").trim()};
   });
 }

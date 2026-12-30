@@ -106,8 +106,16 @@ func (s *Store) ExpenseReport(ctx context.Context, actor int64, team bool, month
 	}
 	r := ledger.Summarize(month, team, entries)
 	r.CanReview = admin
+	r.Policies, err = expensePolicies(ctx, tx, team)
+	if err != nil {
+		return ledger.Report{}, err
+	}
 	if !team {
 		ledger.SuggestMatches(r.Entries, entries)
+		r.Aliases, err = expenseAliases(ctx, tx, actor)
+		if err != nil {
+			return ledger.Report{}, err
+		}
 	}
 	return r, tx.Commit(ctx)
 }
@@ -139,6 +147,15 @@ func assessExpense(ctx context.Context, tx pgx.Tx, ownerID, exclude int64, d led
 		return "", nil, err
 	}
 	checks := append(ledger.Assess(d, history), extra...)
+	rules, err := expensePolicies(ctx, tx, false)
+	if err != nil {
+		return "", nil, err
+	}
+	for _, rule := range rules {
+		if rule.RequireNote && rule.Applies(d.Category) {
+			checks = append(checks, rule.Check())
+		}
+	}
 	if len(checks) > 0 {
 		return ledger.Pending, checks, nil
 	}
@@ -154,20 +171,25 @@ func finishExpense(ctx context.Context, tx pgx.Tx, id, actor int64, action strin
 }
 
 func snapshotExpense(ctx context.Context, tx pgx.Tx, id, actor int64, action string) (ledger.Entry, error) {
+	return snapshotExpenseNote(ctx, tx, id, actor, action, "")
+}
+func snapshotExpenseNote(ctx context.Context, tx pgx.Tx, id, actor int64, action, note string) (ledger.Entry, error) {
 	e, err := scanExpense(tx.QueryRow(ctx, expenseRow+" WHERE e.id=$1", id))
 	if err != nil {
 		return e, err
 	}
-	if action=="record" && e.Status==ledger.Pending && e.FileID!=0 {
-   day,_:=time.Parse(time.DateOnly,e.Date)
-   history,err:=expenseHistory(ctx,tx,e.OwnerID,e.ID,day)
-   if err!=nil{return e,err}
-   tmp:=[]ledger.Entry{e}
-   ledger.SuggestMatches(tmp,history)
-   e=tmp[0]
- }
- _, err = tx.Exec(ctx, `INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot)
-    VALUES ($1,$2,$3,$4,$5)`, id, e.Revision, actor, action, e)
+	if action == "record" && e.Status == ledger.Pending && e.FileID != 0 {
+		day, _ := time.Parse(time.DateOnly, e.Date)
+		history, err := expenseHistory(ctx, tx, e.OwnerID, e.ID, day)
+		if err != nil {
+			return e, err
+		}
+		tmp := []ledger.Entry{e}
+		ledger.SuggestMatches(tmp, history)
+		e = tmp[0]
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot,note)
+    VALUES ($1,$2,$3,$4,$5,$6)`, id, e.Revision, actor, action, e, note)
 	if err != nil {
 		return ledger.Entry{}, err
 	}
@@ -226,6 +248,13 @@ func (s *Store) RecordExpense(ctx context.Context, actor int64, in ExpenseInput,
 	if in.Source == "receipt" && len(in.Checks) == 0 {
 		in.Checks = []ledger.Check{{Kind: "receipt", Question: "请对照原件核对明细和实际付款情况。"}}
 	}
+	var note string
+	if in.Source != "manual" {
+		note, err = applyExpenseNames(ctx, tx, actor, &in.Draft)
+		if err != nil {
+			return empty, err
+		}
+	}
 	status, checks, err := assessExpense(ctx, tx, actor, 0, in.Draft, in.Checks)
 	if err != nil {
 		return empty, err
@@ -245,7 +274,11 @@ func (s *Store) RecordExpense(ctx context.Context, actor int64, in ExpenseInput,
 			return empty, err
 		}
 	}
-	return finishExpense(ctx, tx, id, actor, "record")
+	e, err := snapshotExpenseNote(ctx, tx, id, actor, "record", note)
+	if err != nil {
+		return empty, err
+	}
+	return e, tx.Commit(ctx)
 }
 
 // A receipt picked from the existing library may already be waiting for
@@ -270,6 +303,7 @@ func resolveReceiptIntake(ctx context.Context, tx pgx.Tx, actor, fileID int64) e
 }
 
 type ExpenseReview struct {
+	RememberName   bool          `json:"remember_name,omitempty"`
 	Separate       bool          `json:"separate,omitempty"`
 	FileID         int64         `json:"file_id,omitempty"`
 	TargetID       int64         `json:"target_id,omitempty"`
@@ -376,9 +410,15 @@ func (s *Store) ReviewExpense(ctx context.Context, actor int64, review ExpenseRe
 		if actor != current.OwnerID {
 			return empty, ErrForbidden
 		}
+		original := current.Draft
 		current.Draft = *review.Replacement
 		if err = current.Draft.Normalize(today); err != nil {
 			return empty, err
+		}
+		if review.RememberName {
+			if err := rememberExpenseName(ctx, tx, actor, original, current.Draft); err != nil {
+				return empty, err
+			}
 		}
 		// Editing an OCR field or the purpose is not proof of payment.
 		var extra []ledger.Check

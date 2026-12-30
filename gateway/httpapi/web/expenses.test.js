@@ -84,3 +84,16 @@ test("refresh waits for pending writes, aborted views cannot publish their resul
   await loadExpenses(v,async()=>{controller.abort();return newest},controller.signal);
   assert.equal(v.report,null);
 });
+
+test("draft policy and rule controls stay scoped to the company review",()=>{
+  const v=page();
+  v.report.policies=[{id:3,status:"draft",body:"<草稿>"},{id:4,status:"active",body:"活动说明"}];
+  const mine=expensePage(v,ui);
+  assert.doesNotMatch(mine,/草稿|data-decide/);
+  assert.match(mine,/活动说明/);
+  v.team=true;
+  assert.doesNotMatch(expensePage(v,ui),/data-decide/);
+  const team=expensePage(v,{...ui,me:{is_superadmin:true}});
+  assert.match(team,/data-decide="publish"/);
+  assert.match(team,/&lt;草稿/);
+});

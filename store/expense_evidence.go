@@ -2,9 +2,10 @@ package store
 
 import (
 	"context"
+	"time"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/zdypro888/nbco/ledger"
-	"time"
 )
 
 // Only the actor's labels can be reused to normalize new OCR results.
@@ -24,6 +25,7 @@ func (s *Store) ExpenseVocabulary(ctx context.Context, user int64) ([]string, er
 }
 
 type ExpenseEvent struct {
+	Note   string       `json:"note,omitempty"`
 	Action string       `json:"action"`
 	Actor  string       `json:"actor"`
 	When   time.Time    `json:"at"`
@@ -40,7 +42,7 @@ func (s *Store) ExpenseHistory(ctx context.Context, user, id int64) ([]ExpenseEv
 	if err != nil {
 		return nil, err
 	}
-	rows, err := tx.Query(ctx, `SELECT x.action,u.name,x.created_at,x.snapshot FROM expense_events x
+	rows, err := tx.Query(ctx, `SELECT x.note,x.action,u.name,x.created_at,x.snapshot FROM expense_events x
   JOIN users u ON u.id=x.actor_id JOIN expenses e ON e.id=x.expense_id
   WHERE x.expense_id=$1 AND (e.owner_id=$2 OR $3) ORDER BY x.revision DESC LIMIT 50`, id, user, team)
 	if err != nil {

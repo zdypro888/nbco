@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/expense_aliases.go
+      level: file
+      anchor:
+        file: store/expense_aliases.go
+        hash: sha256:228390ddbf82273a06584443ce300c6fefd0c0d749cbcdd5442a6ec0e057a499
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:53:21.362686Z

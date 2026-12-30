@@ -1,0 +1,22 @@
+schema: 1
+nodes:
+    - id: store/expense_policies.go
+      level: file
+      anchor:
+        file: store/expense_policies.go
+        hash: sha256:7210d12a0c38846d6020f7ed1edeeac57ae336be5cbdc47e2f8755daaa203129
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:53:21.361405Z
+      entries:
+        - id: e_9381cbb3
+          kind: contract
+          text: 草稿与起草人仅在获准团队视图中出现。发布只允许管理员本人审核已保存的不可变草稿，模型只能提议。强制说明按分类和生效状态匹配，在确认时重查，不能抵扣相似单据、价格或数量疑点。
+          confidence: inferred
+          at: 2026-12-30T16:53:24.099883Z
+          author: codex
+      keywords:
+        - 费用制度
+        - 费用规则
+        - 例外说明
+        - 财务复核

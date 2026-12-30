@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expenses.go
-        hash: sha256:1ff9592f08032b237a8b3cb5026009c7c76491e6eca06590f1edb6d675f5383e
+        hash: sha256:50d6c3cc02d91c3c525dcd38755b9b7cc202d82f746b1ada71416919716dabdc
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:16:33.375594Z
@@ -34,3 +34,69 @@ nodes:
         - 登记断线恢复
         - 原件
         - 相册
+    - id: store/expenses.go#snapshotExpense
+      level: function
+      anchor:
+        file: store/expenses.go
+        symbol: snapshotExpense
+        hash: sha256:c674bd6def90e6a66af5fcd66697a499077d3e468d7b5b258f65ad24d33f3863
+        struct_hash: sha256:b09ed90cb4a4343d24db833e430221dd47fb2d6696dfc04f14bdf47aa1cff63c
+        doc_struct_hash: sha256:b09ed90cb4a4343d24db833e430221dd47fb2d6696dfc04f14bdf47aa1cff63c
+        lines: [173, 175]
+      status: fresh
+      since: 2026-12-30T16:53:21.440859Z
+    - id: store/expenses.go#Store.ExpenseReport
+      level: function
+      anchor:
+        file: store/expenses.go
+        symbol: Store.ExpenseReport
+        hash: sha256:2cba037e207e7226e31df119c680d5d89dd13143fd7cd21ebd44bdbc68512c55
+        struct_hash: sha256:4ad1fc72ddb47d3145d1467c11e106f87a554e53e92f6e26ae8cf486b64c0fc5
+        doc_struct_hash: sha256:4ad1fc72ddb47d3145d1467c11e106f87a554e53e92f6e26ae8cf486b64c0fc5
+        lines: [86, 121]
+      status: fresh
+      since: 2026-12-30T16:53:21.442857Z
+    - id: store/expenses.go#assessExpense
+      level: function
+      anchor:
+        file: store/expenses.go
+        symbol: assessExpense
+        hash: sha256:a565d61cc484952ec037557dbf931b1d371ea2b70a13aa43e8f9777ad818901c
+        struct_hash: sha256:38cf8abb1435a564f6b92a6047901b5135c670955ec8109ae1697551ee142610
+        doc_struct_hash: sha256:38cf8abb1435a564f6b92a6047901b5135c670955ec8109ae1697551ee142610
+        lines: [143, 163]
+      status: fresh
+      since: 2026-12-30T16:53:21.444743Z
+    - id: store/expenses.go#Store.ReviewExpense
+      level: function
+      anchor:
+        file: store/expenses.go
+        symbol: Store.ReviewExpense
+        hash: sha256:aadd30ed9cb23ad5080ef74ff6edd4bd64ca354a6e6116b386c0afb49be0abb7
+        struct_hash: sha256:bf160a3c33fe02cba33dbde0f460f696af07a1d2b00999def1d221793b5a1e63
+        doc_struct_hash: sha256:02eb225b1275331d00376d1c2c32b457f8e54376fb023a794c65c4836057ab77
+        lines: [320, 453]
+      status: fresh
+      since: 2026-12-30T16:53:21.447254Z
+    - id: store/expenses.go#Store.RecordExpense
+      level: function
+      anchor:
+        file: store/expenses.go
+        symbol: Store.RecordExpense
+        hash: sha256:cbe498df4c8f8a369f7cdadc460d707eba1acfc671df7e9e1a9dd5cb2760aa25
+        struct_hash: sha256:ca313aaf697d72e7755ca4faadc7000ce94fa912b7fb5e6a4544c660faa9653a
+        doc_struct_hash: sha256:ca313aaf697d72e7755ca4faadc7000ce94fa912b7fb5e6a4544c660faa9653a
+        lines: [211, 282]
+      status: fresh
+      since: 2026-12-30T16:53:21.450008Z
+    - id: store/expenses.go#ExpenseReview
+      level: decl
+      anchor:
+        file: store/expenses.go
+        symbol: ExpenseReview
+        hash: sha256:7b994c316db3b8bfd30c0e9a02b1bb7a88828141db3ec09bdd6ce29985bd77b7
+        struct_hash: sha256:bfc0ff0f43f204a137a578c35fd86423d39ad3f012ffd353a52d71c3fdb1b377
+        doc_struct_hash: sha256:bfc0ff0f43f204a137a578c35fd86423d39ad3f012ffd353a52d71c3fdb1b377
+        lines: [305, 318]
+      status: fresh
+      since: 2026-12-30T16:53:21.452878Z

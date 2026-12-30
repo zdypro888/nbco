@@ -4,7 +4,29 @@ nodes:
       level: file
       anchor:
         file: store/expense_evidence.go
-        hash: sha256:0267167b4a9d1b720f1e06c4952f9d6d297aaf805ed8c2d3c7a9c45091d4a496
+        hash: sha256:d347d0919d266fac2517b922b074b56a70028bdf4552d1e5f94476334942eac7
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:29:55.001743Z
+    - id: store/expense_evidence.go#Store.ExpenseHistory
+      level: function
+      anchor:
+        file: store/expense_evidence.go
+        symbol: Store.ExpenseHistory
+        hash: sha256:1464627e09064397c2570cb4cddaef87c690fb14d770f596a7c2e736cbeaa663
+        struct_hash: sha256:9a93b5d09e3f1ecc438c5f0d5f04e0a3a8f87cbb7be68f982b2a55bc059c2ccb
+        doc_struct_hash: sha256:9a93b5d09e3f1ecc438c5f0d5f04e0a3a8f87cbb7be68f982b2a55bc059c2ccb
+        lines: [35, 59]
+      status: fresh
+      since: 2026-12-30T16:53:21.511738Z
+    - id: store/expense_evidence.go#ExpenseEvent
+      level: decl
+      anchor:
+        file: store/expense_evidence.go
+        symbol: ExpenseEvent
+        hash: sha256:ba4949218da49f355511f17e937c7e33e82a941b3431190fe4332239250948a4
+        struct_hash: sha256:cf24e6c0171482c190dc64cf826b6a5f987fbafa47df2d5f84a167f62486422d
+        doc_struct_hash: sha256:cf24e6c0171482c190dc64cf826b6a5f987fbafa47df2d5f84a167f62486422d
+        lines: [27, 33]
+      status: fresh
+      since: 2026-12-30T16:53:21.512191Z

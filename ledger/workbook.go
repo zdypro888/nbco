@@ -321,6 +321,12 @@ func (r Report) summaryRows(w *sheetRows) {
 			}
 		}
 	}
+	if len(r.PriceAlerts) > 0 {
+		w.section("单价变化（按可比品项加权）")
+		for _, text := range r.PriceAlerts {
+			w.row(label(text))
+		}
+	}
 	if len(r.Trends) > 0 {
 		w.section("购买量增加的品项", "规格", "单位（币种）", r.Months[0], r.Months[1], r.Months[2])
 		for _, t := range r.Trends {

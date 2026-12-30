@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/expense_policies_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/expense_policies_test.go
+        hash: sha256:41b3ea4d7a63171993c398445cdf03636656cba0d32672e613dae27f0c975faa
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T16:53:21.361731Z

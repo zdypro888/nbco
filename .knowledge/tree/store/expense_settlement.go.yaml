@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expense_settlement.go
-        hash: sha256:7604bb65df1bd7f51ff553549205b296469922cb82147f609335b5b55956c7b8
+        hash: sha256:6692d7844479d2bfd50520665e03545dbb370cd4dc54ee7d4533d45da9e5cd48
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:29:55.002516Z
@@ -24,3 +24,36 @@ nodes:
         - 核对
         - 重算
         - 退回
+    - id: store/expense_settlement.go#recheckExpense
+      level: function
+      anchor:
+        file: store/expense_settlement.go
+        symbol: recheckExpense
+        hash: sha256:a5879eddf676085d0311784ac0065021cc81bef2a3e211b3a97809e7c67cffc5
+        struct_hash: sha256:be4d469563c58c266acdf9087a7a0cca5399db49629b36d956464662a0822a04
+        doc_struct_hash: sha256:be4d469563c58c266acdf9087a7a0cca5399db49629b36d956464662a0822a04
+        lines: [39, 59]
+      status: fresh
+      since: 2026-12-30T16:53:21.454182Z
+    - id: store/expense_settlement.go#attachProof
+      level: function
+      anchor:
+        file: store/expense_settlement.go
+        symbol: attachProof
+        hash: sha256:cdce02f84161166bccf4bf587689a094a507428c352e9aa3a295e68000b919b4
+        struct_hash: sha256:b29b92b5d2cfd9182bd739f2a0d8750385b05b04b0fd1789045838a3fc4430ef
+        doc_struct_hash: sha256:b29b92b5d2cfd9182bd739f2a0d8750385b05b04b0fd1789045838a3fc4430ef
+        lines: [118, 185]
+      status: fresh
+      since: 2026-12-30T16:53:21.455207Z
+    - id: store/expense_settlement.go#ExpenseReview.validateExtras
+      level: function
+      anchor:
+        file: store/expense_settlement.go
+        symbol: ExpenseReview.validateExtras
+        hash: sha256:e903b18b4c4343be663d3c0e40fb383790b9ef1dc711ded5aed40db13b6f4f8e
+        struct_hash: sha256:3810a9705f9a7170bdd3342cba57d0853fd4ecb967175a181cf74db8d0ddf0f8
+        doc_struct_hash: sha256:3810a9705f9a7170bdd3342cba57d0853fd4ecb967175a181cf74db8d0ddf0f8
+        lines: [24, 30]
+      status: fresh
+      since: 2026-12-30T16:53:21.456384Z

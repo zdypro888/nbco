@@ -4,7 +4,51 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/expenses.go
-        hash: sha256:13019f5821b0998aa7a37f4bc8c0c0e0f4dd56e8c3947b0124aa3b1214ae78f2
+        hash: sha256:3fb8869f7937bcb1eb920515747ccef4b0126ea3c5e3f2ab628ff97dfaa2bd5c
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.574093Z
+    - id: gateway/httpapi/expenses.go#Server.handleExpenses
+      level: function
+      anchor:
+        file: gateway/httpapi/expenses.go
+        symbol: Server.handleExpenses
+        hash: sha256:934a3536b7d6341b29f976ba5583c93895e343c2c2aadca05f95495ea8df8777
+        struct_hash: sha256:3391047495e7d7baa21e06c349e37d901172d61030c6a745df40fbb4f6a7b84f
+        doc_struct_hash: sha256:e3bc3f1d009f8674b049847cd5e92a726cb65a4d8593cee0c3a61a1dc6c08c17
+        lines: [15, 59]
+      status: fresh
+      since: 2026-12-30T16:53:21.505645Z
+    - id: gateway/httpapi/expenses.go#Server.handleExpenseProof
+      level: function
+      anchor:
+        file: gateway/httpapi/expenses.go
+        symbol: Server.handleExpenseProof
+        hash: sha256:aeeeac31ac3c049a8365420666a440ce23afa1db5e4a3e1419981e23766fd888
+        struct_hash: sha256:9cb9190681fd52e4c6a97e3caba0331fdb8265120883774760e66840003831bc
+        doc_struct_hash: sha256:9cb9190681fd52e4c6a97e3caba0331fdb8265120883774760e66840003831bc
+        lines: [61, 74]
+      status: fresh
+      since: 2026-12-30T16:53:21.50663Z
+    - id: gateway/httpapi/expenses.go#Server.handleExpenseHistory
+      level: function
+      anchor:
+        file: gateway/httpapi/expenses.go
+        symbol: Server.handleExpenseHistory
+        hash: sha256:d80bc784d1b7c77b9881b2fe5f29e84fd02b96b375939655831e1b2d5e5c7ef8
+        struct_hash: sha256:3c2efc82dbd9d935ac9db594f66c610d75c2284ced0607cdc599aef8e87fd7d5
+        doc_struct_hash: sha256:3c2efc82dbd9d935ac9db594f66c610d75c2284ced0607cdc599aef8e87fd7d5
+        lines: [76, 93]
+      status: fresh
+      since: 2026-12-30T16:53:21.508144Z
+    - id: gateway/httpapi/expenses.go#Server.handleReconcile
+      level: function
+      anchor:
+        file: gateway/httpapi/expenses.go
+        symbol: Server.handleReconcile
+        hash: sha256:2627f2f4379427191bda48177ab4d2062a97f7698bfa8fb570ddce62ead27622
+        struct_hash: sha256:2f60ccdd6ab070fa0ba9c41224f213943b32391f12d7468c88753437aa5f8a38
+        doc_struct_hash: sha256:2f60ccdd6ab070fa0ba9c41224f213943b32391f12d7468c88753437aa5f8a38
+        lines: [95, 130]
+      status: fresh
+      since: 2026-12-30T16:53:21.510815Z

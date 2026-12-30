@@ -86,14 +86,15 @@ var domainOrder = []string{
 }
 
 var toolDomain = map[string]string{
-	"task_waits":        CapabilityWork,
-	"complete_material": CapabilityWork,
-	"my_day":            CapabilityWork,
-	"defer_day_item":    CapabilityWork,
-	"record_expense":    CapabilityFinance,
-	"review_expense":    CapabilityFinance,
-	"expense_report":    CapabilityFinance,
-	"export_expenses":   CapabilityFinance,
+	"task_waits":             CapabilityWork,
+	"complete_material":      CapabilityWork,
+	"my_day":                 CapabilityWork,
+	"defer_day_item":         CapabilityWork,
+	"propose_expense_policy": CapabilityFinance,
+	"record_expense":         CapabilityFinance,
+	"review_expense":         CapabilityFinance,
+	"expense_report":         CapabilityFinance,
+	"export_expenses":        CapabilityFinance,
 	// people
 	"get_my_profile":          CapabilityPeople,
 	"update_my_profile":       CapabilityPeople,
@@ -294,6 +295,7 @@ var toolEffect = map[string]string{
 	"complete_material":               ToolEffectWrite,
 	"my_day":                          ToolEffectRead,
 	"defer_day_item":                  ToolEffectWrite,
+	"propose_expense_policy":          ToolEffectWrite,
 	"record_expense":                  ToolEffectWrite,
 	"review_expense":                  ToolEffectWrite,
 	"expense_report":                  ToolEffectRead,

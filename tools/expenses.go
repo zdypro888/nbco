@@ -58,13 +58,30 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 			}),
 		tool("review_expense", "核对已登记的指定费用版本。仅按操作人明确指示办一件事，reason 来自实际说明。补票请 attach 到本人的原费用，不新建支出。已生成待核对单据可 merge 补到另一笔原单，两个版本都需核准。退款仅登记实际到账，不能支付。先用 expense_report 核对，若出现新问题需再问用户，不得自行确认。", obj(map[string]any{
 			"id": p("integer", "费用编号"), "revision": p("integer", "当前版本"),
-			"action":    enumP("确认、更正整笔、作废、补附件、并到原单、登记到账退款、退回经办人", "confirm", "correct", "void", "attach", "merge", "refund", "return"),
-			"separate":  p("boolean", "仅用户明确说相似记录是另一笔时随 confirm 提交 true"),
-			"file_id":   p("integer", "attach 本人凭据文件编号"),
-			"target_id": p("integer", "merge 目标原费用编号"), "target_revision": p("integer", "merge 目标原费用版本"),
+			"action":        enumP("确认、更正整笔、作废、补附件、并到原单、登记到账退款、退回经办人", "confirm", "correct", "void", "attach", "merge", "refund", "return"),
+			"remember_name": p("boolean", "仅在本人明确要求今后统一品名时随 correct 传 true。限单品且同规格单位币种。"),
+			"separate":      p("boolean", "仅用户明确说相似记录是另一笔时随 confirm 提交 true"),
+			"file_id":       p("integer", "attach 本人凭据文件编号"),
+			"target_id":     p("integer", "merge 目标原费用编号"), "target_revision": p("integer", "merge 目标原费用版本"),
 			"refund_amount": p("string", "refund 实际退回的正金额，沿用原币种"), "refund_date": p("string", "refund 实际到账日期 YYYY-MM-DD"), "reason": p("string", "本人说明，最多500字"), "replacement": expenseSchema(),
 		}, "id", "revision", "action", "reason"), func(ctx context.Context, raw json.RawMessage) (string, error) { return reviewExpense(ctx, d, u, raw) }),
-		tool("expense_report", "私聊查费用、发票和月报。按币种看已入账、待核对及分类，查看购买数量变化和待追问事项。列表条件只过滤明细，id 取当月完整一笔。", obj(map[string]any{
+		tool("propose_expense_policy", "仅限有财务复核权的人员按明确要求起草适用于公司的费用说明，提交人工审核。请勿写入任何个人信息、票据编号或个案原文，草稿不产生实际效力。", obj(map[string]any{
+			"category": p("string", "匹配费用分类，留空适用于全部类别"), "body": p("string", "准备向全员公开的制度内容，最多 240 字"), "require_note": p("boolean", "发布后是否必须逐笔说明，默认仅提示"),
+		}, "body"), func(ctx context.Context, raw json.RawMessage) (string, error) {
+			var in store.ExpensePolicyDraft
+			if err := decode(raw, &in); err != nil {
+				return invalidToolArgumentsResult(err), nil
+			}
+			id, err := d.Store.ProposeExpensePolicy(ctx, u.ID, in)
+			if errors.Is(err, store.ErrConflict) {
+				return rejectedToolResult("policy_conflict", "请核对制度正文、分类和已有草稿，避免重复提交"), nil
+			}
+			if err != nil {
+				return expenseFailure(err)
+			}
+			return fmt.Sprintf("费用制度草稿 #%d 已送审。管理员在全公司费用页审核发布后才生效。", id), nil
+		}),
+		tool("expense_report", "私聊查费用、发票和月报。引用制度时注明编号和范围，只使用已发布内容。制度及个案不授权付款或免除核对。按币种看已入账、待核对及分类，查看购买数量变化和待追问事项。列表条件只过滤明细，id 取当月完整一笔。", obj(map[string]any{
 			"statement": p("string", "用户明确要求对账时，传入本月最多 100 条 CSV。表头日期,金额,币种,商家,方向。日期 YYYY-MM-DD，金额为正，方向为支出或退款。仅预览，不记账。"),
 			"month":     month, "scope": scope, "status": enumP("筛选状态", "pending", "posted", "void"),
 			"id": p("integer", "指定费用编号"), "query": p("string", "品名、票号、经办人等"),
@@ -97,7 +114,7 @@ func manualEntrySchema() map[string]any {
 }
 
 func expenseFailure(err error) (string, error) {
-	for _, known := range []error{store.ErrSeparateExpense, store.ErrExpenseMatch, store.ErrRefundAmount, store.ErrRefundLocked, store.ErrOwnerResponse, store.ErrReviewerRequired, store.ErrProofLimit} {
+	for _, known := range []error{store.ErrSeparateExpense, store.ErrExpenseMatch, store.ErrRefundAmount, store.ErrRefundLocked, store.ErrOwnerResponse, store.ErrReviewerRequired, store.ErrProofLimit, store.ErrExpenseAlias, store.ErrExpensePolicyLimit} {
 		if errors.Is(err, known) {
 			return rejectedToolResult("expense_review", known.Error()), nil
 		}
@@ -292,11 +309,21 @@ func renderExpenses(r ledger.Report, q expenseQuery) string {
 	if q.ID > 0 {
 		for _, e := range r.Entries {
 			if e.ID == q.ID {
-				data, _ := json.Marshal(e)
+				data, _ := json.Marshal(struct {
+					ledger.Entry
+					PolicyNotes string `json:"policy_notes,omitempty"`
+				}{e, policyNotes(r, e.Category)})
 				return string(data)
 			}
 		}
 		return "当前月份及范围内没有该记录。"
+	}
+	b.WriteString(policyNotes(r, ""))
+	for _, a := range r.PriceAlerts[:min(len(r.PriceAlerts), 4)] {
+		fmt.Fprintln(&b, "单价上升 · "+a)
+	}
+	for _, p := range r.Suggestions[:min(len(r.Suggestions), 4)] {
+		fmt.Fprintf(&b, "%s 近三个月同类疑点已说明 %d 次，可复核是否需要调整制度。示例费用 #%d，未自动放行。\n", p.Item, p.Count, p.Examples[0].ID)
 	}
 	for i, t := range r.Totals {
 		if i >= 12 {
@@ -344,6 +371,25 @@ func renderExpenses(r ledger.Report, q expenseQuery) string {
 	fmt.Fprintf(&b, "明细符合 %d 笔，本页 %d 笔。", matched, shown)
 	if q.Offset+shown < matched {
 		fmt.Fprintf(&b, "下页 offset=%d。", q.Offset+shown)
+	}
+	return b.String()
+}
+
+func policyNotes(r ledger.Report, category string) string {
+	var b strings.Builder
+	for _, rule := range r.Policies {
+		if rule.Status != "active" || category != "" && !rule.Applies(category) {
+			continue
+		}
+		scope := rule.Category
+		if scope == "" {
+			scope = "全部分类"
+		}
+		mode := "参考"
+		if rule.RequireNote {
+			mode = "需逐笔说明"
+		}
+		fmt.Fprintf(&b, "\n已发布费用制度 #%d（%s · %s）%s\n", rule.ID, scope, mode, rule.Body)
 	}
 	return b.String()
 }

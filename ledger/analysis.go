@@ -164,16 +164,19 @@ type Total struct {
 	Categories map[string]Money `json:"categories"`
 }
 type Report struct {
-	PriceAlerts []string  `json:"price_alerts,omitempty"`
-	CanReview   bool      `json:"can_review"`
-	Months      [3]string `json:"months"`
-	Team        bool      `json:"team"`
-	Entries     []Entry   `json:"entries"`
-	Totals      []Total   `json:"totals"`
-	Trends      []Trend   `json:"trends"`
-	Posted      int       `json:"posted"`
-	Pending     int       `json:"pending"`
-	Voided      int       `json:"voided"`
+	Aliases     []ExpenseAlias     `json:"aliases,omitempty"`
+	Policies    []Policy           `json:"policies,omitempty"`
+	Suggestions []PolicySuggestion `json:"policy_suggestions,omitempty"`
+	PriceAlerts []string           `json:"price_alerts,omitempty"`
+	CanReview   bool               `json:"can_review"`
+	Months      [3]string          `json:"months"`
+	Team        bool               `json:"team"`
+	Entries     []Entry            `json:"entries"`
+	Totals      []Total            `json:"totals"`
+	Trends      []Trend            `json:"trends"`
+	Posted      int                `json:"posted"`
+	Pending     int                `json:"pending"`
+	Voided      int                `json:"voided"`
 }
 
 func Summarize(period time.Time, team bool, history []Entry) Report {
@@ -207,6 +210,9 @@ func Summarize(period time.Time, team bool, history []Entry) Report {
 	slices.SortFunc(r.Totals, func(a, b Total) int { return strings.Compare(a.Currency, b.Currency) })
 	o := observe(r.Months, history)
 	r.PriceAlerts = monthlyPrices(o)
+	if team {
+		r.Suggestions = policySuggestions(r.Months, history)
+	}
 	addExplanationHints(r.Entries, history)
 	for _, key := range orderedKeys(o) {
 		if trend := o[key].Trend; trend.Increased() {

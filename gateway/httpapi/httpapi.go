@@ -256,6 +256,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/today", s.handleToday)
 	mux.HandleFunc("GET /api/admin/task-waits", s.handleTaskWaits)
 	mux.HandleFunc("GET /api/expenses", s.handleExpenses)
+	mux.HandleFunc("DELETE /api/expenses/aliases/{id}", s.handleForgetExpenseAlias)
+	mux.HandleFunc("POST /api/expenses/policies/{id}", s.handleExpensePolicy)
 	mux.HandleFunc("GET /api/expenses/{id}/proofs/{file}", s.handleExpenseProof)
 	mux.HandleFunc("GET /api/expenses/{id}/history", s.handleExpenseHistory)
 	mux.HandleFunc("POST /api/expenses/reconcile", s.handleReconcile)
@@ -1274,6 +1276,10 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 	for _, item := range toolset {
 		if item.Name != name {
 			continue
+		}
+		if strings.TrimSpace(r.Header.Get("X-Ihtml-User")) != "" && (item.Domain == tools.CapabilityFinance || name == "my_day" || name == "task_waits" || name == "defer_day_item" || name == "complete_material") {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "请使用本人账号处理个人或财务事项"})
+			return
 		}
 		callCtx := r.Context()
 		actionKey := ""
