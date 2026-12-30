@@ -1,3 +1,5 @@
+import { avatar } from "./shell.js";
+
 const pageSize = 25;
 
 export function newDirectory(filters = {}) {
@@ -55,7 +57,7 @@ export function directorySearch(route, page, esc) {
     ${files ? "" : select("kind", "成员类型", [["", "全部类型"], ["human", "员工"], ["worker", "AI 员工"]]) +
       select("status", "成员状态", [["", "全部状态"], ["active", "活跃"], ["disabled", "已停用"]]) +
       select("work_days", "成果统计周期", [["", "近 30 天"], ["7", "近 7 天"], ["90", "近 90 天"]])}
-    <button type="submit" class="btn">查找</button>
+    <button type="submit" class="btn directory-submit">查找</button>
     ${Object.values(filters).some(Boolean) ? '<button type="button" class="btn subtle" data-action="directory-reset">重置</button>' : ""}
   </form>`;
 }
@@ -107,12 +109,13 @@ export function memberRows(users, { esc, statusPill, fmtTime }) {
     const details = [`#${user.user_id}`, user.is_worker ? "AI 员工" : "员工", user.is_superadmin ? "超级管理员" : "",
       info.position || info.role, info.group || info.department].filter(Boolean);
     return `<div class="directory-row member-row">
+      ${avatar(user.name, esc)}
       <div class="directory-main"><strong>${esc(user.name)}</strong>
         <span class="task-caption">${esc(details.join(" · "))}</span>
       </div>
       <div class="directory-side">${statusPill(user.status)}<span class="task-caption">${fmtTime(user.created_at)}</span></div>
-      ${taskLink("assignee_id", user.user_id, "负责任务", user.name, esc)}
       ${workDetails(user.work, esc)}
+      ${taskLink("assignee_id", user.user_id, "负责任务", user.name, esc)}
     </div>`;
   }).join("");
 }
@@ -141,10 +144,10 @@ export function fileRows(state, allowSelect, ui) {
   return state.files.map(file => {
     const current = state.selected?.kind === "file" && Number(state.selected.id) === file.id;
     const type = file.purpose === "task_delivery" ? "任务交付" : file.purpose === "toolbox" ? "助手产物" : typeLabel(file);
-    return `<div class="directory-row">
+    return `<div class="directory-row file-row">
       ${allowSelect ? `<input type="checkbox" aria-label="选择 ${esc(file.original_name)}" data-action="toggle-file" data-id="${file.id}" ${state.selectedFiles.has(file.id) ? "checked" : ""}>` : ""}
       <button class="directory-main" data-select-kind="file" data-id="${file.id}" aria-pressed="${current}" aria-controls="inspector">
-        <strong>${esc(file.original_name)}</strong>
+        ${ui.icon("file-description")}<strong>${esc(file.original_name)}</strong>
         <span class="task-caption">#${file.id} · ${esc(type)} · ${fmtBytes(file.size_bytes)} · ${fmtTime(file.created_at)}</span>
       </button>
       ${downloadButton(file.id, file.original_name, ui)}

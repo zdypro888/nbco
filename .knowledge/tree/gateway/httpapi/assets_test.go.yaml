@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/assets_test.go
         symbol: TestEmbeddedControlCenterAssets
-        hash: sha256:d52cf6d41472d22fbfbd74e6dcc9432c618ebd4b9298eb70ba8a40899163ab88
-        struct_hash: sha256:134b4d02035c9288167cbee15009560166ed39b3145a00e513375800e1a58086
-        doc_struct_hash: sha256:134b4d02035c9288167cbee15009560166ed39b3145a00e513375800e1a58086
-        lines: [14, 91]
+        hash: sha256:e339ad55ffd269f6c599a343e8b9f6884fefd33e16d3497d05d8d7442ce44cec
+        struct_hash: sha256:1e4528cc8ff5cc2ab1a96d8e1ee0c39fed9d61cc5c48e574aace29b9dad147d1
+        doc_struct_hash: sha256:1e4528cc8ff5cc2ab1a96d8e1ee0c39fed9d61cc5c48e574aace29b9dad147d1
+        lines: [23, 101]
       status: fresh
       since: 2026-12-28T17:54:01.392113Z
     - id: gateway/httpapi/assets_test.go#TestWebBundleVersionIncludesNestedDependencies

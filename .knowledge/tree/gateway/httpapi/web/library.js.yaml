@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/library.js
-        hash: sha256:ee0a982814b1a696cd965e1d4b28d3272ecd28b7021c2a4421b6e6bcdbc0453f
+        hash: sha256:81749951ef5d503660f584828fba4d8bd1dfa74819a84cd9e6ab73d8bb89936d
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T17:14:20.571981Z

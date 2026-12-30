@@ -482,3 +482,97 @@ test("capability search supports Chinese names, effects and permission scope", (
   assert.match(ctx.renderCapabilityRows("只读"), /fetch_url/);
   assert.match(ctx.renderCapabilityRows("缺少的工具"), /没有匹配/);
 });
+
+test('home submissions send once, keep ordinary drafts manual, and never overtake a pending review', async () => {
+  for (const mode of ['send', 'manual', 'approval', 'different', 'stale', 'editing', 'not-ready']) {
+    const { context, host, state } = fixture('chat');
+    const sent = [], drafts = [];
+    const question = '帮我整理本周交付';
+    state.chatDraft = question;
+    if (mode === 'approval') context.assistantDisplay = { userID: '42', operations: [{ id: 'waiting' }] };
+    host.querySelector = () => mode === 'editing' ? { value: '正在写' } : null;
+    const ready = Promise.withResolvers();
+    context.window.ihtml.mountChat = () => ({
+      ready: () => ready.promise,
+      chat: {
+        draft(text) { drafts.push(text); return mode !== 'not-ready'; },
+        async send() { sent.push(drafts.at(-1)); return true; },
+      },
+    });
+    context.mountIHTMLWorkspace(3, mode === 'manual' ? undefined : mode === 'different' ? '别的问题' : question);
+    if (mode === 'stale') context.ihtmlMountGeneration++;
+    ready.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(sent, mode === 'send' ? [question] : [], mode);
+    assert.deepEqual(drafts, ['editing', 'stale'].includes(mode) ? [] : [question], mode);
+    assert.equal(state.chatDraft, ['editing', 'stale', 'not-ready'].includes(mode) ? question : '', mode);
+  }
+});
+
+test('a failed history read or a remount can only deliver a draft to the assistant', async () => {
+  for (const mode of ['restored', 'offline', 'retry', 'switch']) {
+    const { context, host } = fixture('chat');
+    const mounts = [];
+    const retry = {};
+    let loads = 0;
+    Object.assign(host, { replaceChildren() {}, querySelector: () => retry });
+    Object.assign(context, {
+      queueMicrotask,
+      async api() { if (mode === 'offline') throw new Error('offline'); return {}; },
+      historyMessages: () => [],
+      async loadWorkspaceAssets() { if (++loads === 1 && mode === 'retry') throw new Error('network'); },
+      mountIHTMLWorkspace: (gen, question) => mounts.push(question),
+    });
+    vm.runInContext(functionSource('scheduleIHTMLWorkspaceMount'), context);
+    context.scheduleIHTMLWorkspaceMount('明确提交');
+    if (mode === 'switch') context.ihtmlMountGeneration++;
+    await new Promise(resolve => setImmediate(resolve));
+    if (mode === 'retry') {
+      assert.equal(mounts.length, 0);
+      retry.onclick();
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    assert.deepEqual(mounts, mode === 'switch' ? [] : [mode === 'restored' ? '明确提交' : undefined], mode);
+  }
+});
+
+test('Telegram insets and the changing viewport share the root content height calculation', () => {
+  const css = new Map();
+  const context = vm.createContext({
+    tg: { viewportHeight: 810, viewportStableHeight: 844, safeAreaInset: { top: 23, bottom: 14 }, contentSafeAreaInset: { top: 33 } },
+    window: { innerHeight: 844, visualViewport: { height: 818 } },
+    document: { documentElement: { style: { setProperty: (k, v) => css.set(k, v) } } },
+  });
+  vm.runInContext(source.slice(source.indexOf('function finitePixels('), source.indexOf('\nsyncViewportMetrics();')), context);
+  context.syncViewportMetrics();
+  assert.equal(css.get('--app-safe-top'), '33px');
+  assert.equal(css.get('--app-safe-bottom'), '14px');
+  assert.equal(css.get('--app-viewport-height'), '810px');
+  context.tg.viewportHeight = 518;
+  context.tg.contentSafeAreaInset = {};
+  context.syncViewportMetrics();
+  assert.equal(css.get('--app-safe-top'), '23px');
+  assert.equal(css.get('--app-viewport-height'), '518px');
+  assert.equal(css.get('--app-stable-viewport-height'), '844px');
+});
+
+test('a reminder leaving the home list closes its detail dialog and cannot reopen it empty', () => {
+  let closed = 0;
+  let empty = false;
+  const inspector = {
+    closest: selector => selector === '.inspector-dialog[open]' && { close() { closed++; } },
+    replaceChildren() { empty = true; },
+    hasChildNodes() { return !empty; },
+  };
+  const context = vm.createContext({
+    state: { route: 'command' }, selectedItem: () => null,
+    document: { querySelector: selector => selector === '#inspector' && inspector },
+  });
+  const reveal = source.slice(source.indexOf('function revealInspector('), source.indexOf('async function selectRow('));
+  vm.runInContext(functionSource('renderInspector') + '\n' + reveal, context);
+  context.renderInspector();
+  assert.equal(closed, 1);
+  assert.ok(empty);
+  context.revealInspector();
+  assert.equal(inspector.scrollTop, undefined);
+});

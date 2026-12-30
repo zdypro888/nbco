@@ -2,13 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>{{BRAND_NAME}} · AI 运营控制中心</title>
+  <link rel="icon" type="image/svg+xml" href="{{ASSET_PREFIX}}mark.svg">
   <link rel="stylesheet" href="{{ASSET_PREFIX}}app.css">
+  <link rel="stylesheet" href="{{ASSET_PREFIX}}shell.css">
 </head>
 <body>
   <div id="root" data-csp-nonce="{{CSP_NONCE}}" data-brand-name="{{BRAND_NAME}}" data-assets="{{ASSET_PREFIX}}">
-    <main class="login"><h1>{{BRAND_NAME}}</h1><p role="status">正在打开工作中心…</p>
+    <main class="connecting"><span class="brand-mark" aria-hidden="true"></span><p role="status">正在打开 {{BRAND_NAME}}…</p>
       <noscript>请启用 JavaScript 后重新打开。</noscript>
     </main>
   </div>

@@ -31,9 +31,9 @@ export async function copyField(input, status) {
   }
 }
 
-export async function mountLogin(root, { brand, mark, telegram, error, signal, onLogin, esc }) {
-  const header = `<div class="login-brand"><span class="brand-mark">${esc(mark)}</span>${esc(brand)}</div>`;
-  root.innerHTML = `<main class="login">${header}<p role="status">正在连接工作中心…</p></main>`;
+export async function mountLogin(root, { brand, mark, telegram, error, signal, onLogin, esc, icon }) {
+  const header = `<div class="login-brand"><span class="brand-mark" aria-hidden="true">${esc(mark)}</span>${esc(brand)}</div>`;
+  root.innerHTML = `<main class="connecting">${header}<p role="status">正在连接工作空间…</p></main>`;
   let setup = false;
   let viaTelegram = false;
   let unavailable = "";
@@ -56,44 +56,66 @@ export async function mountLogin(root, { brand, mark, telegram, error, signal, o
       try { attempt = registration(mode); }
       catch (err) { show("login", err.message); return; }
     }
-    const title = login ? "登录工作中心" : join ? "加入团队" : "创建首位管理员";
+    const title = login ? "欢迎回来" : join ? "加入团队" : "创建首位管理员";
     const hint = login && viaTelegram
       ? "此工作中心已指定管理员。请用指定账号私聊 Telegram 机器人，发送 /start 开通后用 /token new 获取登录凭据。"
       : login
-      ? (telegram ? "Telegram 自动登录未成功，请使用个人 Access Token。" : "使用个人 Access Token 登录。仅在当前标签页保持登录。")
-      : join ? "请填写管理员发给你的一次性员工邀请码。已有账号请直接登录。" :
-        "这是一个全新的工作中心。请由部署负责人完成首次设置。";
+      ? (telegram ? "Telegram 自动登录未成功，请使用个人访问令牌。" : `登录 ${esc(brand)}，继续你的工作。`)
+      : join ? "请填写管理员发给你的一次性员工邀请码。" :
+        "请由部署负责人完成工作空间的首次设置。";
     root.innerHTML = `<main class="login">
-      ${header}<h1>${title}</h1><p>${hint}</p>
+      <div class="login-art" aria-hidden="true"></div>
+      ${header}
+      <section class="login-body" aria-labelledby="login-title">
+      <h1 id="login-title">${title}</h1><p>${hint}</p>
       <form class="login-form" method="post">
-        ${login ? `<label>Access Token<input id="loginToken" type="password" autocomplete="current-password" required placeholder="粘贴个人 Token" spellcheck="false"></label>` :
+        ${login ? `<div class="login-field">
+          <label for="loginToken">访问令牌 <span>Access Token</span></label>
+          <div class="login-input">
+            ${icon("key")}
+            <input id="loginToken" type="password" autocomplete="current-password" required placeholder="粘贴你的个人令牌" spellcheck="false" autocapitalize="none" autocorrect="off">
+            <button type="button" id="revealToken" aria-controls="loginToken" aria-label="显示令牌">${icon("eye")}</button>
+          </div>
+        </div>` :
           `${join ? '<label>员工邀请码<input id="joinCode" required maxlength="64" autocomplete="off" spellcheck="false" placeholder="粘贴一次性邀请码"></label>' : ""}
           <label>你的姓名<input id="loginName" required maxlength="80" autocomplete="name" placeholder="团队中显示的姓名"></label>
           <div class="login-secret">
-            <label for="newToken">你的登录凭据</label>
+            <label for="newToken">你的访问令牌</label>
             <div class="secret-row">
               <input id="newToken" type="password" readonly autocomplete="off" spellcheck="false">
               <button class="btn" type="button" id="toggleToken" aria-controls="newToken">显示</button>
               <button class="btn" type="button" id="copyToken">复制</button>
             </div>
-            <span class="login-note" role="status">请先复制并保管好 Token。退出后需要用它重新登录。</span>
+            <span class="login-note" role="status">请先复制并妥善保管令牌，退出后需要用它重新登录。</span>
           </div>
-          <label class="login-check"><input id="tokenSaved" type="checkbox" required>我已保存登录凭据</label>`}
-        <button type="submit" class="btn primary">${login ? "登录" : join ? "加入并登录" : "创建并登录"}</button>
+          <label class="login-check"><input id="tokenSaved" type="checkbox" required>我已保存访问令牌</label>`}
+        <button type="submit" class="btn primary"><span>${login ? "登录" : join ? "加入并登录" : "创建并登录"}</span>${icon("arrow-right")}</button>
         <div class="error" role="alert">${esc(notice || unavailable)}</div>
       </form>
       <div class="login-links">
-        ${login ? `<button class="btn" data-login-mode="${setup ? "setup" : "join"}">${setup ? "创建首位管理员" : "使用邀请码加入"}</button>` :
-        '<button class="btn" data-login-mode="login">已有账号，直接登录</button>'}
+        ${login ? `<span>还没有账号？</span><button data-login-mode="${setup ? "setup" : "join"}">${setup ? "创建首位管理员" : "使用邀请码加入"}</button>` :
+        '<span>已有账号？</span><button data-login-mode="login">直接登录</button>'}
         ${unavailable ? '<button class="btn" id="loginRetry">重新连接</button>' : ""}
       </div>
-      ${login ? `<details class="login-help"><summary>如何获取登录凭据？</summary><p>首次加入请向管理员索取员工邀请码。已绑定 Telegram 的成员可私聊机器人，发送 /token new 后按提示确认。新 Token 生效后旧 Token 会失效。</p></details>` : ""}
+      ${login ? `<details class="login-help"><summary>${icon("help")}如何获取访问令牌？${icon("chevron-down")}</summary><p>首次加入时，请向管理员索取邀请码。已绑定 Telegram 的成员可私聊机器人，发送 <code>/token new</code> 并按提示确认。新令牌生效后，旧令牌会失效。</p></details>` : ""}
+      </section>
+      <div class="login-foot">${icon("shield-check")}仅在当前标签页保持登录</div>
     </main>`;
     const get = selector => root.querySelector(selector);
     const form = get(".login-form");
     const feedback = get(".error");
     const next = get("[data-login-mode]");
     next.onclick = () => show(next.dataset.loginMode);
+    if (login) {
+      const toggle = get("#revealToken");
+      const field = get("#loginToken");
+      toggle.onclick = () => {
+        const reveal = field.type === "password";
+        field.type = reveal ? "text" : "password";
+        toggle.setAttribute("aria-label", reveal ? "隐藏令牌" : "显示令牌");
+        toggle.innerHTML = icon(reveal ? "eye-off" : "eye");
+      };
+    }
     if (unavailable) get("#loginRetry").onclick = () => location.reload();
     if (attempt) {
       const field = get("#newToken");
@@ -106,7 +128,7 @@ export async function mountLogin(root, { brand, mark, telegram, error, signal, o
         update();
       };
     }
-    get("input")?.focus();
+    if (!matchMedia("(pointer: coarse)").matches) get("input")?.focus({ preventScroll: true });
     form.onsubmit = async event => {
       event.preventDefault();
       if (form.getAttribute("aria-busy") === "true") return;
@@ -118,10 +140,11 @@ export async function mountLogin(root, { brand, mark, telegram, error, signal, o
         return;
       }
       const submit = form.querySelector("[type=submit]");
-      const label = submit.textContent;
+      const buttonText = submit.querySelector("span");
+      const label = buttonText.textContent;
       feedback.textContent = "";
       form.setAttribute("aria-busy", "true");
-      submit.textContent = "正在连接…";
+      buttonText.textContent = "正在连接…";
       next.disabled = submit.disabled = true;
       for (const input of form.querySelectorAll("input")) input.disabled = true;
       try {
@@ -137,7 +160,7 @@ export async function mountLogin(root, { brand, mark, telegram, error, signal, o
         feedback.textContent = err.message;
       } finally {
         form.setAttribute("aria-busy", "false");
-        submit.textContent = label;
+        buttonText.textContent = label;
         next.disabled = submit.disabled = false;
         for (const input of form.querySelectorAll("input")) input.disabled = false;
       }

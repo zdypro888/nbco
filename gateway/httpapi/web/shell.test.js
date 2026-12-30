@@ -1,0 +1,66 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const esc = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const ui = { esc, icon: key => `<i>${key}</i>`, brand: '示例 & 公司', mark: '示', workers: '0/1',
+  indicator: { color: 'green', label: '控制台在线' }, unread: '', model: 'test-model' };
+
+test('mobile and desktop expose the same authorized pages and account controls', async () => {
+  const { pagesFor, renderShell, morePages, shortcuts } = await import('./shell.js');
+  for (const [admin, workflows] of [[false, false], [false, true], [true, false]]) {
+    const pages = pagesFor(admin, workflows);
+    const state = { route: 'command', me: { name: '<name>', is_superadmin: admin }, logsOpen: false };
+    const html = renderShell(state, pages, { ...ui, canCreate: admin });
+    const more = morePages(state, pages, ui);
+    const mobile = html.split('class="mobile-nav"')[1].split('</nav>')[0];
+    const desktop = html.split('id="main-nav"')[1].split('</nav>')[0];
+    const routes = text => Array.from(text.matchAll(/data-route="(\w+)"/g), match => match[1]);
+    assert.deepEqual(routes(mobile), ['command', 'tasks', 'chat', 'files']);
+    assert.deepEqual(routes(desktop), [...routes(mobile), ...routes(more)]);
+    assert.equal(html.includes('data-route="workers"'), admin || workflows);
+    assert.equal(html.includes('data-action="compose-task"'), admin);
+    assert.equal(html.includes('test-model'), admin);
+    for (const route of ['learning', 'model', 'ops']) assert.equal(routes(more).includes(route), admin);
+    for (const space of [html, more]) {
+      assert.match(space, /data-action="logout"/);
+      assert.match(space, /data-action="toggle-logs"/);
+      assert.doesNotMatch(space, /<name>/);
+    }
+    assert.equal(shortcuts(admin, ui.icon).includes('invite-member'), admin);
+  }
+});
+
+test('home uses local time, escapes names and keeps drafts out of links', async () => {
+  const { greeting, avatar, agenda } = await import('./shell.js');
+  const now = new Date(2026, 11, 30, 9, 10);
+  const banner = greeting('<林>', '"><img src=x>', ui, now);
+  assert.match(banner, /早上好，&lt;林/);
+  assert.match(banner, /12月30日/);
+  assert.match(banner, /value="&quot;>&lt;img/);
+  assert.doesNotMatch(banner, /<img|href=|action=/);
+  assert.match(avatar('🌏 A', esc), /🌏/);
+  assert.match(greeting('陈', '', ui, new Date(2026, 11, 30, 21)), /晚上好/);
+  assert.match(agenda([], false, ui), /data-action="create-schedule"/);
+  const reminders = agenda([{id: 21, fire_at: '12:35'}], true,
+    { ...ui, fmtTime: String, scheduleTitle: () => '<提醒>' });
+  assert.match(reminders, /1\+/);
+  assert.match(reminders, /data-select-kind="schedule" data-id="21"/);
+  assert.match(reminders, /&lt;提醒>/);
+  assert.match(reminders, /12:35/);
+});
+
+test('compact board preserves actionable filters and the complete board includes history', async () => {
+  const { newTaskBoard, renderTaskBoard } = await import('./task-board.js');
+  const board = { ...newTaskBoard(), page: { counts: {all: 3, review: 2, input: 1, history: 5}, tasks: [] } };
+  const template = { ...ui, fmtTime: () => '', canCreate: true };
+  const compact = renderTaskBoard(board, true, null, template);
+  assert.match(compact, /data-board-filter="input"/);
+  assert.match(compact, /data-route="tasks"/);
+  assert.doesNotMatch(compact, /data-action="compose-task"|data-board-filter="history"/);
+  const full = renderTaskBoard(board, false, null, template);
+  assert.match(full, /data-board-filter="history"/);
+  assert.match(full, /data-action="compose-task"/);
+  board.filter = 'blocked';
+  assert.match(renderTaskBoard(board, true, null, template), /data-board-filter="blocked" aria-pressed="true"/);
+});

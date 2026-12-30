@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/shell.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/shell.test.js
+        hash: sha256:f3516d4317fb619434d337e9398be79f352ee6666e9a170eef4f0d147c9ecec7
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T12:25:34.31284Z

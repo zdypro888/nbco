@@ -4,10 +4,26 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:914ba856620142046eab7a72ab5a7a022119fe2c6c4624df7b24ab8c218f1296
+        hash: sha256:20d9a9004ff48e751058b6ff1c298b83de004a2fe0011bca4eeba528cfeb8939
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_f19081ae
+          kind: pitfall
+          text: 'app.css 的 --app-content-height 在 :root 计算。Telegram inset 必须与 --app-viewport-height 在 documentElement 同层写入；若只覆盖 body，顶部定位仍正确，但实际内容底边会多出上下安全区之和。首页详情用模态框承载，实时移除正在查看的条目时需要关闭对话框，单独清空 #inspector 会让主页面保持不可交互。'
+          confidence: verified
+          at: 2026-12-30T12:30:59.798766Z
+          confirmed_at: 2026-12-30T12:31:10.321814Z
+          author: codex
+      keywords:
+        - telegram 安全区
+        - --app-content-height
+        - syncviewportmetrics
+        - renderinspector
+        - 详情弹窗
+        - 选中提醒
+        - loadschedules
     - id: gateway/httpapi/web/app.js#esc
       level: function
       anchor:
@@ -103,9 +119,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderLogin
-        hash: sha256:590ff32afc78067a8b6ac0f44a56c52ede7d0daba6c80ff931921bcdb5f867d4
-        struct_hash: sha256:64c7f1d57b9147e7a4547b943d7b05b926c97da78ba55327e24decff1befe55c
-        lines: [221, 228]
+        hash: sha256:acf0376fb3d496d81ec0271dd0590c93c46ed3d0bd9ba1f0e27a5c389fcc0cf2
+        struct_hash: sha256:4c33309cd05afea0f0a8fb8686cd1bb5f051269daf29e064d0fbb247354e3eed
+        lines: [259, 266]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#navItems
@@ -113,9 +129,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: navItems
-        hash: sha256:808621462766191489e2d2aab15f45d1b2c464d08a08b109f390d2a160c314e3
-        struct_hash: sha256:39293946162a74ae82f5e823f603174d5194cc353ed96dc1eddc9bc5a8d4514e
-        lines: [243, 261]
+        hash: sha256:58ba72a4b4fd2fb98d4fa0d36307f936944b0028607f08623a8cd04327bdcfa8
+        struct_hash: sha256:049d5084eba55d56bce18e6c9dab3656ccff6d42f139e9cfa6c7f12b142fb236
+        lines: [272, 274]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#renderApp
@@ -123,9 +139,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderApp
-        hash: sha256:7358bbe984bbb9316541da341bdbe513e8fae2079bf3a664d10c40b0666d2337
-        struct_hash: sha256:7d3e17cd50471ffa126d17880812858263ea7a1db5c16a276cb0f120976cdea2
-        lines: [289, 367]
+        hash: sha256:2c26f5527f4b8791e71ef0859285ccdc33a636e05ea49c926f9b1d6e67b5e4c0
+        struct_hash: sha256:bb492bb4ef84c9416e524b6753dd071d91ad01092e1178258c0c839d7bfff73f
+        lines: [276, 291]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -155,9 +171,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderContent
-        hash: sha256:275ba28078f01627b03fe943add3269f3a1edb6a619588a50bb3f802e54dd2f6
-        struct_hash: sha256:baf6f0b6ff46ed534d182aba4ea8c02a09d3cfa9f4a06712a2c1a9019133da96
-        lines: [369, 423]
+        hash: sha256:e8537561aa406d7afda4c18497b169b3590996d56aaf39cd5caeb2868c44b7f1
+        struct_hash: sha256:28a07f632dc7cb61a06f945932b23367d8384cb453613a91ac9845dc4289c5c2
+        lines: [298, 353]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -182,12 +198,27 @@ nodes:
           at: 2026-10-12T08:59:50.080841Z
           confirmed_at: 2026-12-28T15:21:05.532023Z
           author: codex-mcp-client
+        - id: e_b66258ea
+          kind: contract
+          text: 首页 question 仅随用户提交的这一次挂载传入。切页、恢复、重试只允许留草稿，需同时满足同代实例、历史已还原且无待确认操作才可发送。chatDraft 也供拆解目标和工作机向导使用，不能按非空自动提交。
+          confidence: verified
+          at: 2026-12-30T12:12:41.304342Z
+          confirmed_at: 2026-12-30T12:25:22.600386Z
+          author: codex
+        - id: e_deff2725
+          kind: pitfall
+          text: 工作台 SDK v0.7.0 在空布局主动读取 layout.root 和 item-layout.root，kv.get/kv.getVersioned 用 404 区分从未保存和存在修订。不可将缺失统一伪装为 200 或初始化写入来消除控制台网络记录。
+          confidence: verified
+          at: 2026-12-30T12:12:41.30945Z
+          confirmed_at: 2026-12-30T12:25:23.452816Z
+          author: codex
       keywords:
-        - 待处理材料
-        - material_cases
-        - 控制中心队列
-        - 文件库区别
-        - pending materials
+        - 首页问答
+        - ihtml
+        - 动态工作台
+        - layout.root
+        - item-layout.root
+        - 对话草稿
       lineage:
         - gateway/httpapi/web/app.js#renderCommandRoute
     - id: gateway/httpapi/web/app.js#syncBrowserLocation
@@ -215,9 +246,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: createState
-        hash: sha256:e539a0b6eeb0373ef707cd0119faac44e58248f06bc1d8b4d331f313701dfbae
-        struct_hash: sha256:54de7c886ebae58eb5242696c0b82a68e4196bbd1891a5c4e44e35960e773bc8
-        lines: [45, 101]
+        hash: sha256:e601f5d89d919ef622474e5e5754543448cdb4e24f1a1faf67c3b47a9e683396
+        struct_hash: sha256:54f9eb1e792b70fe9440676de0f2e0f9387823b6e44a4f31fa8fab58a003d15d
+        lines: [46, 105]
       status: fresh
       since: 2026-12-28T15:50:59.482185Z
     - id: gateway/httpapi/web/app.js#leaveSession

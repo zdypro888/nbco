@@ -1,6 +1,7 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
+import { pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables } from "./shell.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
@@ -20,7 +21,7 @@ import {
 
 const root = document.querySelector("#root");
 const brandName = String(root?.dataset.brandName || "nbco").trim() || "nbco";
-const brandMark = Array.from(brandName)[0]?.toUpperCase() || "N";
+const brandMark = brandName.toLowerCase() === "nbco" ? "" : Array.from(brandName)[0]?.toUpperCase();
 // Normal browsers and private networks should not depend on telegram.org.
 async function getTelegramWebApp() {
   if (window.Telegram?.WebApp) return window.Telegram.WebApp;
@@ -64,6 +65,9 @@ function createState() {
     workflowPending: false,
     workflowRetries: new Map(),
     logsOpen: false,
+    collapsed: false,
+    homeDraft: "",
+    chatDraft: "",
     logVersion: 0,
     currentModel: "",
     modelObservation: null,
@@ -130,7 +134,8 @@ function syncViewportMetrics() {
   const contentSafe = tg.contentSafeAreaInset || {};
   for (const side of ["top", "right", "bottom", "left"]) {
     const inset = Math.max(finitePixels(safe[side]), finitePixels(contentSafe[side]));
-    document.body.style.setProperty(`--app-safe-${side}`, `${inset}px`);
+    // :root resolves --app-content-height before the body inherits it.
+    document.documentElement.style.setProperty(`--app-safe-${side}`, `${inset}px`);
   }
 }
 
@@ -261,107 +266,27 @@ function renderLogin(error = "") {
   resetIHTMLAuth();
   const signal = state.session.signal;
   void mountLogin(root, {
-    brand: brandName, mark: brandMark, telegram: !!tg, error, signal, esc, onLogin: enter,
+    brand: brandName, mark: brandMark, telegram: !!tg, error, signal, esc, icon, onLogin: enter,
   });
 }
 
 function navItems() {
-  const base = [
-	["command", "layout-dashboard", "运营总览"],
-	["tasks", "checkbox", "工作中心"],
-	["files", "file-upload", "文件中心"],
-	["people", "users", "成员"],
-    ["schedules", "calendar-time", "提醒"],
-  ];
-  if (state.me?.is_superadmin || canStartWorkflow()) {
-	base.push(["workers", "robot", "AI 员工"]);
-  }
-  if (state.me?.is_superadmin) {
-	base.push(["learning", "school", "学习与评测"]);
-	base.push(["model", "brain", "模型管理"]);
-	base.push(["ops", "shield-check", "系统运维"]);
-  }
-	base.push(["workspace", "apps", "动态工作台"]);
-	base.push(["chat", "messages", "对话"]);
-  return base;
+  return pagesFor(state.me?.is_superadmin, canStartWorkflow());
 }
 
-function renderApp() {
+function renderApp(question) {
   disposeIHTMLWorkspace();
   if (!state.me) {
     renderLogin();
     return;
   }
-  const currentModel = state.currentModel || "未设置";
-  const indicator = modelIndicator(state);
-  const pages = navItems();
-  const extraPage = pages.slice(4).find(([route]) => state.route === route);
-  root.innerHTML = `
-    <div class="app route-${esc(state.route)} ${state.logsOpen ? "" : "logs-folded"}">
-      <aside class="sidebar">
-        <div class="brand"><span class="brand-mark">${esc(brandMark)}</span><span>${esc(brandName)}</span></div>
-        <nav class="nav">
-          ${pages.map(([route, ico, label]) => `
-            <button title="${label}" aria-label="${label}" data-route="${route}" class="${state.route === route ? "active" : ""}">
-              ${icon(ico)}<span>${label}</span>
-            </button>`).join("")}
-        </nav>
-        <div class="user-box">
-          <div class="user-row">
-            <div class="avatar">${esc((state.me.name || brandMark).slice(0, 1).toUpperCase())}</div>
-            <div>
-              <div class="user-name">${esc(state.me.name)}</div>
-              <div class="user-role">${state.me.is_superadmin ? "超级管理员" : "成员"}</div>
-            </div>
-          </div>
-        </div>
-      </aside>
-		<nav class="mobile-nav" aria-label="控制中心导航">
-			${pages.slice(0, 4).map(([route, ico, label]) => `<button title="${esc(label)}" aria-label="${esc(label)}" data-route="${route}" class="${state.route === route ? "active" : ""}">${icon(ico)}<span>${esc(label)}</span></button>`).join("")}
-      <button type="button" aria-label="更多页面" data-action="more-pages" class="${extraPage ? "active" : ""}">${icon("dots")}<span>${extraPage?.[2] || "更多"}</span></button>
-		</nav>
-      <header class="topbar">
-        <div class="command-actions">
-          ${state.route === "chat" && !state.search?.query ? `
-            <button class="btn primary" data-action="new-topic">${icon("plus")}新话题</button>
-            <button class="btn" data-action="chat-history">${icon("history")}对话记录</button>
-          ` : `
-            <button class="btn primary" data-action="focus-chat">${icon("messages")}问助手</button>
-            ${state.route === "files" && !state.search?.query ? "" : `<button class="btn" data-action="go-files">${icon("upload")}传文件</button>`}
-          `}
-        </div>
-        <div class="command-search">
-          ${icon("search")}
-			<input id="globalSearch" aria-label="搜索任务 / 员工 / 文件 / 项目" value="${esc(state.search?.query || "")}" placeholder="搜索任务 / 员工 / 文件 / 项目">
-        </div>
-        <div class="status-strip">
-          <div class="status-meta">
-            <span class="status-item" data-model-status><span class="dot ${indicator.color}"></span>${indicator.label}</span>
-            <span class="status-item">${tg ? "Telegram" : "Web"}</span>
-            <span class="status-item" data-worker-count title="实时在线或最近活跃 / 已启用的 AI 员工">${workerCount()}</span>
-            ${state.me.is_superadmin ? `<button type="button" data-route="model" class="status-item status-model" title="模型管理 · ${esc(currentModel)}"><span>模型</span><span class="status-model-name">${esc(shortModel(currentModel))}</span></button>` : ""}
-          </div>
-          <div class="status-actions">
-            <button class="btn subtle inbox-button" data-action="open-inbox" title="站内通知">${icon("bell")}通知<b id="inbox-count" aria-live="polite">${unreadLabel(state.me.unread_notifications)}</b></button>
-            <button class="btn subtle" data-action="refresh" title="刷新" aria-label="刷新">${icon("refresh")}<span>刷新</span></button>
-            <button class="btn subtle" data-action="logout" title="退出" aria-label="退出">${icon("logout")}<span>退出</span></button>
-          </div>
-        </div>
-      </header>
-      <main class="main-shell">
-        <section class="content" id="content"></section>
-        <aside class="inspector" id="inspector"></aside>
-      </main>
-      <section class="log-panel">
-        <div class="log-head">
-          <button class="btn subtle" data-action="toggle-logs" aria-expanded="${state.logsOpen}" aria-controls="logs">${icon("terminal-2")}运行日志 ${icon(state.logsOpen ? "chevron-down" : "chevron-up")}</button>
-          <span class="spacer"></span>
-          <button class="btn subtle" data-action="clear-logs">${icon("trash")}清空显示</button>
-        </div>
-        <div class="log-table-wrap" id="logs" ${state.logsOpen ? "" : "hidden"}></div>
-      </section>
-    </div>`;
-  renderContent();
+  root.innerHTML = renderShell(state, navItems(), {
+    esc, icon, brand: brandName, mark: brandMark, telegram: !!tg,
+    indicator: modelIndicator(state), model: shortModel(state.currentModel),
+    workers: workerCount(), unread: unreadLabel(state.me.unread_notifications),
+    canCreate: canUseTool("assign_task"),
+  });
+  renderContent(question);
   renderInspector();
   renderLogsOnly();
 }
@@ -371,7 +296,7 @@ function shortModel(model) {
   return model.length > 24 ? model.slice(0, 23) + "…" : model;
 }
 
-function renderContent() {
+function renderContent(question) {
   const el = document.querySelector("#content");
   if (!el) return;
   if (state.loading) {
@@ -416,12 +341,13 @@ function renderContent() {
     break;
   case "chat":
     el.innerHTML = renderChatRoute();
-    scheduleIHTMLWorkspaceMount();
+    scheduleIHTMLWorkspaceMount(question);
     break;
   default:
     el.innerHTML = renderCommandRoute();
     break;
   }
+  if (state.route === "ops" || state.route === "learning") labelTables(el);
   if (state.notice) {
     el.insertAdjacentHTML("afterbegin", `<div class="result bad page-notice">${esc(state.notice)}</div>`);
   }
@@ -464,35 +390,45 @@ function renderCommandRoute() {
     : `<button class="btn" data-route="files">文件中心 ${icon("arrow-right")}</button>`;
   const evidence = state.ops?.recent_evidence || [];
   const summary = [
-    ["folder-up", "待处理材料", pendingMaterials],
-    ["calendar-time", "定时提醒", activeSchedules.length + (state.moreSchedules ? "+" : "")],
+    ["folder-up", "待处理材料", pendingMaterials, "files"],
+    ["bell", "未读通知", state.me.unread_notifications ?? 0, ""],
   ];
   if (state.me?.is_superadmin) {
-    summary.unshift(["alert-triangle", "异常类别", state.ops ? exceptionCount : "—"]);
-    summary.push(["player-play", "Worker 执行", workerRuns.length]);
+    summary.push(["activity", "异常类别", state.ops ? exceptionCount : "—", "ops"]);
+    summary.push(["robot", "执行队列", workerRuns.length, "tasks"]);
   }
-  return `
-    ${boardSection()}
-    <div class="operations-summary">${summary.map(([ico, label, value]) =>
-      ico === "calendar-time" ? `<button data-route="schedules">${icon(ico)}${label} <b>${value}</b></button>` :
-        `<span>${icon(ico)}${label} <b>${value}</b></span>`).join("")}</div>
-    ${decisions.length ? `<details class="surface section decision-list">
-      <summary>待决策（${decisions.length === 50 ? "最近 50" : decisions.length}）</summary>
-      ${decisions.map(item => item.RefType === "task" && item.RefID ?
-        `<button class="task-line" data-select-kind="task" data-id="${item.RefID}" aria-controls="inspector">
-          <span class="task-main"><span class="task-title">${esc(item.Title)}</span>
-          <span class="task-caption">${esc(item.Detail)}</span></span>
-          <span class="task-caption">#${item.RefID}</span>${icon("chevron-right")}</button>` :
-        `<div class="result">${esc(item.Title)} · ${esc(item.Detail)}</div>`).join("")}
-    </details>` : ""}
-    ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(exceptions),
-      `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
-    ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
-    ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
-    ${workerRuns.length ? queueSection("Worker 执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12))) : ""}
-    ${activeSchedules.length ? scheduleOverview(activeSchedules) : ""}
-    ${evidence.length ? queueSection("近期工作证据", evidence.length, renderWorkEvidenceRows()) : ""}
-  `;
+  return `<div class="home">
+    ${greeting(state.me.name, state.homeDraft, { esc, icon })}
+    <div class="home-columns">
+      <div class="home-feed">
+        ${boardSection()}
+        ${decisions.length ? `<details class="surface section decision-list">
+          <summary>待决策（${decisions.length === 50 ? "最近 50" : decisions.length}）</summary>
+          ${decisions.map(item => item.RefType === "task" && item.RefID ?
+            `<button class="task-line" data-select-kind="task" data-id="${item.RefID}" aria-controls="inspector">
+              <span class="task-main"><span class="task-title">${esc(item.Title)}</span>
+              <span class="task-caption">${esc(item.Detail)}</span></span>
+              <span class="task-caption">#${item.RefID}</span>${icon("chevron-right")}</button>` :
+            `<div class="result">${esc(item.Title)} · ${esc(item.Detail)}</div>`).join("")}
+        </details>` : ""}
+        ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(exceptions),
+          `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
+        ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
+        ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
+        ${workerRuns.length ? queueSection("Worker 执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12))) : ""}
+        ${evidence.length ? queueSection("近期工作证据", evidence.length, renderWorkEvidenceRows()) : ""}
+      </div>
+      <aside class="home-side">
+        ${shortcuts(canUseTool("invite_employee"), icon)}
+        ${scheduleOverview(activeSchedules)}
+        <section class="surface home-overview"><h2>工作概览</h2>
+          ${summary.map(([ico, label, value, route]) =>
+            `<button ${route ? `data-route="${route}"` : 'data-action="open-inbox"'}>${icon(ico)}${label}
+              <b ${route ? "" : "data-unread"}>${esc(value)}</b>${icon("chevron-right")}</button>`).join("")}
+        </section>
+      </aside>
+    </div>
+  </div>`;
 }
 
 function metric(ico, label, value, note) {
@@ -616,6 +552,7 @@ function scheduleStatus(s) {
 }
 
 function scheduleOverview(items) {
+  if (state.route === "command") return agenda(items, state.moreSchedules, { icon, esc, fmtTime, scheduleTitle });
   if (!items.length) return "";
   const section = queueSection("提醒与自动化", items.length + (state.moreSchedules ? "+" : ""), renderScheduleRows(items.slice(0, 8)),
     `<button class="btn" data-route="schedules">管理提醒 ${icon("arrow-right")}</button>`);
@@ -641,17 +578,24 @@ function renderRiskRows(approvals) {
 
 function renderFilesRoute() {
   const page = state.directory.files;
-  return `<section class="surface section">
-    <div class="section-head"><h2>我的文件</h2><span class="spacer"></span>
-      <div class="toolbar">
-        <label class="file-picker btn">${icon("plus")}选择文件
-          <input id="fileInput" aria-label="选择上传文件" type="file" multiple></label>
-        <button class="btn primary" data-action="upload-files">${icon("upload")}${state.uploads?.items.some(item => item.id) ? "继续上传" : "上传"}</button>
-      </div>
-    </div>
+  const resume = state.uploads?.items.some(item => item.id);
+  const batch = state.uploads?.items.length;
+  return `<section class="surface section file-library">
+    <div class="section-head"><h2>我的文件</h2></div>
     <div class="upload-box">
-      <div id="upload-selection">${fileSummary(state.uploads, esc, fmtBytes, "clear-upload")}</div>
-      <div id="upload-feedback" role="status" class="result ${state.actionResult ? (state.actionOK ? "ok" : "bad") : ""}">${esc(state.actionResult || "这里上传的文件进入待处理材料，任务交付的附件单独保存。")}</div>
+      <label class="file-picker drop-zone">
+        ${icon("folder-up")}
+        <span>
+          <strong>选择文件<span class="drag-copy">，或拖到这里</span></strong>
+          <small>支持一次选择多个文件，上传后进入待处理材料。</small>
+        </span>
+        <input id="fileInput" aria-label="选择上传文件" type="file" multiple ${state.uploads?.pending ? "disabled" : ""}>
+      </label>
+      <div class="upload-actions">
+        <div id="upload-selection">${fileSummary(state.uploads, esc, fmtBytes, "clear-upload")}</div>
+        <button class="btn primary" data-action="upload-files" ${batch ? "" : "hidden"} ${state.uploads?.pending ? "disabled" : ""}>${icon("upload")}${resume ? "继续上传" : "确认上传"}</button>
+      </div>
+      <div id="upload-feedback" role="status" class="result ${state.actionResult ? (state.actionOK ? "ok" : "bad") : ""}">${esc(state.actionResult)}</div>
     </div>
     ${renderFailedFileIntakes()}
     ${directorySearch("files", page, esc)}
@@ -838,9 +782,14 @@ function workerList() {
 
 function renderPeopleRoute() {
   const page = state.directory.people;
-  return `<section class="surface section">
-    <div class="section-head"><h2>成员目录</h2><span class="spacer"></span>
-      ${canUseTool("invite_employee") ? `<button class="btn primary" data-action="invite-member">${icon("plus")}邀请成员</button>` : ""}</div>
+  const workers = state.users.filter(user => user.is_worker).length;
+  return `<section class="surface section people-directory">
+    <div class="section-head">
+      <h2>团队成员</h2>
+      <span class="people-counts">本页 ${state.users.length} 人 · 员工 ${state.users.length - workers} · AI 员工 ${workers}</span>
+      <span class="spacer"></span>
+      ${canUseTool("invite_employee") ? `<button class="btn primary" data-action="invite-member">${icon("user-plus")}邀请成员</button>` : ""}
+    </div>
     ${directorySearch("people", page, esc)}
     ${memberRows(state.users, directoryUI())}
     ${directoryPager(page, state.users.length)}
@@ -932,16 +881,15 @@ function renderOpsRoute() {
 			${metric("test-pipe", "评测健康", Number(evals.passing_cases || 0), `${Number(evals.failing_cases || 0)} 未通过`)}
 		</div>
     ${exceptions.length ? queueSection("运营异常", exceptions.length, renderProductExceptions(exceptions), "") : deliveryHealthNote(state.ops?.product_health)}
-    <div class="two-col">
-      <section class="surface section">
-        <div class="section-head"><h2>生产升级</h2><span class="pill red">高风险</span></div>
-        <div class="inspector-body">${upgradeForm()}</div>
-      </section>
-      <section class="surface section">
-        <div class="section-head"><h2>运维状态</h2></div>
-        ${opsTable()}
-      </section>
-		</div>
+    ${state.actionResult ? `<div role="status" class="section">${actionResult()}</div>` : ""}
+    <section class="surface section ops-health">
+      <div class="section-head"><h2>运维状态</h2></div>
+      ${opsTable()}
+    </section>
+    <details class="surface section upgrade-section">
+      <summary>${icon("rocket")}生产升级 <span class="pill red">高风险</span>${icon("chevron-down")}</summary>
+      <div class="inspector-body">${upgradeForm()}</div>
+    </details>
 		${maintenanceSection()}
 		${queueSection("能力成熟度与使用", state.capabilities.length,
       `<div id="capability-results" aria-live="polite">${renderCapabilityRows(state.capabilityQuery)}</div>`,
@@ -1014,15 +962,19 @@ function disposeIHTMLWorkspace() {
   ihtmlMountOwner = { chatOnly: false, userID: "" };
 }
 
-function scheduleIHTMLWorkspaceMount() {
+function scheduleIHTMLWorkspaceMount(question) {
   const generation = ihtmlMountGeneration;
   const owner = state;
   const current = () => owner === state && generation === ihtmlMountGeneration;
+  let restored = false;
   const restore = async () => {
     if (owner.route !== "chat") return;
     try {
       const page = await api("/api/assistant/history", { quiet: true, timeoutMs: 5000 });
-      if (current()) assistantDisplay = { userID: String(owner.me.id), messages: historyMessages(page), operations: page.pending?.operations };
+      if (current()) {
+        assistantDisplay = { userID: String(owner.me.id), messages: historyMessages(page), operations: page.pending?.operations };
+        restored = true;
+      }
     } catch {
       if (current()) addLog("chat", "WARN", "历史记录暂未同步，可在对话记录中重新查看。");
     }
@@ -1044,7 +996,8 @@ function scheduleIHTMLWorkspaceMount() {
     }
     if (!current()) return;
     host.replaceChildren();
-    mountIHTMLWorkspace(generation);
+    // A direct request exists for this mount only. Retries and restored forms stay drafts.
+    mountIHTMLWorkspace(generation, restored ? question : undefined);
   });
 }
 
@@ -1077,7 +1030,7 @@ function resetIHTMLAuth() {
   assistantDisplay = { userID: "", messages: [] };
 }
 
-function mountIHTMLWorkspace(generation) {
+function mountIHTMLWorkspace(generation, question) {
   if (generation !== ihtmlMountGeneration || !["workspace", "chat"].includes(state.route)) return;
   const chatOnly = state.route === "chat";
   const host = document.querySelector(chatOnly ? "#ihtmlAssistant" : "#ihtmlWorkspace");
@@ -1132,9 +1085,15 @@ function mountIHTMLWorkspace(generation) {
           jobs_pause: "暂停派发",
           jobs_resume: "恢复派发",
           jobs_open_failed: "暂时无法打开任务，请在本轮对话结束后重试。",
-          welcome: "我可以帮你查进度、拆解目标或整理交付。需要确认时，请先核对操作对象和影响。",
+          welcome: state.chatDraft || snapshot?.messages?.length
+            ? "需要确认时，请先核对操作对象和影响。"
+            : "<strong>今天想处理什么？</strong>我可以帮你查进度、拆解目标，或整理团队的交付。",
           composer_placeholder: "输入问题或描述工作目标…",
-        } : {}),
+        } : {
+          empty_title: "搭建你的工作台",
+          empty_chat_hint: "试着告诉助手「帮我做一个团队周报页，按成员展示本周完成的任务和待办」。",
+          empty_start: "和助手一起搭建",
+        }),
       },
       starters: chatOnly && !state.chatDraft ? ["我有哪些待办需要先处理？", "哪些任务在等我验收？", "帮我整理本周工作进展"] : undefined,
       onChatEvent: async event => {
@@ -1167,11 +1126,15 @@ function mountIHTMLWorkspace(generation) {
     ihtmlMountOwner = { chatOnly, userID: String(state.me.id) };
     if (chatOnly && state.chatDraft) {
       const instance = ihtmlWorkspace;
-      instance.ready().then(() => {
+      instance.ready().then(async () => {
         if (generation !== ihtmlMountGeneration || instance !== ihtmlWorkspace || !state.chatDraft) return;
-        if (instance.chat.draft(state.chatDraft)) state.chatDraft = "";
+        if (host.querySelector?.("textarea")?.value) return;
+        const draft = state.chatDraft;
+        if (!instance.chat.draft(draft)) return;
+        state.chatDraft = "";
+        if (question === draft && !snapshot?.operations?.length) await instance.chat.send();
       }).catch(() => {
-        if (generation === ihtmlMountGeneration) addLog("chat", "WARN", "对话未就绪，草稿已保留。");
+        if (generation === ihtmlMountGeneration) addLog("chat", "WARN", "对话未就绪，请核对发送状态。");
       });
     }
   } catch (err) {
@@ -1184,20 +1147,10 @@ function renderInspector() {
   const el = document.querySelector("#inspector");
   if (!el) return;
   if (state.loading) { el.replaceChildren(); return; }
-	if (state.search?.query) {
-		el.innerHTML = inspectorFrame("搜索结果", "search", `<dl class="kv"><dt>工作对象</dt><dd>${state.search.resources?.length || 0}</dd><dt>可见成员</dt><dd>${state.search.users?.length || 0}</dd></dl>`);
-		return;
-	}
-  if (state.route === "chat" || state.route === "workspace") {
+  if (state.search?.query || ["chat", "workspace", "people"].includes(state.route)) {
     el.replaceChildren();
     return;
   }
-	if (state.route === "people") {
-		const humans = state.users.filter(user => !user.is_worker).length;
-		const workers = state.users.filter(user => user.is_worker).length;
-		el.innerHTML = inspectorFrame("本页成员", "users", `<dl class="kv"><dt>本页人数</dt><dd>${state.users.length}</dd><dt>真实员工</dt><dd>${humans}</dd><dt>AI 员工</dt><dd>${workers}</dd></dl><p class="form-hint">点击“负责任务”查看该成员负责且你有权限查看的任务。</p>`);
-		return;
-	}
   if (state.route === "learning") {
     const usage = state.learning?.asset_usage_30d || {};
     const stats = state.evals?.stats || {};
@@ -1230,12 +1183,18 @@ function renderInspector() {
 	}
   const selected = selectedItem();
   if (!selected?.item) {
+    // A live refresh can remove the item while its details are still open.
+    el.closest(".inspector-dialog[open]")?.close();
+    if (["command", "workers", "files"].includes(state.route)) {
+      el.replaceChildren();
+      return;
+    }
     if (state.route === "schedules") {
       el.innerHTML = inspectorFrame("接收提醒", "calendar-time", `<p class="form-hint">单次和固定间隔提醒按本地时间设置。每周重复的提醒使用公司时区 ${esc(state.scheduleZone)}。</p>
         <button class="btn" data-action="open-inbox">${icon("bell")}查看站内通知</button>`);
       return;
     }
-    if (["command", "tasks"].includes(state.route)) {
+    if (state.route === "tasks") {
       el.innerHTML = inspectorFrame("常用操作", "clipboard-list", `<div class="quick-links">
         <button data-action="open-inbox">${icon("bell")}<span><strong>站内通知</strong><small>查看派单、返工和提醒</small></span></button>
         <button data-route="files">${icon("file-upload")}<span><strong>上传资料</strong><small>先保存文件，需要时再发起分析</small></span></button>
@@ -1243,7 +1202,7 @@ function renderInspector() {
         ${state.me.is_superadmin ? `<button data-route="model">${icon("brain")}<span><strong>管理模型</strong><small>查看当前模型和可用的服务</small></span></button>` : ""}
       </div>`);
     } else {
-      el.innerHTML = inspectorFrame("使用提示", "bulb", `<div class="empty">${state.route === "files" ? "上传后选择文件即可查看详情。" : "选择列表中的记录即可查看详情。"}</div>`);
+      el.replaceChildren();
     }
     return;
   }
@@ -1456,14 +1415,14 @@ function upgradeForm() {
   return `
     <div class="form upgrade-form">
       <div class="form-row">
-        <div class="field"><label for="upgradeRef">Git ref</label><input class="input" id="upgradeRef" value="origin/main"></div>
-        <div class="field"><label>Admin Worker</label><select class="select" id="upgradeWorker">${workerOptions(true)}</select></div>
+        <div class="field"><label for="upgradeRef">Git 版本</label><input class="input" id="upgradeRef" value="origin/main"></div>
+        <div class="field"><label for="upgradeWorker">管理工作机</label><select class="select" id="upgradeWorker">${workerOptions(true)}</select></div>
       </div>
-      <div class="field"><label>源码目录</label><input class="input" id="upgradeRepo" placeholder="默认使用 NBCO_REPO_DIR 或 $HOME/src/nbco"></div>
-      <div class="field"><label>任务标题</label><input class="input" id="upgradeTitle" placeholder="升级系统到 origin/main"></div>
+      <div class="field"><label for="upgradeRepo">源码目录</label><input class="input" id="upgradeRepo" placeholder="默认使用 NBCO_REPO_DIR 或 $HOME/src/nbco"></div>
+      <div class="field"><label for="upgradeTitle">任务标题</label><input class="input" id="upgradeTitle" placeholder="升级系统到 origin/main"></div>
       <label class="checkline"><input type="checkbox" id="upgradeConfirm">确认执行生产升级工作流</label>
       <button class="btn danger" data-action="start-upgrade">${icon("rocket")}创建升级任务</button>
-      ${actionResult("升级会创建一个 worker 命令任务，在同一个任务内完成测试、构建、重启、健康检查和回滚。")}
+      <div class="result">管理工作机会依次测试、构建并重启服务。健康检查失败时会尝试回滚。</div>
     </div>`;
 }
 
@@ -1531,7 +1490,7 @@ function opsTable() {
         <tr><th>文件正文索引</th><td>${Number(files.indexed || 0)}/${Number(files.total || 0)} 已索引 · ${Number(files.chunks || 0)} 分块 · ${Number(files.pending || 0)} 待处理 · ${Number(files.processing || 0)} 处理中</td></tr>
         <tr><th>文件向量索引</th><td>${files.vector_configured ? `${Number(files.vector_indexed || 0)} 已索引 · ${Number(files.vector_pending || 0)} 待处理 · ${Number(files.vector_processing || 0)} 处理中 · ${Number(files.vector_failed || 0)} 失败` : `<span class="pill amber">未配置向量索引</span>`}</td></tr>
         <tr><th>文件索引异常</th><td>${Number(files.failed || 0)} 失败 · ${Number(files.unsupported || 0)} 无提取器 · ${Number(files.empty || 0)} 无文本 · ${Number(files.truncated || 0)} 截断</td></tr>
-        <tr><th>迁移</th><td>${esc((ops.migrations || []).join(", "))}</td></tr>
+        <tr><th>迁移</th><td><details><summary>查看迁移记录（${ops.migrations?.length || 0}）</summary>${esc((ops.migrations || []).join(", "))}</details></td></tr>
       </tbody>
     </table>`;
 }
@@ -1717,6 +1676,10 @@ async function enter(token) {
   owner.currentModel = data.current_model || "";
   owner.modelObservation = data.model_observation;
   owner.inbox = watchInbox(owner, api);
+  owner.inbox.changes.addEventListener("change", () => {
+    const count = root.querySelector(".home-overview [data-unread]");
+    if (count) count.textContent = owner.me.unread_notifications;
+  }, { signal: owner.session.signal });
   addLog("auth", "INFO", `登录 ${data.name}`);
   const params = new URLSearchParams(window.location.search);
   const id = Number(params.get("schedule"));
@@ -1724,7 +1687,7 @@ async function enter(token) {
   await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params), followups: params.get("followups") === "1" });
 }
 
-async function loadRoute(route, { taskID, scope, message = "", followups = false } = {}) {
+async function loadRoute(route, { taskID, scope, message = "", followups = false, question } = {}) {
   state.controller.abort();
   const controller = state.controller = new AbortController();
   if (state.route !== route) {
@@ -1753,7 +1716,7 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
   if (state.logsOpen) void loadActionLogs();
   state.loading = route !== "chat" && route !== "workspace";
   if (!state.loading) {
-    renderApp();
+    renderApp(question);
     return;
   }
   renderApp();
@@ -1844,8 +1807,6 @@ async function loadSchedules(status = "active") {
     } else {
       const box = document.querySelector("#schedule-overview");
       if (box) box.outerHTML = scheduleOverview(state.schedules);
-      const count = document.querySelector('.operations-summary [data-route="schedules"] b');
-      if (count) count.textContent = state.schedules.length + (state.moreSchedules ? "+" : "");
     }
     if (selected && JSON.stringify(selected) !== JSON.stringify(selectedItem()?.item)) renderInspector();
   }, signal);
@@ -2035,13 +1996,17 @@ async function runMaintenance(mode) {
 
 async function performGlobalSearch(query) {
   query = String(query || "").trim();
+  if (!query) {
+    if (state.search) await loadRoute(state.route);
+    else showSearch(false);
+    return;
+  }
   state.controller.abort();
   const controller = state.controller = new AbortController();
   state.notice = "";
   state.search = null;
-  state.loading = !!query;
+  state.loading = true;
   renderApp();
-  if (!query) return;
   try {
     const data = await api(`/api/search?q=${encodeURIComponent(query)}`);
     if (controller.signal.aborted) return;
@@ -2079,14 +2044,12 @@ function ensureSelection() {
 	state.selected = null;
 	if (state.route === "files" && state.files.length) {
     state.selected = { kind: "file", id: state.files[0].id };
-  } else if (["command", "tasks"].includes(state.route) && state.board.page?.tasks.length) {
+  } else if (state.route === "tasks" && state.board.page?.tasks.length) {
     state.selected = { kind: "task", id: state.board.page.tasks[0].id };
 	} else if (state.route === "schedules" && state.schedules.length) {
     state.selected = { kind: "schedule", id: state.schedules[0].id };
 	} else if (state.route === "workers" && state.workers.length) {
 		state.selected = { kind: "worker", id: state.workers[0].id };
-	} else if (state.route === "command" && state.files.length) {
-		state.selected = { kind: "file", id: state.files[0].id };
   }
 }
 
@@ -2241,6 +2204,8 @@ async function uploadFiles() {
   const input = document.querySelector("#fileInput");
   const button = document.querySelector('[data-action="upload-files"]');
   batch.pending = input.disabled = button.disabled = true;
+  status.className = "result";
+  button.textContent = "上传中…";
   const progress = text => { status.textContent = text; };
   try {
     const ids = await sendBatch(batch, api, signal, progress);
@@ -2327,6 +2292,8 @@ function workflowFeedback(message) {
   setResult(message, false);
   const result = document.querySelector(state.route === "ops" ? ".upgrade-form .result" : "#inspector .result");
   if (result) {
+    const panel = result.closest?.(".upgrade-section");
+    if (panel) panel.open = true;
     result.textContent = message;
     result.className = "result bad";
     result.setAttribute("role", "alert");
@@ -2411,7 +2378,10 @@ async function startUpgrade() {
 function updateModelDisplay(error) {
   const status = document.querySelector("[data-model-status]");
   const indicator = modelIndicator(state);
+  status?.closest("summary")?.setAttribute("aria-label", `运行状态 · ${indicator.label}`);
   if (status) status.innerHTML = `<span class="dot ${indicator.color}"></span>${indicator.label}`;
+  const mobile = document.querySelector(".mobile-status");
+  if (mobile) mobile.textContent = indicator.label;
   const name = document.querySelector(".status-model-name");
   if (name) {
     name.textContent = shortModel(state.currentModel || "未设置");
@@ -2480,9 +2450,9 @@ function routeFromAction(action) {
 
 function revealInspector() {
   const inspector = document.querySelector("#inspector");
-  if (!inspector) return;
+  if (!inspector?.hasChildNodes()) return;
   inspector.scrollTop = 0;
-  if (!window.matchMedia("(max-width: 860px)").matches || inspector.closest("dialog[open]")) return;
+  if ((state.route !== "command" && !window.matchMedia("(max-width: 860px)").matches) || inspector.closest("dialog[open]")) return;
   const dialog = document.createElement("dialog");
   if (typeof dialog.showModal !== "function") {
     inspector.classList.add("inspector-inline");
@@ -2493,7 +2463,18 @@ function revealInspector() {
   dialog.setAttribute("aria-label", inspector.querySelector("h2")?.textContent || "详情");
   inspector.before(dialog);
   dialog.append(inspector);
-  dialog.addEventListener("close", () => dialog.replaceWith(inspector), { once: true });
+  const owner = state;
+  const controller = state.controller;
+  dialog.addEventListener("close", () => {
+    dialog.replaceWith(inspector);
+    if (owner !== state || controller.signal.aborted || !inspector.isConnected || state.route !== "command") return;
+    state.selected = null;
+    inspector.replaceChildren();
+    for (const row of root.querySelectorAll("[data-select-kind]")) {
+      if (row.matches("button")) row.setAttribute("aria-pressed", "false");
+      else row.classList.remove("selected");
+    }
+  }, { once: true });
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.showModal();
 }
@@ -2557,6 +2538,15 @@ async function changeBoard(patch) {
 }
 
 document.addEventListener("submit", event => {
+  if (event.target.id === "assistant-start") {
+    event.preventDefault();
+    if (state.route !== "command" || !event.target.isConnected) return;
+    const question = event.target.elements.goal.value.trim();
+    state.homeDraft = "";
+    if (question) state.chatDraft = question;
+    void loadRoute("chat", { question });
+    return;
+  }
   if (event.target.id === "schedule-search") {
     event.preventDefault();
     const values = new FormData(event.target);
@@ -2576,13 +2566,18 @@ document.addEventListener("submit", event => {
   changeBoard({ query: values.get("q").trim(), role: values.get("role") });
 });
 
-function selectUploads(input, clear = false) {
-  const files = clear ? [] : input.files;
+function selectUploads(input, clear = false, files = clear ? [] : input.files) {
   if (input.id === "fileInput") {
     if (state.uploads?.pending) return;
     state.uploads = files.length ? uploadBatch(files) : null;
     document.querySelector("#upload-selection").innerHTML = fileSummary(state.uploads, esc, fmtBytes, "clear-upload");
-    document.querySelector("#upload-feedback").textContent = files.length ? `已选择 ${files.length} 个文件。` : "请选择文件。";
+    const upload = document.querySelector('[data-action="upload-files"]');
+    upload.hidden = !files.length;
+    upload.innerHTML = icon("upload") + "确认上传";
+    const status = document.querySelector("#upload-feedback");
+    status.className = "result";
+    status.textContent = files.length ? `已选择 ${files.length} 个文件，请确认后上传。` : "";
+    state.actionResult = "";
   } else {
     const panel = input.closest(".task-actions");
     const draft = taskDraft(state, panel.dataset.id, invokeTool);
@@ -2604,6 +2599,27 @@ function selectUploads(input, clear = false) {
   input.value = "";
 }
 
+// Dropping a file only stages it. The same explicit, retryable upload serves both pickers.
+for (const type of ["dragover", "dragleave", "drop"]) {
+  root.addEventListener(type, event => {
+    const zone = event.target.closest?.(".drop-zone");
+    if (!zone) return;
+    if (type === "dragleave") {
+      if (!zone.contains(event.relatedTarget)) zone.classList.remove("dragging");
+      return;
+    }
+    event.preventDefault();
+    const input = zone.querySelector("input");
+    const data = event.dataTransfer;
+    if (type === "dragover") {
+      if (!input.disabled && data?.types.includes("Files")) zone.classList.add("dragging");
+      return;
+    }
+    zone.classList.remove("dragging");
+    if (!input.disabled && data?.files.length) selectUploads(input, false, data.files);
+  });
+}
+
 document.addEventListener("toggle", event => {
   if (event.target.open && event.target.matches?.(".task-activity")) {
     void loadActivity(event.target, api, { esc, fmtBytes, fmtTime, icon });
@@ -2611,10 +2627,14 @@ document.addEventListener("toggle", event => {
 }, true);
 
 document.addEventListener("input", event => {
+  if (event.target.form?.id === "assistant-start") state.homeDraft = event.target.value;
   if (event.target.id === "capability-query") {
     state.capabilityQuery = event.target.value;
     const results = document.querySelector("#capability-results");
-    if (results) results.innerHTML = renderCapabilityRows(state.capabilityQuery);
+    if (results) {
+      results.innerHTML = renderCapabilityRows(state.capabilityQuery);
+      labelTables(results);
+    }
   }
   if (event.target.dataset.material) state.materialDraft[event.target.dataset.material] = event.target.value;
 });
@@ -2692,10 +2712,16 @@ document.addEventListener("click", async event => {
     event.preventDefault();
     return;
   }
-  if (action === "toggle-logs") {
+  if (action === "sidebar") {
+    state.collapsed = !state.collapsed;
+    document.querySelector(".app").classList.toggle("rail", state.collapsed);
+    btn.setAttribute("aria-expanded", String(!state.collapsed));
+  } else if (action === "show-search" || action === "close-search") {
+    showSearch(action === "show-search");
+  } else if (action === "toggle-logs") {
     state.logsOpen = !state.logsOpen;
-    btn.setAttribute("aria-expanded", String(state.logsOpen));
-    btn.innerHTML = `${icon("terminal-2")}运行日志 ${icon(state.logsOpen ? "chevron-down" : "chevron-up")}`;
+    btn.closest("dialog")?.close();
+    document.querySelector(".log-link").setAttribute("aria-expanded", String(state.logsOpen));
     document.querySelector(".app").classList.toggle("logs-folded", !state.logsOpen);
     document.querySelector("#logs").hidden = !state.logsOpen;
     if (state.logsOpen) {
@@ -2708,9 +2734,7 @@ document.addEventListener("click", async event => {
       openTask: taskID => loadRoute("tasks", { taskID }),
     });
   } else if (action === "more-pages") {
-    const links = navItems().slice(4).map(([route, ico, label]) =>
-      `<button type="button" class="btn" data-route="${route}">${icon(ico)}${label}</button>`).join("");
-    openForm("更多页面", `<nav class="more-pages">${links}</nav>`, state.controller.signal);
+    openForm("更多页面", morePages(state, navItems(), { esc, icon }), state.controller.signal);
   } else if (action === "close-inspector") {
     btn.closest("dialog")?.close();
   } else if (action === "board-retry") {
@@ -2789,9 +2813,8 @@ document.addEventListener("click", async event => {
     state.actionTurns = [];
     state.logVersion++;
     renderLogsOnly();
-	} else if (action === "clear-search") {
-		state.search = null;
-		renderApp();
+  } else if (action === "clear-search") {
+    await loadRoute(state.route);
   } else if (routeFromAction(action)) {
     await loadRoute(routeFromAction(action));
   } else if (action.startsWith("directory-")) {
@@ -2858,11 +2881,41 @@ document.addEventListener("input", event => {
   document.querySelector("#modelCount").textContent = options.count;
 });
 
+function showSearch(open) {
+  const header = root.querySelector(".topbar");
+  if (!header) return;
+  header.classList.toggle("search-open", open);
+  const input = header.querySelector("#globalSearch");
+  if (open) input.select();
+  else {
+    input.blur();
+    header.querySelector('[data-action="show-search"]').focus();
+  }
+}
+
+document.addEventListener("click", event => {
+  const status = root.querySelector(".system-info[open]");
+  if (status && !status.contains(event.target)) status.open = false;
+});
+
 document.addEventListener("keydown", event => {
-	if (event.target?.id === "globalSearch" && event.key === "Enter") {
-		event.preventDefault();
-		performGlobalSearch(event.target.value);
-	}
+  if (event.isComposing || event.defaultPrevented || !state.me || document.querySelector("dialog[open]")) return;
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    showSearch(true);
+  } else if (event.key === "Escape") {
+    const status = root.querySelector(".system-info[open]");
+    if (status) {
+      status.open = false;
+      status.querySelector("summary").focus();
+    } else if (event.target.id === "globalSearch" || root.querySelector(".search-open")) {
+      event.preventDefault();
+      showSearch(false);
+    }
+  } else if (event.target.id === "globalSearch" && event.key === "Enter") {
+    event.preventDefault();
+    void performGlobalSearch(event.target.value);
+  }
 });
 
 if (storage.token || tg) {

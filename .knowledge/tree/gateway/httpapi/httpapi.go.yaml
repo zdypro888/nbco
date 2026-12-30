@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:dbecad7276f67fdd1e54d6e908497910534bbc5e5d7c9de2f165950750a2eaf0
+        hash: sha256:f5aa1a612792b86d72702b73dd16f7c562069069ee86e2816e19b90eecaeb5ab
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

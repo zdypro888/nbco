@@ -36,19 +36,20 @@ func TestEmbeddedControlCenterAssets(t *testing.T) {
 	prefix := b.prefix
 	html := index.Body.String()
 	if index.Header().Get("Cache-Control") != "no-store" || !strings.Contains(html, prefix+"app.js") ||
-		!strings.Contains(html, prefix+"app.css") || !strings.Contains(html, `data-assets="`+prefix+`"`) ||
+		!strings.Contains(html, prefix+"app.css") || !strings.Contains(html, prefix+"shell.css") ||
+		!strings.Contains(html, prefix+"mark.svg") || !strings.Contains(html, `data-assets="`+prefix+`"`) ||
 		strings.Contains(html, "{{ASSET_PREFIX}}") || strings.Contains(html, "/ui/ihtml.") {
 		t.Fatal("incorrect Web entry point")
 	}
 	// Verify every relative dependency in the actual embed.FS, including
 	// imports of imported modules. A missing asset prevents login altogether.
-	imports := regexp.MustCompile(`from\s+["']\./([^"']+)["']`)
+	imports := regexp.MustCompile(`(?:from\s+["']|url\(\s*["']?)\./([^"')?#]+)`)
 	var raw, transfer int
 	for name, file := range b.files {
 		if strings.HasSuffix(name, ".test.js") {
 			t.Fatal("unexpected test asset")
 		}
-		if strings.HasSuffix(name, ".js") {
+		if strings.HasSuffix(name, ".js") || strings.HasSuffix(name, ".css") {
 			for _, match := range imports.FindAllSubmatch(file.raw, -1) {
 				if _, ok := b.files[string(match[1])]; !ok {
 					t.Errorf("missing %s imported by %s", match[1], name)

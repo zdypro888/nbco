@@ -1,6 +1,8 @@
+import { avatar } from "./shell.js";
+
 const filters = [
-  ["all", "全部在办"], ["overdue", "逾期"], ["input", "待补充"], ["blocked", "前置阻塞"],
-  ["review", "待我验收"], ["submitted", "已提交"], ["soon", "24h 内"], ["history", "历史"],
+  ["all", "全部在办"], ["review", "待我验收"], ["soon", "24h 内"], ["overdue", "逾期"],
+  ["input", "待补充"], ["blocked", "前置阻塞"], ["submitted", "已提交"], ["history", "历史"],
 ];
 
 export function newTaskBoard() {
@@ -138,7 +140,8 @@ function taskRow(task, asOf, selected, { esc, fmtTime, statusPill, icon }) {
   if (pending) details.push(`${pending} 项前置未通过`);
   if (task.execution?.dispatch_paused) details.push("已暂停派发");
   if (task.execution?.failures) details.push(`执行失败 ${task.execution.failures} 次`);
-  return `<button type="button" class="task-line" data-select-kind="task" data-id="${task.id}" aria-pressed="${active}" aria-controls="inspector">
+  return `<button type="button" class="task-line assigned" data-select-kind="task" data-id="${task.id}" aria-pressed="${active}" aria-controls="inspector">
+    ${avatar(task.assignee_name, esc)}
     <span class="task-main">
       <span class="task-title">${task.priority === "high" ? '<span class="priority-high">高</span>' : ""}${esc(task.title)}</span>
       <span class="task-caption">${esc(details.join(" · "))}</span>
@@ -153,14 +156,14 @@ function taskRow(task, asOf, selected, { esc, fmtTime, statusPill, icon }) {
 export function renderTaskBoard(board, compact, selected, ui) {
   const { esc, icon, fmtTime } = ui;
   const { page, role, query } = board;
-  const heading = compact ? "当前工作" : "任务看板";
+  const heading = compact ? "当前任务" : "任务看板";
   const header = `<header class="board-heading"><h2>${heading}</h2>
     <span class="board-asof">${page ? `${fmtTime(page.as_of)} 更新` : ""}</span>
     <div class="board-tools">
-      ${compact ? `<button class="btn subtle" data-route="tasks">工作中心 ${icon("arrow-right")}</button>` : ""}
+      ${compact ? `<button class="text-link" data-route="tasks">全部任务 ${icon("arrow-right")}</button>` : ""}
       ${compact ? "" : `<button type="button" class="btn" data-action="followups" ${ui.followups == null ? "hidden" : ""}>
         ${icon("messages")}群聊跟进 <span class="pill blue" ${ui.followups ? "" : "hidden"}>${esc(ui.followups)}</span></button>`}
-      ${ui.canCreate ? `<button type="button" class="btn primary" data-action="compose-task">${icon("plus")}创建任务</button>` : ""}
+      ${!compact && ui.canCreate ? `<button type="button" class="btn primary" data-action="compose-task">${icon("plus")}创建任务</button>` : ""}
     </div>
   </header>`;
   const search = compact ? "" : `${board.scope ? `<div class="board-scope">${esc(board.scope.label)} · 仅显示你可见的任务</div>` : ""}
@@ -192,6 +195,7 @@ export function renderTaskRows(board, compact, selected, ui) {
       "收到派单后，在这里记录进度、提交文件和查看验收意见。";
     return `<div class="board-start"><h3>${title}</h3><p>${hint}</p>
       <div class="toolbar">
+        ${ui.canCreate ? `<button class="btn primary" data-action="compose-task">${icon("plus")}创建任务</button>` : ""}
         ${history ? `<button class="btn" data-action="board-history">查看历史 · ${history}</button>` : ""}
         ${!history && ui.canInvite ? `<button class="btn" data-action="invite-member">${icon("users")}邀请成员</button>` : ""}
         <button class="btn" data-action="draft-goal">${icon("messages")}请助手拆解目标</button>
@@ -199,8 +203,9 @@ export function renderTaskRows(board, compact, selected, ui) {
   }
   const total = page.counts[filter];
   const end = offset + page.tasks.length;
-  const controls = filters.filter(([key]) => key !== "history" || !compact).map(([key, label]) =>
-    `<button type="button" data-board-filter="${key}" aria-pressed="${filter === key}">${label} <b>${page.counts[key] ?? 0}</b></button>`).join("");
+  const controls = filters
+    .filter(([key], index) => !compact || (key !== "history" && (index < 4 || key === filter || page.counts[key] > 0)))
+    .map(([key, label]) => `<button type="button" data-board-filter="${key}"${key === "overdue" && page.counts[key] > 0 ? ' class="urgent"' : ""} aria-pressed="${filter === key}">${label} <b>${page.counts[key] ?? 0}</b></button>`).join("");
   const rows = page.tasks.map(task => taskRow(task, page.as_of, selected, ui)).join("");
   return `<div class="board-filters ${compact ? "compact" : ""}" role="group" aria-label="任务筛选">${controls}</div>
     ${rows || `<div class="empty" role="status">${board.exact ? "任务不存在或已不可见。" :
