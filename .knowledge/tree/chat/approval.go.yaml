@@ -69,7 +69,7 @@ nodes:
           text: 只有在进入原 checkpoint 前整批校验不通过，才可回送每个原 ToolCallID 的 approval_changed。该批未执行，但保留先前进度和用量。通信中断不走此分支，执行型请求应报告 execution_state_unknown，禁止用业务文案推断是否执行。
           confidence: verified
           at: 2026-12-30T11:30:32.758067Z
-          confirmed_at: 2026-12-30T11:30:33.096429Z
+          confirmed_at: 2026-12-30T11:39:28.967241Z
           author: codex
       keywords:
         - 确认卡失效

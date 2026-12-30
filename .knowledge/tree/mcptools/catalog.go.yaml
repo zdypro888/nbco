@@ -25,7 +25,7 @@ nodes:
           text: 对话只从最新完整快照发现已授权工具。未配置 tools 保持旧权限与 execute 行为；显式 {} 禁用服务。显式白名单下 write/execute 需跨轮确认且不进群，read 仍需服务权限和群开关。任何新定义必须同时刷新运行时绑定和交互确认绑定，不能在刷新目录时重放业务调用。
           confidence: verified
           at: 2026-12-30T10:46:05.809603Z
-          confirmed_at: 2026-12-30T10:46:06.16958Z
+          confirmed_at: 2026-12-30T11:39:28.605427Z
           author: codex
       keywords:
         - 外接插件

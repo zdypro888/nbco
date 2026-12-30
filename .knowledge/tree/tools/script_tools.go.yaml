@@ -102,7 +102,7 @@ nodes:
           text: 同属 script_tools 的个人程序与团队脚本是两个可见范围。编辑仅本人或团队管理员；调用按个人所有者或团队授权过滤，设置 RequiredAction 后由 withCurrentPermission 在调用时重查。manage_worker 的兼容只在 run_code 上，不能据此扩大插件或个人编辑权限。
           confidence: verified
           at: 2026-12-30T10:41:02.624588Z
-          confirmed_at: 2026-12-30T11:10:05.077931Z
+          confirmed_at: 2026-12-30T11:39:27.888174Z
           author: codex
       keywords:
         - 个人脚本

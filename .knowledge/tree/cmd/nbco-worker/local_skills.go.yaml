@@ -47,7 +47,7 @@ nodes:
           text: 仅信任本机配置给出的独立目录。启动读取快照，不执行安装、不扫描项目；工作机报告只提供 skill:<name>，模型看到目录简介并按需读取。内容参与会话指纹，任务临时副本不能成为工作成果、监督证据或可重用权限。
           confidence: verified
           at: 2026-12-30T10:50:06.257977Z
-          confirmed_at: 2026-12-30T10:50:06.631589Z
+          confirmed_at: 2026-12-30T11:39:29.331911Z
           author: codex
       keywords:
         - agent skills

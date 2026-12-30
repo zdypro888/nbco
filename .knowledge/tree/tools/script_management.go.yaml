@@ -30,6 +30,22 @@ nodes:
         lines: [46, 162]
       status: fresh
       since: 2026-12-30T10:40:51.072207Z
+      entries:
+        - id: e_45d8658f
+          kind: contract
+          text: 创建时未指定范围的默认值随调用身份而变。普通员工只允许 personal，超管为兼容旧调用默认 team，代入个人用途必须显式 personal。更新只能按本人或团队编辑权限取回原版本，不能靠改名、换权限或重新关联候选转成共享工具。
+          confidence: verified
+          at: 2026-12-30T11:45:18.86033Z
+          confirmed_at: 2026-12-30T11:45:27.823937Z
+          author: codex
+      keywords:
+        - 个人工具
+        - 脚本范围
+        - 个人脚本
+        - 团队脚本
+        - scope
+        - 草稿
+        - use_toolbox
     - id: tools/script_management.go#getScriptTool
       level: function
       anchor:

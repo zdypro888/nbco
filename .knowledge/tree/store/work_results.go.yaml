@@ -36,7 +36,7 @@ nodes:
           text: 周期内的正式验收看 task_outcomes 记录时的责任人，首次按 task_id 追溯窗口前历史；可同时有退回和通过。按时率看 submitted_at 和 deadline 都齐全的终稿。自行归档排除级联父项。独立执行排除 task_id 有值的任务，发起人和执行机两端不能相加。
           confidence: verified
           at: 2026-12-30T10:55:53.878025Z
-          confirmed_at: 2026-12-30T10:55:54.367246Z
+          confirmed_at: 2026-12-30T11:43:46.726253Z
           author: codex
       keywords:
         - get_user_stats
