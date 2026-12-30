@@ -8,3 +8,19 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:23:33.190041Z
+      entries:
+        - id: e_fda1e7b7
+          kind: pitfall
+          text: 交互票据 OCR 单独限制并发、时间和页数，扫描 PDF 额外渲染一页来识别截断。数字与中文计量单位紧邻时英中模型顺序会影响识别，票据走 eng+chi_sim，通用索引保持原选择。
+          confidence: verified
+          at: 2026-12-30T14:19:22.413749Z
+          confirmed_at: 2026-12-30T14:19:32.157437Z
+          author: codex
+      keywords:
+        - 票据
+        - 发票
+        - ocr
+        - tesseract
+        - 数量单位
+        - 扫描件
+        - receipttext

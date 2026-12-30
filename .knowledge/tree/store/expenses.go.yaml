@@ -8,3 +8,21 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:16:33.375594Z
+      entries:
+        - id: e_4d72c4b7
+          kind: contract
+          text: OCR 或模型不持有写事务。实际登记按经办人串行复核历史，凭据哈希、发票标识和请求键由数据库约束去重。事件第一个版本和登记在同一事务提交，HTTP 或工具丢响应时只能恢复该版本，不能按最新状态伪造首次结果。待处理材料只移出本人的这一个文件。
+          confidence: verified
+          at: 2026-12-30T14:19:21.735215Z
+          confirmed_at: 2026-12-30T14:19:31.134878Z
+          author: codex
+      keywords:
+        - 幂等
+        - 发票查重
+        - 收据
+        - expense_events
+        - 记录费用
+        - 费用台账
+        - 登记断线恢复
+        - 原件
+        - 相册

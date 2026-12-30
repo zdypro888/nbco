@@ -8,3 +8,19 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.558306Z
+      entries:
+        - id: e_10f9d5bb
+          kind: pitfall
+          text: 费用解析由无工具 AI 子调用判断上下文，使用单据文字和用户描述作为数据。未核实票据一律待核对，日期或数量正好等于识别金额不构成实付证据。商品价格没有按品名硬编码，历史异常独立交给 ledger.Assess。
+          confidence: verified
+          at: 2026-12-30T14:19:22.084343Z
+          confirmed_at: 2026-12-30T14:19:31.683454Z
+          author: codex
+      keywords:
+        - 自动记账
+        - 价格可疑
+        - 费用识别
+        - 发票识别
+        - 报价单
+        - 金额证据
+        - record_expense
