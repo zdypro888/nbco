@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expenses.go
-        hash: sha256:eada6af22a74cb61d8fd27d50ccc43392ab2a96c60a9c7f4f051856e59cca11e
+        hash: sha256:aa5da20459a115439104e5cff5a852d5f50555deecfeecea60e9b42bc5288e4a
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:16:33.375594Z

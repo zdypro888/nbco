@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/external_actions.go
-        hash: sha256:0ddfa078b0daeaef8c4c1e69511701075dd166d30e1a1c85983621ccd47094f0
+        hash: sha256:d0339bcbf5b4bb33042c3197546a4c8e682e1e719142c6873f6253afb86edfd8
         lines: [0, 0]
       status: undigested
       since: 2026-08-20T13:01:42.710787Z
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/external_actions.go
         symbol: Store.CompleteExternalActionWithResult
-        hash: sha256:a0db56cfeaf250a669a779e82e4ae8fd195e6ed34497e069d259c639b7a293ba
-        struct_hash: sha256:e08111506bff9ff2c21708ac131a33956f42e1e412984b001eeeba7e621a4f48
-        doc_struct_hash: sha256:17685063a58e5446be32212b5864df6a43358846abebe01a1895e5e9464d9f09
-        lines: [82, 95]
+        hash: sha256:e294b8c109e39ac2d00e137bab10de21ab71eb3ac06fc6b5536057337c203e45
+        struct_hash: sha256:085e1f3d948a440a6304aba271a193c751866c0f032ce7910ca692531f7475c9
+        doc_struct_hash: sha256:23e9ee1d0111aa39fc4b6a563970e9473587eb4ed72b46dcc79720208f50b5e6
+        lines: [82, 90]
       status: fresh
       since: 2026-08-20T13:01:42.711453Z
     - id: store/external_actions.go#Store.CompleteRecoverableExternalActionWithResult
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: store/external_actions.go
         symbol: Store.CompleteRecoverableExternalActionWithResult
-        hash: sha256:eb16c6623b12eb3b5a79338087e793053f97ad453b05e813720df46227899264
-        struct_hash: sha256:4cb162a3624804019a4bd192e3a281893f3d0b8b76060a1ebaa351759f40e840
-        doc_struct_hash: sha256:c9adb8f7725add7bd28633fa2faeda144498a8a3a38e31235665ca52b092f11f
-        lines: [109, 119]
+        hash: sha256:6d2540a1636b2644b7d69cafcde26db5781e7c80d4b0e0715d691635d7161833
+        struct_hash: sha256:df1017aa2dd56f7654276a02a84db95ac475bbc6d26056782970ca6aad09b292
+        doc_struct_hash: sha256:081aad7e969f15378e531be54021325affb8be8993482bcba858ce3997efbfe1
+        lines: [104, 109]
       status: fresh
       since: 2026-08-20T13:01:42.711912Z
     - id: store/external_actions.go#Store.FailExternalAction

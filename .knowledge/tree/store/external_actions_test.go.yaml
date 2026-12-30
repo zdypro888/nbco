@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/external_actions_test.go
+      level: file
+      anchor:
+        file: store/external_actions_test.go
+        hash: sha256:80832372c33e3778ced85e64b3074042fb6da65aeec4b5419d1bf919e5f3e3c6
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T14:11:19.75938Z

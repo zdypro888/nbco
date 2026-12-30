@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -12,6 +15,57 @@ import (
 	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/tools"
 )
+
+func TestConcurrentExpenseRequestDoesNotSettleUnknownResult(t *testing.T) {
+	db, _, member := openAdminAPIFixture(t)
+	u := newTeamClient(t, db, member)
+	entered, release := make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	model := func(ctx context.Context, _ *store.User, _ tools.SubcallRequest) (string, error) {
+		if calls.Add(1) == 1 {
+			close(entered)
+			select {
+			case <-release:
+			case <-ctx.Done():
+				return "", ctx.Err()
+			}
+		}
+		return `{"decision":"record","paid":true,"entry":{"date":"2025-04-10","currency":"CNY","total":"30","items":[{"name":"资料夹","amount":"30"}]}}`, nil
+	}
+	u.h = (&Server{store: db, deps: tools.Deps{Store: db, TZ: time.UTC, SubcallAI: model}}).Handler()
+	const path, text, key = "/api/tools/record_expense", `{"text":"付了30元买资料夹"}`, "same-expense"
+	send := func() *httptest.ResponseRecorder {
+		r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(text))
+		r.Header.Set("Authorization", "Bearer "+u.token)
+		r.Header.Set("Idempotency-Key", key)
+		w := httptest.NewRecorder()
+		u.h.ServeHTTP(w, r)
+		return w
+	}
+	results := make(chan *httptest.ResponseRecorder, 1)
+	go func() { results <- send() }()
+	select {
+	case <-entered:
+	case early := <-results:
+		t.Fatalf("request finished before recognition: %d %s", early.Code, early.Body)
+	case <-time.After(10 * time.Second):
+		close(release)
+		t.Fatal("recognition did not start")
+	}
+	duplicate := send()
+	close(release)
+	first := <-results
+	retry := send()
+	if duplicate.Code != http.StatusConflict || first.Code != http.StatusOK || retry.Code != http.StatusOK ||
+		!strings.Contains(first.Body.String(), `"status":"posted"`) || strings.TrimSpace(first.Body.String()) != strings.TrimSpace(retry.Body.String()) || calls.Load() != 1 {
+		t.Fatalf("duplicate=%d first=%d %s retry=%d %s calls=%d", duplicate.Code, first.Code, first.Body, retry.Code, retry.Body, calls.Load())
+	}
+	u.request("POST", path, `{"text":"另付40元"}`, key, http.StatusConflict)
+	report, err := db.ExpenseReport(t.Context(), member.ID, false, time.Date(2025, 4, 1, 0, 0, 0, 0, time.UTC))
+	if err != nil || len(report.Entries) != 1 || report.Posted != 1 || report.Totals[0].Posted != 3000 {
+		t.Fatal(report, err)
+	}
+}
 
 func TestExpenseFromWebToWorkbook(t *testing.T) {
 	db, boss, member := openAdminAPIFixture(t)

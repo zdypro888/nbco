@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:0304703f8842b03feb7beedb510c13fd7f54c39dc1270abf19310f379cf04c1c
+        hash: sha256:7cc9c5e813ada985f74bef9833d13db18ee0a1fc9dfb21aaed192382c6cb8263
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -457,12 +457,25 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleToolInvoke
-        hash: sha256:28ee4cdb011cc4567c339fc501d50f654cffa65320b76ebc047e2a5ed8931a35
-        struct_hash: sha256:097a7852250fa60e674675e8706de2632dd017894be49279fe79853d042e3dda
-        doc_struct_hash: sha256:097a7852250fa60e674675e8706de2632dd017894be49279fe79853d042e3dda
-        lines: [1160, 1255]
-      status: undigested
+        hash: sha256:1bd4ab614cb8ce09771769f01c4def9248cbb4a8b0f6a57b5f4d750e3b587be2
+        struct_hash: sha256:c048f59636e5514b9b3c3a26570818f8fbf4e15f680527d71aca85534f848787
+        doc_struct_hash: sha256:c048f59636e5514b9b3c3a26570818f8fbf4e15f680527d71aca85534f848787
+        lines: [1237, 1341]
+      status: fresh
       since: 2026-07-20T08:38:49.997524Z
+      entries:
+        - id: e_ea45cc51
+          kind: pitfall
+          text: HTTP 与 Agent 写工具有两层幂等。后来的请求可先读到工具仍执行中的 execution_state_unknown，不可拿它结束 HTTP 回执，应返回非终态冲突让客户端保留请求键。能从领域对象证明的结果与原结果竞争时只允许一致且未过期的确认。
+          confidence: verified
+          at: 2026-12-30T14:11:27.143525Z
+          confirmed_at: 2026-12-30T14:11:34.941277Z
+          author: codex
+      keywords:
+        - execution_state_unknown
+        - 幂等回执
+        - 并发记账
+        - http 工具调用完成状态保存失败
     - id: gateway/httpapi/httpapi.go#Server.handleAdminWorkflows
       level: function
       anchor:

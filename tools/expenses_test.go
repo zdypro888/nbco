@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/ledger"
 	"github.com/zdypro888/nbco/store"
 )
@@ -65,6 +66,60 @@ func TestRecognizeExpenseRequiresGrounding(t *testing.T) {
 	if _, _, err := recognizeExpense(ctx, d, who, "x", nil, today); err == nil || strings.Contains(err.Error(), "private") {
 		t.Fatal(err)
 	}
+}
+
+func TestRecoverInterruptedExpenseFromOriginalRevision(t *testing.T) {
+	db := openToolsTestStore(t)
+	u := mkToolsUser(t, db, "owner", false)
+	other := mkToolsUser(t, db, "other", false)
+	ctx := WithResultData(ai.WithToolInvocationKey(t.Context(), "test-lost-response"))
+	const name = "record_expense"
+	key := toolInvocationRequestKey(ctx, u.ID, name)
+	args := json.RawMessage(`{"text":"实付30元"}`)
+	if _, created, err := db.BeginExternalAction(ctx, key, "tool:"+name, canonicalArgsHash(args)); err != nil || !created {
+		t.Fatal(created, err)
+	}
+	var fixture recognizedExpense
+	if err := json.Unmarshal([]byte(expenseFixture), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	entry, err := db.RecordExpense(ctx, u.ID, store.ExpenseInput{Draft: fixture.Entry, RequestKey: key, Source: "text"}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The commit was visible, but the process stopped before settling the
+	// receipt. A newer, separate review must not rewrite that first response.
+	if _, err := db.ReviewExpense(ctx, u.ID, store.ExpenseReview{ID: entry.ID, Revision: 1, Action: "void", Reason: "录入错误"}, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExpenseRegistration(ctx, other.ID, key, now.Add(-time.Hour)); !errors.Is(err, store.ErrNotFound) {
+		t.Fatal(err)
+	}
+	if _, err := db.ExpenseRegistration(ctx, u.ID, key, now.Add(time.Hour)); !errors.Is(err, store.ErrNotFound) {
+		t.Fatal(err)
+	}
+	want, err := expenseResult(ctx, entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range ForUser(Deps{Store: db}, u, nil) {
+		if tool.Name != name {
+			continue
+		}
+		for range 2 {
+			got, err := tool.Handler(ctx, args)
+			if err != nil || got != want {
+				t.Fatalf("recovered %s, want %s: %v", got, want, err)
+			}
+		}
+		r, err := db.ExpenseReport(ctx, u.ID, false, time.Date(2025, 6, 1, 0, 0, 0, 0, time.UTC))
+		if err != nil || r.Voided != 1 || len(r.Entries) != 1 {
+			t.Fatal(r, err)
+		}
+		return
+	}
+	t.Fatal("missing expense tool")
 }
 
 func TestPrivateExpenseTools(t *testing.T) {

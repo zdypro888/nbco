@@ -1313,6 +1313,15 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 		}
 		response := httpToolResponse(result)
 		if actionKey != "" {
+			// A concurrent retry may reach the inner tool receipt before the
+			// request doing the work has settled it. Never publish that transient
+			// observation as the definitive result for all future HTTP retries.
+			if response["error_type"] == "execution_state_unknown" {
+				writeJSON(w, http.StatusConflict, map[string]string{
+					"error": "暂时无法确认这次操作的结果，请稍后刷新核对。不要重复提交。",
+				})
+				return
+			}
 			var completeErr error
 			if resumingAction {
 				completeErr = s.completeRecoverableHTTPActionWithResult(r.Context(), actionKey, response)

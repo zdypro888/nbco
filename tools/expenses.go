@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/ledger"
@@ -35,11 +36,26 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 	month := p("string", "月份 YYYY-MM，默认本月")
 	scope := enumP("默认仅本人，team 仅限超级管理员", "mine", "team")
 	ts := []ai.Tool{
-		tool("record_expense", "私聊记账。仅在本人明确要求时，用 text 原话或本人凭据 file_id 识别一笔费用、发票或小票，自动分类并核对单价、数量与重复项。若待核对，转述问题，等本人回答。不要代填、重复登记或使用假设示例。", obj(map[string]any{
+		recoverableResultTool(tool("record_expense", "私聊记账。仅在本人明确要求时，用 text 原话或本人凭据 file_id 识别一笔费用、发票或小票，自动分类并核对单价、数量与重复项。若待核对，转述问题，等本人回答。不要代填、重复登记或使用假设示例。", obj(map[string]any{
 			"text":    p("string", "原样转交本人的消费说明，不推测和补写"),
 			"file_id": p("integer", "本人上传的凭据，可经 list_recent_files 取得"),
 			"entry":   manualEntrySchema(),
 		}), func(ctx context.Context, raw json.RawMessage) (string, error) { return recordExpense(ctx, d, u, raw) }),
+			func(ctx context.Context, _ json.RawMessage) (string, bool, error) {
+				if d.Store == nil || store.IsGroupChannel(interactionChannel(ctx)) {
+					return "", false, nil
+				}
+				key := toolInvocationRequestKey(ctx, u.ID, "record_expense")
+				e, err := d.Store.ExpenseRegistration(ctx, u.ID, key, time.Now().Add(-invocationResultTTL))
+				if errors.Is(err, store.ErrNotFound) {
+					return "", false, nil
+				}
+				if err != nil {
+					return "", false, err
+				}
+				out, err := expenseResult(ctx, e)
+				return out, err == nil, err
+			}),
 		tool("review_expense", "核对已登记的指定费用版本。仅按本人明确回答或指示确认实付、更正或作废，reason 必须来自本人的实际说明，不可从发票推断。缺信息先用 expense_report 核对，禁止自动消除疑点。", obj(map[string]any{
 			"id": p("integer", "费用编号"), "revision": p("integer", "当前版本"),
 			"action": enumP("确认、更正整笔、作废", "confirm", "correct", "void"), "reason": p("string", "本人说明，最多500字"), "replacement": expenseSchema(),

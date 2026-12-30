@@ -146,6 +146,18 @@ func finishExpense(ctx context.Context, tx pgx.Tx, id, actor int64, action strin
 	return e, tx.Commit(ctx)
 }
 
+// ExpenseRegistration proves a lost response using the immutable first
+// revision, even if a reviewer has since corrected or voided the expense.
+func (s *Store) ExpenseRegistration(ctx context.Context, actor int64, requestKey string, since time.Time) (ledger.Entry, error) {
+	var e ledger.Entry
+	err := s.pool.QueryRow(ctx, `SELECT a.snapshot
+		FROM expenses e JOIN expense_events a ON a.expense_id=e.id AND a.revision=1
+		JOIN users u ON e.owner_id=u.id
+		WHERE e.owner_id=$1 AND e.request_key=$2 AND a.created_at >= $3
+		  AND u.status='active' AND NOT u.is_worker AND a.action='record'`, actor, requestKey, since).Scan(&e)
+	return e, wrapErr(err)
+}
+
 func (s *Store) RecordExpense(ctx context.Context, actor int64, in ExpenseInput, today time.Time) (ledger.Entry, error) {
 	var empty ledger.Entry
 	if err := in.Draft.Normalize(today); err != nil {

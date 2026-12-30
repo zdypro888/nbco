@@ -86,12 +86,7 @@ func (s *Store) CompleteExternalActionWithResult(ctx context.Context, key, resul
 	if resultUntil.IsZero() {
 		return s.CompleteExternalAction(ctx, key)
 	}
-	return s.execOne(ctx,
-		`UPDATE external_action_receipts
-		    SET status='completed', completed_at=now(), last_error='',
-		        result_text=$2, result_expires_at=$3, updated_at=now()
-		  WHERE action_key=$1 AND status='started'`,
-		strings.TrimSpace(key), result, resultUntil)
+	return s.settleExternalResult(ctx, key, result, resultUntil, false)
 }
 
 // CompleteRecoverableExternalAction settles an action only after its domain
@@ -110,12 +105,26 @@ func (s *Store) CompleteRecoverableExternalAction(ctx context.Context, key strin
 // used after a domain-specific read proves what an interrupted invocation
 // committed. Unlike the normal completion path it may recover a failed receipt.
 func (s *Store) CompleteRecoverableExternalActionWithResult(ctx context.Context, key, result string, resultUntil time.Time) error {
-	return s.execOne(ctx,
+	return s.settleExternalResult(ctx, key, result, resultUntil, true)
+}
+
+func (s *Store) settleExternalResult(ctx context.Context, key, result string, resultUntil time.Time, recoverable bool) error {
+	key = strings.TrimSpace(key)
+	err := s.execOne(ctx,
 		`UPDATE external_action_receipts
 		    SET status='completed', completed_at=COALESCE(completed_at, now()), last_error='',
 		        result_text=$2, result_expires_at=$3, updated_at=now()
-		  WHERE action_key=$1 AND status IN ('started','failed','completed')`,
-		strings.TrimSpace(key), result, resultUntil)
+		  WHERE action_key=$1 AND (status='started' OR ($4 AND status='failed'))`,
+		key, result, resultUntil, recoverable)
+	if err != ErrNotFound {
+		return err
+	}
+	// Recovery and the original caller can both have proof of the same
+	// commit. Acknowledge an exact match without replacing the winner or
+	// extending the result's retention window.
+	var found int
+	return wrapErr(s.pool.QueryRow(ctx, `SELECT 1 FROM external_action_receipts
+		WHERE action_key=$1 AND status='completed' AND result_text=$2 AND result_expires_at>now()`, key, result).Scan(&found))
 }
 
 func (s *Store) FailExternalAction(ctx context.Context, key, cause string) error {
