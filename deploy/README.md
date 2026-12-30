@@ -1,6 +1,6 @@
 # 部署辅助
 
-- [升级与验证](../docs/upgrade.md) 包含 0101 至 0111 的数据库迁移、Docker 附件卷、回退和验收步骤。
+- [升级与验证](../docs/upgrade.md) 包含 0101 至 0121 的数据库迁移、Docker 附件卷、回退和验收步骤。
 - [隔离浏览器与代码运行环境](toolbox/README.md) 供中枢按需启用，支持本地 Docker 和 Podman。
 - 使用 `scripts/upgrade-nbco.sh` 时，默认更新已安装的本机工作机程序，仅重启正在运行的服务。已停止的服务保持停止。`NBCO_UPGRADE_WORKER=0` 只升级中枢，`NBCO_UPGRADE_WORKER=1` 会在升级后启动工作机，即使之前处于停止状态。可下载的客户端由 `scripts/build-worker-releases.sh` 单独构建。
 - [backup](backup/README.md) 提供 PostgreSQL 备份、systemd 和 launchd 模板。文件原件需要另外备份 `file_store_path`。

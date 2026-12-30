@@ -175,6 +175,14 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		source, ScriptToolSourceHash(source)); err != nil {
 		t.Fatal(err)
 	}
+	advance("0113")
+	// Old installations could void a receipt and submit the same file again.
+	// Keep both audit trails and reserve the hash just once for the live entry.
+	exec(`INSERT INTO expenses(owner_id,spent_on,details,source,file_id,receipt_hash,status,revision)
+		SELECT 2, '2026-10-12', '{"date":"2026-10-12","currency":"CNY","total":40,"items":[{"name":"纸","amount":40}]}',
+		       'receipt',1,repeat('a',64),status,rev FROM (VALUES ('void',2),('posted',1)) v(status,rev);
+		INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot)
+			SELECT id,revision,2,CASE WHEN status='void' THEN 'void' ELSE 'record' END,details FROM expenses`)
 	// A second startup and queue refresh must leave the same result.
 	for range 2 {
 		if err := s.migrate(ctx); err != nil {
@@ -189,6 +197,27 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		script.Source != source || script.TestedSourceHash != ScriptToolSourceHash(source) ||
 		script.CandidateID != nil || len(script.Packages) != 0 || script.TestedRuntimeID != "" {
 		t.Fatalf("legacy script test and activation changed: %+v err=%v", script, err)
+	}
+	var preserved bool
+	if err := s.Pool().QueryRow(ctx, `SELECT
+		(SELECT count(*) FROM expense_proofs)=2
+		AND (SELECT count(*) FROM expense_proofs p JOIN expenses e ON e.id=p.expense_id
+		     WHERE p.file_id=e.file_id AND p.receipt_hash=e.receipt_hash AND p.active=(e.status='posted'))=2
+		AND (SELECT count(*) FROM expense_events WHERE note='' AND snapshot->>'total'='40')=2
+		AND (SELECT count(*) FROM task_flow_spans WHERE ended_at IS NULL)=3
+		AND (SELECT count(*) FROM task_flow_spans p JOIN tasks t ON p.task_id=t.id
+		     WHERE NOT p.partial AND p.started_at=t.submitted_at AND p.status='done')=2
+		AND EXISTS (SELECT 1 FROM task_flow_spans WHERE task_id=3 AND partial)
+		AND NOT EXISTS (SELECT 1 FROM connection_access)
+		AND NOT EXISTS (SELECT 1 FROM script_shares)
+		AND (SELECT count(*) FROM conversation_eval_cases WHERE assertions->>'fixture' IN ('expense','commitment')
+		     AND NOT enabled AND reviewed_by IS NULL)=2`).Scan(&preserved); err != nil || !preserved {
+		t.Fatalf("legacy receipts, waiting history or opt-in defaults changed on upgrade: %v", err)
+	}
+	month := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	report, err := s.ExpenseReport(ctx, 2, false, month)
+	if err != nil || len(report.Totals) != 1 || report.Totals[0].Posted != 4000 || report.Posted != 1 {
+		t.Fatalf("upgraded expense totals %+v, err %v", report, err)
 	}
 	var decisions string
 	var retained bool
