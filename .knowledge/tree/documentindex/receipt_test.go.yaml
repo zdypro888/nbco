@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: documentindex/receipt_test.go
-        hash: sha256:f16f9199ae3bd54b9874fcb8619b8809023ad21230d8f67703d5ba32ea8915b7
+        hash: sha256:31c25d491764228948b975e2d234e6c59bb3bdb86844386ab3ccda59dc8b9c4d
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:23:33.191109Z

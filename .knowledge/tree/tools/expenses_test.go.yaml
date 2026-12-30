@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expenses_test.go
-        hash: sha256:43dfc53cacb39a342022fefa3d1da85efe0d5584ca5ba6e39a0b3632a3fb6b9d
+        hash: sha256:a2f3eff18e472e66ac06f57cd5f1fcc04a4839b4061e505ec374073c1935b7d1
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.55996Z

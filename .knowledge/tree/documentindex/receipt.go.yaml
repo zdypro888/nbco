@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: documentindex/receipt.go
-        hash: sha256:040174c434151d8c3b34b380e7637fbd1dfeb1fde6b0425a7149a1e1e06b12e4
+        hash: sha256:69c7aca03b504dfcfc4dea2f6942f124b5ab8751fbf6527cf910217e43beb685
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:23:33.190041Z
@@ -16,11 +16,20 @@ nodes:
           at: 2026-12-30T14:19:22.413749Z
           confirmed_at: 2026-12-30T14:19:32.157437Z
           author: codex
+        - id: e_44275f02
+          kind: contract
+          text: 交互单据的第二次识别仅针对短的中英混排扫描件，使用原并发位置和时间预算。复读失败、截断或超时仍使用完整首读，不能影响通用索引或把部分票面当成完整单据。
+          confidence: verified
+          at: 2026-12-30T18:12:04.021115Z
+          confirmed_at: 2026-12-30T18:12:15.536094Z
+          author: codex
       keywords:
-        - 票据
-        - 发票
-        - ocr
-        - tesseract
-        - 数量单位
-        - 扫描件
+        - readreceipt
         - receipttext
+        - receiptlanguage
+        - mixedreceiptscripts
+        - 图片复读
+        - 扫描件数字冲突
+        - tesseract
+        - 中文单位
+        - testreceiptcrosscheckisboundedandoptional

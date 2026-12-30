@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/zdypro888/nbco/ai"
+	"github.com/zdypro888/nbco/documentindex"
 	"github.com/zdypro888/nbco/ledger"
 	"github.com/zdypro888/nbco/store"
 )
@@ -168,5 +169,32 @@ func TestPrivateExpenseTools(t *testing.T) {
 	jobs, err := db.ClaimFilesForContentIndex(t.Context(), 10, "test")
 	if err != nil || len(jobs) > 0 {
 		t.Fatal("spreadsheet indexed", err)
+	}
+}
+
+func TestExpenseRecognizesOneReceiptAndWithholdsConflictingOCR(t *testing.T) {
+	const main = "编号 0012 水 24 Hh 实付 CNY 40.00"
+	for _, tc := range []struct {
+		alt               string
+		include, conflict bool
+	}{
+		{"编号 0012 水 24 瓶 实付 CNY 40.00", true, false},
+		{"编号0012水24Hh实付CNY 40.00", false, false},
+		{"编号 0012 水 24 瓶 实付 CNY 4000", false, true},
+		{"编号 0012 水 24 瓶 实付 CNY -40.00", false, true},
+		{"编号 12 水 24 瓶 实付 CNY 40.00", false, true},
+		{"编号 0012 水 2 4 瓶 实付 CNY 40.00", false, true},
+		{"编号 0012 水 12 瓶 实付 CNY 40.00", false, true},
+		{"", false, false},
+	} {
+		input, conflict := expenseRecognitionInput("会议", documentindex.ReceiptReading{Text: main, Scanned: true, Alternate: tc.alt}, nil)
+		var data map[string]any
+		if err := json.Unmarshal(input, &data); err != nil {
+			t.Fatal(err)
+		}
+		v, ok := data["same_receipt_ocr"]
+		if data["receipt"] != main || ok != tc.include || ok && v != tc.alt || conflict != tc.conflict {
+			t.Errorf("%q yielded %s conflict=%v", tc.alt, input, conflict)
+		}
 	}
 }

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expense_recognition.go
-        hash: sha256:9ca092191bae91335bd6df07318dbb980991a8d201a4d54090c5a8f9d942b7d9
+        hash: sha256:6fb756dfe34161956b2c84293333434c58c7a48bdedd94c26e79ad579556260e
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.558306Z
@@ -16,11 +16,17 @@ nodes:
           at: 2026-12-30T14:19:22.084343Z
           confirmed_at: 2026-12-30T14:19:31.683454Z
           author: codex
+        - id: e_729688b8
+          kind: contract
+          text: 两次 OCR 读取是同一份凭据。任一数字串不一致须排除第二份并提示核对，数字一致时第二份也只作文字辨认参考。凭据始终待核对。
+          confidence: verified
+          at: 2026-12-30T18:12:04.742544Z
+          confirmed_at: 2026-12-30T18:12:16.238404Z
+          author: codex
       keywords:
-        - 自动记账
-        - 价格可疑
-        - 费用识别
-        - 发票识别
-        - 报价单
-        - 金额证据
-        - record_expense
+        - expenserecognitioninput
+        - recognizeexpense
+        - receiptinstructions
+        - receiptnumbers
+        - same_receipt_ocr
+        - testexpenserecognizesonereceiptandwithholdsconflictingocr
