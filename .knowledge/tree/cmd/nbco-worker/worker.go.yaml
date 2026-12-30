@@ -321,10 +321,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/worker.go
         symbol: Worker.execute
-        hash: sha256:562140e1500c02bc225a10729b08cd6d7bac5fdb558c754360ff7288eef30a21
-        struct_hash: sha256:d5da4ec028cb6abc6464c7a6072c45bd31cd30e5db40b922c88a7c9e265fcdcf
-        doc_struct_hash: sha256:c7bdc30edb4883c0efad37a4f06c40600c76b51e73c432bdea064bf0204d878e
-        lines: [304, 499]
+        hash: sha256:615ba344a5f9734abb8992d3378b0ff41488e44b03330222df0b9fbf1240ce69
+        struct_hash: sha256:44c183e6b2ee3a30c1e629c098307aa7169afc3fb31db8f51006dd72836a8d38
+        doc_struct_hash: sha256:4b22828f82dcd911b8ccf3c592c6b01908ffbfbd511a42f08c749d7efff77efc
+        lines: [304, 508]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
       era_summary: |-

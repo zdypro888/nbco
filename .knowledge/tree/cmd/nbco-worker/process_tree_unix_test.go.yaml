@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: cmd/nbco-worker/process_tree_unix_test.go
         symbol: TestRunCommandExecCancellationKillsDescendants
-        hash: sha256:76c79f361e3d75abe5539fc21821d88e1a603ae6bab3351540605b14fc59fe43
-        struct_hash: sha256:06a800a32a51d6682a01771fdcc3c653cfb81f0842bb28b64afce8b88e38a2c7
-        doc_struct_hash: sha256:06a800a32a51d6682a01771fdcc3c653cfb81f0842bb28b64afce8b88e38a2c7
-        lines: [17, 62]
+        hash: sha256:55e0cf038771128ddcc84bec4eb7b2e20359b807a990d13d884d0bfb70b9dd9c
+        struct_hash: sha256:e5095d7f521845d47e3b8fd0dbafc73dd748603abe84d2e349ac232d487a3e31
+        doc_struct_hash: sha256:e5095d7f521845d47e3b8fd0dbafc73dd748603abe84d2e349ac232d487a3e31
+        lines: [17, 65]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

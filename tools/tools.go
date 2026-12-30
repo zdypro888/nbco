@@ -62,6 +62,8 @@ type Deps struct {
 	// Extra 追加进每个用户工具集的外部工具（如外接 MCP server 的工具），
 	// 与内建工具一样经过审计层。
 	Extra []ai.Tool
+	// Plugins snapshots the live, operator-configured extension catalog.
+	Plugins func() []ai.Tool
 	// SubcallAI is a constrained, tool-free AI subcall used by semantic planners
 	// and exposed to script tools. Purpose keeps usage attributable by subsystem;
 	// the caller identity is always preserved.
@@ -323,7 +325,15 @@ func baseStaticTools(d Deps, u *store.User) []ai.Tool {
 	ts = append(ts, lowLevelTools(d, u)...)
 	ts = append(ts, adminTools(d, u)...)
 	ts = withPermissionTargetResolvers(ts, d)
-	return appendExtensions(ts, d.Extra)
+	return d.withExtensions(ts)
+}
+
+func (d Deps) withExtensions(ts []ai.Tool) []ai.Tool {
+	ts = appendExtensions(ts, d.Extra)
+	if d.Plugins != nil {
+		ts = appendExtensions(ts, d.Plugins())
+	}
+	return ts
 }
 
 func withPermissionTargetResolvers(ts []ai.Tool, d Deps) []ai.Tool {
@@ -383,7 +393,7 @@ var toolPerm = map[string]string{
 	"create_worker":             perm.ActManageWorker,
 	"issue_worker_bind_code":    perm.ActManageWorker,
 	"run_worker_command":        perm.ActManageWorker,
-	"run_code":                  perm.ActManageWorker,
+	"run_code":                  perm.ActUseToolbox,
 	"browser_action":            perm.ActManageWorker,
 	"delegate_worker_agent":     perm.ActManageWorker,
 	"cancel_worker_run":         perm.ActManageWorker,
@@ -463,6 +473,7 @@ var workerAllowed = map[string]bool{
 // 大/破坏性的操作。群历史全员可见且会被后续所有成员的轮次重放，这些必须回私聊做。
 // 防的是「机密外泄进群」与「他人发言经共享历史注入驱动高危操作」两条路径。
 var groupSensitive = map[string]bool{
+	"get_user_stats":                  true,
 	"generate_api_token":              true,
 	"get_api_token_status":            true,
 	"revoke_api_token":                true,
@@ -582,6 +593,11 @@ func filterByPerm(ts []ai.Tool, u *store.User, grants []store.Grant) []ai.Tool {
 		if u.IsWorker && !u.IsSuperadmin && !workerAllowed[t.Name] {
 			continue
 		}
+		// Existing Worker owners keep one-off code execution. Bind the actual
+		// grant so the invocation wrapper can recheck it after a revocation.
+		if t.Name == "run_code" && !u.IsSuperadmin && !hasAnyActive(grants, perm.ActUseToolbox) && hasAnyActive(grants, perm.ActManageWorker) {
+			t.RequiredAction = perm.ActManageWorker
+		}
 		req, gated := requiredActionForTool(t)
 		if gated && !u.IsSuperadmin {
 			if req == reqSuper || !hasAnyActive(grants, req) {
@@ -674,8 +690,10 @@ func withAudit(s *store.Store, userID int64, sessionID *int64, t ai.Tool) ai.Too
 			result = err.Error()
 		}
 		if s != nil {
-			safeArgs := boundedAuditArgs(args)
-			safeResult := textfmt.RedactSecrets(result)
+			safeArgs, safeResult := json.RawMessage(`{"content_omitted":true}`), "已省略输入输出"
+			if !t.AuditMetadataOnly {
+				safeArgs, safeResult = boundedAuditArgs(args), textfmt.RedactSecrets(result)
+			}
 			if aerr := s.Audit(ctx, userID, sessionID, name, safeArgs, truncate(safeResult, 2000), ok); aerr != nil {
 				slog.Warn("审计写入失败", "tool", name, "err", aerr)
 			}

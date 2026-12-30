@@ -178,10 +178,10 @@ nodes:
       anchor:
         file: perm/perm.go
         symbol: activeActions
-        hash: sha256:423f51b0719e26c9ca83eca56f7f75134c8ee64852d45f73c1cefc5a2c529ae8
-        struct_hash: sha256:66842d38dd35532c45138df83f26e30a14fe83fca2f66e0efcf3d37ecd125909
-        doc_struct_hash: sha256:66842d38dd35532c45138df83f26e30a14fe83fca2f66e0efcf3d37ecd125909
-        lines: [64, 75]
+        hash: sha256:83da4169e9325c93968fe2e1f398517fb8312a98dcba9862071448734a267b67
+        struct_hash: sha256:ac561ad06904a524e31752195bbcfbb071b4f09044d8110d5e1331b62c5d82a8
+        doc_struct_hash: sha256:ac561ad06904a524e31752195bbcfbb071b4f09044d8110d5e1331b62c5d82a8
+        lines: [65, 77]
       status: undigested
       since: 2026-08-19T17:30:41.606625Z
     - id: perm/perm.go#ActiveActionDefinitions

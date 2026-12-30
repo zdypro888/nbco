@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/engine_session.go
         symbol: Worker.engineRuntimeFingerprint
-        hash: sha256:0911446c6e21e4db4be4c3dbdeb7a3e96e68357026f7e283dda2a148fccfe544
-        struct_hash: sha256:7411a95d5fad368b3a50d7805fdb687662eecc89a75a474f268c78011728aca5
-        doc_struct_hash: sha256:5b68617b4074789e8d2ae7fd2ae0db9948d72e5201b1c2c41accd23b2396dfc3
-        lines: [140, 180]
+        hash: sha256:5982cf545b305adcc835ca8519c41e59f0547b957bbb1d1bdde1230de04472c0
+        struct_hash: sha256:684b682f0e59847dc1050a61c78ce23f5eb78e877ac26ffdaafd097ffa10132c
+        doc_struct_hash: sha256:dc8ff262f48e08e345f812f28edc0802383b0a2117b661d85af59ff7d8f4de7a
+        lines: [140, 184]
       status: undigested
       since: 2026-07-20T18:06:32.545764Z
     - id: cmd/nbco-worker/engine_session.go#Worker.fingerprintRuntimeFile

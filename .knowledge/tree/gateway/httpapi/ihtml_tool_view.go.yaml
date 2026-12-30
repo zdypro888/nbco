@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlToolTitle
-        hash: sha256:1c455a0ba731f6738a3856e118109235de80c688afde68e92c6eb31863cfef23
-        struct_hash: sha256:d1d976caab477eccf14d4130002d6e811d7faaa9e5403b947192758e5f07493b
-        doc_struct_hash: sha256:d1d976caab477eccf14d4130002d6e811d7faaa9e5403b947192758e5f07493b
-        lines: [15, 20]
+        hash: sha256:3709ec2738a660d2e45ac305c24fb40810a2e8dde2ba1c3c9db4f7df0a02a873
+        struct_hash: sha256:639a209b26d0c29f9a5100d3b660595168f21b9570afd4c90629c161fcf093bd
+        doc_struct_hash: sha256:639a209b26d0c29f9a5100d3b660595168f21b9570afd4c90629c161fcf093bd
+        lines: [15, 23]
       status: fresh
       since: 2026-12-28T19:04:37.837064Z
     - id: gateway/httpapi/ihtml_tool_view.go#ihtmlToolEvent
@@ -71,10 +71,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tool_view.go
         symbol: ihtmlApprovalDetails
-        hash: sha256:da644be3cdca52424375ff992b24ae45bb19f0647a8c9e007808ffb26f9a3230
-        struct_hash: sha256:2128cf4365077a4863cb1a966084f68b86c6ad1f66bf09b3f90eb512b57e94de
-        doc_struct_hash: sha256:c59b3512d4a07f30c343cd8352bf27f381da37b691e0d7f50b5b37811c5ae649
-        lines: [127, 165]
+        hash: sha256:cbcd4f245d823c36ae272d290997898f42f069afed24d21db387c7e9a295b3a2
+        struct_hash: sha256:0853edb29dc28dffcc75e6ba29001a1cb07be12317813078dc6648d92a7d7ce6
+        doc_struct_hash: sha256:5edd561db88e31fa32b74521fc9a9cce1aa8643ef6e2bcbe02380fd541cbbb23
+        lines: [130, 174]
       status: fresh
       since: 2026-12-28T19:04:37.839121Z
     - id: gateway/httpapi/ihtml_tool_view.go#ihtmlApprovalTarget

@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/client.go
         symbol: Run
-        hash: sha256:a7cbe082fe225bb2d7e3b599899375894c97619638e9aa0f05f7e797f0a3eea9
-        struct_hash: sha256:ba40536c9e0aa010de78b369b7476eb9a24b6dd5abac8eca77716df5b21ab872
-        doc_struct_hash: sha256:7975a1650ab4b153d98759e8aaeb39841070cd14b383414fc9938deeaf373d82
-        lines: [265, 289]
+        hash: sha256:5677ebd55990f0b6dfaf78741fd08d1566d6ddfe4451948dd78fdc0096585b77
+        struct_hash: sha256:8db0d64627607ad146e2eaef599d3ef31aeffb66d1a93161be3d7ee639156e88
+        doc_struct_hash: sha256:af2edf5be5dfe9bca5b6846b4f8384147ee24331b72894261d7820c4909146e3
+        lines: [265, 290]
       status: undigested
       since: 2026-07-20T11:26:39.730689Z
     - id: cmd/nbco-worker/client.go#SessionInfo

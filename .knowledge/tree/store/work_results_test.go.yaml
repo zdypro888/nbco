@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: store/work_results_test.go
+      level: file
+      anchor:
+        file: store/work_results_test.go
+        hash: sha256:2785869620c446279b514ed91317263c4b7f21a3934d021a4b6d5d1087b025e5
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:55:52.443368Z
+    - id: store/work_results_test.go#TestWorkResultsScopeAndReviewWindow
+      level: function
+      anchor:
+        file: store/work_results_test.go
+        symbol: TestWorkResultsScopeAndReviewWindow
+        hash: sha256:31901fd815600e898294285ec6694b58643d862b976ab429ad914abf572c700a
+        struct_hash: sha256:fba78c9db42c15a4adf605855e41777c5806590b4e79e51ee3d0697d77282f82
+        doc_struct_hash: sha256:fba78c9db42c15a4adf605855e41777c5806590b4e79e51ee3d0697d77282f82
+        lines: [10, 68]
+      status: fresh
+      since: 2026-12-30T10:55:52.44332Z
+    - id: store/work_results_test.go#TestWorkResultsSeparateWorkerJobs
+      level: function
+      anchor:
+        file: store/work_results_test.go
+        symbol: TestWorkResultsSeparateWorkerJobs
+        hash: sha256:59542740d7e955c5a68b13a6dbaf7dada1eb8962f7683940a1666fe6b15c9279
+        struct_hash: sha256:5190d1695a0f935d1aaafea737305836e29f56d2fdbd732451a8ba86d6874c18
+        doc_struct_hash: sha256:5190d1695a0f935d1aaafea737305836e29f56d2fdbd732451a8ba86d6874c18
+        lines: [70, 103]
+      status: fresh
+      since: 2026-12-30T10:55:52.443906Z

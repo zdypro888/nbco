@@ -30,3 +30,25 @@ nodes:
         lines: [29, 86]
       status: fresh
       since: 2026-12-29T16:42:02.43073Z
+    - id: chat/approval.go#durableApprovalTools
+      level: function
+      anchor:
+        file: chat/approval.go
+        symbol: durableApprovalTools
+        hash: sha256:81611f51c590d129a6941b19e6db9bb78fe76e6e6a4b2ddc3863d74d9154fe2c
+        struct_hash: sha256:3277242579ed37592f577387838f1c89f7f9f351bde12f41d2d468e7f2121d21
+        doc_struct_hash: sha256:3277242579ed37592f577387838f1c89f7f9f351bde12f41d2d468e7f2121d21
+        lines: [88, 112]
+      status: fresh
+      since: 2026-12-30T10:45:53.58607Z
+    - id: chat/approval.go#validateResumedTools
+      level: function
+      anchor:
+        file: chat/approval.go
+        symbol: validateResumedTools
+        hash: sha256:19727c98cd18638ffb33f601ef78cb134eca1c38ad6edc0a94c954b30682ef2d
+        struct_hash: sha256:486ea0f36025567bcc3e3de43034e6f4243701404d7e16383d49e4c7110c8ce5
+        doc_struct_hash: sha256:486ea0f36025567bcc3e3de43034e6f4243701404d7e16383d49e4c7110c8ce5
+        lines: [114, 133]
+      status: fresh
+      since: 2026-12-30T10:45:53.587633Z

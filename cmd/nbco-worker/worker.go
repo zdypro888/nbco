@@ -338,6 +338,15 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 		w.executeCommand(ctx, runCtx, task, dir)
 		return
 	}
+	if len(w.cfg.localSkills) != 0 {
+		cleanup, err := task.stageLocalSkills(dir, w.cfg.localSkills)
+		if err != nil {
+			log.Printf("任务 #%d 准备本地技能失败，%v", task.ID, err)
+			w.failTask(ctx, task, "无法准备工作机本地技能，请检查工作目录。", task.Session, dir)
+			return
+		}
+		defer cleanup()
+	}
 	if w.cfg.Engine == engineBuiltin {
 		w.executeBuiltin(ctx, runCtx, task, knowledge, history, dir)
 		return

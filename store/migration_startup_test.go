@@ -185,7 +185,7 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		}
 	}
 	script, err := s.ScriptToolByName(ctx, "legacy_script")
-	if err != nil || script.Version != 1 || !script.Enabled || !script.LastTestOK ||
+	if err != nil || script.Personal || script.Version != 1 || !script.Enabled || !script.LastTestOK ||
 		script.Source != source || script.TestedSourceHash != ScriptToolSourceHash(source) ||
 		script.CandidateID != nil || len(script.Packages) != 0 || script.TestedRuntimeID != "" {
 		t.Fatalf("legacy script test and activation changed: %+v err=%v", script, err)

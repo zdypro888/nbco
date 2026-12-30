@@ -255,10 +255,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleUsers
-        hash: sha256:bd461f591e39372d2ec0f549248b88defdc871219bceca1f88f26cece5785dc7
-        struct_hash: sha256:d0953312b8e66d0ecb93d265801d6ea5c477c97ac6525d53a196284bec403dfb
-        doc_struct_hash: sha256:d0953312b8e66d0ecb93d265801d6ea5c477c97ac6525d53a196284bec403dfb
-        lines: [350, 406]
+        hash: sha256:b74c074784e755f3b65be7a0106927579f8cf8624abdb8de0b8cdacd54c9d9db
+        struct_hash: sha256:5cbb828c001bb0f5b740dfe114b74d7f4093de9a4e8a5051b0e272a8e90f633a
+        doc_struct_hash: sha256:5cbb828c001bb0f5b740dfe114b74d7f4093de9a4e8a5051b0e272a8e90f633a
+        lines: [571, 666]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleSearch
@@ -1577,3 +1577,14 @@ nodes:
         lines: [2259, 2284]
       status: fresh
       since: 2026-12-29T11:15:11.893163Z
+    - id: gateway/httpapi/httpapi.go#canceledRead
+      level: function
+      anchor:
+        file: gateway/httpapi/httpapi.go
+        symbol: canceledRead
+        hash: sha256:cf0525edaff91f596944e6fb24136ec76f00aad8493fbdd18404e6df1a479bfc
+        struct_hash: sha256:fe0d086ccbc112a3b08197df1daea715ec0bd3bd6b2cb6f4489e75aabdd4f049
+        doc_struct_hash: sha256:70c1b0b13efb8ac028eaaf2b1dcaace9877b08cc26e4c502d11da7b7e1853907
+        lines: [565, 569]
+      status: fresh
+      since: 2026-12-30T11:04:16.067321Z

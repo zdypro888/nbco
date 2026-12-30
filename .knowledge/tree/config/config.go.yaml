@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: MCPServer
-        hash: sha256:626af473bc4940eb4b1518cad335af839a938535e5c17c34db77ba451e3db003
-        struct_hash: sha256:5f96f1c6aa39fb7c06840251880687138f66e82bbdf2128abfd472ef3acd1052
-        doc_struct_hash: sha256:da9999569b326329e925a1261f4787d15f4ae3ff6da32f2419902993e43c4ef9
-        lines: [79, 87]
+        hash: sha256:f996beea805eb057c41e072a250bb9d7783d5872f3e3f335241305f825f6313d
+        struct_hash: sha256:884c9b7160c50625135497fd97e1862c576d8c0a24f1e9cc598eba44dcbda59e
+        doc_struct_hash: sha256:e500600453f4cb64785e936c39844ff76868104d1fe3ac4089bbd0e2f38edfa8
+        lines: [93, 102]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#QdrantConfig
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config.validate
-        hash: sha256:bf418cc85b430bb8557b185a71af7ad11ecca73c0998cdbcd5bdf3e6438f54c5
-        struct_hash: sha256:ca66a17c73ade6273950f8aac9431c256fe8eb6209ecc0c0b4f993a7f5430371
-        doc_struct_hash: sha256:ca66a17c73ade6273950f8aac9431c256fe8eb6209ecc0c0b4f993a7f5430371
-        lines: [370, 571]
+        hash: sha256:4798aa1773f4dbee84b73a4821f5b77144d65957bbcf6ea83ece55b992d561ff
+        struct_hash: sha256:86d250829cfd616267b41039fc08ba61e63b279d27935fb67fc13b7283852ad7
+        doc_struct_hash: sha256:86d250829cfd616267b41039fc08ba61e63b279d27935fb67fc13b7283852ad7
+        lines: [382, 589]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#invalidBrandRune
@@ -250,3 +250,25 @@ nodes:
         - qdrant tls
         - 回环证书
         - 私有证书
+    - id: config/config.go#MCPToolPolicies
+      level: decl
+      anchor:
+        file: config/config.go
+        symbol: MCPToolPolicies
+        hash: sha256:95dfc268928ee592dae83e38ead49c7c7d58fce9c655739be6f21b1692b4a56a
+        struct_hash: sha256:caf6d480a915d4d51a90f056a08adfd1494eda67def6d455c86dcce986e3389b
+        doc_struct_hash: sha256:caf6d480a915d4d51a90f056a08adfd1494eda67def6d455c86dcce986e3389b
+        lines: [104, 104]
+      status: fresh
+      since: 2026-12-30T10:45:53.567782Z
+    - id: config/config.go#MCPToolPolicies.UnmarshalJSON
+      level: function
+      anchor:
+        file: config/config.go
+        symbol: MCPToolPolicies.UnmarshalJSON
+        hash: sha256:8cfa0fb39c6e88c3564ad74c6e679cdce73ae1302e3ada4285266d4603ad4d26
+        struct_hash: sha256:f61dc5db3e11b2650a99c749353df488208b5b790698e3b7f905e62f23f02c18
+        doc_struct_hash: sha256:f61dc5db3e11b2650a99c749353df488208b5b790698e3b7f905e62f23f02c18
+        lines: [106, 113]
+      status: fresh
+      since: 2026-12-30T10:45:53.569444Z

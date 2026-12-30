@@ -76,7 +76,7 @@ func withApproval(s *store.Store, userID int64, t ai.Tool) ai.Tool {
 		if !ok {
 			return "高危操作需要在当前对话里由用户下一条消息明确确认后执行；当前入口没有可验证的用户确认轮次。", nil
 		}
-		hash := canonicalArgsHash(args)
+		hash := ApprovalHash(t, args)
 		ok, err := s.ConsumePendingApproval(ctx, userID, name, hash, turn.SessionID, turn.MessageID)
 		if err != nil {
 			return "", err
@@ -113,3 +113,14 @@ func canonicalArgsHash(raw json.RawMessage) string {
 // ApprovalArgsHash exposes the domain gate's exact canonical matching rule to
 // trusted durable consent producers. The caller must normalize with its tool.
 func ApprovalArgsHash(raw json.RawMessage) string { return canonicalArgsHash(raw) }
+
+// ApprovalHash keeps the existing hash for built-ins and pins a dynamic
+// operation to the same contract on both chat resume and direct invocation.
+func ApprovalHash(t ai.Tool, raw json.RawMessage) string {
+	hash := canonicalArgsHash(raw)
+	if t.ApprovalBinding == "" {
+		return hash
+	}
+	sum := sha256.Sum256([]byte(hash + "\x00" + t.ApprovalBinding))
+	return hex.EncodeToString(sum[:])
+}

@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/task_followups.go
         symbol: Server.handleTaskFollowups
-        hash: sha256:c09d3cf8622dcabaf5ac4a55436d4685cea67dc3d455587b35e51f266dda2ac6
-        struct_hash: sha256:2d698d8058d49649ad45d1885d18fb926f27f15765f4c4750f83767441671e6e
-        doc_struct_hash: sha256:2d698d8058d49649ad45d1885d18fb926f27f15765f4c4750f83767441671e6e
-        lines: [24, 55]
+        hash: sha256:dc48bcb4b66d35afa82b382b428d56b2e3182760b60c3590cac017b04f295897
+        struct_hash: sha256:9e1ca30adc2d93326edc4ae56d5a0671a5ec5e15beef2c302cb698025101bc22
+        doc_struct_hash: sha256:9e1ca30adc2d93326edc4ae56d5a0671a5ec5e15beef2c302cb698025101bc22
+        lines: [24, 58]
       status: fresh
       since: 2026-12-29T08:14:42.827257Z
     - id: gateway/httpapi/task_followups.go#Server.handleTaskFollowupReview

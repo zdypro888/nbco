@@ -214,16 +214,10 @@ func run(configPath string, checkConfig bool) error {
 		}
 	}
 
-	// 外接 MCP 工具：连不上只警告不阻断启动（外部服务不可用不该拖垮中枢）。
-	for _, srv := range cfg.MCPServers {
-		ext, closeFn, err := mcptools.Connect(ctx, srv)
-		if err != nil {
-			slog.Warn("外接 MCP 服务不可用，已跳过", "server", srv.Name, "err", err)
-			continue
-		}
-		defer closeFn()
-		deps.Extra = append(deps.Extra, ext...)
-		slog.Info("外接 MCP 工具已接入", "server", srv.Name, "tools", len(ext))
+	if len(cfg.MCPServers) > 0 {
+		catalog := mcptools.Watch(ctx, cfg.MCPServers)
+		defer catalog.Close()
+		deps.Plugins = catalog.Tools
 	}
 
 	engine, err := buildEngine(ctx, cfg, st)

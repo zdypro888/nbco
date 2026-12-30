@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: mcptools/catalog_test.go
+      level: file
+      anchor:
+        file: mcptools/catalog_test.go
+        hash: sha256:69fb527135dc821a6a1b5d87aad04d6a6d953f7308ad041f55efa5390b42b3b0
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:45:53.592929Z
+    - id: mcptools/catalog_test.go#TestLiveCatalog
+      level: function
+      anchor:
+        file: mcptools/catalog_test.go
+        symbol: TestLiveCatalog
+        hash: sha256:a4bc70171998139629f034ca6b2d13411f56bf4047cfa8338062ddf23e5c9425
+        struct_hash: sha256:8b1a52e4ea1057de0ec294b2b353f1abbb51b35044a17d2643b2d10ce9482d75
+        doc_struct_hash: sha256:8b1a52e4ea1057de0ec294b2b353f1abbb51b35044a17d2643b2d10ce9482d75
+        lines: [53, 95]
+      status: fresh
+      since: 2026-12-30T10:45:53.592888Z
+    - id: mcptools/catalog_test.go#TestCatalogRecovery
+      level: function
+      anchor:
+        file: mcptools/catalog_test.go
+        symbol: TestCatalogRecovery
+        hash: sha256:25af79680f328a24ec27491c3f3c63195e40586682c2d4ca7c33b39913541a17
+        struct_hash: sha256:26d16a13d3c2c9c075415bd5f7784f33cbe026f8151da68e44676aa7f1bc7e4d
+        doc_struct_hash: sha256:26d16a13d3c2c9c075415bd5f7784f33cbe026f8151da68e44676aa7f1bc7e4d
+        lines: [97, 134]
+      status: fresh
+      since: 2026-12-30T10:45:53.593581Z
+    - id: mcptools/catalog_test.go#TestConnectLegacyCatalogAndClose
+      level: function
+      anchor:
+        file: mcptools/catalog_test.go
+        symbol: TestConnectLegacyCatalogAndClose
+        hash: sha256:07c86a66bb66fc6da502cff432ba1bc1761c64e53c510525d5fe9cd3f9ba6fd0
+        struct_hash: sha256:bfdd3ba49cdc727192421001cc53cc81662c33d951dad1bc53cef9a85389701f
+        doc_struct_hash: sha256:bfdd3ba49cdc727192421001cc53cc81662c33d951dad1bc53cef9a85389701f
+        lines: [136, 153]
+      status: fresh
+      since: 2026-12-30T10:45:53.594198Z

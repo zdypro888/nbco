@@ -98,6 +98,18 @@ type MCPServer struct {
 	Headers        map[string]string `json:"headers"`         // 可选，如 Authorization
 	RequiredAction string            `json:"required_action"` // 默认 superadmin；可填主动权限名
 	AllowInGroups  bool              `json:"allow_in_groups"` // 仅明确确认无敏感影响时开启
+	Tools          MCPToolPolicies   `json:"tools,omitzero"`  // 原名到 read/write/execute 的白名单，省略兼容原配置
+}
+
+type MCPToolPolicies map[string]string
+
+func (p *MCPToolPolicies) UnmarshalJSON(data []byte) error {
+	var policies map[string]string
+	if err := json.Unmarshal(data, &policies); err != nil || policies == nil {
+		return errors.New("mcp_servers[].tools 需要工具名到 read、write 或 execute 的映射")
+	}
+	*p = policies
+	return nil
 }
 
 // QdrantConfig 配置可重建的语义索引。业务事实仍在 PostgreSQL；URL 为空时
@@ -555,6 +567,12 @@ func (c *Config) validate() error {
 		}
 		if !permissionNameRE.MatchString(m.RequiredAction) {
 			errs = append(errs, fmt.Errorf("mcp_servers[%d]: required_action 必须是小写权限标识", i))
+		}
+		for name, effect := range m.Tools {
+			if name == "" || name != strings.TrimSpace(name) || strings.IndexFunc(name, invalidBrandRune) >= 0 ||
+				(effect != "read" && effect != "write" && effect != "execute") {
+				errs = append(errs, fmt.Errorf("mcp_servers[%d].tools 需使用上游原名及 read、write 或 execute", i))
+			}
 		}
 		key := strings.ToLower(m.Name)
 		if first, exists := seenMCPNames[key]; exists {

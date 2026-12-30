@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	scriptToolListLimit   = 50
+	scriptToolListLimit   = 15
 	scriptNestedToolLimit = 16
 	scriptNestedAILimit   = 4
 )
@@ -28,71 +28,87 @@ const (
 var scriptToolNameRe = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]{2,63}$`)
 
 func scriptToolManagementTools(d Deps, u *store.User) []ai.Tool {
-	return []ai.Tool{
+	if u == nil || u.IsWorker || !u.IsSuperadmin && d.Toolbox == nil {
+		return nil
+	}
+	ts := []ai.Tool{
 		tool("list_script_tools", "查看可复用程序的状态、版本、运行环境和测试结果。可用 get_script_tool 核对定义。",
-			obj(map[string]any{"enabled_only": p("boolean", "是否只看已启用脚本工具，可选")}),
+			obj(map[string]any{"enabled_only": p("boolean", "是否只看已启用脚本工具，可选"), "before_id": p("integer", "续读上一页返回的位置")}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
-					EnabledOnly bool `json:"enabled_only"`
+					EnabledOnly bool  `json:"enabled_only"`
+					BeforeID    int64 `json:"before_id"`
 				}
 				if err := decode(raw, &args); err != nil {
 					return invalidToolArgumentsResult(err), nil
 				}
-				items, err := d.Store.ListScriptTools(ctx, args.EnabledOnly, scriptToolListLimit)
+				items, err := d.Store.ListActorScriptTools(ctx, u.ID, u.IsSuperadmin, args.EnabledOnly, args.BeforeID, scriptToolListLimit+1)
 				if err != nil {
 					return "", err
 				}
 				return renderScriptToolList(d, items), nil
 			}),
 
-		getScriptTool(d),
+		getScriptTool(d, u),
 		saveScriptTool(d, u, false),
 		saveScriptTool(d, u, true),
 		testScriptTool(d, u),
 		enableScriptTool(d, u),
 	}
+	for i := range ts {
+		ts[i].AuditMetadataOnly = ts[i].Name != "enable_script_tool"
+		if !u.IsSuperadmin {
+			ts[i].RequiredAction = perm.ActUseToolbox
+		}
+	}
+	return ts
 }
 
 func dynamicScriptTools(ctx context.Context, d Deps, u *store.User, grants []store.Grant) []ai.Tool {
-	if d.Store == nil || u == nil {
+	if d.Store == nil || u == nil || u.IsWorker {
 		return nil
 	}
-	items, err := d.Store.ListScriptTools(ctx, true, 100)
+	var actions []string
+	for _, g := range grants {
+		if g.Kind == store.KindActive {
+			actions = append(actions, g.Action)
+		}
+	}
+	items, err := d.Store.EnabledScriptCatalog(ctx, u.ID, u.IsSuperadmin, actions)
 	if err != nil {
 		slog.Warn("加载动态脚本工具失败，本轮按无脚本工具降级", "user", u.ID, "err", err)
 		return nil
 	}
 	var out []ai.Tool
-	for _, st := range items {
-		if st == nil || IsBuiltinTool(st.Name) || !scriptTestCurrent(d, st) ||
-			!scriptToolAllowed(u, grants, st.RequiredAction) {
+	for _, script := range items {
+		if IsBuiltinTool(script.Name) || !scriptRuntimeCurrent(d, &script) {
 			continue
 		}
 		schema := map[string]any{}
-		if err := json.Unmarshal(st.InputSchema, &schema); err != nil || schema["type"] != "object" {
+		if err := json.Unmarshal(script.InputSchema, &schema); err != nil || schema["type"] != "object" {
 			continue
 		}
-		if _, err := compileToolSchema(st.Name, schema); err != nil {
+		if _, err := compileToolSchema(script.Name, schema); err != nil {
 			continue
 		}
-		script := *st
 		toolDef := tool(script.Name, script.Description, schema, func(ctx context.Context, raw json.RawMessage) (string, error) {
 			current, err := d.Store.ScriptToolByID(ctx, script.ID)
 			if err != nil {
 				return "", err
 			}
 			if !current.Enabled || current.Version != script.Version || !scriptTestCurrent(d, current) ||
-				current.Name != script.Name || current.Source != script.Source || current.RequiredAction != script.RequiredAction ||
+				current.Personal != script.Personal || current.Personal && current.CreatedBy != u.ID ||
+				current.Name != script.Name || current.TestedSourceHash != script.TestedSourceHash || current.RequiredAction != script.RequiredAction ||
 				current.Runtime != script.Runtime || !bytes.Equal(current.InputSchema, script.InputSchema) {
 				return "", errors.New("脚本工具已停用或定义已变更，请重新加载工具")
 			}
 			if script.Runtime != scripttool.RuntimeStarlark {
-				return runIsolatedScript(ctx, d, u, &script, raw, false)
+				return runIsolatedScript(ctx, d, u, current, raw, false)
 			}
 			const timeout = 2 * time.Minute
 			runCtx, cancel := context.WithTimeout(ctx, timeout)
 			defer cancel()
-			out, err := scripttool.Run(runCtx, script.Name, script.Source, raw, scripttool.RunOptions{
+			out, err := scripttool.Run(runCtx, script.Name, current.Source, raw, scripttool.RunOptions{
 				Timeout:     timeout,
 				Predeclared: scriptBuiltins(runCtx, d, u, grants, script.Name),
 			})
@@ -107,23 +123,10 @@ func dynamicScriptTools(ctx context.Context, d Deps, u *store.User, grants []sto
 		toolDef.Maturity = ai.ToolMaturityExperimental
 		toolDef.RequiredAction = script.RequiredAction
 		toolDef.GroupSensitive = true
+		toolDef.AuditMetadataOnly = script.Personal
 		out = append(out, toolDef)
 	}
 	return out
-}
-
-func scriptToolAllowed(u *store.User, grants []store.Grant, required string) bool {
-	if u.IsWorker {
-		return false
-	}
-	required = strings.TrimSpace(required)
-	if required == "" {
-		return true
-	}
-	if u.IsSuperadmin {
-		return true
-	}
-	return hasAnyActive(grants, required)
 }
 
 func scriptValidationBuiltins(d Deps, u *store.User, grants []store.Grant, selfName string) starlark.StringDict {
@@ -292,9 +295,12 @@ func validateScriptToolSpec(ctx context.Context, d Deps, u *store.User, st *stor
 	if len(source) > 32000 || len(desc) > 2400 || len(st.InputSchema) == 0 || !publicText(desc) || !publicText(source) || !publicText(string(st.InputSchema)) {
 		return "请提供完整且不含凭据的定义。源码上限 32000 字节，说明上限 2400 字节。"
 	}
+	if st.Personal && (st.CreatedBy != u.ID || st.CandidateID != nil || st.Runtime == scripttool.RuntimeStarlark || requiredAction != perm.ActUseToolbox) {
+		return "个人脚本只允许本人在断网容器执行，不能关联团队候选或更换权限。"
+	}
 	if st.Runtime != scripttool.RuntimeStarlark {
-		if requiredAction != perm.ActManageWorker {
-			return "隔离脚本只能使用 manage_worker 权限。"
+		if !isolatedScriptAccess(st) {
+			return "隔离脚本只能使用 use_toolbox 或 manage_worker 权限。"
 		}
 		if err := (codeInput{Language: st.Runtime, Code: source, Packages: st.Packages}).validate(d); err != nil {
 			return err.Error()
@@ -356,7 +362,7 @@ func staticToolsForScript(d Deps, u *store.User) []ai.Tool {
 	ts = append(ts, telegramGroupTools(d, u)...)
 	ts = append(ts, adminTools(d, u)...)
 	ts = withPermissionTargetResolvers(ts, d)
-	return StripApprovalRequired(appendExtensions(ts, d.Extra))
+	return StripApprovalRequired(d.withExtensions(ts))
 }
 
 func checkedScriptArgs(name string, schema map[string]any, raw json.RawMessage) (json.RawMessage, error) {
@@ -411,18 +417,23 @@ func scriptRuntimeID(d Deps, st *store.ScriptTool) string {
 	return d.Toolbox.String()
 }
 
+func isolatedScriptAccess(st *store.ScriptTool) bool {
+	return st.RequiredAction == perm.ActUseToolbox || !st.Personal && st.RequiredAction == perm.ActManageWorker
+}
+
 func scriptTestCurrent(d Deps, st *store.ScriptTool) bool {
-	if !st.LastTestOK || st.TestedSourceHash != store.ScriptToolSourceHash(st.Source) {
-		return false
-	}
+	return st.LastTestOK && st.TestedSourceHash == store.ScriptToolSourceHash(st.Source) && scriptRuntimeCurrent(d, st)
+}
+
+func scriptRuntimeCurrent(d Deps, st *store.ScriptTool) bool {
 	if st.Runtime == scripttool.RuntimeStarlark {
-		return true
+		return !st.Personal
 	}
-	return st.RequiredAction == perm.ActManageWorker && st.TestedRuntimeID != "" && st.TestedRuntimeID == scriptRuntimeID(d, st)
+	return isolatedScriptAccess(st) && st.TestedRuntimeID != "" && st.TestedRuntimeID == scriptRuntimeID(d, st)
 }
 
 func runIsolatedScript(ctx context.Context, d Deps, u *store.User, st *store.ScriptTool, raw json.RawMessage, testing bool) (string, error) {
-	if st.RequiredAction != perm.ActManageWorker || d.Toolbox == nil {
+	if !isolatedScriptAccess(st) || st.Personal && u.ID != st.CreatedBy || d.Toolbox == nil {
 		return rejectedToolResult("script_unavailable", "隔离执行权限或运行环境不可用。"), nil
 	}
 	var fields struct {
@@ -440,17 +451,17 @@ func renderScriptToolList(d Deps, items []*store.ScriptTool) string {
 	}
 	var b strings.Builder
 	b.WriteString("脚本工具：\n")
-	for _, st := range items {
+	for i, st := range items {
+		if i == scriptToolListLimit {
+			fmt.Fprintf(&b, "续读 before_id=%d\n", items[i-1].ID)
+			break
+		}
 		state := "disabled"
 		if st.Enabled {
 			state = "enabled"
 		}
-		req := st.RequiredAction
-		if strings.TrimSpace(req) == "" {
-			req = "无"
-		}
 		fmt.Fprintf(&b, "- %s：%s（%s，version=%d，runtime=%s，required_action=%s）：%s\n",
-			internalRef("脚本工具", st.ID), st.Name, state, st.Version, st.Runtime, req, truncate(st.Description, 100))
+			internalRef("脚本工具", st.ID), st.Name, state, st.Version, st.Runtime, scriptAccess(st), truncate(st.Description, 100))
 		if st.TestedSourceHash != "" {
 			state := "失败"
 			if scriptTestCurrent(d, st) {

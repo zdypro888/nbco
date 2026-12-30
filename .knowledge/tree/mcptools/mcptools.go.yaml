@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: mcptools/mcptools.go
         symbol: Connect
-        hash: sha256:6b2d2277936613c5f1ec2e9c90793facc2d45e56f9132aae93330e6f1e4baeb1
-        struct_hash: sha256:9c8057fa3aa80c4806d4c72d9914f16da8dc3ae31deb392a5de2d9a6583e10b1
-        doc_struct_hash: sha256:81080f9ca27ec7f9fcfa57f0227f2c023d3e258bcb8271eea97659f6a6aa5d47
-        lines: [23, 82]
+        hash: sha256:38898d231c4a21e9274b2df1056ed5a6ddba144500b1db39fe69a959a1e93b05
+        struct_hash: sha256:51536c800d5ef57224c386f51c4c923aedae941903cf4710b582b44e9a84679f
+        doc_struct_hash: sha256:53cace2cc6b997e602759646ebd1411a29c6ea2d9062faa9eee78a23c9e48a4b
+        lines: [25, 32]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: mcptools/mcptools.go#externalToolName
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: mcptools/mcptools.go
         symbol: toSchemaMap
-        hash: sha256:e9152b312798610db0b6b3299bc5f6ede4e72eeb6268d2b37df8439a5dd4dbd7
-        struct_hash: sha256:9d5ba3c9b32ef800c4dcc7977dd16d3f1a84e08f37d93225d27042f765ef34c7
-        doc_struct_hash: sha256:ee04fc748b37e63fc5702b4b93f9bbf6a354a0da82a9173e644643da0090acd8
-        lines: [122, 135]
+        hash: sha256:65130656cc4beb4b657bdc64a9c390f3126042571acf426a2db8d1aac6e2a09e
+        struct_hash: sha256:a9343439247f53922fe28a30b08c5e8abaa536fb33acbb8503a299ee3a31006b
+        doc_struct_hash: sha256:b6f3a3fa4079720d2227d18fda28b6c023b7a8758323eb41adf7bdb4a19e4ebe
+        lines: [165, 178]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: mcptools/mcptools.go#contentText
@@ -74,3 +74,25 @@ nodes:
         lines: [160, 167]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: mcptools/mcptools.go#source.adapt
+      level: function
+      anchor:
+        file: mcptools/mcptools.go
+        symbol: source.adapt
+        hash: sha256:abd1d4cc433751abc5945a999c096e1cfd8ee4548c34c9a6987075e73a7f0783
+        struct_hash: sha256:e0bee8e27315ea0d990db68f73616d547c95808af15f40f3e94a2fb054e1333e
+        doc_struct_hash: sha256:e0bee8e27315ea0d990db68f73616d547c95808af15f40f3e94a2fb054e1333e
+        lines: [81, 125]
+      status: fresh
+      since: 2026-12-30T10:45:53.561379Z
+    - id: mcptools/mcptools.go#source.list
+      level: function
+      anchor:
+        file: mcptools/mcptools.go
+        symbol: source.list
+        hash: sha256:0fa04535e0c34053e8c3f5331a9424ca2549a75a1d69ecdae959c54c602cf1f0
+        struct_hash: sha256:9e52a87b76ec957c096bc86b1288b3eb65a57ce1502408ace5b8e7542f7711bf
+        doc_struct_hash: sha256:9e52a87b76ec957c096bc86b1288b3eb65a57ce1502408ace5b8e7542f7711bf
+        lines: [36, 79]
+      status: fresh
+      since: 2026-12-30T10:45:53.562122Z

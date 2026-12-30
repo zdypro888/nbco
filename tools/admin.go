@@ -543,8 +543,11 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 				return fmt.Sprintf("已发送给 %s。", target.Name), nil
 			}),
 
-		tool("get_user_stats", "查看某用户的任务履历统计（当前负载、验收通过数、按时率）。看自己不限；看他人需对其 view_self_intro 权限。任务分配前先看这个；优先传员工ID/user_id；tg_id 仅作 Telegram 精确绑定；姓名只是兜底。",
+		tool("get_user_stats", "查看工作成果和当前负载。默认本人，超级管理员可看团队。分开统计首次验收、退回、实际按时提交和独立工作机委托，不能据此给员工打分。查看他人基础履历需 view_self_intro 权限。",
 			obj(map[string]any{
+				"days":      map[string]any{"type": "integer", "minimum": 1, "maximum": 90, "description": "近期成果的滚动天数，默认 30"},
+				"team":      p("boolean", "仅超级管理员可用。按成员分页汇总，不能同时指定个人"),
+				"offset":    p("integer", "团队分页偏移，首次为 0"),
 				"user_id":   p("integer", "员工ID/系统用户ID（可选，优先）"),
 				"tg_id":     p("string", "Telegram 用户 ID（可选，精确匹配已绑定身份）"),
 				"user":      p("string", "姓名或 worker 名（可选；必须唯一匹配）"),
@@ -553,6 +556,9 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
+					Days     int    `json:"days"`
+					Team     bool   `json:"team"`
+					Offset   int    `json:"offset"`
 					UserID   int64  `json:"user_id"`
 					TGID     string `json:"tg_id"`
 					User     string `json:"user"`
@@ -561,6 +567,22 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 				}
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
+				}
+				if args.Days == 0 {
+					args.Days = 30
+				}
+				specified := args.UserID != 0 || args.TGID+args.User+args.UserName+args.Target != ""
+				if args.Days < 1 || args.Days > 90 || args.Offset < 0 || (!args.Team && args.Offset != 0) || (args.Team && specified) || args.UserID < 0 {
+					return rejectedToolResult("invalid_arguments", "请选择个人或团队，天数为 1 至 90，分页偏移仅支持团队查询。"), nil
+				}
+				if args.Team {
+					if !u.IsSuperadmin || u.IsWorker {
+						return rejectedToolResult("forbidden", "团队工作成果仅供超级管理员查看。"), nil
+					}
+					return teamResults(ctx, d.Store, u.ID, args.Days, args.Offset)
+				}
+				if !specified {
+					args.UserID = u.ID
 				}
 				other, msg, err := resolveUserArg(ctx, d.Store, args.UserID, telegramUserSelector(args.TGID), args.Target, args.User, args.UserName)
 				if err != nil {
@@ -587,11 +609,21 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 				fmt.Fprintf(&b, "手上任务 %d（其中已过期 %d）· 待验收 %d\n", st.Open, st.OverdueNow, st.Awaiting)
 				fmt.Fprintf(&b, "累计验收通过 %d", st.Accepted)
 				if st.AcceptedWithDeadline > 0 {
-					fmt.Fprintf(&b, "，有截止时间的 %d 个中按时 %d 个（%.0f%%）",
+					fmt.Fprintf(&b, "，可核对截止和提交时间的 %d 个中按时提交 %d 个（%.0f%%）",
 						st.AcceptedWithDeadline, st.AcceptedOnTime,
 						float64(st.AcceptedOnTime)*100/float64(st.AcceptedWithDeadline))
 				}
+				if st.MissingSubmission > 0 {
+					fmt.Fprintf(&b, "，缺提交时间 %d 个，不计入按时率", st.MissingSubmission)
+				}
 				b.WriteByte('\n')
+				if (u.ID == other.ID || u.IsSuperadmin) && !u.IsWorker {
+					rows, err := d.Store.WorkResults(ctx, u.ID, []int64{other.ID}, args.Days)
+					if err != nil {
+						return "", err
+					}
+					b.WriteString(describeWork(rows, args.Days))
+				}
 				return b.String(), nil
 			}),
 

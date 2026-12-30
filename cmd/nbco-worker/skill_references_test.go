@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -120,17 +121,23 @@ func TestBuiltinLoadsChosenSkillThroughHTTP(t *testing.T) {
 				check("仅排版时显示的步骤", false)
 				check("不应显示的摘要", false)
 				check("不能自动下发的步骤", false)
+				check("Details only after loading.", false)
 				check("明细交叉核算", step == 2 || step == 3)
 				check("不能发起转账", step == 2 || step == 3)
 				var name, args string
 				switch step {
 				case 1:
+					check(localSkillDir+"/example-check/SKILL.md", true)
 					check("load_skill", true)
 					check("校验金额", true)
 					check("检查字体", true)
 					name, args = "load_skill", fmt.Sprintf(`{"skill_id":%d}`, use.ID)
 				case 2:
-					name, args = "run_command", `{"command":"echo verified-147"}`
+					name, args = "run_command", `{"command":"sh `+localSkillDir+`/example-check/scripts/verify.sh"}`
+					if runtime.GOOS == "windows" {
+						rawArgs, _ := json.Marshal(map[string]string{"command": "type " + filepath.Join(localSkillDir, "example-check", "scripts", "verify.sh")})
+						args = string(rawArgs)
+					}
 				case 3:
 					check("verified-147", true)
 					name, args = "task_done", `{"summary":"已核验"}`
@@ -162,7 +169,9 @@ func TestBuiltinLoadsChosenSkillThroughHTTP(t *testing.T) {
 			must(err)
 			job, err := db.CreateWorkerRun(ctx, store.WorkerRunSpec{WorkerID: user.ID, RequestedBy: owner.ID, Executor: workerproto.ExecutorAgent, Title: "提交校验结果", Goal: "账目核对", Acceptance: "文档排版"})
 			must(err)
-			ran, err := newWorker(Config{Server: host.URL, Token: bound.Token, WorkerID: user.ID, WorkerName: user.Name, Engine: engineBuiltin}).RunOnce(ctx)
+			packs, err := loadLocalSkills([]string{sampleLocalSkill(t)})
+			must(err)
+			ran, err := newWorker(Config{Server: host.URL, Token: bound.Token, WorkerID: user.ID, WorkerName: user.Name, Engine: engineBuiltin, localSkills: packs}).RunOnce(ctx)
 			must(err)
 			result, err := db.WorkerRunByID(ctx, job.ID)
 			must(err)

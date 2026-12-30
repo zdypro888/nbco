@@ -15,6 +15,7 @@ require (
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/meguminnnnnnnnn/go-openai v0.1.6
 	github.com/modelcontextprotocol/go-sdk v1.9.1
+	github.com/pb33f/go-yaml v0.2.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/qdrant/go-client v1.19.4
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
@@ -94,7 +95,6 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/nikolalohinski/gonja v1.5.3 // indirect
 	github.com/openai/openai-go/v3 v3.111.0 // indirect
-	github.com/pb33f/go-yaml v0.2.0 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.2 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect

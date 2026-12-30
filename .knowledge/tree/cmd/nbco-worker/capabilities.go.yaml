@@ -85,3 +85,14 @@ nodes:
         lines: [49, 86]
       status: fresh
       since: 2026-12-30T07:05:24.338838Z
+    - id: cmd/nbco-worker/capabilities.go#inspectInventory
+      level: function
+      anchor:
+        file: cmd/nbco-worker/capabilities.go
+        symbol: inspectInventory
+        hash: sha256:5e583d01a5d44c183bcc5bd3951611679d08f85e984220ace72f37a8997aaf01
+        struct_hash: sha256:1f97ac514928439e94810c545e657c3bce1024b0ddad6e7e2f263b21535b1ae8
+        doc_struct_hash: sha256:1f97ac514928439e94810c545e657c3bce1024b0ddad6e7e2f263b21535b1ae8
+        lines: [41, 47]
+      status: fresh
+      since: 2026-12-30T10:50:05.000994Z

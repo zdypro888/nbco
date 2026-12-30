@@ -30,10 +30,17 @@ export async function readDirectory(route, page, api) {
   // Ask for one extra row to know whether the user can advance.
   params.set("limit", pageSize + 1);
   params.set("offset", page.cursor);
+  const days = Number(page.filters.work_days || 30);
+  params.set("work_days", days);
   const data = await api(`/api/users?${params}`);
   const rows = data.users || [];
   const next = rows.length > pageSize && page.cursor < 10000 ? page.cursor + pageSize : 0;
-  return { page: { ...page, next }, users: rows.slice(0, pageSize) };
+  const results = new Map((data.work_results || []).map(row => [row.user_id, row]));
+  const users = rows.slice(0, pageSize).map(user => {
+    const work = results.get(user.user_id);
+    return work ? { ...user, work: { ...work, days } } : user;
+  });
+  return { page: { ...page, next }, users };
 }
 
 export function directorySearch(route, page, esc) {
@@ -46,7 +53,8 @@ export function directorySearch(route, page, esc) {
   return `<form class="board-search directory-search" id="directory-search" tabindex="-1" role="search" aria-label="${files ? "查找文件" : "查找成员"}">
     <input type="search" aria-label="${hint}" name="q" placeholder="${hint}" maxlength="200" value="${esc(filters.q || "")}">
     ${files ? "" : select("kind", "成员类型", [["", "全部类型"], ["human", "员工"], ["worker", "AI 员工"]]) +
-      select("status", "成员状态", [["", "全部状态"], ["active", "活跃"], ["disabled", "已停用"]])}
+      select("status", "成员状态", [["", "全部状态"], ["active", "活跃"], ["disabled", "已停用"]]) +
+      select("work_days", "成果统计周期", [["", "近 30 天"], ["7", "近 7 天"], ["90", "近 90 天"]])}
     <button type="submit" class="btn">查找</button>
     ${Object.values(filters).some(Boolean) ? '<button type="button" class="btn subtle" data-action="directory-reset">重置</button>' : ""}
   </form>`;
@@ -70,18 +78,41 @@ function downloadButton(id, name, { esc, icon }) {
   return `<button class="icon-btn" aria-label="下载 ${esc(name)}" title="下载" data-action="download-file" data-id="${id}" data-filename="${esc(name)}">${icon("download")}</button>`;
 }
 
+function workDetails(row, esc) {
+  if (!row) return "";
+  const period = `近 ${row.days} 天`;
+  const results = [];
+  if (row.accepted || row.returned) results.push(`验收通过 ${row.accepted}`, `退回 ${row.returned}`);
+  if (row.self_closed) results.push(`自行归档 ${row.self_closed}`);
+  if (row.independent_jobs) results.push(`${row.is_worker ? "独立执行成功" : "委托工作机成功"} ${row.independent_jobs}`);
+  if (!results.length && !row.open && !row.pending_review) {
+    return `<span class="member-work task-caption">${esc(period)}暂无交付记录</span>`;
+  }
+  const summary = [period, ...results].join(" · ");
+  const queue = [`当前未提交 ${row.open}`, row.overdue && `逾期 ${row.overdue}`,
+    row.waiting_input && `待补充 ${row.waiting_input}`, `待验收 ${row.pending_review}`].filter(Boolean).join(" · ");
+  if (!results.length) return `<span class="member-work">${esc(queue)}</span>`;
+  const first = row.first_reviewed ? `首次通过 ${row.first_passed}/${row.first_reviewed}` : "无首次验收";
+  const timely = row.timed ? `按时提交 ${row.on_time}/${row.timed}` : "无可核对的提交时限";
+  const missing = row.missing_submission ? `（另有 ${row.missing_submission} 项缺提交时间）` : "";
+  const review = row.accepted || row.returned ? `<div>${esc(first + " · " + timely + missing)}</div>
+    <div class="task-caption">同一任务可先退回再通过。按时提交只统计已通过且有截止和提交时间的任务。</div>` : "";
+  return `<details class="member-work"><summary>${esc(summary)}</summary>${review}<div>${esc(queue)}</div></details>`;
+}
+
 export function memberRows(users, { esc, statusPill, fmtTime }) {
   if (!users.length) return '<div class="empty" role="status">没有符合条件的可见成员。</div>';
   return users.map(user => {
     const info = user.info || {};
     const details = [`#${user.user_id}`, user.is_worker ? "AI 员工" : "员工", user.is_superadmin ? "超级管理员" : "",
       info.position || info.role, info.group || info.department].filter(Boolean);
-    return `<div class="directory-row">
+    return `<div class="directory-row member-row">
       <div class="directory-main"><strong>${esc(user.name)}</strong>
         <span class="task-caption">${esc(details.join(" · "))}</span>
       </div>
       <div class="directory-side">${statusPill(user.status)}<span class="task-caption">${fmtTime(user.created_at)}</span></div>
       ${taskLink("assignee_id", user.user_id, "负责任务", user.name, esc)}
+      ${workDetails(user.work, esc)}
     </div>`;
   }).join("");
 }

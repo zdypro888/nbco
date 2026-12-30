@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/main.go
         symbol: Config
-        hash: sha256:5ff59bd3842f4cba0d7c6b5dce2d2087730a3b58cdba02ad238bc53fa4bfbc67
-        struct_hash: sha256:d12b8aac78d737c643c053021c68bfaac0dca03646f9d93b7f562994beb24e54
-        doc_struct_hash: sha256:4e2baddc00ca3be73944090bccd41cd04f51c90477d541b027fab9fc252e9f68
-        lines: [39, 77]
+        hash: sha256:5862680d0d4c171baea58e56cc7cdcebfb3d358a39a851d96d70415176cc8556
+        struct_hash: sha256:8d206c814d13956463b943b861aaee9b9d372a1def368e74360a809616b3a46a
+        doc_struct_hash: sha256:0a6921f931a85edce372354fc6d7f9c4cf6f5dffda127e2a508f546ad61c0a13
+        lines: [39, 81]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/main.go#configPath
@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/main.go
         symbol: loadConfigForRun
-        hash: sha256:78b0ae00343a8672956603d18ff8deacd01e41b611be8d201c363283ef5e2a00
-        struct_hash: sha256:5f254c05ea526f8d891cd53d0cdb5a971c91af98228b07c70a6cba72251b211c
-        doc_struct_hash: sha256:5f254c05ea526f8d891cd53d0cdb5a971c91af98228b07c70a6cba72251b211c
-        lines: [382, 408]
+        hash: sha256:dc947df59d0526340822f52c7af90ad618949b40a6ffb405609f820b06131b10
+        struct_hash: sha256:66c94d2f764a2dd7061ce5e7a58ccd33c3d01ebb9451fd32757d1b2163542c3f
+        doc_struct_hash: sha256:66c94d2f764a2dd7061ce5e7a58ccd33c3d01ebb9451fd32757d1b2163542c3f
+        lines: [390, 420]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/main.go#status
@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/main.go
         symbol: doctor
-        hash: sha256:41a37335c9015fec74cec59c6039476b6be82c907798d75a8fa359476bf8784d
-        struct_hash: sha256:3891e9ade8d3f30b9735545ae8d018b2a9bc5fc11fbb5124d158a61d0fb6f630
-        doc_struct_hash: sha256:3891e9ade8d3f30b9735545ae8d018b2a9bc5fc11fbb5124d158a61d0fb6f630
-        lines: [484, 515]
+        hash: sha256:a2b285a4196267c15270695c4ea6d0632fc5d042eed6d5c766ffd49b05942b75
+        struct_hash: sha256:d603e273ce51f7d4472897c1390027c804105a1faf7b152dd950ce9e013b3f4f
+        doc_struct_hash: sha256:d603e273ce51f7d4472897c1390027c804105a1faf7b152dd950ce9e013b3f4f
+        lines: [492, 526]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/main.go#workspace

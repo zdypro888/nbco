@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco/main.go
-        hash: sha256:d05a955e81537121978ae8b0ef0b29ac8739696bd389b08c7954d564dc88feda
+        hash: sha256:077aba874e8545e990c16172fae2fae85b9eefb65c58e24b4679ea3230ea6abe
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -14,7 +14,7 @@ nodes:
           text: 进程启动时先构建统一 maintenance Runner 并注入 HTTP 控制面，再与 HTTP、scheduler、Telegram 并列启动；Runner 自身以 PostgreSQL lease 持久化调度状态，模块服务不再保存清理时间。
           confidence: verified
           at: 2026-08-23T12:01:46.457207Z
-          confirmed_at: 2026-12-30T09:56:03.690049Z
+          confirmed_at: 2026-12-30T11:04:17.041876Z
           author: codex-mcp-client
       keywords:
         - startup orchestration
@@ -70,10 +70,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: run
-        hash: sha256:787a8ebe5a5f236176e2d192b6c5d2efc755eb98a6c5c23c177e6dca8b84bd6a
-        struct_hash: sha256:77fb03f933131308ac8836663fa4f3434ff97687e7c6eb0ede9f1eaa8176b34a
-        doc_struct_hash: sha256:77fb03f933131308ac8836663fa4f3434ff97687e7c6eb0ede9f1eaa8176b34a
-        lines: [92, 365]
+        hash: sha256:26599614777d75869c00854f7e7df9c0f3e12994d7e3ff771b44bfac5c502cac
+        struct_hash: sha256:31f5b4f40ad89ab3112a10470ce0b78133b5ce7075acded269ae170f9dbe3227
+        doc_struct_hash: sha256:31f5b4f40ad89ab3112a10470ce0b78133b5ce7075acded269ae170f9dbe3227
+        lines: [92, 359]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#buildEngine

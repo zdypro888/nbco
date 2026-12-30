@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: Deps
-        hash: sha256:a706a327fb89ef9c05fb731d7bc992a71c10fa5eb997599b59827cbc410888cf
-        struct_hash: sha256:6a4362ed9c86d0348d491f821ca31b049d57f8e8bd4f3206c0e2c98ed27d6db7
-        doc_struct_hash: sha256:e1b606641a036859cc343ecfe93a38f75825f113a805dcabb8fcd72e6bbf02e4
-        lines: [31, 69]
+        hash: sha256:c8005990959f2bcab079700166d03305cdb0cebaca60653e2f037c6da4a2a41d
+        struct_hash: sha256:8f3656f5670e95b588374dbce08585c9b36ca15e4eb198c6071d95696d3c2894
+        doc_struct_hash: sha256:3dd0b4441f2b45cf1b50d09748730a1a185c2aabac8399bad02d1b5ae1a0bed8
+        lines: [31, 71]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#SubcallRequest
@@ -222,10 +222,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: baseStaticTools
-        hash: sha256:b9758a9d2c2d6cf21695041ab23dae840d916c3eda20bffcdfcfceef3e49ca89
-        struct_hash: sha256:6a5f8a60df2c643e5f2363a798325446b4dc9dd03402b743fdc04655d03edcc7
-        doc_struct_hash: sha256:35cea283b790aa4d5f2e10c713da4189ab997e35456971e98c975d1e3a11f2fb
-        lines: [291, 327]
+        hash: sha256:4f5417357e225142fa598aefe1bf3cca64e3b21b516b0d2b275028f6edb49ee2
+        struct_hash: sha256:3a41590e48d6276caab5c1db571a849c9a591ab36a8da3ef2f75c028313ff28e
+        doc_struct_hash: sha256:50c94af6cb1889c98290233fbe69295b1575c8fc7c6fd7076453dd8d4f44a073
+        lines: [293, 329]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#withPermissionTargetResolvers
@@ -255,9 +255,9 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: toolPerm
-        hash: sha256:533711d88a0c306e213003346b337576b48a23933d93a3d88968614923ae8511
-        struct_hash: sha256:5818f0351093502529cfcc8a3f513f358e96a411e61e3bf4c61f732ef79d0d6e
-        doc_struct_hash: sha256:8dd9f95a37752257fa00db5b62c4802f4b1fa6f50e43e5ced5bcfed397907971
+        hash: sha256:6e35dc401141f9d5cc122d70b5f9b5ca3d955f51999bb5945c9bd69bc7fab2f8
+        struct_hash: sha256:3daaa92f218c332e22bdd1ccfcafe5636ecc1f3cf49374d5d7a795c8d58d44d9
+        doc_struct_hash: sha256:a8e1d71992e66741a1c639a48da939b00eced16ea660d3601c020ee52407e26c
         lines: [341, 433]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -277,10 +277,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: groupSensitive
-        hash: sha256:a9cfa46f67022c96feb696edd047bf011f41932c51441c4b14895ff36e2fd222
-        struct_hash: sha256:ff0023d9512cd00fbc109cbbbe37f9d0dd96e5b571a28aae272c8b2f9d8748b6
-        doc_struct_hash: sha256:61540af8d69b2461dcce915748a7f2bebca45a7081e155c81bb0c74a4cb61f9a
-        lines: [462, 550]
+        hash: sha256:f9a7c59033771cef05dc937c8ac2b69fb37ff7570f2035b62cf0cba24d994807
+        struct_hash: sha256:7303797534d97ff7afea415ec4cb99f005aedaa230d5e3bcde7a99773a2fdfda
+        doc_struct_hash: sha256:6ead474388477042e5376fc57ed41eca3c1c71f587a22d49ee6f3ee0e614e8e9
+        lines: [472, 561]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#StripGroupSensitive
@@ -310,10 +310,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: filterByPerm
-        hash: sha256:e1f8378e5d358ab58037ecda4d6a54dac6bc31b8ea45c193cc48d98377c75bcd
-        struct_hash: sha256:a881425addaed47009e5160e19f33654279cd5132ee9a827fcba9e3540bb8651
-        doc_struct_hash: sha256:204a48bf5d487aab8da412ef07007f95079fe35483932d5f2a8791776ed9a12b
-        lines: [514, 530]
+        hash: sha256:031809c2dbcd72d73f462d7d198167a9950f163b1567829e8cde261adac22142
+        struct_hash: sha256:d212461107d903bafea41238d448cf77daa2367c392e83ba7f6eee6555792cd7
+        doc_struct_hash: sha256:8b3ba950930d3146b1d317ec720b750e11a8873760a7de54bc9af7d3484fb557
+        lines: [578, 599]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#requiredActionForTool
@@ -365,10 +365,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: withAudit
-        hash: sha256:df62c5094d278e2f21d5da99cca499beb4b1926fa123143f7cf09db689a073f3
-        struct_hash: sha256:50cc141d84fb862a391be6c0fed45ba721efc7c4da4358e257d23871111e8222
-        doc_struct_hash: sha256:50cc141d84fb862a391be6c0fed45ba721efc7c4da4358e257d23871111e8222
-        lines: [641, 664]
+        hash: sha256:c5871a3f827597d050da893f4eeaee4eec1c4f33b2d55781f1eb03b794277cec
+        struct_hash: sha256:491c62eb941beffb24137bbab388ff9d147f3b871d3671bfc89a813583926b79
+        doc_struct_hash: sha256:491c62eb941beffb24137bbab388ff9d147f3b871d3671bfc89a813583926b79
+        lines: [672, 697]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#boundedAuditArgs
@@ -624,3 +624,14 @@ nodes:
         lines: [264, 272]
       status: fresh
       since: 2026-12-30T09:20:42.391339Z
+    - id: tools/tools.go#Deps.withExtensions
+      level: function
+      anchor:
+        file: tools/tools.go
+        symbol: Deps.withExtensions
+        hash: sha256:2c02d2b8432bc780e1542a4d1c1a376b1d89807273dbdbe2f1415d22fc4f929a
+        struct_hash: sha256:5d04b9630a5f37e3f092fb560ddc112a629dbdc55602c5317248b12012ed3f9c
+        doc_struct_hash: sha256:5d04b9630a5f37e3f092fb560ddc112a629dbdc55602c5317248b12012ed3f9c
+        lines: [331, 337]
+      status: fresh
+      since: 2026-12-30T10:45:53.578834Z

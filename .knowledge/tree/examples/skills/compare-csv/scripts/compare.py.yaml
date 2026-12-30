@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: examples/skills/compare-csv/scripts/compare.py
+      level: file
+      anchor:
+        file: examples/skills/compare-csv/scripts/compare.py
+        hash: sha256:58d2fcea7c5a618e86ad8cfacc8edf2838062cc55c7170504e15446bbbc930e1
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-30T11:04:14.960736Z

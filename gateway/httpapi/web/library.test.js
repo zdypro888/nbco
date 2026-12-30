@@ -114,3 +114,26 @@ test("assistant artifacts use the private file download path", async () => {
   assert.match(html, /#27 · 助手产物/);
   assert.match(html, /data-action="download-file" data-id="27"/);
 });
+
+test("work results follow the visible member ID and selected window", async () => {
+  const { newDirectory, readDirectory, memberRows, directorySearch } = await import("./library.js");
+  const data = await readDirectory("people", newDirectory({ work_days: "7" }), async target => {
+    assert.equal(new URL(target, "https://nbco.test").searchParams.get("work_days"), "7");
+    return {
+      users: [{user_id: 1, name: "A"}, {user_id: 2, name: "A"}],
+      work_results: [{user_id: 2, accepted: 3, returned: 1, self_closed: 2, first_reviewed: 0, timed: 2, on_time: 1,
+        independent_jobs: 5, missing_submission: 1, open: 4, waiting_input: 1, overdue: 2, pending_review: 3}],
+    };
+  });
+  const ui = { esc: String, statusPill: () => "", fmtTime: () => "" };
+  assert.match(directorySearch("people", data.page, String), /value="7" selected/);
+  assert.doesNotMatch(memberRows([data.users[0]], ui), /近 7 天/);
+  const html = memberRows([data.users[1]], ui);
+  for (const label of ["近 7 天", "验收通过 3", "退回 1", "自行归档 2", "无首次验收", "按时提交 1/2", "待验收 3", "委托工作机成功 5"]) {
+    assert.ok(html.includes(label), label);
+  }
+  assert.doesNotMatch(html, /0\/0|undefined|NaN/);
+  const empty = memberRows([{ user_id: 3, name: "B", work: { days: 7 } }], ui);
+  assert.match(empty, /暂无交付记录/);
+  assert.doesNotMatch(empty, /<details|undefined/);
+});

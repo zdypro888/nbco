@@ -19,7 +19,7 @@ func skillReferencePath(id int64) string {
 // This catalog is the only part of a skill included in the initial model call.
 // The complete, scoped snapshots stay with the client for this run.
 func (r *Run) skillCatalog(builtin bool) string {
-	if len(r.Skills) == 0 {
+	if len(r.Skills) == 0 && len(r.localSkills) == 0 {
 		return ""
 	}
 	var b strings.Builder
@@ -31,6 +31,12 @@ func (r *Run) skillCatalog(builtin bool) string {
 			fmt.Fprintf(&b, "- %s", skillReferencePath(s.ID))
 		}
 		fmt.Fprintf(&b, "  名称 %q，适用条件 %q，摘要 %q\n", s.Title, s.Trigger, s.Summary)
+	}
+	if len(r.localSkills) > 0 {
+		b.WriteString("本机技能。按需读取对应 SKILL.md 后再使用配套文件，路径相对工作目录。不要将技能文件作为交付物。\n")
+		for _, s := range r.localSkills {
+			fmt.Fprintf(&b, "- %s/%s/SKILL.md  %q\n", localSkillDir, s.name, s.description)
+		}
 	}
 	return b.String()
 }

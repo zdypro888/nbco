@@ -47,6 +47,9 @@ func (s *Server) handleTaskFollowups(w http.ResponseWriter, r *http.Request) {
 	}
 	page, err := s.store.TelegramFollowups(r.Context(), u.ID, view == "handled", limit, offset)
 	if err != nil {
+		if canceledRead(r, err) {
+			return
+		}
 		slog.Error("读取群聊跟进失败", "user", u.ID, "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "暂时无法读取群聊跟进"})
 		return

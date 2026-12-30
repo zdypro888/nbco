@@ -106,7 +106,7 @@ func durableApprovalTools(toolset []ai.Tool, pending []ai.ApprovalTool) ([]store
 			args = tool.NormalizeInput(args)
 		}
 		out = append(out, store.ConversationApprovalTool{InterruptID: call.InterruptID, ToolName: call.ToolName,
-			ToolCallID: call.ToolCallID, Args: args, ArgsHash: tools.ApprovalArgsHash(args)})
+			ToolCallID: call.ToolCallID, Args: args, ArgsHash: tools.ApprovalHash(tool, args)})
 	}
 	return out, nil
 }
@@ -125,8 +125,8 @@ func validateResumedTools(toolset []ai.Tool, pending []store.ConversationApprova
 		if tool.NormalizeInput != nil {
 			args = tool.NormalizeInput(args)
 		}
-		if tools.ApprovalArgsHash(args) != call.ArgsHash {
-			return errors.New("approval arguments changed")
+		if tools.ApprovalHash(tool, args) != call.ArgsHash {
+			return errors.New("approval arguments or tool definition changed")
 		}
 	}
 	return nil

@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/personal_script_test.go
+      level: file
+      anchor:
+        file: tools/personal_script_test.go
+        hash: sha256:751fdfb9a0dd5b42232ffea04b2dbfe97a5d0c2ca0cbeea9f512396273c20ca7
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:40:51.116027Z
+    - id: tools/personal_script_test.go#TestPersonalScriptLifecycle
+      level: function
+      anchor:
+        file: tools/personal_script_test.go
+        symbol: TestPersonalScriptLifecycle
+        hash: sha256:ffbd45fa5e0a59bcb0884edbc96e8321eb952ab4e74aa93f750a24bbc96c8627
+        struct_hash: sha256:74c357080536d89ab0ae2283a3b35575b4bda2bba66ed0bd369feb07af4337a3
+        doc_struct_hash: sha256:74c357080536d89ab0ae2283a3b35575b4bda2bba66ed0bd369feb07af4337a3
+        lines: [17, 149]
+      status: fresh
+      since: 2026-12-30T10:40:51.115954Z
+    - id: tools/personal_script_test.go#TestScriptDiscoveryBeyondFirstPage
+      level: function
+      anchor:
+        file: tools/personal_script_test.go
+        symbol: TestScriptDiscoveryBeyondFirstPage
+        hash: sha256:e49af37dca3c8ecc7304050e469250dd86d7b0f13e04de8256229c09b461e5ea
+        struct_hash: sha256:2de2aab654fa01a4c9507cfbfae6387e5f3957b4261e22fa5e2dbd67a5f63e14
+        doc_struct_hash: sha256:2de2aab654fa01a4c9507cfbfae6387e5f3957b4261e22fa5e2dbd67a5f63e14
+        lines: [17, 47]
+      status: fresh
+      since: 2026-12-30T11:10:04.101718Z

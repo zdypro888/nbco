@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: ai/ai.go
         symbol: Tool
-        hash: sha256:a2de1a866a81797d1f16137ea87a0c195f97f69af0773cfd855fed47dc47d88b
-        struct_hash: sha256:a672fad538d1c44513fc4e16ba0b344b07bbed2a04a35a11a96cf39b786a8be7
-        doc_struct_hash: sha256:b149599eead3fe41850b2b14312286c4d89a994882c3a69e231743eeffc9daea
-        lines: [20, 79]
+        hash: sha256:0d68c1d79ff8feab9acc74f1c35a7e03d43f25522fa9311e4786259ec135c842
+        struct_hash: sha256:4e923fa5b33a3f4663f5ec84d116e071db025f99c228dd9dd1beb3df907dbf49
+        doc_struct_hash: sha256:dba2b23046fb42fa9def767f07dbdbb2d6ce215f98ec2fc663923f2f718e67fb
+        lines: [22, 87]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: ai/ai.go#ToolMaturity

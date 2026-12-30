@@ -16,10 +16,13 @@ import (
 
 func TestRunCommandExecCancellationKillsDescendants(t *testing.T) {
 	dir := t.TempDir()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
 	done := make(chan error, 1)
 	go func() {
-		_, err := runCommandExec(ctx, dir, `sleep 60 & echo $! > child.pid; wait`, nil)
+		// Publish only the complete PID. Shell redirection creates an empty
+		// file before echo writes, which a concurrent reader can observe.
+		_, err := runCommandExec(ctx, dir, `sleep 60 & echo $! > child.tmp && mv child.tmp child.pid; wait`, nil)
 		done <- err
 	}()
 

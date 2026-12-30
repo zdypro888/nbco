@@ -277,15 +277,16 @@ type Run struct {
 	ReviewFeedback string                       `json:"review_feedback,omitempty"`
 	Practice       *workerproto.Practice        `json:"practice,omitempty"`
 	Skills         []workerproto.SkillReference `json:"-"`
-	Research       []workerproto.ResearchTool   `json:"-"`
-	Kind           string                       `json:"kind,omitempty"`
-	ResultRequired bool                         `json:"result_required"`
-	ResultSchema   json.RawMessage              `json:"result_schema,omitempty"`
-	ResultHandler  string                       `json:"result_handler,omitempty"`
-	Command        string                       `json:"command"`
-	CommandPTY     bool                         `json:"command_pty"`
-	Attachments    []Attachment                 `json:"attachments"`
-	Session        SessionInfo                  `json:"session"`
+	localSkills    []localSkill
+	Research       []workerproto.ResearchTool `json:"-"`
+	Kind           string                     `json:"kind,omitempty"`
+	ResultRequired bool                       `json:"result_required"`
+	ResultSchema   json.RawMessage            `json:"result_schema,omitempty"`
+	ResultHandler  string                     `json:"result_handler,omitempty"`
+	Command        string                     `json:"command"`
+	CommandPTY     bool                       `json:"command_pty"`
+	Attachments    []Attachment               `json:"attachments"`
+	Session        SessionInfo                `json:"session"`
 }
 
 // SessionInfo is the server-owned topic context this run belongs to.

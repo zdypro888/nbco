@@ -331,7 +331,8 @@ func ignoredSupervisorDir(rel string) bool {
 			return true
 		}
 	}
-	return rel == taskAttachmentRelDir("attachment") || rel == taskAttachmentRelDir("previous_artifact") || rel == skillReferenceDir
+	return rel == taskAttachmentRelDir("attachment") || rel == taskAttachmentRelDir("previous_artifact") ||
+		rel == skillReferenceDir || rel == localSkillDir
 }
 
 func workspaceChangeEvidence(root string, baseline map[string]workspaceFileStamp, limit int) (string, error) {

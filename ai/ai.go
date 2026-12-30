@@ -55,6 +55,12 @@ type Tool struct {
 	// central name registry; extensions must declare the property on the tool
 	// itself so governance does not depend on hard-coded external tool names.
 	ApprovalRequired bool
+	// ApprovalBinding invalidates pending confirmation if a plugin changes
+	// its definition while the user is reviewing a proposed call.
+	ApprovalBinding string `json:"-"`
+	// AuditMetadataOnly keeps source code and private inputs/outputs out of
+	// the shared activity index. The actor, time, tool and outcome remain.
+	AuditMetadataOnly bool
 	// InputSchema 是 JSON Schema（object 类型）。
 	InputSchema map[string]any
 	// NormalizeInput applies the same schema-aware normalization used by the

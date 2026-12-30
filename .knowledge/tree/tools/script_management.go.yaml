@@ -8,3 +8,69 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T09:29:50.429148Z
+    - id: tools/script_management.go#scriptToolArgs
+      level: decl
+      anchor:
+        file: tools/script_management.go
+        symbol: scriptToolArgs
+        hash: sha256:66f1454d85711a73adec100cb88b75a590264e20a8f5fb35b05d09c190478a33
+        struct_hash: sha256:fb8515cc51149d8ee437e869c52ca9ab213f459340fb65d6e8c297b1d762197b
+        doc_struct_hash: sha256:fb8515cc51149d8ee437e869c52ca9ab213f459340fb65d6e8c297b1d762197b
+        lines: [17, 27]
+      status: fresh
+      since: 2026-12-30T10:40:51.070797Z
+    - id: tools/script_management.go#saveScriptTool
+      level: function
+      anchor:
+        file: tools/script_management.go
+        symbol: saveScriptTool
+        hash: sha256:8d9128b36b011f6181f83290fe344096ddca8d31f089f69956042ca004a0cfcc
+        struct_hash: sha256:f47b6d96a7aa166ab6b79b3f94bbc1d617e016f4ac22aafcf3f4b58a45410c01
+        doc_struct_hash: sha256:f47b6d96a7aa166ab6b79b3f94bbc1d617e016f4ac22aafcf3f4b58a45410c01
+        lines: [46, 162]
+      status: fresh
+      since: 2026-12-30T10:40:51.072207Z
+    - id: tools/script_management.go#getScriptTool
+      level: function
+      anchor:
+        file: tools/script_management.go
+        symbol: getScriptTool
+        hash: sha256:12593359d5bc610c1d871c661c7b922c05048b4ff15ef57c61a353c4f4fa5a46
+        struct_hash: sha256:3a02d6150afbddf16bcd89b9da1d931ef405bcb6542170812d068fc342d5b808
+        doc_struct_hash: sha256:3a02d6150afbddf16bcd89b9da1d931ef405bcb6542170812d068fc342d5b808
+        lines: [164, 216]
+      status: fresh
+      since: 2026-12-30T10:40:51.073624Z
+    - id: tools/script_management.go#scriptAccess
+      level: function
+      anchor:
+        file: tools/script_management.go
+        symbol: scriptAccess
+        hash: sha256:8ba8ec5bed4299f85c3ab5b1cfc3596efb86f78ae8dd772ff71b026225fbea29
+        struct_hash: sha256:931a11e87385452a179f53346510c7e1aec41d42196437596bfacf38f19c7d8c
+        doc_struct_hash: sha256:931a11e87385452a179f53346510c7e1aec41d42196437596bfacf38f19c7d8c
+        lines: [218, 226]
+      status: fresh
+      since: 2026-12-30T10:40:51.075121Z
+    - id: tools/script_management.go#testScriptTool
+      level: function
+      anchor:
+        file: tools/script_management.go
+        symbol: testScriptTool
+        hash: sha256:ae4ce44d4f9750076f002762bb97f66c282cba2eee092f1c40607c69727a4942
+        struct_hash: sha256:682e356dea874fd8148403cb52ff25dee371173124708945f760db2d6598ed33
+        doc_struct_hash: sha256:682e356dea874fd8148403cb52ff25dee371173124708945f760db2d6598ed33
+        lines: [228, 267]
+      status: fresh
+      since: 2026-12-30T10:40:51.078581Z
+    - id: tools/script_management.go#enableScriptTool
+      level: function
+      anchor:
+        file: tools/script_management.go
+        symbol: enableScriptTool
+        hash: sha256:fb5aad1d0aac757ab1404b23cedc6ba1fc44123566db1dc12b3ce993c53ce1ec
+        struct_hash: sha256:48fd2918dd8b6ad333915c5991755557aec0052307cf809f14bdcce5f3b76558
+        doc_struct_hash: sha256:48fd2918dd8b6ad333915c5991755557aec0052307cf809f14bdcce5f3b76558
+        lines: [269, 296]
+      status: fresh
+      since: 2026-12-30T10:40:51.080611Z

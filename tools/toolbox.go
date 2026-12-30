@@ -32,7 +32,9 @@ type ToolboxRunner interface {
 }
 
 func toolboxTools(d Deps, u *store.User) []ai.Tool {
-	return []ai.Tool{runCodeTool(d, u), browserTool(d, u, false), browserTool(d, u, true)}
+	code := runCodeTool(d, u)
+	code.AuditMetadataOnly = true
+	return []ai.Tool{code, browserTool(d, u, false), browserTool(d, u, true)}
 }
 
 var pythonPackages = []string{"openpyxl", "xlsxwriter", "pypdf", "python-docx", "pillow", "beautifulsoup4"}

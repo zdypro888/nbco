@@ -38,7 +38,7 @@ NBCO_TEST_TOOLBOX=podman go test -count=1 ./toolbox
 
 ## 代码与文件
 
-`run_code` 和可复用隔离脚本需要 `manage_worker`，在群聊中不可用。程序使用 Python 3、Node.js ES 模块或 `/bin/sh`。两项并发，每项限制 1 个 CPU、768 MiB 内存和 128 个进程，程序主体最多运行 25 秒。容器根文件系统只读，工作区为独立的 128 MiB 临时盘。运行身份为 10001，移除 Linux 权能，要求启用 seccomp 和禁止提升权限。容器共享主机内核，运行高风险或跨信任域任务时应使用独立环境。
+`run_code` 接受 `use_toolbox` 或原有的 `manage_worker`。个人隔离脚本需要 `use_toolbox`，团队隔离脚本使用发布时指定的权限，默认为 `manage_worker`。群聊不提供上述能力。程序使用 Python 3、Node.js ES 模块或 `/bin/sh`。两项并发，每项限制 1 个 CPU、768 MiB 内存和 128 个进程，程序主体最多运行 25 秒。容器根文件系统只读，工作区为独立的 128 MiB 临时盘。运行身份为 10001，移除 Linux 权能，要求启用 seccomp 和禁止提升权限。容器共享主机内核，运行高风险或跨信任域任务时应使用独立环境。
 
 - `files.json` 是由 `id`、`name`、`path` 组成的数组。仅备入有权读取且内容哈希与记录吻合的文件。保存的工具从 `args.json` 读取调用参数。输入总量不超过 8 MiB，最多 8 个文件。
 - `packages` 为本次 Python 运行按需安装 `openpyxl`、`xlsxwriter`、`pypdf`、`python-docx`、`pillow`、`beautifulsoup4`。离线安装只使用镜像内的 wheel。没有通用网络安装接口。

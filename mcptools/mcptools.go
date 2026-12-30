@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -18,67 +19,109 @@ import (
 
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/config"
+	"github.com/zdypro888/nbco/textfmt"
 )
 
-// Connect 连接一个外部 MCP server 并取回其工具集（已包装为 ai.Tool）。
-// 返回的 close 用于进程退出时断开会话。
-func Connect(ctx context.Context, srv config.MCPServer) (tools []ai.Tool, close func(), err error) {
-	requiredAction := strings.TrimSpace(srv.RequiredAction)
-	if requiredAction == "" {
-		// Connect may also be used by embedders that construct config directly
-		// instead of config.Load; preserve the same least-privilege default.
-		requiredAction = "superadmin"
+// Connect returns one complete snapshot for embedders without a live catalog.
+func Connect(ctx context.Context, srv config.MCPServer) ([]ai.Tool, func(), error) {
+	s := &source{server: srv}
+	if err := s.refresh(ctx); err != nil {
+		return nil, nil, fmt.Errorf("MCP %s: %w", srv.Name, err)
 	}
-	transport := &mcp.StreamableClientTransport{
-		Endpoint:   srv.URL,
-		HTTPClient: &http.Client{Transport: &headerTransport{headers: srv.Headers}},
-	}
-	client := mcp.NewClient(&mcp.Implementation{Name: "nbco", Version: "1"}, nil)
-	session, err := client.Connect(ctx, transport, nil)
-	if err != nil {
-		return nil, nil, fmt.Errorf("连接 MCP %s: %w", srv.Name, err)
-	}
-	listed, err := session.ListTools(ctx, nil)
-	if err != nil {
-		_ = session.Close()
-		return nil, nil, fmt.Errorf("列举 MCP %s 工具: %w", srv.Name, err)
-	}
-	adaptedNames := make(map[string]string, len(listed.Tools))
-	for _, t := range listed.Tools {
-		schema := toSchemaMap(t.InputSchema)
-		name := t.Name
-		adaptedName, err := externalToolName(srv.Name, name)
-		if err != nil {
-			_ = session.Close()
-			return nil, nil, fmt.Errorf("MCP %s 工具名: %w", srv.Name, err)
+	return s.current.Load().tools, s.disconnect, nil
+}
+
+var errConnect = errors.New("连接失败")
+
+func (s *source) list(ctx context.Context, session *mcp.ClientSession) (*snapshot, error) {
+	set := &snapshot{session: session, bindings: map[string]string{}}
+	cursors := map[string]bool{}
+	for cursor := ""; ; {
+		if cursors[cursor] || len(cursors) >= 256 {
+			return nil, errors.New("工具目录分页异常")
 		}
-		if previous, exists := adaptedNames[adaptedName]; exists {
-			_ = session.Close()
-			return nil, nil, fmt.Errorf("MCP %s 工具 %q 与 %q 适配后重名 %q", srv.Name, previous, name, adaptedName)
+		cursors[cursor] = true
+		page, err := session.ListTools(ctx, &mcp.ListToolsParams{Cursor: cursor})
+		if err != nil || page == nil {
+			return nil, errors.New("无法读取工具目录")
 		}
-		adaptedNames[adaptedName] = name
-		tools = append(tools, ai.Tool{
-			// 前缀隔离命名空间；同时满足模型 API 对工具名字符集和长度的约束。
-			Name:           adaptedName,
-			Description:    fmt.Sprintf("[外部工具·%s] %s", srv.Name, t.Description),
-			Effect:         ai.ToolEffectExecute,
-			RequiredAction: requiredAction,
-			GroupSensitive: !srv.AllowInGroups,
-			InputSchema:    schema,
-			Handler: func(ctx context.Context, args json.RawMessage) (string, error) {
-				res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: args})
-				if err != nil {
-					return "", fmt.Errorf("外部工具 %s/%s: %w", srv.Name, name, err)
-				}
-				text := contentText(res.Content, res.StructuredContent)
-				if res.IsError {
-					return "[外部工具错误] " + text, nil
-				}
-				return text, nil
-			},
-		})
+		for _, t := range page.Tools {
+			if t == nil {
+				return nil, errors.New("工具定义为空")
+			}
+			effect, allowed := s.server.Tools[t.Name]
+			if s.server.Tools == nil {
+				effect = ai.ToolEffectExecute
+			} else if !allowed {
+				continue
+			}
+			if effect != ai.ToolEffectRead && effect != ai.ToolEffectWrite && effect != ai.ToolEffectExecute {
+				return nil, errors.New("工具权限配置无效")
+			}
+			adapted, err := s.adapt(t, effect)
+			if err != nil {
+				return nil, err
+			}
+			if _, ok := set.bindings[adapted.Name]; ok {
+				return nil, errors.New("外部工具适配后重名")
+			}
+			if len(set.tools) >= 4096 {
+				return nil, errors.New("外部工具过多，请配置 tools 选取需要的工具")
+			}
+			set.bindings[adapted.Name] = adapted.ApprovalBinding
+			set.tools = append(set.tools, adapted)
+		}
+		cursor = page.NextCursor
+		if cursor == "" {
+			return set, nil
+		}
 	}
-	return tools, func() { _ = session.Close() }, nil
+}
+
+func (s *source) adapt(t *mcp.Tool, effect string) (ai.Tool, error) {
+	srv := s.server
+	name, err := externalToolName(srv.Name, t.Name)
+	if err != nil {
+		return ai.Tool{}, err
+	}
+	required := strings.TrimSpace(srv.RequiredAction)
+	if required == "" {
+		required = "superadmin"
+	}
+	schema := toSchemaMap(t.InputSchema)
+	if schema["type"] != "object" {
+		return ai.Tool{}, errors.New("外部工具参数必须为对象")
+	}
+	// Only operator configuration grants read-only or group access. Upstream
+	// annotations are hints, never proof that a call has no side effects.
+	reviewed := srv.Tools != nil
+	confirm := reviewed && effect != ai.ToolEffectRead
+	def, err := json.Marshal([]any{srv.URL, srv.Headers, required, effect, confirm, t.Name, t.Description, schema})
+	if err != nil {
+		return ai.Tool{}, errors.New("无法识别外部工具定义")
+	}
+	binding := fmt.Sprintf("%x", sha256.Sum256(def))
+	return ai.Tool{
+		Name: name, Description: fmt.Sprintf("[外部工具·%s] %s", srv.Name, t.Description),
+		Effect: effect, RequiredAction: required, GroupSensitive: !srv.AllowInGroups || confirm,
+		ApprovalRequired: confirm, ApprovalBinding: binding, InputSchema: schema,
+		Handler: func(ctx context.Context, args json.RawMessage) (string, error) {
+			set := s.current.Load()
+			if set == nil || set.bindings[name] != binding {
+				return "", errors.New("外部工具不可用或已变更，请重新加载工具目录")
+			}
+			res, err := set.session.CallTool(ctx, &mcp.CallToolParams{Name: t.Name, Arguments: args})
+			if err != nil || res == nil {
+				s.notify()
+				return "", fmt.Errorf("外部工具 %s 通信失败，结果未知，请先核实执行状态", name)
+			}
+			text := contentText(res.Content, res.StructuredContent)
+			if res.IsError {
+				return "", fmt.Errorf("外部工具 %s 执行失败，%s", name, textfmt.TruncateRunes(textfmt.RedactSecrets(text), 1600))
+			}
+			return text, nil
+		},
+	}, nil
 }
 
 // externalToolName maps arbitrary MCP names to the portable function-name
@@ -131,7 +174,7 @@ func toSchemaMap(v any) map[string]any {
 			return m
 		}
 	}
-	return map[string]any{"type": "object", "properties": map[string]any{}}
+	return nil
 }
 
 func contentText(content []mcp.Content, structured any) string {

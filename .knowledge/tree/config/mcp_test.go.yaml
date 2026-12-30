@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: config/mcp_test.go
+      level: file
+      anchor:
+        file: config/mcp_test.go
+        hash: sha256:ff854d2d6efe4274603726f1983ee98145ec33ab74e6609158534f9316f07d93
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:45:53.569693Z
+    - id: config/mcp_test.go#TestMCPPolicy
+      level: function
+      anchor:
+        file: config/mcp_test.go
+        symbol: TestMCPPolicy
+        hash: sha256:ac5a081de15c0208a3a15ee8cd944f13dc1ba1f0acb6932e9066c27baf1346d1
+        struct_hash: sha256:624f7ca097ca8d318717584d1cf4578634e49b5f6a8592160f5f17e3e1dfec06
+        doc_struct_hash: sha256:624f7ca097ca8d318717584d1cf4578634e49b5f6a8592160f5f17e3e1dfec06
+        lines: [8, 28]
+      status: fresh
+      since: 2026-12-30T10:45:53.569679Z

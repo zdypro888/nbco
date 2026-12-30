@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/skill_references.go
         symbol: Run.skillCatalog
-        hash: sha256:83bccb57e6099d381d2289b389cae18b7125b98a83f7b89940e495a7cb7e3919
-        struct_hash: sha256:d7176a8438f9df7a749cfaa489a13a11bd4f6df7b9dc7f562d707a9454bfe459
-        doc_struct_hash: sha256:a2548d276565d9cc147fd8d4c7560e098d11b310045df73210b6756317186e14
-        lines: [19, 36]
+        hash: sha256:bdd048920530dce01f8c3e37635f797ef747910e30feb84624bb77bd6b5e4ef5
+        struct_hash: sha256:812d9d596f5f104aa70852f697a9d342e3dcd4f30cc1e471cffee6350118c69c
+        doc_struct_hash: sha256:725750a03b9499bb33032c01fce29ce0d5ba21f27ec1d63a61432a04fbe33f65
+        lines: [19, 42]
       status: fresh
       since: 2026-12-30T06:59:12.753126Z
     - id: cmd/nbco-worker/skill_references.go#Run.builtinTools

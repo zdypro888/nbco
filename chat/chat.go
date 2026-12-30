@@ -3373,6 +3373,9 @@ func (o *Orchestrator) systemPrompt(ctx context.Context, u *store.User, channel 
 	}
 	if availableTools["run_code"] {
 		b.WriteString("- 可在隔离环境编写、运行并调试代码。用断言、回读产物或独立计算验证结果。交付文件时给出文件库名称与编号，区分已保存和已发给用户。重复有用且能脱离个案数据的方法可以提为可复用工具，测试和授权后才能启用。\n")
+		if availableTools["create_script_tool"] {
+			b.WriteString("- 需要复用时先查已有工具。用户要保存给自己用时显式选 scope=personal，去掉个案数据，测试正常和边界输入，说明用途和可见范围再确认启用。未经明确要求不发布给团队。\n")
+		}
 	}
 	b.WriteString("- 不要请求用户记工具名，不要猜测不存在的能力，也不要因为第一步返回结果就提前结束多步骤工作。\n")
 	b.WriteString("- 用户明确指定执行者、Worker、脚本、工作流、工具、渠道或其他执行介质时，该选择是目标约束；除非不可用、无权限或用户同意，不得由中枢直接处理或换用其他介质代替。\n")

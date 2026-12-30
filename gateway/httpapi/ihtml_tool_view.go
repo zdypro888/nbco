@@ -16,6 +16,9 @@ func ihtmlToolTitle(name string) string {
 	if title := ihtmlToolTitles[name]; title != "" {
 		return title
 	}
+	if service, op, ok := strings.Cut(name, "__"); ok && service != "" && op != "" {
+		return "外部工具 · " + clipRunes(textfmt.RedactSecrets(name), 64)
+	}
 	return "调用扩展工具"
 }
 
@@ -129,6 +132,12 @@ var ihtmlApprovalCopy = map[string]approvalCopy{
 func ihtmlApprovalDetails(name string, args json.RawMessage) (string, *ihtml.ToolCallPresentation) {
 	spec, ok := ihtmlApprovalCopy[name]
 	if !ok {
+		if strings.Contains(name, "__") {
+			return "将把详情中的参数发送到外部服务，可能修改数据或触发操作。请核对工具、目标和参数。", &ihtml.ToolCallPresentation{
+				ReasonLabel: "操作影响", ConfirmText: "确认调用", CancelText: "拒绝",
+				Facts: []ihtml.ToolCallFact{{Label: "外部工具", Value: clipRunes(textfmt.RedactSecrets(name), 64)}},
+			}
+		}
 		return "请核对操作和参数。拒绝后不会执行本次操作。", nil
 	}
 	view := &ihtml.ToolCallPresentation{ReasonLabel: "操作影响", ConfirmText: "确认" + ihtmlToolTitle(name), CancelText: "拒绝"}

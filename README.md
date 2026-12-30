@@ -4,6 +4,8 @@ nbco 把团队的目标、任务、文件和 AI 员工放进一个工作中心�
 
 中枢是一个 Go 二进制，包含 Telegram、HTTP API、MCP、动态工作台、AI 引擎和调度器。PostgreSQL 保存业务记录与可恢复的会话。文件原件保存在 `file_store_path`，需要单独持久化并备份。Qdrant 只保存可重建的语义索引。
 
+想让 AI 自己写脚本，或者在工作机上接入新的应用，可以从[扩展指南](docs/extensions.md)开始。
+
 已有实例先看 [升级与验证](docs/upgrade.md)，尤其是 Compose 用户的附件迁移。另见 [能力地图](docs/system-map.md) 和 [规划](PLAN.md)。
 
 ## 本机快速启动
@@ -112,7 +114,7 @@ curl -fsS http://127.0.0.1:8900/readyz
 | `maintenance.enabled` | 统一数据生命周期维护，默认开启；关闭后只停止自动维护，不改变业务数据 |
 | `maintenance.*_retention_days` | 终态投递、Telegram 传输、Eino 运行载荷、自动化快照和维护运行记录的保留期；默认分别为 90/30/30/365/365 天 |
 | `maintenance.file_blob_grace_hours` | 孤儿 Blob 和中断上传的回收宽限，默认 24 小时；权威 `files.storage_path` 引用永不按文件名猜测删除 |
-| `mcp_servers` | 外接 MCP 工具服务列表（`name`/`url`/`headers`/`required_action`）；默认仅超管可用，可选 |
+| `mcp_servers` | 外接 MCP 服务。默认仅超管可用。建议通过 [`tools` 白名单](docs/extensions.md)选定允许的操作和影响范围 |
 | `ai.engine` | 仅支持 `eino`（直调 API） |
 | `ai.provider` | eino 引擎：`claude` 或 `openai`（兼容网关） |
 | `ai.api_key` / `ai.model` | eino 引擎必填 |
@@ -355,6 +357,8 @@ chmod +x nbco-worker
 
 私聊中的 Agent 可用 `list_worker_candidates` 查看授权范围内的工作机和同类验收结果。实时连接或过去 90 秒内有心跳的工作机优先。离线时可以排队。
 
+工作机还支持 [`skill_paths` 本地技能目录](docs/extensions.md)。安装时逐个指定可信目录，重启工作机后用 `doctor` 核对 `skill:<名称>`。可先试用 [CSV 比对示例](examples/skills/compare-csv/SKILL.md)。
+
 ### 选择工作机引擎
 
 用服务账号运行 `./nbco-worker engines`，无需绑定即可查找 PATH、用户安装目录和受支持的 macOS 应用包。它列出按默认名称找到的程序。服务指定了 `bin` 时，用相同参数运行 `./nbco-worker doctor`，以输出中的 `bin` 核对实际路径。中枢分别显示已检测的程序和当前执行引擎。安装新程序不会切换正在使用的引擎或模型来源。
@@ -520,16 +524,22 @@ worker 领取任务时，服务端会把任务附件下载到主题 workspace �
 
 - `search_web` 可按需查 Mwmbl、必应、Google 新闻、维基百科或 Crossref。每次只向所选来源发送公开关键词。重要结论用 `fetch_url` 或 `browse_web` 核对原文，说明来源、时间和无法验证的部分。注意公开索引可能限流、收录旧版本或缺少结果。
 - 配好[隔离环境](deploy/toolbox/README.md)后，`browse_web` 可读取动态网页和表单控件。`browser_action` 可填写公开表单、点击、截图和下载。提交须核对目标和准确正文。两者均使用新会话，无登录态。
-- `run_code` 在一次性断网容器运行 Python 3、JavaScript 或 Shell，按需安装镜像内的 Python 包。可处理已授权的文件并将结果保存到调用者文件库。代码执行与网页操作要求 `manage_worker`，群聊不提供，网页操作还需在后续消息中确认。
+- `run_code` 在一次性断网容器运行 Python 3、JavaScript 或 Shell，按需安装镜像内的 Python 包。可处理已授权的文件并将结果保存到调用者文件库。临时运行代码需要 `use_toolbox` 或原有的 `manage_worker`。网页操作仍需 `manage_worker` 和跨轮确认。群聊不提供这两类操作。
 - 内置 Worker 执行智能任务时可按领取凭证使用中枢提供的只读检索和网页工具。任务结束、释放或转交后，旧凭证不能再发起查询。Codex、Claude 和 DSH 沿用工作机自身的环境和权限。
 
 ### 把验证过的程序保留下来
 
-可复用的方法先去除个案数据与凭据，用 `propose_learning_candidate` 提交 `script` 候选。只有全局、长期、待审核的脚本候选可关联草稿。超级管理员也可直接在私聊中创建工具。
+有 `use_toolbox` 的员工可以在私聊中保存个人脚本。指定 `scope=personal`，默认用 Python，启用后仅本人可用。团队脚本由超级管理员管理，兼容原有创建入口默认的 `scope=team`。作用范围不能在原脚本上更换。
+
+共享方法先去除个案数据与凭据，用 `propose_learning_candidate` 提交 `script` 候选。只有全局、长期、待审核的脚本候选可关联草稿。超级管理员也可直接在私聊中创建工具。
 
 1. 用 `get_script_tool` 核对候选或现有定义。`create_script_tool` 创建停用草稿，`update_script_tool` 通过 ID 和当前版本修改，修改会停用旧版并清除测试结果。
 2. 用 `test_script_tool` 指定样例参数，可附 `expected_output`。测试文件不入库。Starlark 的嵌套工具和 AI 调用只做模拟校验。隔离脚本实际执行，测试结果绑定镜像 ID。
 3. 在私聊中核对权限、结果、脚本编号及测试返回的版本，确认 `enable_script_tool` 后下轮生效。关联候选同步标记为已发布。变更定义或切换隔离镜像后需重新测试并确认。
+
+## 查看交付与返工
+
+在 **成员** 页切换近 7、30 或 90 天，展开成员行查看首次验收、按时提交和当前负载。点 **负责任务** 直接核对有权查看的任务。员工可在私聊问“最近两周我交付了什么，还有哪些要补充信息”，超级管理员可查看团队。统计口径见[扩展指南](docs/extensions.md#工作成果)。
 
 ## 从验收中改进项目经验
 
@@ -609,11 +619,11 @@ Starlark 脚本工具默认仍是受限纯逻辑运行时，但可以通过两�
 
 Starlark 定义 `run(args)`，按调用者身份使用上述接口。它无法直接访问数据库、文件系统、网络或 Shell，也不能嵌套执行需要审批的工具。
 
-Python、JavaScript 和 Shell 工具仅在隔离环境可用，调用者需有 `manage_worker`。这些程序从 `args.json` 和 `files.json` 读取参数及文件清单，从标准输出和 `output/` 返回结果，不能直接调用上述 Starlark 接口。
+Python、JavaScript 和 Shell 工具仅在隔离环境可用。个人脚本绑定 `use_toolbox`。团队隔离脚本默认要求 `manage_worker`，管理员也可指定 `required_action=use_toolbox`。这些程序从 `args.json` 和 `files.json` 读取参数及文件清单，从标准输出和 `output/` 返回结果，不能直接调用上述 Starlark 接口。
 
 ## 权限体系
 
-**主动权限**（存在操作者身上：我能做什么、作用于谁）：`write_profile` / `view_self_intro` / `manage_perm` / `send_msg` / `create_project` / `edit_info` / `manage_mandatory_schedule` 使用稳定用户 ID 或 `_all`；`manage_telegram_group` 使用稳定 `group_ref` 或 `_all`；`generate_key`（兼容别名 `invite_employee`）/ `manage_worker` 属于系统或自有资源能力，目标使用 `_all`，具体 Worker 归属在执行时重新校验。`list_permission_actions` 可读取当前完整能力词表和作用域，不需要从角色名称猜权限。
+**主动权限**（存在操作者身上：我能做什么、作用于谁）：`write_profile` / `view_self_intro` / `manage_perm` / `send_msg` / `create_project` / `edit_info` / `manage_mandatory_schedule` 使用稳定用户 ID 或 `_all`；`manage_telegram_group` 使用稳定 `group_ref` 或 `_all`；`generate_key`（兼容别名 `invite_employee`）/ `manage_worker` / `use_toolbox` 属于系统或自有资源能力，目标使用 `_all`，具体 Worker 归属在执行时重新校验。`list_permission_actions` 可读取当前完整能力词表和作用域，不需要从角色名称猜权限。
 
 **被动权限**（存在被操作者身上：谁能对我做什么）：`view_profile:<作者ID>` / `view_profile:_all`。
 
@@ -634,6 +644,7 @@ Python、JavaScript 和 Shell 工具仅在隔离环境可用，调用者需有 `
 | `edit_info` | `update_user_info` |
 | `write_profile` | `save_infos_on_user` |
 | `manage_perm` | `grant_passive_perm` / `revoke_passive_perm` / `view_user_perms` |
+| `use_toolbox` | `run_code`、维护和运行自己的隔离脚本、使用管理员授权给该权限的团队工具 |
 | `manage_worker` | `create_worker` / `issue_worker_bind_code` / `delegate_worker_agent` / `run_worker_command` / `revoke_worker`（非超管仅限自己名下的 worker，创建者即监护人） |
 | `manage_mandatory_schedule` | 允许在 `schedule_once_push` / `schedule_recurring_push` / `update_schedule` 中，对授权范围内的接收者设置 `recipient_policy=mandatory`；仍需相应 `send_msg` 权限 |
 | 超管 | `company_overview`、信息字段管理、用户启停、角色管理、行为规则 `save_rule` / `list_rules` / `set_rule_pinned`、成本统计 `ai_usage_stats`、底层兜底 `low_level_db_query` / `low_level_db_exec`、Telegram 群控制 |

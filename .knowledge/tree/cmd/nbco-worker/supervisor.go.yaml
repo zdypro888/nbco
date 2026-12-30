@@ -341,10 +341,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/supervisor.go
         symbol: ignoredSupervisorDir
-        hash: sha256:12aa7bc571d0ba7c0542d8ee822fb8eb60861e6c235d1bb0b864373d69507d5a
-        struct_hash: sha256:a80ea41cfabc4bf5fc38464a282437f230bd4ec61947704728ed15440abaa687
-        doc_struct_hash: sha256:a80ea41cfabc4bf5fc38464a282437f230bd4ec61947704728ed15440abaa687
-        lines: [326, 335]
+        hash: sha256:af461debbb5cbb690e1346d22e8019cf5fec4f2daa1637123bf695abcbf6f3e5
+        struct_hash: sha256:584ad2794cc159e2cbea817734e0f1ac0c61a2acdc343ed2f557f920a2145e3b
+        doc_struct_hash: sha256:584ad2794cc159e2cbea817734e0f1ac0c61a2acdc343ed2f557f920a2145e3b
+        lines: [326, 336]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: cmd/nbco-worker/supervisor.go#workspaceChangeEvidence

@@ -167,6 +167,7 @@ func (w *Worker) engineRuntimeFingerprint(dir string, runtime *EngineRuntime) st
 		Environment []string                 `json:"environment"`
 		Runtime     *EngineRuntime           `json:"runtime,omitempty"`
 		DSHModel    string                   `json:"dsh_model,omitempty"`
+		LocalSkills []string                 `json:"local_skills,omitempty"`
 	}{
 		Version: 1, Engine: engine, Binary: resolvedBin, CLIVersion: cliVersion(bin),
 		Args: append([]string(nil), w.cliArgsForRuntime(runtime)...), Files: files, Environment: environment,
@@ -174,6 +175,9 @@ func (w *Worker) engineRuntimeFingerprint(dir string, runtime *EngineRuntime) st
 	}
 	if engine == workerproto.EngineDSH {
 		payload.DSHModel = strings.TrimSpace(w.cfg.DSHModel)
+	}
+	for _, s := range w.cfg.localSkills {
+		payload.LocalSkills = append(payload.LocalSkills, s.digest)
 	}
 	raw, _ := json.Marshal(payload)
 	return fmt.Sprintf("%x", sha256.Sum256(raw))

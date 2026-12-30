@@ -1749,10 +1749,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.systemPrompt
-        hash: sha256:50313d6fcf357d2ece5e51c2e02958af8fb3e90cdbba567dbd54a3c02a5e83c0
-        struct_hash: sha256:bab48f3eff96b9c35510e472ed4f3d77b5563e0df9862988ea842d330f0fb53a
-        doc_struct_hash: sha256:d808546640dec23d4d70f98adda041a20da61fdf625551bc758806efd74cff31
-        lines: [3341, 3427]
+        hash: sha256:f1e197b8beda7da15a318bec86234d7a2d2043e36c4c3635ebd2355d35ed97bd
+        struct_hash: sha256:78ea2183b11180b797cb5db05faaa3a877ead3bfc88775a061c723026fa620da
+        doc_struct_hash: sha256:2415d8adb64d1b6ed7b68d6e97ec21e1eab55764678de0c4e8b6e276b062d67c
+        lines: [3341, 3430]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

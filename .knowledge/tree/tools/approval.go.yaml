@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: tools/approval.go
         symbol: withApproval
-        hash: sha256:cb790fdcabb898818ba21e8ab1c19dc057729e2acee2e1f6be8ac0a6b9057076
-        struct_hash: sha256:12f40e8b11e522e162f64fbcd742897669baaad73ae9a01cf5261d459bf6028a
-        doc_struct_hash: sha256:f3fa3a93bca611e0639c812e1133be84bbac115c6f04cc6a377844239e6a493d
-        lines: [61, 97]
+        hash: sha256:892036dd979cf2700fc6444b698a2b38a9833af0362c465c3a778d31c4fdbb09
+        struct_hash: sha256:aaa53bf1a7c953ccacdf38aa9c2be52c476d7c7de784f5dfd49c40733cf15074
+        doc_struct_hash: sha256:67939dfcee650ca035ee7d3b7de94e26784246ed31712c541c5c31cacaee6e05
+        lines: [60, 96]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/approval.go#canonicalArgsHash
@@ -107,3 +107,14 @@ nodes:
         lines: [98, 111]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/approval.go#ApprovalHash
+      level: function
+      anchor:
+        file: tools/approval.go
+        symbol: ApprovalHash
+        hash: sha256:512424fa127b395c714e2bba3cb44a4e95e0bb6c318c47e332576d00d7a35821
+        struct_hash: sha256:c03bfd17629f106944ca0da4ab84efa7a967a055326dba680f133e0f1a55e607
+        doc_struct_hash: sha256:3f26f72567176566ea23d06e4d28bfb59b144f95d3c40dd114dab166c1527e7b
+        lines: [117, 126]
+      status: fresh
+      since: 2026-12-30T10:45:53.582071Z

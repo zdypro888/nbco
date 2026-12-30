@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/work_results.go
+      level: file
+      anchor:
+        file: tools/work_results.go
+        hash: sha256:90bc40615522132278dec68ce9f0ffafcab4c763bd63416f555d7ae64c74590b
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:55:52.453368Z
+    - id: tools/work_results.go#teamResults
+      level: function
+      anchor:
+        file: tools/work_results.go
+        symbol: teamResults
+        hash: sha256:b160fe6e112d9f34ac9a521c76e8a5dae99df4c8e888a859772d553876c67e6d
+        struct_hash: sha256:a46ee1ae059104033ee5e152878bed5b63654598751a69a26d1352c0a6cda816
+        doc_struct_hash: sha256:a46ee1ae059104033ee5e152878bed5b63654598751a69a26d1352c0a6cda816
+        lines: [12, 32]
+      status: fresh
+      since: 2026-12-30T10:55:52.453277Z
+    - id: tools/work_results.go#describeWork
+      level: function
+      anchor:
+        file: tools/work_results.go
+        symbol: describeWork
+        hash: sha256:ad012fc9caf4afddde63c90c74c31733837299a7e3338e4022a397d2d9d2664d
+        struct_hash: sha256:25d4c047a25e321bdb25c027d0cbbeac8775fa05a0aafad149e38c1ec31661ed
+        doc_struct_hash: sha256:25d4c047a25e321bdb25c027d0cbbeac8775fa05a0aafad149e38c1ec31661ed
+        lines: [34, 60]
+      status: fresh
+      since: 2026-12-30T10:55:52.453697Z

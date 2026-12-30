@@ -30,15 +30,16 @@ type ScriptTool struct {
 	Packages         []string
 	TestedRuntimeID  string
 	CandidateID      *int64
+	Personal         bool
 }
 
-const scriptToolCols = `id, name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result, tested_source_hash, last_test_ok, created_at, updated_at, version, packages, tested_runtime_id, candidate_id`
+const scriptToolCols = `id, name, description, runtime, input_schema, source, enabled, required_action, created_by, last_test_result, tested_source_hash, last_test_ok, created_at, updated_at, version, packages, tested_runtime_id, candidate_id, personal`
 
 func scanScriptTool(row interface{ Scan(...any) error }) (*ScriptTool, error) {
 	var st ScriptTool
 	if err := row.Scan(&st.ID, &st.Name, &st.Description, &st.Runtime, &st.InputSchema, &st.Source,
 		&st.Enabled, &st.RequiredAction, &st.CreatedBy, &st.LastTestResult, &st.TestedSourceHash,
-		&st.LastTestOK, &st.CreatedAt, &st.UpdatedAt, &st.Version, &st.Packages, &st.TestedRuntimeID, &st.CandidateID); err != nil {
+		&st.LastTestOK, &st.CreatedAt, &st.UpdatedAt, &st.Version, &st.Packages, &st.TestedRuntimeID, &st.CandidateID, &st.Personal); err != nil {
 		return nil, wrapErr(err)
 	}
 	return &st, nil
@@ -65,10 +66,10 @@ func (s *Store) CreateScriptTool(ctx context.Context, t ScriptTool) (*ScriptTool
 		}
 	}
 	st, err := scanScriptTool(tx.QueryRow(ctx,
-		`INSERT INTO script_tools (name, description, runtime, input_schema, source, enabled, required_action, created_by, packages, candidate_id)
-   VALUES ($1, $2, $3, $4, $5, false, $6, $7, COALESCE($8::text[],'{}'), $9)
+		`INSERT INTO script_tools (name, description, runtime, input_schema, source, enabled, required_action, created_by, packages, candidate_id, personal)
+   VALUES ($1, $2, $3, $4, $5, false, $6, $7, COALESCE($8::text[],'{}'), $9, $10)
    RETURNING `+scriptToolCols,
-		t.Name, t.Description, t.Runtime, t.InputSchema, t.Source, t.RequiredAction, t.CreatedBy, t.Packages, t.CandidateID))
+		t.Name, t.Description, t.Runtime, t.InputSchema, t.Source, t.RequiredAction, t.CreatedBy, t.Packages, t.CandidateID, t.Personal))
 	if err != nil {
 		return nil, err
 	}
@@ -91,9 +92,9 @@ func (s *Store) UpdateScriptTool(ctx context.Context, id int64, t ScriptTool) (*
      packages = COALESCE($8::text[], packages),
      enabled = false, last_test_result = '', tested_source_hash = '', tested_runtime_id = '', last_test_ok = false,
      version=version+1, updated_at=now()
-   WHERE id = $1 AND version=$9
+   WHERE id = $1 AND version=$9 AND personal=$10 AND (NOT personal OR created_by=$11)
    RETURNING `+scriptToolCols,
-		id, t.Name, t.Description, t.Runtime, nullableJSON(t.InputSchema), t.Source, t.RequiredAction, t.Packages, t.Version))
+		id, t.Name, t.Description, t.Runtime, nullableJSON(t.InputSchema), t.Source, t.RequiredAction, t.Packages, t.Version, t.Personal, t.CreatedBy))
 	if err == ErrNotFound {
 		return nil, ErrConflict
 	}
@@ -109,6 +110,9 @@ func (s *Store) SetScriptToolEnabled(ctx context.Context, id, version, reviewerI
 	st, err := scanScriptTool(tx.QueryRow(ctx, `SELECT `+scriptToolCols+` FROM script_tools WHERE id=$1 FOR UPDATE`, id))
 	if err != nil {
 		return err
+	}
+	if st.Personal && st.CreatedBy != reviewerID {
+		return ErrNotFound
 	}
 	if st.Version != version || reviewerID <= 0 || enabled && (!st.LastTestOK || st.TestedSourceHash != ScriptToolSourceHash(st.Source) || (st.Runtime != "starlark" && st.TestedRuntimeID == "")) {
 		return ErrConflict
@@ -149,8 +153,8 @@ func (s *Store) RecordScriptToolTest(ctx context.Context, tested *ScriptTool, ru
 	st, err := scanScriptTool(s.pool.QueryRow(ctx, `UPDATE script_tools
    SET last_test_result=$3,tested_source_hash=$4,last_test_ok=$5,tested_runtime_id=$6,
        enabled=enabled AND $5 AND tested_runtime_id=$6,version=version+1,updated_at=now()
-   WHERE id=$1 AND version=$2 AND source=$7 RETURNING `+scriptToolCols,
-		tested.ID, tested.Version, result, ScriptToolSourceHash(tested.Source), ok, runtimeID, tested.Source))
+   WHERE id=$1 AND version=$2 AND source=$7 AND personal=$8 AND (NOT personal OR created_by=$9) RETURNING `+scriptToolCols,
+		tested.ID, tested.Version, result, ScriptToolSourceHash(tested.Source), ok, runtimeID, tested.Source, tested.Personal, tested.CreatedBy))
 	if err == ErrNotFound {
 		return nil, ErrConflict
 	}
@@ -170,14 +174,44 @@ func (s *Store) ScriptToolByName(ctx context.Context, name string) (*ScriptTool,
 }
 
 func (s *Store) ListScriptTools(ctx context.Context, enabledOnly bool, limit int) ([]*ScriptTool, error) {
+	return s.ListActorScriptTools(ctx, 0, true, enabledOnly, 0, limit)
+}
+
+func (s *Store) ScriptToolForEditor(ctx context.Context, id, actorID int64, teamAdmin bool) (*ScriptTool, error) {
+	return scanScriptTool(s.pool.QueryRow(ctx, `SELECT `+scriptToolCols+` FROM script_tools WHERE id=$1
+		AND ((personal AND created_by=$2) OR (NOT personal AND $3))`, id, actorID, teamAdmin))
+}
+
+// EnabledScriptCatalog returns metadata for discovery, never program text or
+// test output. Dispatch loads one full definition and checks the pinned version,
+// test hash and current permissions before running it.
+func (s *Store) EnabledScriptCatalog(ctx context.Context, actorID int64, admin bool, actions []string) ([]ScriptTool, error) {
+	rows, err := s.pool.Query(ctx, `SELECT id,name,description,runtime,input_schema,required_action,
+		version,tested_source_hash,tested_runtime_id,personal FROM script_tools
+		WHERE enabled AND last_test_ok AND tested_source_hash<>''
+		  AND (NOT personal OR created_by=$1)
+		  AND ($2 OR required_action='' OR required_action=ANY($3::text[]))
+		ORDER BY id DESC`, actorID, admin, actions)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (ScriptTool, error) {
+		var t ScriptTool
+		err := row.Scan(&t.ID, &t.Name, &t.Description, &t.Runtime, &t.InputSchema, &t.RequiredAction,
+			&t.Version, &t.TestedSourceHash, &t.TestedRuntimeID, &t.Personal)
+		return t, err
+	})
+}
+
+// ListActorScriptTools scopes the management view before pagination.
+func (s *Store) ListActorScriptTools(ctx context.Context, actorID int64, includeTeam, enabledOnly bool, beforeID int64, limit int) ([]*ScriptTool, error) {
 	if limit <= 0 {
 		limit = 100
 	}
-	where := ""
-	if enabledOnly {
-		where = "WHERE enabled"
-	}
-	rows, err := s.pool.Query(ctx, `SELECT `+scriptToolCols+` FROM script_tools `+where+` ORDER BY id DESC LIMIT $1`, limit)
+	rows, err := s.pool.Query(ctx, `SELECT `+scriptToolCols+` FROM script_tools
+		WHERE ((personal AND created_by=$1) OR (NOT personal AND $2))
+		  AND (NOT $3 OR enabled) AND ($4::bigint <= 0 OR id < $4)
+		ORDER BY id DESC LIMIT $5`, actorID, includeTeam, enabledOnly, beforeID, limit)
 	if err != nil {
 		return nil, err
 	}

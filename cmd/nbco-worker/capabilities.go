@@ -39,7 +39,11 @@ func workerVersion() string {
 type localInventory struct{ engines, tools []string }
 
 func inspectInventory(cfg Config) localInventory {
-	return localInventory{installedEngines(cfg), availableTools(cfg.ReportTools, commandExists)}
+	tools := availableTools(cfg.ReportTools, commandExists)
+	for _, s := range cfg.localSkills {
+		tools = append(tools, "skill:"+s.name)
+	}
+	return localInventory{installedEngines(cfg), tools}
 }
 
 func collectCapabilities(cfg Config) CapabilityReport {

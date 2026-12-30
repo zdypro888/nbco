@@ -562,10 +562,26 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, data)
 }
 
+// A client navigating away cancels outstanding reads. Do not suppress a
+// database failure or timeout merely because the request also ended.
+func canceledRead(r *http.Request, err error) bool {
+	return errors.Is(r.Context().Err(), context.Canceled) && errors.Is(err, context.Canceled)
+}
+
 func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return
+	}
+	days := 0
+	if raw := r.URL.Query().Get("work_days"); raw != "" {
+		var err error
+		days, err = strconv.Atoi(raw)
+		if err != nil || days < 1 || days > 90 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "work_days 必须是 1 到 90 的整数"})
+			return
+		}
 	}
 	limit := 100
 	if raw := strings.TrimSpace(r.URL.Query().Get("limit")); raw != "" {
@@ -611,13 +627,42 @@ func (s *Server) handleUsers(w http.ResponseWriter, r *http.Request) {
 		Source: "users", Terms: terms, Filters: filters, Limit: limit, Offset: offset,
 	})
 	if err != nil {
+		if canceledRead(r, err) {
+			return
+		}
 		slog.Error("读取成员目录失败", "user", u.ID, "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取成员目录失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	page := map[string]any{
 		"users": rows, "limit": limit, "offset": offset, "next_offset": offset + len(rows),
-	})
+	}
+	if days > 0 && !u.IsWorker && strings.TrimSpace(r.Header.Get("X-Ihtml-User")) == "" {
+		ids := make([]int64, 0, len(rows))
+		for _, row := range rows {
+			var item struct {
+				ID int64 `json:"user_id"`
+			}
+			if err := json.Unmarshal(row, &item); err != nil || item.ID <= 0 {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "无法读取成员编号"})
+				return
+			}
+			if u.IsSuperadmin || item.ID == u.ID {
+				ids = append(ids, item.ID)
+			}
+		}
+		work, err := s.store.WorkResults(r.Context(), u.ID, ids, days)
+		if err != nil {
+			if canceledRead(r, err) {
+				return
+			}
+			slog.Error("读取成员工作统计失败", "user", u.ID, "err", err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取成员工作统计失败"})
+			return
+		}
+		page["work_results"] = work
+	}
+	writeJSON(w, http.StatusOK, page)
 }
 
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {

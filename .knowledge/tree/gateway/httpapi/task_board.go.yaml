@@ -24,9 +24,9 @@ nodes:
       anchor:
         file: gateway/httpapi/task_board.go
         symbol: Server.handleTaskBoard
-        hash: sha256:696c7f7c8ee9d9c77719db53330723cfe0da9330a113e0e2b19f2404d0674d6f
-        struct_hash: sha256:5a5b95184cd24ebc1884e932271a7342afd9d83ee084ed9853fa38109155d43c
-        doc_struct_hash: sha256:5a5b95184cd24ebc1884e932271a7342afd9d83ee084ed9853fa38109155d43c
-        lines: [29, 94]
+        hash: sha256:71cd42faa30a2a7d0ae066e77486bdaec09a1e4bbc8443c395c42250c27290ec
+        struct_hash: sha256:0965b0301307cc437f4adf60a4b4d0c8c97a60914f879fd52b887da977a8ff4d
+        doc_struct_hash: sha256:0965b0301307cc437f4adf60a4b4d0c8c97a60914f879fd52b887da977a8ff4d
+        lines: [29, 97]
       status: fresh
       since: 2026-12-28T17:14:20.558246Z

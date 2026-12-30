@@ -1,0 +1,43 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/work_results_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/work_results_test.go
+        hash: sha256:6a22cccc35a6527b5968507f948b127a783cec73602df7b37c67c67914096520
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:55:52.467779Z
+    - id: gateway/httpapi/work_results_test.go#TestWorkResultsDirectory
+      level: function
+      anchor:
+        file: gateway/httpapi/work_results_test.go
+        symbol: TestWorkResultsDirectory
+        hash: sha256:82f16ee32a65e5d5babd677f7acbd54994f6fbed5aa66974632407debac3e13e
+        struct_hash: sha256:ed14381394f6fc416786a2008a0a64a324020b857c5d954a86fe6aa199758548
+        doc_struct_hash: sha256:ed14381394f6fc416786a2008a0a64a324020b857c5d954a86fe6aa199758548
+        lines: [11, 53]
+      status: fresh
+      since: 2026-12-30T10:55:52.46769Z
+    - id: gateway/httpapi/work_results_test.go#TestExternalApprovalNamesPlugin
+      level: function
+      anchor:
+        file: gateway/httpapi/work_results_test.go
+        symbol: TestExternalApprovalNamesPlugin
+        hash: sha256:dfb35fb7eb32aa3f541fb3430dd57c79ab0f6ed931eaac7bbc129adf0c05487c
+        struct_hash: sha256:fadbd1f1cdd65ac059886d5c1cb159b237926ed939a6573dd4c820777a092f97
+        doc_struct_hash: sha256:fadbd1f1cdd65ac059886d5c1cb159b237926ed939a6573dd4c820777a092f97
+        lines: [55, 60]
+      status: fresh
+      since: 2026-12-30T10:55:52.46813Z
+    - id: gateway/httpapi/work_results_test.go#TestCanceledReadOnlySkipsClientCancellation
+      level: function
+      anchor:
+        file: gateway/httpapi/work_results_test.go
+        symbol: TestCanceledReadOnlySkipsClientCancellation
+        hash: sha256:7d750c61c0fc779e3b4db297b6ce0fbbfb99a799d354a8358acf6529903425e6
+        struct_hash: sha256:91cf9b9b209885fa706b802b27a787545f7583e246ab35e0a1c4df63bff74565
+        doc_struct_hash: sha256:91cf9b9b209885fa706b802b27a787545f7583e246ab35e0a1c4df63bff74565
+        lines: [14, 25]
+      status: fresh
+      since: 2026-12-30T11:04:16.071458Z

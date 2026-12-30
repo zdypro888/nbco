@@ -1,0 +1,91 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/local_skills.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        hash: sha256:7c8cfde42d268e5a9dace73df85b8817b25761c32938efe932c3ae3086387fda
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:50:04.985723Z
+    - id: cmd/nbco-worker/local_skills.go#localSkill
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        symbol: localSkill
+        hash: sha256:72343d1fbf1356ffbd97981ffba7955fc3735bbab46aa9aab354b13f78cb8e8e
+        struct_hash: sha256:5f1acf382a32611ed23a69a7cba2da13f54fdc85598b4b96951b5b3abc0affed
+        doc_struct_hash: sha256:5f1acf382a32611ed23a69a7cba2da13f54fdc85598b4b96951b5b3abc0affed
+        lines: [26, 29]
+      status: fresh
+      since: 2026-12-30T10:50:04.985608Z
+    - id: cmd/nbco-worker/local_skills.go#skillFile
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        symbol: skillFile
+        hash: sha256:16b8b16fcd22242080f96e05ec1c4597ffdb3e9354fbfa4d855312bae405e356
+        struct_hash: sha256:6bef74310fa030ed8d825bdb5b942a0d419b1659c79a2d2d1c8318fcf1d19c78
+        doc_struct_hash: sha256:6bef74310fa030ed8d825bdb5b942a0d419b1659c79a2d2d1c8318fcf1d19c78
+        lines: [30, 34]
+      status: fresh
+      since: 2026-12-30T10:50:04.986646Z
+    - id: cmd/nbco-worker/local_skills.go#loadLocalSkills
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        symbol: loadLocalSkills
+        hash: sha256:ceb09499df7ffe513bc5dd8c2370179e943740a4188a502a3121cad1d3fe9a47
+        struct_hash: sha256:263714a36e9076a7409a778a9f2e2e6c45e1c9e48f305b18434cfdad703d6370
+        doc_struct_hash: sha256:263714a36e9076a7409a778a9f2e2e6c45e1c9e48f305b18434cfdad703d6370
+        lines: [38, 58]
+      status: fresh
+      since: 2026-12-30T10:50:04.987631Z
+      entries:
+        - id: e_fce4335d
+          kind: contract
+          text: 仅信任本机配置给出的独立目录。启动读取快照，不执行安装、不扫描项目；工作机报告只提供 skill:<name>，模型看到目录简介并按需读取。内容参与会话指纹，任务临时副本不能成为工作成果、监督证据或可重用权限。
+          confidence: verified
+          at: 2026-12-30T10:50:06.257977Z
+          confirmed_at: 2026-12-30T10:50:06.631589Z
+          author: codex
+      keywords:
+        - agent skills
+        - skill.md
+        - 插件
+        - 工作机技能
+        - skill_paths
+        - 本地脚本
+    - id: cmd/nbco-worker/local_skills.go#readLocalSkill
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        symbol: readLocalSkill
+        hash: sha256:178f8ccfcc017cf457ff683c4144053d61b5239703420e5a5733d5bd4d596bd3
+        struct_hash: sha256:5166f296243e75629633ec8080f66cb495d8d5d9b1c8188e6f4cef6d9a7e08f2
+        doc_struct_hash: sha256:5166f296243e75629633ec8080f66cb495d8d5d9b1c8188e6f4cef6d9a7e08f2
+        lines: [60, 131]
+      status: fresh
+      since: 2026-12-30T10:50:04.988776Z
+    - id: cmd/nbco-worker/local_skills.go#localSkill.parseManifest
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        symbol: localSkill.parseManifest
+        hash: sha256:2477c5b14e472c9bbf2d1a601a0e400c76405d38a80ebe5be9cafa19456a9277
+        struct_hash: sha256:847eee2571485107dc176f17c09da2be48fa9e5d7a13e636ffa9ec51f007a58f
+        doc_struct_hash: sha256:847eee2571485107dc176f17c09da2be48fa9e5d7a13e636ffa9ec51f007a58f
+        lines: [133, 156]
+      status: fresh
+      since: 2026-12-30T10:50:04.98977Z
+    - id: cmd/nbco-worker/local_skills.go#Run.stageLocalSkills
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills.go
+        symbol: Run.stageLocalSkills
+        hash: sha256:db2e8188b424e025aba6b5d1d2aa7304bfce8447c1c46bbf7a1df1f75f69a1e4
+        struct_hash: sha256:540a6f5b26d38fca9f49511cb60398603cffd7a2bd47dcbfebc1bcd93af29738
+        doc_struct_hash: sha256:52d0dbdb7e66fdb9f11bfdb2c4f4982ae810c0a5b226b869d7db1c9935f4d910
+        lines: [158, 200]
+      status: fresh
+      since: 2026-12-30T10:50:04.990546Z

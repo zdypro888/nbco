@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T06:59:12.755283Z
+    - id: cmd/nbco-worker/skill_references_test.go#TestBuiltinLoadsChosenSkillThroughHTTP
+      level: function
+      anchor:
+        file: cmd/nbco-worker/skill_references_test.go
+        symbol: TestBuiltinLoadsChosenSkillThroughHTTP
+        hash: sha256:594e48d08a2e9975e7c01fff5100be6be220f2d057a19cd989bd01173cfaa1bd
+        struct_hash: sha256:3e2105f155635fc4f291d82383376916e48d61aedb3e6e87bba24630f0e2990b
+        doc_struct_hash: sha256:cb3d7bea63d73a85dbf5e3e1bc4a47d9059709a941268a11b3d579ba9a27948e
+        lines: [80, 183]
+      status: fresh
+      since: 2026-12-30T10:50:05.011047Z

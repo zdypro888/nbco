@@ -1108,11 +1108,12 @@ type AssigneeStats struct {
 	OverdueNow           int64 // 其中已过截止
 	Awaiting             int64 // 已提交待验收
 	Accepted             int64 // 验收通过总数
-	AcceptedWithDeadline int64 // 其中有截止时间的
-	AcceptedOnTime       int64 // 其中截止前通过的
+	AcceptedWithDeadline int64 // 其中有截止时间和实际提交时间的
+	AcceptedOnTime       int64 // 其中最终提交不晚于截止时间的
+	MissingSubmission    int64 // 有截止时间但未记录提交时刻
 }
 
-// StatsOfAssignee 某执行人的任务统计。按时率以验收时间（updated_at）对比截止时间近似。
+// StatsOfAssignee 按最终提交时间判断按时率，避免把等待验收的时间算给提交者。
 func (s *Store) StatsOfAssignee(ctx context.Context, userID int64) (*AssigneeStats, error) {
 	var st AssigneeStats
 	err := s.pool.QueryRow(ctx,
@@ -1121,10 +1122,11 @@ func (s *Store) StatsOfAssignee(ctx context.Context, userID int64) (*AssigneeSta
 		   count(*) FILTER (WHERE status IN ('pending','in_progress','awaiting_input') AND deadline IS NOT NULL AND deadline < now()),
 		   count(*) FILTER (WHERE status = 'done'),
 		   count(*) FILTER (WHERE status = 'accepted'),
-		   count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL),
-		   count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND updated_at <= deadline)
+		   count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND submitted_at IS NOT NULL),
+		   count(*) FILTER (WHERE status = 'accepted' AND submitted_at <= deadline),
+		   count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND submitted_at IS NULL)
 		 FROM tasks WHERE assignee_id = $1`, userID).
-		Scan(&st.Open, &st.OverdueNow, &st.Awaiting, &st.Accepted, &st.AcceptedWithDeadline, &st.AcceptedOnTime)
+		Scan(&st.Open, &st.OverdueNow, &st.Awaiting, &st.Accepted, &st.AcceptedWithDeadline, &st.AcceptedOnTime, &st.MissingSubmission)
 	return &st, err
 }
 

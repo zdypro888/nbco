@@ -57,9 +57,9 @@ nodes:
       anchor:
         file: store/data_read.go
         symbol: dataSourceDefs
-        hash: sha256:4979a430fd29a6e4f6c20b2d50eb31d0996cec48dcbcf15659fc73a3bb50c003
-        struct_hash: sha256:ec314f7633171fcb89323249c96946b1683d1e7a0c7cc967fa24a06d593c6e88
-        doc_struct_hash: sha256:ec314f7633171fcb89323249c96946b1683d1e7a0c7cc967fa24a06d593c6e88
+        hash: sha256:32f9abad24f16090dc436ba578bcae536dc12dbd4ec9d568b2ec9f0679ca7fb7
+        struct_hash: sha256:4c45713343c62240a21ae7113d2532b58d1176efd8d2043cd0911e8b50e89c43
+        doc_struct_hash: sha256:4c45713343c62240a21ae7113d2532b58d1176efd8d2043cd0911e8b50e89c43
         lines: [57, 813]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z

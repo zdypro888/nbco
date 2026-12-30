@@ -778,7 +778,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			'last_test_result', s.last_test_result, 'last_test_ok', s.last_test_ok,
 			'created_by', s.created_by, 'created_at', s.created_at, 'updated_at', s.updated_at
 		) AS item, s.updated_at AS sort_at, s.id AS sort_id
-		FROM script_tools s WHERE $2`,
+		FROM script_tools s WHERE $2 AND NOT s.personal`,
 		semanticID: "script_tool_id", semanticFields: []string{"name", "description", "runtime", "input_schema", "enabled", "required_action", "last_test_result"},
 	},
 	"eval_cases": {

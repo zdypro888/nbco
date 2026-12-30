@@ -74,6 +74,10 @@ type Config struct {
 	// ReportTools adds names to look up on PATH. Never start these programs
 	// or publish paths, arguments or environment values during discovery.
 	ReportTools []string `json:"report_tools,omitempty"`
+	// Only explicit local directories are trusted. Never accept skill paths
+	// from a task or look for manifests in a user-supplied checkout.
+	SkillPaths  []string `json:"skill_paths,omitempty"`
+	localSkills []localSkill
 }
 
 func configPath(override string) string {
@@ -408,6 +412,10 @@ func loadConfigForRun(cfgFile, engine, bin string) (Config, string) {
 		log.Printf("%v。当前使用中枢内置智能体，安装对应 CLI 后重启可恢复", err)
 		cfg.Engine, cfg.Bin = engineBuiltin, engineBuiltin
 	}
+	cfg.localSkills, err = loadLocalSkills(cfg.SkillPaths)
+	if err != nil {
+		log.Printf("本地技能检查，%v", err)
+	}
 	return cfg, path
 }
 
@@ -483,6 +491,9 @@ func checkWorkerModels(ctx context.Context, cfg Config) (execution, review *Engi
 
 func doctor(args []string) {
 	cfg := printWorkerStatus("doctor", args)
+	if len(cfg.SkillPaths) != len(cfg.localSkills) {
+		log.Fatalf("本地技能仅加载 %d/%d，请核对 skill_paths", len(cfg.localSkills), len(cfg.SkillPaths))
+	}
 	if cfg.Engine != engineBuiltin {
 		fmt.Printf("cli: %s ok\n", cfg.Bin)
 	}

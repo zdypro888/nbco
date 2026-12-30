@@ -1,0 +1,135 @@
+schema: 1
+nodes:
+    - id: mcptools/catalog.go
+      level: file
+      anchor:
+        file: mcptools/catalog.go
+        hash: sha256:958a7c5feaf3c285ca69572b020cd9bdeb9e07b31bd2380c1e0919b242a99466
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:45:53.554347Z
+    - id: mcptools/catalog.go#Watch
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: Watch
+        hash: sha256:7a01466a62a236a27b375830bed2ae0ca19f5663997c5b157b9d75bd52a757b7
+        struct_hash: sha256:0295140f8fc372bc9d2721a231bf7bf7a19f098658223e1f7e8b528c26d8fd3a
+        doc_struct_hash: sha256:0295140f8fc372bc9d2721a231bf7bf7a19f098658223e1f7e8b528c26d8fd3a
+        lines: [37, 49]
+      status: fresh
+      since: 2026-12-30T10:45:53.554245Z
+      entries:
+        - id: e_5a07fe95
+          kind: contract
+          text: 对话只从最新完整快照发现已授权工具。未配置 tools 保持旧权限与 execute 行为；显式 {} 禁用服务。显式白名单下 write/execute 需跨轮确认且不进群，read 仍需服务权限和群开关。任何新定义必须同时刷新运行时绑定和交互确认绑定，不能在刷新目录时重放业务调用。
+          confidence: verified
+          at: 2026-12-30T10:46:05.809603Z
+          confirmed_at: 2026-12-30T10:46:06.16958Z
+          author: codex
+      keywords:
+        - 外接插件
+        - mcp 动态发现
+        - tools/list
+        - notifications/tools/list_changed
+        - 插件白名单
+        - mcp 审批
+    - id: mcptools/catalog.go#Catalog.Tools
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: Catalog.Tools
+        hash: sha256:503c9cedf178ee5bbff886a91fa09b8f204c73977e8024339bc7dc3f36f90198
+        struct_hash: sha256:dcb31f91044259c627e1e37ae328340353e95f247d2eea66811e19d828d9c514
+        doc_struct_hash: sha256:dcb31f91044259c627e1e37ae328340353e95f247d2eea66811e19d828d9c514
+        lines: [51, 59]
+      status: fresh
+      since: 2026-12-30T10:45:53.55503Z
+    - id: mcptools/catalog.go#Catalog.Close
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: Catalog.Close
+        hash: sha256:07aaf5acc8dc75b8cc651a13d6b004da1ed87aebd1f094b470b4ced1f4ac7571
+        struct_hash: sha256:df6269b51f68fd7d9e7691697bb0d16e14641da0230085027423d79a41708bc0
+        doc_struct_hash: sha256:df6269b51f68fd7d9e7691697bb0d16e14641da0230085027423d79a41708bc0
+        lines: [61, 61]
+      status: fresh
+      since: 2026-12-30T10:45:53.555622Z
+    - id: mcptools/catalog.go#source.watch
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: source.watch
+        hash: sha256:23bf6d77f58e432a389966ceebac0b881e97b5e4a919a1a3636209fa99b0124d
+        struct_hash: sha256:6fae6c2127c67a7ddb648f32e7caa04a09bca912582ae8564b0db1f89947c077
+        doc_struct_hash: sha256:6fae6c2127c67a7ddb648f32e7caa04a09bca912582ae8564b0db1f89947c077
+        lines: [70, 114]
+      status: fresh
+      since: 2026-12-30T10:45:53.556204Z
+    - id: mcptools/catalog.go#source.notify
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: source.notify
+        hash: sha256:dde062da5c1cf924e1e87695bd0c35a13d598cf7ce8ef5d0d272a3b71e6f6aee
+        struct_hash: sha256:f3f74467af75dc60c29d7e4667d3371df390bbd649c6e64d38bb8dff480a3099
+        doc_struct_hash: sha256:f3f74467af75dc60c29d7e4667d3371df390bbd649c6e64d38bb8dff480a3099
+        lines: [63, 68]
+      status: fresh
+      since: 2026-12-30T10:45:53.556736Z
+    - id: mcptools/catalog.go#source.refresh
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: source.refresh
+        hash: sha256:7f94229f0e28ea9d0e388b811ff6a4e9a2f186c619152060351e489049032374
+        struct_hash: sha256:4cc51bbad4eeb28c5b2031de0117a9606fef9599d8bc9f9742a82d3152ba52d4
+        doc_struct_hash: sha256:4cc51bbad4eeb28c5b2031de0117a9606fef9599d8bc9f9742a82d3152ba52d4
+        lines: [122, 153]
+      status: fresh
+      since: 2026-12-30T10:45:53.557425Z
+    - id: mcptools/catalog.go#source.disconnect
+      level: function
+      anchor:
+        file: mcptools/catalog.go
+        symbol: source.disconnect
+        hash: sha256:4c3891e62ea391bb41452c5ee1a9d9ef2f82dd3c8b35cfb2e0aa15f14643eff6
+        struct_hash: sha256:0f663cf29d8d4c2c95139fde88c4d4a7cc909df0fc9900915586bdc7125dab48
+        doc_struct_hash: sha256:0f663cf29d8d4c2c95139fde88c4d4a7cc909df0fc9900915586bdc7125dab48
+        lines: [116, 120]
+      status: fresh
+      since: 2026-12-30T10:45:53.558183Z
+    - id: mcptools/catalog.go#snapshot
+      level: decl
+      anchor:
+        file: mcptools/catalog.go
+        symbol: snapshot
+        hash: sha256:e56caed4667c4863d196c30f5efa653429beb500b6d60e0d38c2aa58f85304d9
+        struct_hash: sha256:b5bf3d1fff7658ad4f7bebf9e1d7ad9cb111d107f65e13d2bcaa869ba791a2f7
+        doc_struct_hash: sha256:b5bf3d1fff7658ad4f7bebf9e1d7ad9cb111d107f65e13d2bcaa869ba791a2f7
+        lines: [31, 35]
+      status: fresh
+      since: 2026-12-30T10:45:53.558773Z
+    - id: mcptools/catalog.go#source
+      level: decl
+      anchor:
+        file: mcptools/catalog.go
+        symbol: source
+        hash: sha256:7249edcfafe815c67c22b27a027c7dd30d45d8914b5677be9c6e0a85c19ff119
+        struct_hash: sha256:0d0318fa3afc26937a67c33e1beb66f291abe8f96682cc74012d02710769e81b
+        doc_struct_hash: sha256:0d0318fa3afc26937a67c33e1beb66f291abe8f96682cc74012d02710769e81b
+        lines: [25, 29]
+      status: fresh
+      since: 2026-12-30T10:45:53.55934Z
+    - id: mcptools/catalog.go#Catalog
+      level: decl
+      anchor:
+        file: mcptools/catalog.go
+        symbol: Catalog
+        hash: sha256:412111976695bbf7f20d5b4d5aacbb8935abda25f9b95a42b9450b4905c77611
+        struct_hash: sha256:ab38b9745978881736aff87845250743b4b3dfe743cb2487ec4fc78e7b43e725
+        doc_struct_hash: sha256:ac6a0f89496b00ccc233240f5c5c264c01bd0a44727dbabd49ba5f77deecfc04
+        lines: [16, 23]
+      status: fresh
+      since: 2026-12-30T10:45:53.559884Z

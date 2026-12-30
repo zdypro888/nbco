@@ -72,6 +72,9 @@ func (s *Server) handleTaskBoard(w http.ResponseWriter, r *http.Request) {
 		tasks, err = s.tasksJSON(ctx, board.Tasks, u)
 	}
 	if err != nil {
+		if canceledRead(r, err) {
+			return
+		}
 		slog.Error("读取工作中心失败", "user", u.ID, "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取工作中心失败"})
 		return

@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: tools/work_results_test.go
+      level: file
+      anchor:
+        file: tools/work_results_test.go
+        hash: sha256:66e782086f7c0050e26f947caa8961d406497fe3c55b7434ddbde899a7f99ea4
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:55:52.454018Z
+    - id: tools/work_results_test.go#TestWorkResultsTool
+      level: function
+      anchor:
+        file: tools/work_results_test.go
+        symbol: TestWorkResultsTool
+        hash: sha256:c6a4ac4cc75eb06be8f4912861c91f848290faf5a80df057339bc6e770df0c03
+        struct_hash: sha256:75a4b13fab611ab0abddc227473601b816d35b37a3b5528bf4627aed44d0235e
+        doc_struct_hash: sha256:75a4b13fab611ab0abddc227473601b816d35b37a3b5528bf4627aed44d0235e
+        lines: [8, 32]
+      status: fresh
+      since: 2026-12-30T10:55:52.453997Z

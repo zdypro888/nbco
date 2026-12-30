@@ -63,3 +63,14 @@ nodes:
         lines: [246, 283]
       status: fresh
       since: 2026-12-30T09:39:39.702559Z
+    - id: tools/toolbox.go#toolboxTools
+      level: function
+      anchor:
+        file: tools/toolbox.go
+        symbol: toolboxTools
+        hash: sha256:108c8718dc4196bd904ab194ff33d3c2a782eff9b9442ca97c844d4de5f97de5
+        struct_hash: sha256:63e070e7df514ec09a947eda9b2bda391ef88f718ef7579553696ecace0763f9
+        doc_struct_hash: sha256:63e070e7df514ec09a947eda9b2bda391ef88f718ef7579553696ecace0763f9
+        lines: [34, 38]
+      status: fresh
+      since: 2026-12-30T10:40:51.104996Z

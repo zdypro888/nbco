@@ -1,0 +1,54 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/local_skills_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/local_skills_test.go
+        hash: sha256:f5b99a88b27a1012666aae0e741073e47d09f41ea0f73d104725677fdb8c8d63
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:50:04.991116Z
+    - id: cmd/nbco-worker/local_skills_test.go#TestLocalSkillScopeAndRuntime
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills_test.go
+        symbol: TestLocalSkillScopeAndRuntime
+        hash: sha256:55f48d4b20b8e124c8aee9a381cc3f347622a77ae04ea0124abdba5086921ab6
+        struct_hash: sha256:dcf1bf52608c5dcc05a54ef9c40ab933e8c97b3c280cc811401a8fd88bbd754d
+        doc_struct_hash: sha256:dcf1bf52608c5dcc05a54ef9c40ab933e8c97b3c280cc811401a8fd88bbd754d
+        lines: [34, 94]
+      status: fresh
+      since: 2026-12-30T10:50:04.991098Z
+    - id: cmd/nbco-worker/local_skills_test.go#TestLocalSkillRejectsInvalidPackages
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills_test.go
+        symbol: TestLocalSkillRejectsInvalidPackages
+        hash: sha256:5e76376e2a857c588c3515931a765d6ad77d998b26175ed8522631734b30b1e7
+        struct_hash: sha256:1dba58e9f8424849bff70666df91096503e32a2fc534294024552a92ac48dad8
+        doc_struct_hash: sha256:1dba58e9f8424849bff70666df91096503e32a2fc534294024552a92ac48dad8
+        lines: [96, 126]
+      status: fresh
+      since: 2026-12-30T10:50:04.991752Z
+    - id: cmd/nbco-worker/local_skills_test.go#sampleLocalSkill
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills_test.go
+        symbol: sampleLocalSkill
+        hash: sha256:938c38c02b7233ee6ed2a24e5e80dda06f7839f89617d13d1c44dfebdb17e63e
+        struct_hash: sha256:56ec10c9a0a89a6d52d41efee662051cafe27d7e1291668734bd8a34d8c87d59
+        doc_struct_hash: sha256:56ec10c9a0a89a6d52d41efee662051cafe27d7e1291668734bd8a34d8c87d59
+        lines: [12, 32]
+      status: fresh
+      since: 2026-12-30T10:50:04.992563Z
+    - id: cmd/nbco-worker/local_skills_test.go#TestBundledCSVSkill
+      level: function
+      anchor:
+        file: cmd/nbco-worker/local_skills_test.go
+        symbol: TestBundledCSVSkill
+        hash: sha256:f2b243e775aad5fee1865e04d95b21eccbf5647c2761401c27c4c1869703274a
+        struct_hash: sha256:5c0ea96e823145e238c76e8dae55edbd0739231eb7910b88fb3b0c512729d479
+        doc_struct_hash: sha256:5c0ea96e823145e238c76e8dae55edbd0739231eb7910b88fb3b0c512729d479
+        lines: [13, 48]
+      status: fresh
+      since: 2026-12-30T11:04:14.964482Z

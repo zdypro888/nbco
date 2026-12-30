@@ -19,3 +19,14 @@ nodes:
         lines: [65, 90]
       status: fresh
       since: 2026-12-28T14:09:11.788321Z
+    - id: chat/approval_test.go#TestDurableApprovalToolsRejectUnknownAndChangedArguments
+      level: function
+      anchor:
+        file: chat/approval_test.go
+        symbol: TestDurableApprovalToolsRejectUnknownAndChangedArguments
+        hash: sha256:76b879e7c952d115fc534b6f70fdc065f12519f532c711efa15c0ce233c6f841
+        struct_hash: sha256:51be4ab05e2fa0177b38121de00961d11a31d97f6a138d26d94e1ca0d1473160
+        doc_struct_hash: sha256:51be4ab05e2fa0177b38121de00961d11a31d97f6a138d26d94e1ca0d1473160
+        lines: [17, 51]
+      status: fresh
+      since: 2026-12-30T10:45:53.590624Z

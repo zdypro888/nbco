@@ -32,6 +32,15 @@ func TestDurableApprovalToolsRejectUnknownAndChangedArguments(t *testing.T) {
 	if err := validateResumedTools([]ai.Tool{tool}, pending); err != nil {
 		t.Fatal(err)
 	}
+	changed := tool
+	changed.ApprovalBinding = "new-plugin-contract"
+	if err := validateResumedTools([]ai.Tool{changed}, pending); err == nil {
+		t.Fatal("changed plugin accepted with an older approval")
+	}
+	bound, err := durableApprovalTools([]ai.Tool{changed}, []ai.ApprovalTool{{InterruptID: "i", ToolName: "danger", Args: pending[0].Args}})
+	if err != nil || validateResumedTools([]ai.Tool{changed}, bound) != nil || validateResumedTools([]ai.Tool{tool}, bound) == nil {
+		t.Fatal("plugin approval binding", err)
+	}
 	pending[0].Args = json.RawMessage(`{"id":2}`)
 	if err := validateResumedTools([]ai.Tool{tool}, pending); err == nil {
 		t.Fatal("changed arguments accepted")

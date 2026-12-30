@@ -1,0 +1,49 @@
+schema: 1
+nodes:
+    - id: store/work_results.go
+      level: file
+      anchor:
+        file: store/work_results.go
+        hash: sha256:928c189592bc922f8d4cb955daae340f7652c7257f119a3911299d86ca762ac0
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-30T10:55:52.442099Z
+    - id: store/work_results.go#WorkResult
+      level: decl
+      anchor:
+        file: store/work_results.go
+        symbol: WorkResult
+        hash: sha256:03490d25ad036bbbb125b3f2ddfc2e59e9aeabca25338257d49666c801767548
+        struct_hash: sha256:9e8ac75ecb59a19e48cced0fb4273013c088fd790e5cbdd0ba5dad2048a8e25a
+        doc_struct_hash: sha256:3583ff01cfa4bd11eaee77a73cf3997088ef6b35d061714543229a9ce6b8f352
+        lines: [5, 24]
+      status: fresh
+      since: 2026-12-30T10:55:52.441989Z
+    - id: store/work_results.go#Store.WorkResults
+      level: function
+      anchor:
+        file: store/work_results.go
+        symbol: Store.WorkResults
+        hash: sha256:ea2cc180a68484fdc7988ea4dacf81b094b6192f2ffdb5cdf8b8eee418d1bdbd
+        struct_hash: sha256:f6932a63bd298834a961b3c29ad6e35ace4567ac591ad54da3f0f1d5cf4942b5
+        doc_struct_hash: sha256:bb410a598e093dd8ba671edd8491bbcb118e82635107f87dbba2e26c0dd52324
+        lines: [26, 91]
+      status: fresh
+      since: 2026-12-30T10:55:52.44257Z
+      entries:
+        - id: e_ba110ef7
+          kind: contract
+          text: 周期内的正式验收看 task_outcomes 记录时的责任人，首次按 task_id 追溯窗口前历史；可同时有退回和通过。按时率看 submitted_at 和 deadline 都齐全的终稿。自行归档排除级联父项。独立执行排除 task_id 有值的任务，发起人和执行机两端不能相加。
+          confidence: verified
+          at: 2026-12-30T10:55:53.878025Z
+          confirmed_at: 2026-12-30T10:55:54.367246Z
+          author: codex
+      keywords:
+        - get_user_stats
+        - 工作统计
+        - 工作成果
+        - 效率
+        - 首次验收
+        - 退回返工
+        - 成员目录
+        - work_days

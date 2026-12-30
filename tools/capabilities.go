@@ -548,11 +548,11 @@ func CapabilityRegistry(ctx context.Context, d Deps, u *store.User, includeUnava
 			return nil, err
 		}
 	}
-	available := map[string]bool{}
+	available := map[string]ai.Tool{}
 	filterInput := make([]ai.Tool, len(all))
 	copy(filterInput, all)
 	for _, t := range filterByPerm(filterInput, u, grants) {
-		available[t.Name] = true
+		available[t.Name] = t
 	}
 	out := make([]Capability, 0, len(all))
 	seen := map[string]bool{}
@@ -561,6 +561,10 @@ func CapabilityRegistry(ctx context.Context, d Deps, u *store.User, includeUnava
 			continue
 		}
 		seen[t.Name] = true
+		bound, ok := available[t.Name]
+		if ok {
+			t = bound
+		}
 		c := capabilityForTool(t)
 		if stat, ok := usage[t.Name]; ok {
 			c.Usage30D = stat.Calls
@@ -568,7 +572,7 @@ func CapabilityRegistry(ctx context.Context, d Deps, u *store.User, includeUnava
 			lastUsedAt := stat.LastUsedAt
 			c.LastUsedAt = &lastUsedAt
 		}
-		c.Available = available[t.Name]
+		c.Available = ok
 		if c.RequiredAction != "" && c.RequiredAction != reqSuper {
 			if u.IsSuperadmin {
 				c.GrantedTargets = []string{store.TargetAll}

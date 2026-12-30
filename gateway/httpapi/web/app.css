@@ -1404,6 +1404,19 @@ body:has(.action-dialog[open]) { overflow: hidden; }
 }
 .directory-main details { max-width: 100%; white-space: pre-wrap; }
 .directory-main summary { cursor: pointer; color: #204dac; }
+.directory-row.member-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  row-gap: 0;
+}
+.member-work {
+  grid-column: 1 / -1;
+  padding-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.member-work summary { cursor: pointer; color: var(--blue); }
+.member-work[open] summary { margin-bottom: 4px; }
 .directory-search:focus { outline: none; }
 .directory-search:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .directory-main strong { font-size: 14px; font-weight: 600; }
