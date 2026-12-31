@@ -10,7 +10,7 @@ import { uploadBatch, sendBatch } from "./uploads.js";
 import { evalPanel, evalAction } from "./evals.js";
 import { openExtensions } from "./extensions.js";
 import { mountWaits } from "./waits.js";
-import { mountToday, openDayMaterial } from "./today.js";
+import { mountToday, openDayMaterial, openDayEntry } from "./today.js";
 import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
 import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes, workerSummary, workerDiagnostics } from "./model-check.js";
@@ -195,7 +195,7 @@ function syncBrowserLocation() {
   const next = new URL(window.location.href);
   next.searchParams.set("view", state.route);
   next.searchParams.delete("followups");
-  for(const key of ["expense","month","scope","focus","material"])next.searchParams.delete(key);
+  for(const key of ["expense","month","scope","focus","material","item"])next.searchParams.delete(key);
   if (state.route === "workspace" && state.workspacePage) {
     next.searchParams.set("workspace_page", state.workspacePage);
   } else {
@@ -399,6 +399,7 @@ function openDayItem(item) {
   case "expense":
     Object.assign(state.expenses,{open:item.id,month:item.month,team:!!item.team});
     return loadRoute("expenses");
+  case "custom": return openDayEntry(item,state,{api,esc,fmtTime,invoke:invokeTool});
   case "material": return openDayMaterial(item.id,state,{api,esc,fmtTime,invoke:invokeTool,downloadFile,
       canSelect:canStartWorkflow()&&!state.workflowPending,
       select(files) {
@@ -1714,8 +1715,9 @@ async function enter(token) {
   const id = Number(params.get("schedule"));
   if (owner.route === "schedules" && Number.isSafeInteger(id) && id > 0) owner.schedulePage = scheduleFilter(id);
   await loadRoute(owner.route, { taskID: params.get("task"), scope: taskScope(params), followups: params.get("followups") === "1", focus:Number(params.get("focus")) });
-  const material=Number(params.get("material"));
+  const material=Number(params.get("material")), item=Number(params.get("item"));
   if(owner===state && owner.route==="command" && !owner.me.is_worker && Number.isSafeInteger(material) && material>0) openDayItem({kind:"material",id:material});
+  else if(owner===state && owner.route==="command" && !owner.me.is_worker && Number.isSafeInteger(item) && item>0) openDayItem({kind:"custom",id:item});
 }
 
 async function loadRoute(route, { taskID, scope, message = "", followups = false, focus, question } = {}) {

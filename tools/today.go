@@ -73,7 +73,7 @@ func dayTools(d Deps, u *store.User) []ai.Tool {
 			if entry.ClosedAt != nil {
 				state = "已完成"
 			}
-			return completedToolResult(ctx, fmt.Sprintf("自建待办 #%d（版本 %d）%s。", entry.ID, entry.Revision, state), map[string]any{"kind": "custom", "id": entry.ID, "revision": entry.Revision, "closed": entry.ClosedAt != nil}), nil
+			return completedToolResult(ctx, fmt.Sprintf("自建待办 #%d（版本 %d）%s。", entry.ID, entry.Revision, state), map[string]any{"kind": "custom", "id": entry.ID, "revision": entry.Revision, "closed": entry.ClosedAt != nil, "closed_at": entry.ClosedAt}), nil
 		}),
 		tool("complete_material", "仅在本人明确要求下将今日待办中已自行处理的上传材料标记为完成。保留文件，不会关闭已派发任务。", obj(map[string]any{
 			"id": p("integer", "my_day 的 material 编号"), "revision": p("integer", "my_day 的材料版本"),

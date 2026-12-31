@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:3525a435b3e120515145785f26e75b579295c497b338c2ef0c8b274e844e6bbd
+        hash: sha256:e71f941c0bc395d8faf92212ef31419703eb0b5c9d48272979d9081a3d25b20f
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -226,9 +226,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: syncBrowserLocation
-        hash: sha256:4c8a13fd55ee3c8928d49a8bae85a90d4ec3d9111ff2c492d481b8b7013b832c
-        struct_hash: sha256:08109874c1ea6193eee6eb04703cfa946fd1132b13f95d7bbb27680ddbb41901
-        lines: [191, 212]
+        hash: sha256:ad6171439ff845a2183dcbea98e9c6d801c907b934040d0829ed3ef778e09a5a
+        struct_hash: sha256:d5f26128eec9655d761576f6acc1e7b20474588adb663fde472ae7752d93eccf
+        lines: [194, 215]
       status: fresh
       since: 2026-08-20T14:37:26.173044Z
     - id: gateway/httpapi/web/app.js#normalizeWorkspacePage

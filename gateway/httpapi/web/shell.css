@@ -681,3 +681,10 @@ body:has(.login, .connecting) { background: white; }
 .wait-item>div .text-link {flex:1;min-width:86px}
 .wait-stats>div {margin-top:10px}
 .wait-stats [data-days] {padding:4px 8px}
+
+.day-panel [data-new-item] { display:inline-flex; align-items:center; gap:4px; color:var(--blue); }
+.day-panel .day-filter { display:flex; align-items:center; gap:10px; padding:8px var(--day-pad); font-size:13px; color:var(--muted); }
+.day-panel .day-filter select { min-width:0; max-width:65%; border:1px solid var(--line); border-radius:8px; color:var(--text); background:var(--panel); padding:6px 8px; }
+.day-body small,.day-entry { overflow-wrap:anywhere; }
+.day-entry-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.day-entry .input { min-width:0; max-width:100%; }
