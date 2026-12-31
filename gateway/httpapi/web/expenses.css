@@ -267,3 +267,20 @@ button.ex-link { font-size: 13px; width: fit-content; }
 .ex-policies button.ex-link {color:var(--blue);margin-right:12px}
 .ex-policies button[data-decide=reject],.ex-policies button[data-decide=retire] {color:var(--red)}
 .ex-policies [data-example] {min-height:26px}
+
+.ex-trend strong .ex-baseline { display: block; margin: 4px 0 0; line-height: 1.6; }
+.ex-review-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-review .textarea { min-height: 64px; }
+.ex-review small { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.ex-review [data-reason] { padding-inline-start: 12px; border-left: 3px solid var(--blue); }
+.ex-review [data-impact] { line-height: 1.55; font-size: 14px; }
+.ex-impact { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 4px 16px; align-items: center; margin: 4px 0; }
+.ex-impact.single { grid-template-columns: minmax(0,1fr) auto; }
+.ex-impact b { text-align: right; font-weight: 550; }
+.ex-impact:not(.single) b:nth-child(3n) { color: var(--blue); }
+.ex-review .btn { min-height: 38px; }
+.ex-dialog [data-answer] { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+@media (max-width: 420px) {
+  .ex-review .ex-grid { gap: 8px; font-size: 13px; }
+  .ex-review .ex-impact { gap: 4px 10px; }
+}

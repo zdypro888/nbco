@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { newExpenses, expensePage, expensePath, shiftMonth, amount, expenseRows, expenseList, loadExpenses } from "./expenses.js";
+import { publishedGuidance, impactView, reviewSummary } from "./expense-review.js";
 import { lineSum } from "./expense-forms.js";
 
 const ui = {
@@ -96,4 +97,25 @@ test("draft policy and rule controls stay scoped to the company review",()=>{
   const team=expensePage(v,{...ui,me:{is_superadmin:true}});
   assert.match(team,/data-decide="publish"/);
   assert.match(team,/&lt;草稿/);
+});
+
+test("review scope, numeric settings, trend evidence and impact are clear", () => {
+  const v = page(), settings = { price_rise_pct:22, quantity_rise_pct:65, history_months:6, match_days:0 };
+  const all = {id:1,category:"",status:"active",settings,body:"一般策略"};
+  const special = {id:2,category:"Ａ 茶",status:"active",settings,body:"专项策略"};
+  const rules = [all,special,{...all,status:"draft"}];
+  assert.deepEqual(publishedGuidance(rules,"a茶"),[special]);
+  assert.deepEqual(publishedGuidance(rules,"其他"),[all]);
+  assert.match(reviewSummary(settings), /单价 \+22%.*补票限同日/);
+  Object.assign(v.report.trends[0],{...settings,prior_peak:"2"});
+  v.report.policies=rules;
+  const mine = expensePage(v,ui);
+  assert.match(mine,/前 6 个月最高 2箱/);
+  assert.doesNotMatch(mine,/data-adjust|data-decide/);
+  v.team=true;
+  assert.match(expensePage(v,ui),/data-adjust="Ａ 茶"/);
+  const impact = {price:{alerts:1,comparable:2},quantity:{alerts:0,comparable:2},flagged:1,matched_receipts:1};
+  const preview = impactView({month:"<date>",sample:3,pending_receipts:2,baseline:impact,trial:impact,added:0,removed:0,other_changed:1},ui.esc);
+  assert.match(preview,/1 笔其他分类/);
+  assert.doesNotMatch(preview,/<date>|undefined|NaN/);
 });

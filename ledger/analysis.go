@@ -125,7 +125,11 @@ func (t Trend) Increased() bool {
 }
 
 func (t Trend) Reference() string {
-	return fmt.Sprintf("前 %d 个月最高 %s %s，涨幅达到 %d%%", t.HistoryMonths, t.PriorPeak, t.Unit, t.QuantityRisePct)
+	if t.PriorPeak == 0 {
+		return ""
+	}
+	rise := 100 * float64(t.Quantities[2]-t.PriorPeak) / float64(t.PriorPeak)
+	return fmt.Sprintf("前 %d 个月最高 %s %s，本月增加约 %.1f%%（提醒线 %d%%）", t.HistoryMonths, t.PriorPeak, t.Unit, rise, t.QuantityRisePct)
 }
 
 func (t Trend) Question(months [3]string) string {
@@ -232,7 +236,7 @@ func (p ReviewPlan) compare(d Draft, months [3]string, prior observations) signa
 			result.priceAlert = true
 			avg := float64(amount) * 10 / float64(n)
 			price := float64(item.amount) * 10 / float64(item.Quantities[2])
-			checks = append(checks, Check{"price", fmt.Sprintf("%s这笔约 %.2f %s/%s，近期已入账均价约 %.2f %s/%s。请核对数量和规格，或说明价格偏高的原因。", item.label(), price, d.Currency, item.Unit, avg, d.Currency, item.Unit)})
+			checks = append(checks, Check{"price", fmt.Sprintf("%s这笔约 %.2f %s/%s，近期已入账均价约 %.2f %s/%s，增加约 %.1f%%（提醒线 %d%%）。请核对单价或说明差异。", item.label(), price, d.Currency, item.Unit, avg, d.Currency, item.Unit, 100*(price/avg-1), item.priceRisePct)})
 		}
 		trend := base.trend()
 		trend.Quantities[2] += item.Quantities[2]

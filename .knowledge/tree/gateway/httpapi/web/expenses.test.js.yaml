@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/expenses.test.js
-        hash: sha256:886cad712db6b08c82cc1a562afb261100a0e369984b0f1a39c42d029a7b26a9
+        hash: sha256:8aefacbefa837f3cce59ab5e2eda04f8c4b9bdb4ae34c58cb9fd2dbe4d3d789c
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:58:03.148979Z

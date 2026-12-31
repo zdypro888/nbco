@@ -1,4 +1,5 @@
 import { openForm, formBusy, formTool } from "./team.js";
+import { publishedGuidance, reviewSummary } from "./expense-review.js";
 import { newDirectory, readDirectory, moveDirectory } from "./library.js";
 
 function dialogFor(title,html,signal) {
@@ -95,7 +96,7 @@ export function expenseDetail(e, ui) {
   const canConfirm = pending && !(own ? has("resubmitted") : has("returned"));
   const facts = [["经办人",e.owner],["商家",e.merchant],["发票号码",e.invoice_no],["发票代码",e.invoice_code],
     ["用途",e.purpose],["累计退款",e.refunded],["处理说明",e.explanation],["处理人",e.reviewer]];
-  const guidance=(ui.policies||[]).filter(p=>p.status==="active"&&!p.require_note&&(!p.category||p.category===e.category));
+  const guidance = publishedGuidance(ui.policies,e.category);
   const files = e.file_id ? [e,...(e.proofs||[])] : [];
   const choices = [];
   if (canConfirm) choices.push(["confirm",own&&has("returned")?"补充并提交复核":"确认已付并入账"]);
@@ -109,8 +110,9 @@ export function expenseDetail(e, ui) {
       <div><strong>${esc(e.currency)} ${e.refund_of?"−":""}${amount(e.total)}</strong><span>${esc(e.date)} · ${esc(e.category)}</span></div>
       ${e.checks?.length ? `<section class="ex-checks ${pending?"active":""}"><strong>${pending?"请核对以下事项":"原核对事项"}</strong>
         ${e.checks.map(c=>`<p>${esc(c.question)}</p>`).join("")}
-        ${e.prior_explanation?`<p>仅供参考 · ${esc(e.prior_explanation)}</p>`:""}</section>`:""}
-      ${guidance.length?`<section class="ex-checks"><strong>当前制度参考</strong>${guidance.map(p=>`<p>#${p.id} ${esc(p.body)}</p>`).join("")}</section>`:""}
+        ${e.prior_explanation?`<p>仅供参考 · ${esc(e.prior_explanation)}</p>`:""}
+        ${pending && !e.refund_of ? '<button class="ex-link" type="button" data-ask>AI 拟一条追问</button><p data-answer aria-live="polite" hidden></p>' : ""}</section>`:""}
+      ${guidance.length?`<section class="ex-checks"><strong>当前制度参考</strong>${guidance.map(p=>`<p>#${p.id} ${esc(p.body)}${p.settings && p.body!==reviewSummary(p.settings) ? " · "+esc(reviewSummary(p.settings)) : ""}</p>`).join("")}</section>`:""}
       <div class="ex-lines">${e.items.map(i=>`<div>
         <strong>${esc(i.name)}</strong><span>${esc([i.spec, i.quantity && i.quantity+i.unit].filter(Boolean).join(" · "))}</span>
         <b>${e.refund_of?"−":""}${amount(i.amount)}</b></div>`).join("")}</div>
@@ -126,6 +128,24 @@ export function expenseDetail(e, ui) {
     </fieldset></form>`:""}`,signal);
   for (const btn of dialog.querySelectorAll("[data-file]")) btn.onclick = () =>
     ui.downloadResource(`/api/expenses/${e.id}/proofs/${btn.dataset.file}`,btn.dataset.filename,btn);
+  const ask = dialog.querySelector("[data-ask]");
+  if (ask) ask.onclick = async () => {
+    const answer = dialog.querySelector("[data-answer]");
+    answer.hidden = false;
+    answer.textContent = "正在结合明细拟定追问…";
+    ask.disabled = true;
+    try {
+      const result = await formTool(ui.invoke)("suggest_expense_question", {
+        id:e.id, revision:e.revision, scope:own ? "mine" : "team",
+      });
+      if (!signal.aborted && dialog.open) {
+        answer.textContent = "建议追问（尚未发送） · "+result.data.question;
+        ask.textContent = "换一种问法";
+      }
+    } catch (err) {
+      answer.textContent = err.message;
+    } finally { ask.disabled = false; }
+  };
   const history = dialog.querySelector(".ex-history");
   history.ontoggle = async () => {
     if (!history.open || history.dataset.ready) return;

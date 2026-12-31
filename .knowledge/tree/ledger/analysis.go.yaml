@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/analysis.go
-        hash: sha256:c5ab32c160244e9c2b5513ccae484fbab01e875b8091a36e7e7bc26e1fe959cb
+        hash: sha256:003782c3f212d41c42c7912ccc841b20275642f3235cb62fcf9193f8dc43945c
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:13:57.01439Z

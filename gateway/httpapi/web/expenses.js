@@ -1,5 +1,6 @@
 import { uploadBatch, sendBatch } from "./uploads.js";
 import { formTool, openForm, formBusy } from "./team.js";
+import { reviewDialog, reviewSummary } from "./expense-review.js";
 import { expenseDetail, expenseForm, chooseReceipt } from "./expense-forms.js";
 
 const pageSize = 20;
@@ -117,8 +118,9 @@ function compose(v,{ esc,icon }) {
 
 function trendRows(r,{esc,icon}) {
   if (!r.trends.length) return "";
-  return `<details class="ex-trends" open><summary>${icon("activity")}购买量增加 · ${r.trends.length} 项 <small>对比前两个月已入账的数量</small>${icon("chevron-down")}</summary>
-    <div>${r.trends.map(t => `<div class="ex-trend"><strong>${esc(t.name)} <small>${esc([t.spec,t.currency].filter(Boolean).join(" · "))}</small></strong>
+  return `<details class="ex-trends" open><summary>${icon("activity")}购买量增加 · ${r.trends.length} 项 <small>与对比期内最高月购买量比较</small>${icon("chevron-down")}</summary>
+    <div>${r.trends.map(t => `<div class="ex-trend"><strong>${esc(t.name)} <small>${esc([t.category,t.spec,t.currency].filter(Boolean).join(" · "))}</small>
+      ${t.history_months ? `<small class="ex-baseline">前 ${t.history_months} 个月最高 ${esc(t.prior_peak)}${esc(t.unit)} · 提醒涨幅 ${t.quantity_rise_pct}%</small>` : ""}</strong>
       ${t.quantities.map((n,i) => `<span><small>${esc(r.months[i])}</small> ${esc(n)}${esc(t.unit)}</span>`).join("")}</div>`).join("")}</div></details>`;
 }
 
@@ -323,7 +325,12 @@ export function mountExpenses(el, v, ui) {
       };
     }
     if ("draft" in d) policyDialog(v,ui,null,"draft",d.draft);
-    if ("decide" in d) policyDialog(v,ui,v.report.policies.find(p=>p.id===Number(d.rule)),d.decide);
+    if ("adjust" in d) reviewDialog(v,ui,d.adjust);
+    if ("decide" in d) {
+      const rule = v.report.policies.find(p=>p.id===Number(d.rule));
+      if (rule?.settings && d.decide==="publish") reviewDialog(v,ui,rule.category,rule);
+      else policyDialog(v,ui,rule,d.decide);
+    }
     if (d.example) {
       if(d.month===v.month)details(Number(d.example));
       else {v.open=Number(d.example);visit(d.month,true);}
@@ -411,12 +418,15 @@ function policyRows(v,{esc,icon,me}) {
   return `<details class="ex-trends ex-policies" ${drafts||proposals.length?"open":""}>
     <summary>${icon("checks")}费用制度 <small>${policies.length-drafts} 条生效中${drafts?" · "+drafts+" 条待审核":""}${proposals.length?" · "+proposals.length+" 项反复核对":""}</small>${icon("chevron-down")}</summary>
     <div>
-      ${v.team?'<button class="ex-link" data-draft="">起草费用制度</button>':""}
+      ${v.team?'<button class="ex-link" data-draft="">起草费用制度</button><button class="ex-link" data-adjust="">调整核对策略</button>':""}
       ${proposals.map(g=>`<article><strong>${esc(g.item)}</strong> · 近三个月有 ${g.count} 笔相似疑问已说明${g.repeated>1?"，其中 "+g.repeated+" 笔说明相同":""}
         <p>核对依据 ${g.examples.map(x=>`<button class="ex-link" data-example="${x.id}" data-month="${esc(x.month)}">#${x.id}</button>`).join(" ")}
-        <button class="ex-link" data-draft="${esc(g.category)}">起草该分类的要求</button></p></article>`).join("")}
-      ${policies.map(p=>`<article><strong>#${p.id} ${esc(p.category||"全部分类")}</strong> · ${p.require_note?"逐笔说明":"仅供参考"}${p.status==="draft"?" · 待审核":""}
-        ${p.proposer?" · "+esc(p.proposer)+" 起草":""}<p>${esc(p.body)}</p>${actions(p)}</article>`).join("")}
+        <button class="ex-link" data-draft="${esc(g.category)}">起草该分类的要求</button>
+        <button class="ex-link" data-adjust="${esc(g.category)}">试算该分类</button></p></article>`).join("")}
+      ${policies.map(p=>`<article><strong>#${p.id} ${esc(p.category||(p.settings?"通用策略":"全部分类"))}</strong> · ${p.settings?"核对策略":p.require_note?"逐笔说明":"仅供参考"}${p.status==="draft"?" · 待审核":""}
+        ${p.proposer?" · "+esc(p.proposer)+" 起草":""}<p>${esc(p.body)}</p>
+        ${p.settings && p.body!==reviewSummary(p.settings)?`<p>${esc(reviewSummary(p.settings))}</p>`:""}
+        ${v.team&&p.settings&&p.status==="active"?`<button class="ex-link" data-adjust="${esc(p.category)}">调整</button>`:""}${actions(p)}</article>`).join("")}
     </div>
   </details>`;
 }
@@ -430,7 +440,7 @@ function policyDialog(v,{esc,api,signal,reload},rule,action,category=""){
       <label>制度正文<textarea class="textarea" name="body" maxlength="240" required placeholder="请说明适用情况、需要核对的事实和例外条件"></textarea></label>
       <label><input type="checkbox" name="note"> 需要经办人逐笔说明</label>
       <p>草稿仅供财务复核人和管理员审核。发布后全员可见，请移除个人信息和原始票据内容。</p>`:
-      `<strong>#${rule.id} ${esc(rule.category||"全部分类")} · ${rule.require_note?"逐笔说明":"仅供参考"}</strong>
+      `<strong>#${rule.id} ${esc(rule.category||(rule.settings?"通用策略":"全部分类"))} · ${rule.settings?esc(reviewSummary(rule.settings)):rule.require_note?"逐笔说明":"仅供参考"}</strong>
        <p>${esc(rule.body)}</p>${action==="publish"?'<label><input type="checkbox" required> 我已核实适用范围与内容，确认可向全员公开。</label>':"<p>不会变更已入账记录。</p>"}`}
     <div role="alert" class="form-error"></div>
     <button class="btn primary" type="submit">${draft?"提交审核":title}</button>
