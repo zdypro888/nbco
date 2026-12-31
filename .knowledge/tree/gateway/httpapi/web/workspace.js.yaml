@@ -15,11 +15,20 @@ nodes:
           confidence: inferred
           at: 2026-12-31T07:37:18.063577Z
           author: codex
+          superseded_by: e_528798cd
         - id: e_2efe9b89
           kind: contract
           text: iHTML 工作区的原生数据页由 SDK 在 .ihtml-app 下为各 nbco-data-view 包一层 section。workspace.css 仅在这类纯数据页和空态透出宿主背景。混合内容、自定义 HTML、编辑态和运行时布局保留内容画布。更新 SDK 时核对 DOM 和手机端从空态进入页面的样式。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T12:20:24.244254Z
+          confirmed_at: 2026-12-31T12:27:46.896697Z
+          author: codex
+        - id: e_528798cd
+          kind: contract
+          text: 个人页标题和可见性取自当前票据的 /ui/api/pages 或实时 SDK nav。最近访问仅参与展示排序，onChange 用 SDK 注册表顺序对应菜单。助手保存提示须以当前可见名称核验工具回执，仅无回执时才按同一账号发送前后的目录推断新增，不能从回答文字推测。
+          confidence: verified
+          at: 2026-12-31T12:27:45.398843Z
+          confirmed_at: 2026-12-31T12:27:55.430155Z
           author: codex
       keywords:
         - 我的页面
@@ -57,8 +66,9 @@ nodes:
         - id: e_00ed11ac
           kind: pitfall
           text: 注册表无内容版本。工具通报的更新只从 tool_result.workspace_pages 取稳定名并在当前会话可见目录复核。不能按目录顺序或模型说法推断更新；旧版缺少回执才用发送前的目录推断新增。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T07:49:13.224002Z
+          confirmed_at: 2026-12-31T12:27:55.974683Z
           author: codex
       keywords:
         - workspace_pages

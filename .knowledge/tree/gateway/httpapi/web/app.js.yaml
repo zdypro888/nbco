@@ -19,8 +19,9 @@ nodes:
         - id: e_7f625f5c
           kind: pitfall
           text: iHTML v0.7 的 theme='inherit' 从挂载父元素逐层读取第一个非透明 backgroundColor，无法读取玻璃渐变。深色壁纸衬底会让浅色对话和工作区误取暗色主题。mountIHTMLWorkspace 要用面板色板，空白页、原生表、普通 HTML 和对话都要在 Chromium 和 WebKit 核对。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T12:20:23.850821Z
+          confirmed_at: 2026-12-31T12:27:45.805143Z
           author: codex
       keywords:
         - telegram 安全区
