@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/day_items_test.go
-        hash: sha256:ef7ba0f4f18613e64308140e717d07f7d5438035ac5f545a863541208eea737c
+        hash: sha256:1208acb01dd447cbfc62cabc3f624a2bd3f9404e1f97b5507c30a8555ada9968
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.842041Z

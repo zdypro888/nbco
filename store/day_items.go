@@ -29,32 +29,32 @@ const dayScopeSQL = followupScopeSQL + `,
   CASE WHEN needs_input THEN 0 WHEN status='done' THEN 1 WHEN remaining>0 OR status='awaiting_input' THEN 6
   WHEN overdue THEN 2 WHEN deadline<=now()+interval '24 hours' THEN 3 ELSE 5 END AS rank,
   CASE WHEN status='done' THEN submitted ELSE deadline END sort_time,
-  CASE priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END AS priority
+  CASE priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END AS priority,false AS is_hint
  FROM work
  UNION ALL
  SELECT 'expense',e.id,e.revision,to_char(e.spent_on,'YYYY-MM-DD') || ' · 费用 #' || e.id,
  CASE WHEN e.checks @> '[{"kind":"returned"}]' THEN 'returned' ELSE 'pending' END,
  NULL,false,false,0,to_char(e.spent_on,'YYYY-MM'),e.owner_id<>$1,
  CASE WHEN e.checks @> '[{"kind":"returned"}]' OR e.checks @> '[{"kind":"resubmitted"}]' THEN 1 ELSE 4 END,
- e.updated_at,1 FROM expenses e CROSS JOIN viewer v
+ e.updated_at,1,false FROM expenses e CROSS JOIN viewer v
  WHERE e.status='pending' AND (
  (e.owner_id=$1 AND NOT e.checks @> '[{"kind":"resubmitted"}]') OR
  (e.owner_id<>$1 AND NOT e.checks @> '[{"kind":"returned"}]' AND
  (v.finance OR (v.is_superadmin AND e.checks @> '[{"kind":"resubmitted"}]'))))
  UNION ALL
  SELECT 'material',m.id,(extract(epoch FROM m.updated_at)*1000000)::bigint,left(m.title,120),m.status,
- NULL,false,false,0,'',false,CASE WHEN m.status='needs_input' THEN 1 ELSE 4 END,m.updated_at,2
+ NULL,false,false,0,'',false,CASE WHEN m.status='needs_input' THEN 1 ELSE 4 END,m.updated_at,2,false
  FROM material_cases m WHERE m.owner_id=$1 AND m.status IN ('received','needs_input') AND m.task_id IS NULL AND m.worker_run_id IS NULL AND m.source<>'workflow'
  UNION ALL
  SELECT 'followup',id,(extract(epoch FROM event_at)*1000000)::bigint,
  left(group_title || ' · ' || coalesce(nullif(title,''),'群聊约定'),120),kind,
- NULL,false,false,0,'',false,CASE WHEN kind='risk' THEN 1 ELSE 4 END,event_at,1 FROM candidates WHERE review_id IS NULL
+ NULL,false,false,0,'',false,CASE WHEN kind='risk' THEN 1 ELSE 4 END,event_at,1,is_hint FROM candidates WHERE review_id IS NULL
  ),day_items AS (
  SELECT sources.*,''::text AS source FROM sources WHERE EXISTS (SELECT 1 FROM viewer)
  UNION ALL
  SELECT 'custom',e.id,e.revision,e.title,'open',e.deadline,coalesce(e.deadline<now(),false),false,0,'',false,
  CASE WHEN e.deadline<now() THEN 2 WHEN e.deadline<=now()+interval '24 hours' THEN 3 ELSE 5 END,
- coalesce(e.deadline,e.updated_at),1,e.source
+ coalesce(e.deadline,e.updated_at),1,false,e.source
  FROM day_entries e JOIN viewer v ON v.id=e.user_id WHERE e.closed_at IS NULL
  )`
 
@@ -168,6 +168,9 @@ func (s *Store) ClaimDayReminder(ctx context.Context, r DueDayReminder) (string,
 	}
 	if kind == nil {
 		return "", s.FinishDayReminder(ctx, r)
+	}
+	if *kind == "followup" {
+		return "稍后提醒 · " + *title + "。在群聊跟进中核对。", nil
 	}
 	return "稍后提醒 · " + *title + "。在今日待办中继续处理。", nil
 }

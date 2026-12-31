@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/telegram_followups.go
-        hash: sha256:9d6e83ab8dea5117a5b6fcd245c8f4e6f20734cafce10295ac5317084e5e308a
+        hash: sha256:baedd364a3531f45b836af6d41cb3afb5aa74c97c6b0975e1a9d791f2e9f677a
         lines: [0, 0]
       status: undigested
       since: 2026-12-29T08:09:39.860902Z

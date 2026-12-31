@@ -4,7 +4,29 @@ nodes:
       level: file
       anchor:
         file: store/day_items.go
-        hash: sha256:f6c3d534cc178d30afebc94572ffea693db00f040db7281ec8cdb36a317517ce
+        hash: sha256:d2f2c5a2e621f89fe0440f6b4a95166eb6cc99f3b5049e98786bf65f2787cd72
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.841042Z
+    - id: store/day_items.go#DailyWorkItem.action
+      level: function
+      anchor:
+        file: store/day_items.go
+        symbol: DailyWorkItem.action
+        hash: sha256:6bff770e6d7eaedac7aa40c026598c82f3eb10d897853d6080bbd44ac5308aee
+        struct_hash: sha256:379165ba74d83a59123adb9e40641ebe6a6b075981d25003b14d709086a9c644
+        doc_struct_hash: sha256:379165ba74d83a59123adb9e40641ebe6a6b075981d25003b14d709086a9c644
+        lines: [61, 100]
+      status: fresh
+      since: 2026-12-31T01:50:17.485317Z
+      entries:
+        - id: e_72f82110
+          kind: contract
+          text: 核对风险只是风险条目的显示文案。权限和候选范围由 followupScopeSQL 决定，缺失 follow_up 的旧风险继续可核对，TodayForSource 单计线索，保留用户已设置的延后提醒。
+          confidence: inferred
+          at: 2026-12-31T01:50:17.489946Z
+          author: codex
+      keywords:
+        - 核对风险
+        - followup
+        - 群聊跟进

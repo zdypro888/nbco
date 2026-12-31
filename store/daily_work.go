@@ -27,14 +27,16 @@ func (s *Store) DueReportUsers(ctx context.Context, key, occurrence string, now 
 }
 
 type DailyWork struct {
-	Sources []string        `json:"sources,omitempty"`
-	Total   int             `json:"total"`
-	Overdue int             `json:"overdue"`
-	Input   int             `json:"input"`
-	Review  int             `json:"review"`
-	Blocked int             `json:"blocked"`
-	Later   int             `json:"later"`
-	Items   []DailyWorkItem `json:"items"`
+	FollowupHints int             `json:"followup_hints,omitempty"`
+	Followups     int             `json:"followups,omitempty"`
+	Sources       []string        `json:"sources,omitempty"`
+	Total         int             `json:"total"`
+	Overdue       int             `json:"overdue"`
+	Input         int             `json:"input"`
+	Review        int             `json:"review"`
+	Blocked       int             `json:"blocked"`
+	Later         int             `json:"later"`
+	Items         []DailyWorkItem `json:"items"`
 }
 
 // UnmetTaskCounts loads only the number of blockers. Reminder recipients
@@ -61,20 +63,21 @@ func (s *Store) UnmetTaskCounts(ctx context.Context, ids []int64) (map[int64]int
 }
 
 type DailyWorkItem struct {
-	Source     string     `json:"source,omitempty"`
-	ID         int64      `json:"id"`
-	Kind       string     `json:"kind"`
-	Revision   int64      `json:"revision"`
-	Title      string     `json:"title"`
-	Status     string     `json:"status"`
-	Deadline   *time.Time `json:"deadline,omitempty"`
-	Overdue    bool       `json:"overdue,omitempty"`
-	NeedsInput bool       `json:"needs_input,omitempty"`
-	Remaining  int        `json:"remaining,omitempty"`
-	Month      string     `json:"month,omitempty"`
-	Team       bool       `json:"team,omitempty"`
-	Until      *time.Time `json:"until,omitempty"`
-	Action     string     `json:"action"`
+	SubmittedAt *time.Time `json:"submitted_at,omitempty"`
+	Source      string     `json:"source,omitempty"`
+	ID          int64      `json:"id"`
+	Kind        string     `json:"kind"`
+	Revision    int64      `json:"revision"`
+	Title       string     `json:"title"`
+	Status      string     `json:"status"`
+	Deadline    *time.Time `json:"deadline,omitempty"`
+	Overdue     bool       `json:"overdue,omitempty"`
+	NeedsInput  bool       `json:"needs_input,omitempty"`
+	Remaining   int        `json:"remaining,omitempty"`
+	Month       string     `json:"month,omitempty"`
+	Team        bool       `json:"team,omitempty"`
+	Until       *time.Time `json:"until,omitempty"`
+	Action      string     `json:"action"`
 }
 
 // DailyWorkFor is personal even for administrators. Include only work the
@@ -97,12 +100,18 @@ func (s *Store) TodayForSource(ctx context.Context, userID int64, limit, offset 
 		return nil, ErrConflict
 	}
 	rows, err := s.pool.Query(ctx, dayScopeSQL+`,
- live AS MATERIALIZED(
+ visible AS MATERIALIZED(
  SELECT w.*,d.remind_at FROM day_items w LEFT JOIN day_reminders d ON d.user_id=$1
  AND d.kind=w.kind AND d.source_id=w.id AND d.version=w.revision AND d.remind_at>now()
  WHERE $5::text='' OR w.source=$5
+ ),live AS MATERIALIZED(
+ -- Unmarked risks remain in the private follow-up inbox, without competing
+ -- with real work for page slots. Honour existing personal reminder choices.
+ SELECT * FROM visible WHERE NOT is_hint OR remind_at IS NOT NULL
  ),counts AS (
- SELECT count(*) FILTER(WHERE remind_at IS NULL),
+ SELECT (SELECT count(*) FROM visible WHERE is_hint AND remind_at IS NULL),
+  count(*) FILTER(WHERE kind='followup' AND remind_at IS NULL),
+  count(*) FILTER(WHERE remind_at IS NULL),
   count(*) FILTER(WHERE remind_at IS NULL AND overdue),
   count(*) FILTER(WHERE remind_at IS NULL AND needs_input),
   count(*) FILTER(WHERE remind_at IS NULL AND kind='task' AND status='done'),
@@ -111,8 +120,10 @@ func (s *Store) TodayForSource(ctx context.Context, userID int64, limit, offset 
  ),page AS (
  SELECT * FROM live WHERE (remind_at IS NOT NULL)=$4 ORDER BY remind_at,rank,sort_time NULLS LAST,priority,kind,id LIMIT $2 OFFSET $3
  )
- SELECT counts.*,p.id,p.kind,p.revision,p.title,p.status,p.deadline,p.overdue,p.needs_input,p.remaining,p.month,p.team,p.remind_at,coalesce(p.source,'')
- FROM counts LEFT JOIN page p ON true ORDER BY p.remind_at,p.rank,p.sort_time NULLS LAST,p.priority,p.kind,p.id`, userID, limit, offset, later, source)
+ SELECT counts.*,p.id,p.kind,p.revision,p.title,p.status,p.deadline,p.overdue,p.needs_input,p.remaining,p.month,p.team,p.remind_at,coalesce(p.source,''),t.submitted_at
+ FROM counts LEFT JOIN page p ON true
+ LEFT JOIN tasks t ON p.kind='task' AND p.status='done' AND t.id=p.id
+ ORDER BY p.remind_at,p.rank,p.sort_time NULLS LAST,p.priority,p.kind,p.id`, userID, limit, offset, later, source)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +136,7 @@ func (s *Store) TodayForSource(ctx context.Context, userID int64, limit, offset 
 		var rev *int64
 		var remaining *int
 		var overdue, input, team *bool
-		if err := rows.Scan(&work.Total, &work.Overdue, &work.Input, &work.Review, &work.Blocked, &work.Later, &work.Sources, &id, &kind, &rev, &title, &status, &item.Deadline, &overdue, &input, &remaining, &month, &team, &item.Until, &item.Source); err != nil {
+		if err := rows.Scan(&work.FollowupHints, &work.Followups, &work.Total, &work.Overdue, &work.Input, &work.Review, &work.Blocked, &work.Later, &work.Sources, &id, &kind, &rev, &title, &status, &item.Deadline, &overdue, &input, &remaining, &month, &team, &item.Until, &item.Source, &item.SubmittedAt); err != nil {
 			return nil, err
 		}
 		if id == nil {

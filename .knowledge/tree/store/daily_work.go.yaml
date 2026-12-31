@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/daily_work.go
-        hash: sha256:cbc2658d5147be7c858736905dd0d2d2a48329a0375402dea1795c375a5e1106
+        hash: sha256:fed5fb67f4cad9f3ac0bffb89e030ab881a33761a96d5a8836510d7dcfe8a64b
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:30:09.726546Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: DailyWork
-        hash: sha256:0ef011ddaa694a8a70fbc16832250b56ac81f4439b2c8612c93664e1dcdea84f
-        struct_hash: sha256:7501948feb5e9c4ff36bc8a1269740f7025d8777d74dde5e064c6996ae040489
-        doc_struct_hash: sha256:7501948feb5e9c4ff36bc8a1269740f7025d8777d74dde5e064c6996ae040489
-        lines: [29, 38]
+        hash: sha256:4bd84e4e5d78657517293d3ef00ec0ca8f593ab18ece73b2c762d8e37441f809
+        struct_hash: sha256:c85b41b3498e18514581fe25cf0266598c15acbe4554d0654f833891938ebf7a
+        doc_struct_hash: sha256:c85b41b3498e18514581fe25cf0266598c15acbe4554d0654f833891938ebf7a
+        lines: [29, 40]
       status: fresh
       since: 2026-12-28T15:30:09.727102Z
     - id: store/daily_work.go#DailyWorkItem
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: DailyWorkItem
-        hash: sha256:6e0b70f9e0f7a097d74bf8670981f33c09c81624deb1a47ceffec97019b917c6
-        struct_hash: sha256:2a5043cdbf6857f0d59c36f1f18eb3f5fe1ad7aa746e62ff3caf9fa1bb0f7a44
-        doc_struct_hash: sha256:2a5043cdbf6857f0d59c36f1f18eb3f5fe1ad7aa746e62ff3caf9fa1bb0f7a44
-        lines: [63, 78]
+        hash: sha256:8341e4780567f57dc1808bb8caf80d92a934e6e4028e713c41bbca84a186945e
+        struct_hash: sha256:b7ced5683f24652c5e8355903de559775ef850fd63159dd7ef8099b706ef02a3
+        doc_struct_hash: sha256:b7ced5683f24652c5e8355903de559775ef850fd63159dd7ef8099b706ef02a3
+        lines: [65, 81]
       status: fresh
       since: 2026-12-28T15:30:09.727724Z
     - id: store/daily_work.go#Store.DailyWorkFor

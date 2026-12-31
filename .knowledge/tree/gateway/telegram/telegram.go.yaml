@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/telegram/telegram.go
-        hash: sha256:79b753601c7e2c3b0f90c57d3afcc64b525b8f9efa7700f03f7220eeb4da5e3c
+        hash: sha256:634ccf138f5bc6849f384733897800ee9a4be128dc54863583310582012043c6
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -145,9 +145,9 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: groupMonitorSystem
-        hash: sha256:d0d093fc08271f043c9045ad2132dac62cd7559eecc92a05ebbe0e189b8b20fc
-        struct_hash: sha256:b508cfb77422f8b26085d1b50afe3ec0991677723ade322cab5a811b3f9b7ce5
-        doc_struct_hash: sha256:b508cfb77422f8b26085d1b50afe3ec0991677723ade322cab5a811b3f9b7ce5
+        hash: sha256:bb28ade4c51aa32c726dc80ee5cf3c2af66a04e1242a7cc4758ec8f9011114ca
+        struct_hash: sha256:aca8a6a5a456b412500f64852ed6672f5793bb4122b816b880e76d044ec47f4c
+        doc_struct_hash: sha256:aca8a6a5a456b412500f64852ed6672f5793bb4122b816b880e76d044ec47f4c
         lines: [67, 79]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -2635,10 +2635,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.persistGroupMonitorFacts
-        hash: sha256:3d96642d2c6d377441a642523f94853421e0c24d6e41e6a5d2e89d57060c326d
-        struct_hash: sha256:51795b00af186f7f8bc815fba371d04ffa1764676f58b7d09b453cd5f38b5a1d
-        doc_struct_hash: sha256:51795b00af186f7f8bc815fba371d04ffa1764676f58b7d09b453cd5f38b5a1d
-        lines: [2270, 2320]
+        hash: sha256:6be28ad5a2a810dd06d1c4cade883aaaeb925eb935d6d97ed1697ce709449ec9
+        struct_hash: sha256:ffd10133a000179b4a3f2db4a4a8ad7a327f7527add1499d76c2d6f790b78799
+        doc_struct_hash: sha256:ffd10133a000179b4a3f2db4a4a8ad7a327f7527add1499d76c2d6f790b78799
+        lines: [2284, 2339]
       status: fresh
       since: 2026-09-03T17:04:43.586468Z
       entries:
@@ -2715,10 +2715,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: groupMonitorFact.requiresFollowup
-        hash: sha256:d555d82f5ed6b3ac238c8e91938cdee61efaf9441d7b3caaaaf19ded545e4910
-        struct_hash: sha256:6f728dbdea59c727ad36427ac89bb96f3517f487dcc9330577be08fa71cd7928
-        doc_struct_hash: sha256:6f728dbdea59c727ad36427ac89bb96f3517f487dcc9330577be08fa71cd7928
-        lines: [2057, 2063]
+        hash: sha256:43a201bb9d3021f2a598780954e3a0af8dd73b49fff0a2cccd31c9b732f07b42
+        struct_hash: sha256:34b6b1aa4471892fcccabb65dec816a4cac186cdaf245581aaaf887fa99b4a84
+        doc_struct_hash: sha256:34b6b1aa4471892fcccabb65dec816a4cac186cdaf245581aaaf887fa99b4a84
+        lines: [2075, 2077]
       status: fresh
       since: 2026-12-29T08:12:48.022637Z
     - id: gateway/telegram/telegram.go#shutdownCanceled

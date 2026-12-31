@@ -12,6 +12,7 @@ import (
 
 // Reviews belong to the monitor recipient. They are not a new task state.
 type TelegramFollowup struct {
+	Hint           bool       `json:"hint,omitempty"`
 	ID             int64      `json:"id"`
 	Kind           string     `json:"kind"`
 	Group          string     `json:"group"`
@@ -33,6 +34,7 @@ type TelegramFollowup struct {
 }
 
 type TelegramFollowupPage struct {
+	Hints   int                `json:"hints"` // Subset of Pending without an explicit follow_up decision.
 	Enabled bool               `json:"enabled"`
 	Pending int                `json:"pending"`
 	Handled int                `json:"handled"`
@@ -62,6 +64,7 @@ settings AS MATERIALIZED (
      AND a.target IN ('_all','telegram:group:' || (m.config->>'chat_id'))))
 ), candidates AS NOT MATERIALIZED (
  SELECT e.id,e.event_at,e.kind,e.title,e.content,e.source_message_id,e.metadata,
+        NOT (e.metadata ? 'follow_up') AS is_hint,
         coalesce(e.project_id,gp.project_id) AS project_id,
         g.chat,g.title AS group_title,g.is_superadmin,
         r.id AS review_id,r.reviewed_at,r.outcome,r.task_id
@@ -75,7 +78,9 @@ settings AS MATERIALIZED (
    AND e.task_id IS NULL AND (e.kind='risk' OR e.metadata @> '{"follow_up":true}')
    AND (e.metadata @> '{"follow_up":true}' OR
         (e.kind='risk' AND NOT e.metadata ? 'follow_up'
-         AND (e.event_at >= now()-interval '30 days' OR r.id IS NOT NULL)))
+         AND (e.event_at >= now()-interval '30 days' OR r.id IS NOT NULL OR EXISTS (
+           SELECT 1 FROM day_reminders d WHERE d.user_id=$1 AND d.kind='followup' AND d.source_id=e.id
+           AND d.version=(extract(epoch FROM e.event_at)*1000000)::bigint AND d.remind_at>now()-interval '1 day'))))
 )`
 
 // Same visibility as TaskAccessForUser. A private link never expands access.
@@ -117,12 +122,12 @@ func (s *Store) TelegramFollowups(ctx context.Context, userID int64, handled boo
 func (s *Store) TelegramFollowupsAt(ctx context.Context, userID int64, handled bool, limit, offset int, focus int64) (TelegramFollowupPage, error) {
 	page := TelegramFollowupPage{Items: []TelegramFollowup{}}
 	rows, err := s.pool.Query(ctx, followupScopeSQL+`,
- queue AS MATERIALIZED (SELECT id,event_at,reviewed_at FROM candidates),
+ queue AS MATERIALIZED (SELECT id,event_at,reviewed_at,is_hint FROM candidates),
  counts AS (SELECT EXISTS(SELECT FROM recipients),count(*) FILTER (WHERE reviewed_at IS NULL),
-          count(reviewed_at) FROM queue),
+          count(reviewed_at),count(*) FILTER(WHERE reviewed_at IS NULL AND is_hint) FROM queue),
  shown AS (SELECT id FROM queue WHERE (reviewed_at IS NOT NULL)=$2
            ORDER BY (id=$5) DESC,reviewed_at DESC,event_at DESC,id DESC LIMIT $3 OFFSET $4)
- SELECT counts.*, c.id,coalesce(c.kind,''),coalesce(c.group_title,''),coalesce(c.title,''),coalesce(c.content,''),
+ SELECT counts.*, c.id,coalesce(c.is_hint,false),coalesce(c.kind,''),coalesce(c.group_title,''),coalesce(c.title,''),coalesce(c.content,''),
         c.event_at,c.project_id,c.review_id,coalesce(c.outcome,''),c.reviewed_at,
         t.id,coalesce(t.title,''),coalesce(t.status,''),coalesce(u.name,''),t.deadline,
         coalesce(cm.external_chat_ref,''),coalesce(cm.external_message_ref,''),hint.id,coalesce(hint.title,'')
@@ -140,7 +145,7 @@ func (s *Store) TelegramFollowupsAt(ctx context.Context, userID int64, handled b
 		var id *int64
 		var event *time.Time
 		var chat, msg string
-		if err := rows.Scan(&page.Enabled, &page.Pending, &page.Handled, &id, &f.Kind, &f.Group, &f.Title,
+		if err := rows.Scan(&page.Enabled, &page.Pending, &page.Handled, &page.Hints, &id, &f.Hint, &f.Kind, &f.Group, &f.Title,
 			&f.Content, &event, &f.ProjectID, &f.ReviewID, &f.Outcome, &f.ReviewedAt, &f.TaskID, &f.TaskTitle, &f.TaskStatus,
 			&f.Assignee, &f.Deadline, &chat, &msg, &f.SuggestedID, &f.SuggestedTitle); err != nil {
 			return page, err
