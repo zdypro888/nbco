@@ -225,6 +225,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/task-board", s.handleTaskBoard)
 	mux.HandleFunc("GET /api/task-followups", s.handleTaskFollowups)
 	mux.HandleFunc("POST /api/task-followups/{id}", s.handleTaskFollowupReview)
+	mux.HandleFunc("POST /api/task-followups/batch", s.handleTaskFollowupReview)
 	mux.HandleFunc("GET /api/task-options", s.handleTaskOptions)
 	mux.HandleFunc("GET /api/tasks/{id}/activity", s.handleTaskActivity)
 	mux.HandleFunc("POST /api/tasks/{id}/dispatch", s.handleTaskDispatch)

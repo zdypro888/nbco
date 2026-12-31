@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/telegram_followups_test.go
-        hash: sha256:83c0092efe3813268c21d0dfda50abf1f0579d397380230fdcb45f671a5b4651
+        hash: sha256:5d36c2c2c842fa9bb86bf4a028a89d49a1d0e88708ac1dba5f791691036a4f4f
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T08:09:39.868936Z

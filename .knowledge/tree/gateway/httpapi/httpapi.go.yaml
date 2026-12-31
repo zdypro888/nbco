@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:d23a6d6cfa308f4364b98887ef4cf31529aee69931f10d1cadf371da44bb2969
+        hash: sha256:ddceb30dd882d5a9a68f88b7daadbbe675983531adf3f5998bd15ae97c44d216
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -127,10 +127,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.Handler
-        hash: sha256:f1e40ed5746625369a5a4aaeb2a71e7b263ae6eea65e595b8273d70e31f814c9
-        struct_hash: sha256:482a02675b05def09b57c27d558c104d36480545ca7b4be9b92860eea4a75d0c
-        doc_struct_hash: sha256:36feaec91985edd093417194e818287a16b107e3eb0c7ccbf72485263e0afa7f
-        lines: [156, 295]
+        hash: sha256:f58ad7d42afec1059370822d9a4a74fe164aa89b5234f47a7903c275f06be950
+        struct_hash: sha256:f68aaf688cdef8e255568063faee6874fa6864a16b9da551b86c430ec0c1fcd6
+        doc_struct_hash: sha256:9ff136d207275eed76d11134b05f912014a8db90c113832ce0e73ceaee3726b9
+        lines: [156, 296]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.handleReady

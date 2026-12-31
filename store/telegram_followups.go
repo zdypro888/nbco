@@ -12,6 +12,7 @@ import (
 
 // Reviews belong to the monitor recipient. They are not a new task state.
 type TelegramFollowup struct {
+	Version        string     `json:"version"`
 	Hint           bool       `json:"hint,omitempty"`
 	ID             int64      `json:"id"`
 	Kind           string     `json:"kind"`
@@ -65,6 +66,8 @@ settings AS MATERIALIZED (
 ), candidates AS NOT MATERIALIZED (
  SELECT e.id,e.event_at,e.kind,e.title,e.content,e.source_message_id,e.metadata,
         NOT (e.metadata ? 'follow_up') AS is_hint,
+        (extract(epoch FROM e.updated_at)*1000000)::bigint::text || ':' ||
+          coalesce(e.project_id,gp.project_id,0)::text AS version,
         coalesce(e.project_id,gp.project_id) AS project_id,
         g.chat,g.title AS group_title,g.is_superadmin,
         r.id AS review_id,r.reviewed_at,r.outcome,r.task_id
@@ -127,7 +130,7 @@ func (s *Store) TelegramFollowupsAt(ctx context.Context, userID int64, handled b
           count(reviewed_at),count(*) FILTER(WHERE reviewed_at IS NULL AND is_hint) FROM queue),
  shown AS (SELECT id FROM queue WHERE (reviewed_at IS NOT NULL)=$2
            ORDER BY (id=$5) DESC,reviewed_at DESC,event_at DESC,id DESC LIMIT $3 OFFSET $4)
- SELECT counts.*, c.id,coalesce(c.is_hint,false),coalesce(c.kind,''),coalesce(c.group_title,''),coalesce(c.title,''),coalesce(c.content,''),
+ SELECT counts.*, c.id,coalesce(c.version,''),coalesce(c.is_hint,false),coalesce(c.kind,''),coalesce(c.group_title,''),coalesce(c.title,''),coalesce(c.content,''),
         c.event_at,c.project_id,c.review_id,coalesce(c.outcome,''),c.reviewed_at,
         t.id,coalesce(t.title,''),coalesce(t.status,''),coalesce(u.name,''),t.deadline,
         coalesce(cm.external_chat_ref,''),coalesce(cm.external_message_ref,''),hint.id,coalesce(hint.title,'')
@@ -135,7 +138,7 @@ func (s *Store) TelegramFollowupsAt(ctx context.Context, userID int64, handled b
  LEFT JOIN tasks t ON t.id=c.task_id AND `+followupTaskVisibleSQL+`
  LEFT JOIN users u ON u.id=t.assignee_id
  LEFT JOIN chat_messages cm ON cm.id=c.source_message_id AND cm.provider='telegram' AND cm.external_chat_ref=c.chat`+followupHintSQL+`
- ORDER BY (c.id=$5) DESC,c.reviewed_at DESC,c.event_at DESC,c.id DESC`, userID, handled, min(max(limit, 0), 50), max(offset, 0), focus)
+ ORDER BY (c.id=$5) DESC,c.reviewed_at DESC,c.event_at DESC,c.id DESC`, userID, handled, min(max(limit, 0), MaxFollowupPage), max(offset, 0), focus)
 	if err != nil {
 		return page, err
 	}
@@ -145,7 +148,7 @@ func (s *Store) TelegramFollowupsAt(ctx context.Context, userID int64, handled b
 		var id *int64
 		var event *time.Time
 		var chat, msg string
-		if err := rows.Scan(&page.Enabled, &page.Pending, &page.Handled, &page.Hints, &id, &f.Hint, &f.Kind, &f.Group, &f.Title,
+		if err := rows.Scan(&page.Enabled, &page.Pending, &page.Handled, &page.Hints, &id, &f.Version, &f.Hint, &f.Kind, &f.Group, &f.Title,
 			&f.Content, &event, &f.ProjectID, &f.ReviewID, &f.Outcome, &f.ReviewedAt, &f.TaskID, &f.TaskTitle, &f.TaskStatus,
 			&f.Assignee, &f.Deadline, &chat, &msg, &f.SuggestedID, &f.SuggestedTitle); err != nil {
 			return page, err
@@ -173,28 +176,86 @@ func telegramSourceURL(chat, msg string) string {
 	return fmt.Sprintf("https://t.me/c/%d/%d", -(dialogID + 1000000000000), messageID)
 }
 
+type followupDB interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}
+
 // Claim before creating a task. The unique review makes two competing
 // confirmations (even with different edits) mutually exclusive. A failed
 // assignment rolls the claim back with all task and worker changes.
-func claimFollowup(ctx context.Context, db interface {
-	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
-}, userID, evidenceID, projectID int64, review TelegramFollowupReview) error {
+func claimFollowup(ctx context.Context, db followupDB, userID, evidenceID, projectID int64, review TelegramFollowupReview) error {
+	return claimFollowups(ctx, db, userID, []int64{evidenceID}, []string{""}, projectID, review)
+}
+
+// One visibility snapshot for the entire selection. Lock competing review
+// keys in ID order, regardless of the order in which people selected rows.
+func claimFollowups(ctx context.Context, db followupDB, userID int64, ids []int64, versions []string, projectID int64, review TelegramFollowupReview) error {
 	tag, err := db.Exec(ctx, followupScopeSQL+`
  INSERT INTO telegram_followup_reviews(evidence_id,user_id,task_id,outcome)
  SELECT c.id,$1,NULLIF($3::bigint,0),$5 FROM candidates c
- WHERE c.id=$2 AND c.review_id IS NULL
+ JOIN unnest($2::bigint[],$6::text[]) selected(id,version) ON selected.id=c.id
+ WHERE c.review_id IS NULL AND (selected.version='' OR selected.version=c.version)
  AND ($4::bigint=0 OR c.project_id IS NULL OR c.project_id=$4)
  AND ($3::bigint=0 OR EXISTS (
    SELECT 1 FROM tasks t WHERE t.id=$3 AND (c.project_id IS NULL OR c.project_id=t.project_id)
    AND t.status IN ('pending','in_progress','awaiting_input','done') AND `+followupTaskVisibleSQL+`))
- ON CONFLICT (evidence_id,user_id) DO NOTHING`, userID, evidenceID, review.TaskID, projectID, review.Action)
+ ORDER BY c.id
+ ON CONFLICT (evidence_id,user_id) DO NOTHING`, userID, ids, review.TaskID, projectID, review.Action, versions)
 	if err != nil {
 		return err
 	}
-	if tag.RowsAffected() != 1 {
+	if tag.RowsAffected() != int64(len(ids)) {
 		return ErrFollowupUnavailable
 	}
 	return nil
+}
+
+const MaxFollowupPage = 50
+
+type FollowupRef struct {
+	ID      int64  `json:"id"`
+	Version string `json:"version"`
+}
+
+type FollowupBatch struct {
+	TelegramFollowupReview
+	Items []FollowupRef `json:"items"`
+}
+
+func (b FollowupBatch) Valid() bool {
+	if !b.TelegramFollowupReview.Valid() || b.Action == "restore" || len(b.Items) == 0 || len(b.Items) > MaxFollowupPage {
+		return false
+	}
+	seen := map[int64]bool{}
+	for _, v := range b.Items {
+		if v.ID <= 0 || seen[v.ID] || v.Version == "" || len(v.Version) > 64 {
+			return false
+		}
+		seen[v.ID] = true
+	}
+	return true
+}
+
+// A stale version, revoked grant, incompatible project or a concurrent
+// confirmation must leave ALL other items untouched. Restores remain bound
+// to an individual receipt, including after a multi-item confirmation.
+func (s *Store) ReviewFollowupBatch(ctx context.Context, userID int64, b FollowupBatch) error {
+	if userID <= 0 || !b.Valid() {
+		return ErrFollowupUnavailable
+	}
+	ids, versions := make([]int64, len(b.Items)), make([]string, len(b.Items))
+	for i, v := range b.Items {
+		ids[i], versions[i] = v.ID, v.Version
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	if err := claimFollowups(ctx, tx, userID, ids, versions, 0, b.TelegramFollowupReview); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 type TelegramFollowupReview struct {

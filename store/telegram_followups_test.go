@@ -309,3 +309,70 @@ func TestTelegramFollowupsRecheckGroupAndLinkedTaskAccess(t *testing.T) {
 	}
 	checkHidden()
 }
+
+func TestTelegramFollowupBatchRechecksProjectScopeAndSerializesClaims(t *testing.T) {
+	s, ctx := openTestStore(t), t.Context()
+	u := mkUser(t, s, "Lead", true)
+	p := mkProject(t, s, u.ID)
+	in := followupFixture(t, s, u)
+	for i := range 3 {
+		in.SourceKey = fmt.Sprint(i)
+		if _, err := s.UpsertWorkEvidence(ctx, in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	selectAll := func() []FollowupRef {
+		page, err := s.TelegramFollowups(ctx, u.ID, false, 5, 0)
+		if err != nil || len(page.Items) != 3 {
+			t.Fatal(page, err)
+		}
+		var refs []FollowupRef
+		for _, item := range page.Items {
+			refs = append(refs, FollowupRef{item.ID, item.Version})
+		}
+		return refs
+	}
+	task := mkTask(t, s, p.ID, u.ID, u.ID, "装置测试", nil)
+	batch := FollowupBatch{TelegramFollowupReview: TelegramFollowupReview{Action: "link", TaskID: task.ID}, Items: selectAll()}
+	if err := s.BindTelegramGroupProject(ctx, followupChat, p.ID, u.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ReviewFollowupBatch(ctx, u.ID, batch); !errors.Is(err, ErrFollowupUnavailable) {
+		t.Fatalf("stale binding: %v", err)
+	}
+	batch.Items = selectAll()
+	other, err := s.CreateProject(ctx, "另一项目", "", u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrong := batch
+	wrong.TaskID = mkTask(t, s, other.ID, u.ID, u.ID, "无关", nil).ID
+	if err := s.ReviewFollowupBatch(ctx, u.ID, wrong); !errors.Is(err, ErrFollowupUnavailable) {
+		t.Fatalf("incompatible link: %v", err)
+	}
+	opposite := FollowupBatch{TelegramFollowupReview: TelegramFollowupReview{Action: "ignore"}, Items: []FollowupRef{batch.Items[2], batch.Items[1], batch.Items[0]}}
+	results := make(chan error, 2)
+	for _, b := range []FollowupBatch{batch, opposite} {
+		go func() { results <- s.ReviewFollowupBatch(ctx, u.ID, b) }()
+	}
+	ok, conflict := 0, 0
+	for range 2 {
+		switch err := <-results; {
+		case err == nil:
+			ok++
+		case errors.Is(err, ErrFollowupUnavailable):
+			conflict++
+		default:
+			t.Fatal(err)
+		}
+	}
+	page, err := s.TelegramFollowups(ctx, u.ID, true, 5, 0)
+	if err != nil || page.Handled != 3 || page.Pending != 0 || ok != 1 || conflict != 1 || len(page.Items) != 3 {
+		t.Fatal(page, err, ok, conflict)
+	}
+	for _, item := range page.Items {
+		if item.Outcome != page.Items[0].Outcome || item.Outcome == "link" && (item.TaskID == nil || *item.TaskID != task.ID) {
+			t.Fatal(page)
+		}
+	}
+}

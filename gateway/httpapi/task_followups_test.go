@@ -52,6 +52,7 @@ func TestFollowupAuthenticationResponseIsNotCached(t *testing.T) {
 	for _, tc := range []struct{ method, path string }{
 		{"GET", "/api/task-followups?limit=0"},
 		{"POST", "/api/task-followups/1"},
+		{"POST", "/api/task-followups/batch"},
 	} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, nil))
@@ -140,5 +141,72 @@ func TestWebTelegramFollowups(t *testing.T) {
 	}
 	if body := other.request("GET", "/api/task-board", "", "", 200); !strings.Contains(body, "核对周报") || strings.Contains(body, "演示环境") || strings.Contains(body, "项目协作组") {
 		t.Fatalf("unexpected board %s", body)
+	}
+}
+
+func TestWebFollowupBatchIsVersionedAndAllOrNothing(t *testing.T) {
+	db, boss, user := openAdminAPIFixture(t)
+	owner, other := newTeamClient(t, db, boss), newTeamClient(t, db, user)
+	ids := seedFollowups(t, db, boss)
+	const path = "/api/task-followups"
+	page := func(handled bool) store.TelegramFollowupPage {
+		var p store.TelegramFollowupPage
+		url := path
+		if handled {
+			url += "?view=handled"
+		}
+		if err := json.Unmarshal([]byte(owner.request("GET", url, "", "", 200)), &p); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	b := store.FollowupBatch{TelegramFollowupReview: store.TelegramFollowupReview{Action: "ignore"}}
+	for _, e := range page(false).Items {
+		b.Items = append(b.Items, store.FollowupRef{ID: e.ID, Version: e.Version})
+	}
+	body := func() string {
+		raw, err := json.Marshal(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	all := body()
+	if len(b.Items) != 3 {
+		t.Fatal(b)
+	}
+	other.request("POST", path+"/batch", all, "", 409)
+	b.Items = append(b.Items, b.Items[0])
+	owner.request("POST", path+"/batch", body(), "", 400)
+	b.Items = b.Items[:3]
+	b.Action = "restore"
+	b.ReviewID = 1
+	owner.request("POST", path+"/batch", body(), "", 400)
+	b.Action = "handled"
+	b.ReviewID = 0
+	if _, err := db.Pool().Exec(t.Context(), "UPDATE work_evidence SET title='new title',updated_at=clock_timestamp() WHERE id=$1", ids[1]); err != nil {
+		t.Fatal(err)
+	}
+	owner.request("POST", path+"/batch", all, "", 409)
+	if p := page(false); p.Pending != 3 || p.Handled != 0 {
+		t.Fatal(p)
+	}
+	b.Items[1].Version = page(false).Items[1].Version
+	owner.request("POST", fmt.Sprintf("%s/%d", path, ids[0]), `{"action":"ignore"}`, "", 200)
+	owner.request("POST", path+"/batch", body(), "", 409)
+	if p := page(false); p.Pending != 2 || p.Handled != 1 {
+		t.Fatal(p)
+	}
+	b.Items = b.Items[1:]
+	owner.request("POST", path+"/batch", body(), "", 200)
+	owner.request("POST", path+"/batch", body(), "", 409)
+	p := page(true)
+	if p.Pending != 0 || p.Handled != 3 || p.Items[0].Outcome != "handled" || p.Items[1].Outcome != "handled" {
+		t.Fatal(p)
+	}
+	first := p.Items[0]
+	owner.request("POST", fmt.Sprintf("%s/%d", path, first.ID), fmt.Sprintf(`{"action":"restore","review_id":%d}`, *first.ReviewID), "", 200)
+	if p := page(false); p.Pending != 1 || p.Handled != 2 || p.Items[0].ID != first.ID {
+		t.Fatal(p)
 	}
 }

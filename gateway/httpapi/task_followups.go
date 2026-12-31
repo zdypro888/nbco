@@ -47,7 +47,7 @@ func (s *Server) handleTaskFollowups(w http.ResponseWriter, r *http.Request) {
 		valid = valid && err == nil
 		focus = id
 	}
-	if !valid || limit > 50 {
+	if !valid || limit > store.MaxFollowupPage {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "无效的跟进筛选或分页参数"})
 		return
 	}
@@ -69,13 +69,23 @@ func (s *Server) handleTaskFollowupReview(w http.ResponseWriter, r *http.Request
 	if !allowFollowup(w, r, u) {
 		return
 	}
-	var in store.TelegramFollowupReview
-	id, err := parseID(r.PathValue("id"))
-	if err != nil || decodeJSON(w, r, &in) != nil || !in.Valid() {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请指定有效的跟进操作"})
-		return
+	var err error
+	if r.PathValue("id") == "" {
+		var batch store.FollowupBatch
+		if decodeJSON(w, r, &batch) != nil || !batch.Valid() {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请核对选择的跟进记录和操作"})
+			return
+		}
+		err = s.store.ReviewFollowupBatch(r.Context(), u.ID, batch)
+	} else {
+		var in store.TelegramFollowupReview
+		id, parseErr := parseID(r.PathValue("id"))
+		if parseErr != nil || decodeJSON(w, r, &in) != nil || !in.Valid() {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请指定有效的跟进操作"})
+			return
+		}
+		err = s.store.ReviewTelegramFollowup(r.Context(), u.ID, id, in)
 	}
-	err = s.store.ReviewTelegramFollowup(r.Context(), u.ID, id, in)
 	switch {
 	case errors.Is(err, store.ErrFollowupUnavailable):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": store.ErrFollowupUnavailable.Error()})

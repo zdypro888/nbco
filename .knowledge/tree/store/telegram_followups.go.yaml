@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/telegram_followups.go
-        hash: sha256:baedd364a3531f45b836af6d41cb3afb5aa74c97c6b0975e1a9d791f2e9f677a
+        hash: sha256:1ad7c25531c95f7d9f02a3e2411dfd96bedafd35fc5ba08d756f8f311c114ef1
         lines: [0, 0]
       status: undigested
       since: 2026-12-29T08:09:39.860902Z
@@ -50,10 +50,10 @@ nodes:
       anchor:
         file: store/telegram_followups.go
         symbol: claimFollowup
-        hash: sha256:9d1cf17ebc3f95c8337ca0933edf612a529f65dc1712189b24630677080ad959
-        struct_hash: sha256:a3b506f056c08be836bc2f1380c6cf8e5ba33b4c66ba5e6ca83f6d160fe95046
-        doc_struct_hash: sha256:1c3d1aa08af1bf8f54cc4579e6caf7f86c9c3abb2819a15874555117e144bd71
-        lines: [140, 162]
+        hash: sha256:60fa702d167d4e911e89d3c9c2221c97df040714f11919b027d58b756038cd21
+        struct_hash: sha256:0eda4d374995e564e2e8bc1859cef647ac950c530af1ec2f94437a846229f084
+        doc_struct_hash: sha256:04b367145db151ddff75a513644329d2d8b5cb96d9cb6e9145b9a881518924c3
+        lines: [183, 188]
       status: fresh
       since: 2026-12-29T08:09:39.862338Z
     - id: store/telegram_followups.go#telegramSourceURL
