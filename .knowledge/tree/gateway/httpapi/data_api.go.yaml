@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/data_api.go
-        hash: sha256:26d5e64f029427e70271720875feded79fd30381892455f68bfbafd97a3037f9
+        hash: sha256:542eb6626a61a92dd69974e1ed034edd89e820caafacc1062102effc5490da79
         lines: [0, 0]
       status: undigested
       since: 2026-08-20T14:37:36.882998Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/data_api.go
         symbol: Server.handleDataSources
-        hash: sha256:639f19875a5fb85385e203e6402fdeecad2613cc491d930356703e83f3ffc5a1
-        struct_hash: sha256:2701002784fba51288ff19e3250e62a57d950306f7b108bf212a19ae3f447fb1
-        doc_struct_hash: sha256:2701002784fba51288ff19e3250e62a57d950306f7b108bf212a19ae3f447fb1
-        lines: [20, 26]
+        hash: sha256:4b94eef6e9868d50984cb18f9e5aae7dedf0caa774a1754e10fff022b7de2188
+        struct_hash: sha256:45f066bbd5dd79094b94117c63885bb0dc1cf2c20e71383f7dd9f2ac684458d8
+        doc_struct_hash: sha256:45f066bbd5dd79094b94117c63885bb0dc1cf2c20e71383f7dd9f2ac684458d8
+        lines: [20, 27]
       status: fresh
       since: 2026-08-20T14:37:36.882915Z
     - id: gateway/httpapi/data_api.go#Server.handleReadData
@@ -24,12 +24,18 @@ nodes:
       anchor:
         file: gateway/httpapi/data_api.go
         symbol: Server.handleReadData
-        hash: sha256:b9fb758cd1a6a8faee0cb8b0c10ef1c542e8ea5d1535478d106556d5f65208ad
-        struct_hash: sha256:716c9f25fda0d017012204fb596ad7ef14d84beb881f3f82375efbbe147f9dbc
-        doc_struct_hash: sha256:716c9f25fda0d017012204fb596ad7ef14d84beb881f3f82375efbbe147f9dbc
-        lines: [28, 72]
+        hash: sha256:1df1503aae3e1259aca1b0b09d44ab07cb43c8aa1bd1f6027d6440cb07a37b6e
+        struct_hash: sha256:6a8e968c27216fb160cb994a2d53242537e67b3c40f0376911edb414cd6cc058
+        doc_struct_hash: sha256:6a8e968c27216fb160cb994a2d53242537e67b3c40f0376911edb414cd6cc058
+        lines: [29, 74]
       status: fresh
       since: 2026-08-20T14:37:36.88381Z
+      keywords:
+        - 数据接口缓存
+        - cache-control no-store
+        - 生成页读取
+        - 数据范围
+        - x-ihtml-user
     - id: gateway/httpapi/data_api.go#dataReadQueryFromRequest
       level: function
       anchor:

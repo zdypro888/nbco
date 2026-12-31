@@ -18,6 +18,7 @@ type dataSourceView struct {
 }
 
 func (s *Server) handleDataSources(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return
@@ -26,6 +27,7 @@ func (s *Server) handleDataSources(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleReadData(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
 	u := s.requireUser(w, r)
 	if u == nil {
 		return

@@ -69,10 +69,25 @@ func TestIHTMLDataAPIsPublishPermissionAwareContract(t *testing.T) {
 	}
 }
 
+func TestDataViewsNeverCacheAnonymousRequests(t *testing.T) {
+	handler := (&Server{}).Handler()
+	for _, path := range []string{"/api/data/sources", "/api/data/tasks"} {
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if w.Code != http.StatusUnauthorized || w.Result().Header.Get("Cache-Control") != "private, no-store" {
+			t.Errorf("%s: status %d, Cache-Control %q", path, w.Code, w.Header().Get("Cache-Control"))
+		}
+	}
+}
+
 func TestDataViewScopeTracksParticipantAccess(t *testing.T) {
 	db, boss, member := openAdminAPIFixture(t)
 	ctx := t.Context()
-	token, err := db.IssueAPIToken(ctx, member.ID)
+	manager, err := newIHTMLTicketManager()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ticket, _, err := manager.issue(member.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,22 +99,33 @@ func TestDataViewScopeTracksParticipantAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := (&Server{store: db}).Handler()
-	read := func(want int) {
+	handler := (&Server{store: db, ihtmlTickets: manager}).Handler()
+	get := func(path string, code int) []byte {
 		t.Helper()
-		req := httptest.NewRequest(http.MethodGet, "/api/data/tasks?filter.status=pending&limit=21", nil)
-		req.Header.Set("Authorization", "Bearer "+token)
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("X-Ihtml-User", ticket)
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
+		if rec.Code != code || rec.Result().Header.Get("Cache-Control") != "private, no-store" {
+			t.Fatalf("%s: status %d, Cache-Control %q", path, rec.Code, rec.Header().Get("Cache-Control"))
+		}
+		return rec.Body.Bytes()
+	}
+	get("/api/data/sources", http.StatusOK)
+	get("/api/data/notification_deliveries", http.StatusNotFound)
+	get("/api/data/tasks?limit=-1", http.StatusBadRequest)
+	read := func(want int) {
+		t.Helper()
+		body := get("/api/data/tasks?filter.status=pending&limit=21", http.StatusOK)
 		var page struct {
 			Description string `json:"source_description"`
 			Rows        []struct {
 				ID int64 `json:"task_id"`
 			} `json:"rows"`
 		}
-		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &page) != nil ||
+		if json.Unmarshal(body, &page) != nil ||
 			!strings.Contains(page.Description, "参与") || len(page.Rows) != want || want == 1 && page.Rows[0].ID != task.ID {
-			t.Fatalf("expected %d visible tasks with scope, got status %d and %+v", want, rec.Code, page)
+			t.Fatalf("expected %d visible tasks with scope, got %+v", want, page)
 		}
 	}
 	read(0)
