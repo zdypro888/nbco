@@ -1,0 +1,23 @@
+schema: 1
+nodes:
+    - id: ledger/preview.go
+      level: file
+      anchor:
+        file: ledger/preview.go
+        hash: sha256:d1a30317113a6ceaed1f99171849579ae5a9929ba2a139596918c3c59fc01ff0
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:20:34.413129Z
+      entries:
+        - id: e_ffd0ead1
+          kind: contract
+          text: 试算按消费日期、记录 ID 正序，分经办人累计已入账的正向购买。补票按当前可查原单，两侧查找。核对统计不会暴露原始说明，新分类从通用比较池分出时需报告其它分类提醒变化。
+          confidence: inferred
+          at: 2026-12-31T00:20:35.286469Z
+          author: codex
+      keywords:
+        - 费用核对策略
+        - 试算
+        - reviewpreview
+        - impact
+        - 回放

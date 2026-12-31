@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/guidance.go
-        hash: sha256:86f02936143b1c98842468780d350b730b3e6488cb1417f67ea1a5c139d4c733
+        hash: sha256:29f7f5b696590194686716ebce5ab9223884d5537943c1368852f3806d9376fc
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:53:21.362247Z

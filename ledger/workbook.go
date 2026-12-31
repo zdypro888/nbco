@@ -331,7 +331,12 @@ func (r Report) summaryRows(w *sheetRows) {
 		w.section("购买量增加的品项", "规格", "单位（币种）", r.Months[0], r.Months[1], r.Months[2])
 		for _, t := range r.Trends {
 			q := t.Quantities
-			w.row(label(t.Name), label(t.Spec), label(t.Unit+" ("+t.Currency+")"), quantity(q[0]), quantity(q[1]), quantity(q[2]))
+			name := t.Name
+			if t.Category != "" {
+				name = t.Category + " · " + name
+			}
+			w.row(label(name), label(t.Spec), label(t.Unit+" ("+t.Currency+")"), quantity(q[0]), quantity(q[1]), quantity(q[2]))
+			w.row(label(t.Reference()))
 		}
 	}
 }

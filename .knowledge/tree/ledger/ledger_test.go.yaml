@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/ledger_test.go
-        hash: sha256:f40a96cb5142ab5b72424a1507e7c84cd996a715179e5c73deeaf28d41697a91
+        hash: sha256:1487d1485fe3df88a341785871d1b37e617c45351b8e34ea8afbad3e6c706891
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:13:57.015713Z

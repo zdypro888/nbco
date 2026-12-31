@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ledger/review_test.go
+      level: file
+      anchor:
+        file: ledger/review_test.go
+        hash: sha256:a486df8776d0385007aa5fd3592eeb0bd14d4e06b8a8435338d2c9eed6aa61f7
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:20:34.413926Z

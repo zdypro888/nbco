@@ -2,25 +2,36 @@ package ledger
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
 // Present plausible originals only to their owner. A suggestion never
 // transfers a document or changes the booking on its own.
-func SuggestMatches(entries, history []Entry) {
+func SuggestMatches(entries, history []Entry) { ReviewPlan(nil).SuggestMatches(entries, history) }
+
+func (p ReviewPlan) SuggestMatches(entries, history []Entry) {
+	if !slices.ContainsFunc(entries, func(e Entry) bool { return e.Status == Pending && e.FileID != 0 }) {
+		return
+	}
 	type key struct {
 		owner    int64
 		currency string
 		total    Money
+		date     string
 	}
-	index := map[key][]*Entry{}
+	type candidate struct {
+		entry                    *Entry
+		invoice, merchant, title string
+	}
+	index := map[key][]candidate{}
 	for i := range history {
 		e := &history[i]
 		if e.Status == Voided || e.RefundOf > 0 {
 			continue
 		}
-		k := key{e.OwnerID, e.Currency, e.Total}
-		index[k] = append(index[k], e)
+		k := key{e.OwnerID, e.Currency, e.Total, e.Date}
+		index[k] = append(index[k], candidate{e, e.InvoiceKey(), MatchKey(e.Merchant), MatchKey(e.Title())})
 	}
 	for i := range entries {
 		e := &entries[i]
@@ -28,20 +39,29 @@ func SuggestMatches(entries, history []Entry) {
 			continue
 		}
 		e.Matches = nil
-		day, _ := time.Parse(time.DateOnly, e.Date)
-		for _, v := range index[key{e.OwnerID, e.Currency, e.Total}] {
-			if v.ID == e.ID || v.InvoiceKey() != "" && e.InvoiceKey() != "" && v.InvoiceKey() != e.InvoiceKey() {
-				continue
-			}
-			if v.Date != e.Date {
-				d, _ := time.Parse(time.DateOnly, v.Date)
-				if day.Sub(d).Abs() > 7*24*time.Hour || !(e.Merchant != "" && MatchKey(e.Merchant) == MatchKey(v.Merchant) || MatchKey(e.Title()) == MatchKey(v.Title())) {
-					continue
+		day, err := time.Parse(time.DateOnly, e.Date)
+		if err != nil {
+			continue
+		}
+		invoice, merchant, title := e.InvoiceKey(), MatchKey(e.Merchant), MatchKey(e.Title())
+		days := p.Effective(e.Category).MatchDays
+		// Prefer the closest date so expanding the window cannot crowd out an
+		// exact-day candidate. Check both sides even across a month boundary.
+		for distance := 0; distance <= days && len(e.Matches) < 5; distance++ {
+			for offset := -distance; offset <= distance && len(e.Matches) < 5; offset += max(1, 2*distance) {
+				date := day.AddDate(0, 0, offset).Format(time.DateOnly)
+				for _, v := range index[key{e.OwnerID, e.Currency, e.Total, date}] {
+					if v.entry.ID == e.ID || v.invoice != "" && invoice != "" && v.invoice != invoice {
+						continue
+					}
+					if distance > 0 && !(merchant != "" && merchant == v.merchant || title != "" && title == v.title) {
+						continue
+					}
+					e.Matches = append(e.Matches, Match{v.entry.ID, v.entry.Revision, date, v.entry.Title()})
+					if len(e.Matches) == 5 {
+						break
+					}
 				}
-			}
-			e.Matches = append(e.Matches, Match{v.ID, v.Revision, v.Date, v.Title()})
-			if len(e.Matches) == 5 {
-				break
 			}
 		}
 	}
@@ -53,11 +73,9 @@ func monthlyPrices(o observations) []string {
 	var out []string
 	for _, k := range orderedKeys(o) {
 		n := o[k]
-		oldQty := n.Quantities[0] + n.Quantities[1]
 		recent := n.Quantities[2]
-		oldPrice := n.amount[0] + n.amount[1]
-		if oldQty > 0 && recent > 0 && priceIncreased(n.amount[2], recent, oldPrice, oldQty) {
-			out = append(out, fmt.Sprintf("%s本月均价 %.2f %s/%s，前两月已入账均价 %.2f %s/%s。", n.Trend.label(), float64(n.amount[2])*10/float64(recent), k.currency, n.Unit, float64(oldPrice)*10/float64(oldQty), k.currency, n.Unit))
+		if priceIncreased(n.amount, recent, n.priorCost, n.priorQty, n.priceRisePct) {
+			out = append(out, fmt.Sprintf("%s本月均价 %.2f %s/%s，前 %d 个月已入账均价 %.2f %s/%s（提醒涨幅 %d%%）。", n.Trend.label(), float64(n.amount)*10/float64(recent), k.currency, n.Unit, n.HistoryMonths, float64(n.priorCost)*10/float64(n.priorQty), k.currency, n.Unit, n.priceRisePct))
 		}
 	}
 	return out
@@ -65,7 +83,7 @@ func monthlyPrices(o observations) []string {
 
 // A former explanation is a hint to review, never a standing exception.
 // Keep one per owner and comparable item, even on a company report.
-func addExplanationHints(entries, history []Entry) {
+func (p ReviewPlan) addExplanationHints(months [3]string, entries, history []Entry) {
 	type key struct {
 		owner int64
 		item  comparableItem
@@ -76,9 +94,9 @@ func addExplanationHints(entries, history []Entry) {
 		hint string
 	}
 	hints := map[key]prior{}
-	keys := func(e Entry) []comparableItem { o := observations{}; o.add(e.Draft, 2); return orderedKeys(o) }
+	keys := func(e Entry) []comparableItem { o := observations{}; o.add(e.Draft, 0, p); return orderedKeys(o) }
 	for _, e := range history {
-		if e.Status != Posted || e.RefundOf > 0 || e.Explanation == "" || len(e.Items) != 1 {
+		if e.Status != Posted || e.RefundOf > 0 || e.Explanation == "" || len(e.Items) != 1 || len(e.Date) < 7 || !slices.Contains(months[:], e.Date[:7]) {
 			continue
 		}
 		relevant := false

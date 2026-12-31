@@ -93,7 +93,7 @@ func TestMonthlyChangeAndSplitPurchases(t *testing.T) {
 	}
 }
 func TestPriceAndReceiptKeys(t *testing.T) {
-	if !priceIncreased(15, 1000, 10, 1000) || priceIncreased(14, 1000, 10, 1000) || !priceIncreased(75_000_000_000, 1_000_000_000, 500_000_000_000_000, 10_000_000_000_000) {
+	if !priceIncreased(15, 1000, 10, 1000, 50) || priceIncreased(14, 1000, 10, 1000, 50) || !priceIncreased(75_000_000_000, 1_000_000_000, 500_000_000_000_000, 10_000_000_000_000, 50) {
 		t.Fatal("price boundary rounded or overflowed")
 	}
 	before := purchase("2026-04-03", 1, 300)

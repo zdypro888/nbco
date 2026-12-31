@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/matching.go
-        hash: sha256:658645b6a0bec5455cb71792a656db349dc9570d63ead679d8d72f926e420fec
+        hash: sha256:9c2dfd219bbece1a170f21a4a64e00008399e78f5d8b68cd131f88d11c9efe42
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:29:55.00026Z

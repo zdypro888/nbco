@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ledger/workbook.go
-        hash: sha256:694c18b627478bf6cf8f3b1a2ac9c620b1e1f7ed2fce890e21f59b38723bf80c
+        hash: sha256:ccddcb7c4cd8429ad25228e08967f7ed7caefc22a65ed2b40098bfbbb913d08f
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:39.05521Z
@@ -27,9 +27,9 @@ nodes:
       anchor:
         file: ledger/workbook.go
         symbol: Report.summaryRows
-        hash: sha256:c69e2a36ae519c6dac06dfd8a9a61a20f9b115555ababbf57d6c987c86e9848a
-        struct_hash: sha256:a17fedf4ddd803ac96c365dfc7d88eee2de4f8a4ceb1551119188aa2b846c55d
-        doc_struct_hash: sha256:a17fedf4ddd803ac96c365dfc7d88eee2de4f8a4ceb1551119188aa2b846c55d
-        lines: [266, 337]
+        hash: sha256:6b8459eb5ab7ec0b893b394bc1638d6b323cab05285caee692c100e38a1bb649
+        struct_hash: sha256:439ddd38cd2d0b9c0309ecb7e75009834bd1e984948aba29dd8583a6b9661848
+        doc_struct_hash: sha256:439ddd38cd2d0b9c0309ecb7e75009834bd1e984948aba29dd8583a6b9661848
+        lines: [266, 342]
       status: fresh
       since: 2026-12-30T16:53:21.461665Z

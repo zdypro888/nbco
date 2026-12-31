@@ -7,12 +7,13 @@ import (
 )
 
 type Policy struct {
-	ID          int64  `json:"id"`
-	Category    string `json:"category"`
-	Body        string `json:"body"`
-	RequireNote bool   `json:"require_note"`
-	Status      string `json:"status"`
-	Proposer    string `json:"proposer,omitempty"`
+	ID          int64           `json:"id"`
+	Category    string          `json:"category"`
+	Body        string          `json:"body"`
+	RequireNote bool            `json:"require_note"`
+	Status      string          `json:"status"`
+	Proposer    string          `json:"proposer,omitempty"`
+	Settings    *ReviewSettings `json:"settings,omitempty"`
 }
 
 func (p Policy) Applies(category string) bool {
@@ -57,7 +58,7 @@ func policySuggestions(months [3]string, history []Entry) []PolicySuggestion {
 			continue
 		}
 		obs := observations{}
-		obs.add(e.Draft, 2)
+		obs.add(e.Draft, 0, nil)
 		for k, o := range obs {
 			key := key{k, e.Category}
 			g := groups[key]

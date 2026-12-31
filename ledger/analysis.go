@@ -17,16 +17,23 @@ func CalendarMonths(period time.Time) [3]string {
 }
 
 type Trend struct {
-	Currency   string      `json:"currency"`
-	Name       string      `json:"name"`
-	Spec       string      `json:"spec,omitempty"`
-	Unit       string      `json:"unit"`
-	Quantities [3]Quantity `json:"quantities"`
+	Currency        string      `json:"currency"`
+	Name            string      `json:"name"`
+	Spec            string      `json:"spec,omitempty"`
+	Unit            string      `json:"unit"`
+	Quantities      [3]Quantity `json:"quantities"`
+	Category        string      `json:"category,omitempty"`
+	HistoryMonths   int         `json:"history_months"`
+	PriorPeak       Quantity    `json:"prior_peak"`
+	QuantityRisePct int         `json:"quantity_rise_pct"`
 }
-type comparableItem struct{ name, spec, unit, currency string }
+type comparableItem struct{ name, spec, unit, currency, scope string }
 type observation struct {
 	Trend
-	amount [3]Money
+	amount, priorCost Money
+	priorQty          Quantity
+	monthly           [MaxHistoryMonths]Quantity
+	priceRisePct      int
 }
 type observations map[comparableItem]*observation
 
@@ -59,62 +66,107 @@ func comparisonSpec(spec, unit string) string {
 	return piece[1] + "x" + second
 }
 
-func (o observations) add(d Draft, index int) {
+func (o observations) add(d Draft, age int, plan ReviewPlan) {
+	scope, s := plan.resolve(d.Category)
+	if age > max(2, s.HistoryMonths) {
+		return
+	}
 	for _, item := range d.Items {
 		if item.Quantity <= 0 {
 			continue
 		}
 		unit := MatchKey(item.Unit)
-		k := comparableItem{MatchKey(item.Name), comparisonSpec(item.Spec, unit), unit, d.Currency}
-		if o[k] == nil {
-			o[k] = &observation{Trend: Trend{Name: item.Name, Spec: item.Spec, Unit: item.Unit, Currency: d.Currency}}
+		k := comparableItem{MatchKey(item.Name), comparisonSpec(item.Spec, unit), unit, d.Currency, scope}
+		n := o[k]
+		if n == nil {
+			n = &observation{Trend: Trend{Name: item.Name, Spec: item.Spec, Unit: item.Unit, Currency: d.Currency,
+				Category: plan[scope].Category, HistoryMonths: s.HistoryMonths, QuantityRisePct: s.QuantityRisePct}, priceRisePct: s.PriceRisePct}
+			o[k] = n
 		}
-		o[k].Quantities[index] += item.Quantity
-		o[k].amount[index] += item.Amount
+		if age <= 2 {
+			n.Quantities[2-age] += item.Quantity
+		}
+		if age == 0 {
+			n.amount += item.Amount
+		} else if age <= s.HistoryMonths {
+			n.priorCost += item.Amount
+			n.priorQty += item.Quantity
+			n.monthly[age-1] += item.Quantity
+		}
 	}
 }
+
+// Require every baseline month to be populated. A missing month isn't zero.
+func (n *observation) trend() Trend {
+	t := n.Trend
+	for _, q := range n.monthly[:t.HistoryMonths] {
+		if q == 0 {
+			t.PriorPeak = 0
+			break
+		}
+		t.PriorPeak = max(t.PriorPeak, q)
+	}
+	return t
+}
+
 func (t Trend) label() string {
-	if t.Spec == "" {
-		return t.Name
+	name := t.Name
+	if t.Category != "" {
+		name = t.Category + " · " + name
 	}
-	return t.Name + "（" + t.Spec + "）"
+	if t.Spec != "" {
+		name += "（" + t.Spec + "）"
+	}
+	return name
 }
 
-// Flag a material change relative to both complete calendar months. A
-// missing month is not a zero. We compare purchases, not inferred consumption.
 func (t Trend) Increased() bool {
-	q := t.Quantities
-	return q[0] > 0 && q[1] > 0 && 2*q[2] >= 3*max(q[0], q[1])
-}
-func (t Trend) Question(months [3]string) string {
-	q := t.Quantities
-	for i, m := range months {
-		if period, err := time.Parse("2006-01", m); err == nil {
-			months[i] = period.Format("1 月")
-			if i == 0 || period.Month() == time.January {
-				months[i] = period.Format("2006 年 1 月")
-			}
-		}
-	}
-	return fmt.Sprintf("%s，%s买了 %s %s，%s买了 %s %s，%s算上这笔共 %s %s。是提前备货、使用人数增加，还是数量需要更正？", t.label(), months[0], q[0], t.Unit, months[1], q[1], t.Unit, months[2], q[2], t.Unit)
+	return t.PriorPeak > 0 && 100*t.Quantities[2] >= Quantity(100+t.QuantityRisePct)*t.PriorPeak
 }
 
-// Compare two unit prices at the 50% boundary by cross multiplication.
-// Three months of exact totals times thousandth-units can exceed 64 bits.
-func priceIncreased(cost Money, qty Quantity, priorCost Money, priorQty Quantity) bool {
-	leftHi, leftLo := bits.Mul64(2*uint64(cost), uint64(priorQty))
-	rightHi, rightLo := bits.Mul64(3*uint64(priorCost), uint64(qty))
+func (t Trend) Reference() string {
+	return fmt.Sprintf("前 %d 个月最高 %s %s，涨幅达到 %d%%", t.HistoryMonths, t.PriorPeak, t.Unit, t.QuantityRisePct)
+}
+
+func (t Trend) Question(months [3]string) string {
+	m := months[2]
+	if period, err := time.Parse("2006-01", m); err == nil {
+		m = period.Format("2006 年 1 月")
+	}
+	return fmt.Sprintf("%s，%s算上这笔共 %s %s。%s。请确认本月购买量变化的原因。", t.label(), m, t.Quantities[2], t.Unit, t.Reference())
+}
+
+// Compare exact weighted unit prices before formatting them for display.
+// MaxEntries * MaxItems * 1e9 * (100+MaxRisePct) fits the quantity factor.
+// Multiplying it by a cost requires the full 128-bit product.
+func priceIncreased(cost Money, qty Quantity, priorCost Money, priorQty Quantity, rise int) bool {
+	if priorQty <= 0 || qty <= 0 || priorCost <= 0 {
+		return false
+	}
+	leftHi, leftLo := bits.Mul64(uint64(cost), 100*uint64(priorQty))
+	rightHi, rightLo := bits.Mul64(uint64(priorCost), uint64(100+rise)*uint64(qty))
 	return leftHi > rightHi || leftHi == rightHi && leftLo >= rightLo
 }
 
-func observe(months [3]string, entries []Entry) observations {
+func (p ReviewPlan) ages(period time.Time) map[string]int {
+	first := time.Date(period.Year(), period.Month(), 1, 0, 0, 0, 0, time.UTC)
+	count, _ := p.Bounds()
+	ages := map[string]int{}
+	for i := 0; i <= count; i++ {
+		ages[first.AddDate(0, -i, 0).Format("2006-01")] = i
+	}
+	return ages
+}
+
+func (p ReviewPlan) observe(period time.Time, entries []Entry) observations {
+	ages := p.ages(period)
 	o := observations{}
 	for _, e := range entries {
 		if e.Status != Posted || e.RefundOf > 0 || len(e.Date) < 7 {
 			continue
 		}
-		if i := slices.Index(months[:], e.Date[:7]); i >= 0 {
-			o.add(e.Draft, i)
+		if age, ok := ages[e.Date[:7]]; ok {
+			o.add(e.Draft, age, p)
 		}
 	}
 	return o
@@ -122,10 +174,12 @@ func observe(months [3]string, entries []Entry) observations {
 
 // Assess uses the owner's comparable posted records. A model can ask about
 // context, but it cannot turn a hunch into a historical price.
-func Assess(d Draft, history []Entry) []Check {
+func Assess(d Draft, history []Entry) []Check { return ReviewPlan(nil).Assess(d, history) }
+
+func (p ReviewPlan) Assess(d Draft, history []Entry) []Check {
 	day, _ := time.Parse(time.DateOnly, d.Date)
 	months := CalendarMonths(day)
-	prior := observe(months, history)
+	prior := p.observe(day, history)
 	var checks []Check
 	invoice := d.InvoiceKey()
 	if d.InvoiceNo != "" && invoice == "" {
@@ -143,8 +197,24 @@ func Assess(d Draft, history []Entry) []Check {
 			break
 		}
 	}
+	flags := p.compare(d, months, prior)
+	return append(checks, flags.checks...)
+}
+
+type signals struct {
+	checks                      []Check
+	priceSample, quantitySample bool
+	priceAlert, quantityAlert   bool
+	priceRise, quantityRise     float64
+}
+
+// compare is shared with the read-only replay. Rounded percentages are
+// descriptive statistics only, never thresholds for a booking decision.
+func (p ReviewPlan) compare(d Draft, months [3]string, prior observations) signals {
+	var result signals
+	var checks []Check
 	incoming := observations{}
-	incoming.add(d, 2)
+	incoming.add(d, 0, p)
 	for _, key := range orderedKeys(incoming) {
 		item := incoming[key]
 		base := prior[key]
@@ -152,20 +222,31 @@ func Assess(d Draft, history []Entry) []Check {
 			continue
 		}
 		q := base.Quantities
-		n := q[0] + q[1] + q[2]
-		amount := base.amount[0] + base.amount[1] + base.amount[2]
-		if priceIncreased(item.amount[2], item.Quantities[2], amount, n) {
+		n := base.priorQty + q[2]
+		amount := base.priorCost + base.amount
+		if n > 0 {
+			result.priceSample = true
+			result.priceRise = max(result.priceRise, 100*(float64(item.amount)*float64(n)/(float64(amount)*float64(item.Quantities[2]))-1))
+		}
+		if priceIncreased(item.amount, item.Quantities[2], amount, n, item.priceRisePct) {
+			result.priceAlert = true
 			avg := float64(amount) * 10 / float64(n)
-			price := float64(item.amount[2]) * 10 / float64(item.Quantities[2])
+			price := float64(item.amount) * 10 / float64(item.Quantities[2])
 			checks = append(checks, Check{"price", fmt.Sprintf("%s这笔约 %.2f %s/%s，近期已入账均价约 %.2f %s/%s。请核对数量和规格，或说明价格偏高的原因。", item.label(), price, d.Currency, item.Unit, avg, d.Currency, item.Unit)})
 		}
-		trend := base.Trend
+		trend := base.trend()
 		trend.Quantities[2] += item.Quantities[2]
+		if trend.PriorPeak > 0 {
+			result.quantitySample = true
+			result.quantityRise = max(result.quantityRise, 100*(float64(trend.Quantities[2])/float64(trend.PriorPeak)-1))
+		}
 		if trend.Increased() {
+			result.quantityAlert = true
 			checks = append(checks, Check{"quantity", trend.Question(months)})
 		}
 	}
-	return checks
+	result.checks = checks
+	return result
 }
 
 func orderedKeys(o observations) []comparableItem {
@@ -174,7 +255,7 @@ func orderedKeys(o observations) []comparableItem {
 		keys = append(keys, k)
 	}
 	slices.SortFunc(keys, func(a, b comparableItem) int {
-		for _, pair := range [][2]string{{a.currency, b.currency}, {a.name, b.name}, {a.spec, b.spec}, {a.unit, b.unit}} {
+		for _, pair := range [][2]string{{a.currency, b.currency}, {a.name, b.name}, {a.spec, b.spec}, {a.unit, b.unit}, {a.scope, b.scope}} {
 			if v := strings.Compare(pair[0], pair[1]); v != 0 {
 				return v
 			}
@@ -191,6 +272,7 @@ type Total struct {
 	Categories map[string]Money `json:"categories"`
 }
 type Report struct {
+	Defaults    ReviewSettings     `json:"review_defaults"`
 	Aliases     []ExpenseAlias     `json:"aliases,omitempty"`
 	Policies    []Policy           `json:"policies,omitempty"`
 	Suggestions []PolicySuggestion `json:"policy_suggestions,omitempty"`
@@ -207,7 +289,11 @@ type Report struct {
 }
 
 func Summarize(period time.Time, team bool, history []Entry) Report {
-	r := Report{Months: CalendarMonths(period), Team: team, Entries: []Entry{}, Totals: []Total{}, Trends: []Trend{}}
+	return ReviewPlan(nil).Summarize(period, team, history)
+}
+
+func (p ReviewPlan) Summarize(period time.Time, team bool, history []Entry) Report {
+	r := Report{Defaults: DefaultReviewSettings(), Months: CalendarMonths(period), Team: team, Entries: []Entry{}, Totals: []Total{}, Trends: []Trend{}}
 	positions := map[string]int{}
 	for _, e := range history {
 		if !strings.HasPrefix(e.Date, r.Months[2]+"-") {
@@ -235,14 +321,14 @@ func Summarize(period time.Time, team bool, history []Entry) Report {
 		t.Categories[e.Category] += e.SignedTotal()
 	}
 	slices.SortFunc(r.Totals, func(a, b Total) int { return strings.Compare(a.Currency, b.Currency) })
-	o := observe(r.Months, history)
+	o := p.observe(period, history)
 	r.PriceAlerts = monthlyPrices(o)
 	if team {
 		r.Suggestions = policySuggestions(r.Months, history)
 	}
-	addExplanationHints(r.Entries, history)
+	p.addExplanationHints(r.Months, r.Entries, history)
 	for _, key := range orderedKeys(o) {
-		if trend := o[key].Trend; trend.Increased() {
+		if trend := o[key].trend(); trend.Increased() {
 			r.Trends = append(r.Trends, trend)
 		}
 	}
