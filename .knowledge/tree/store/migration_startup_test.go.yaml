@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/migration_startup_test.go
-        hash: sha256:6f9143929dced60afcda20dd0ade3165994a6bc2691e3cac8f6a48be182da9b2
+        hash: sha256:334820b70b9f36deb727341e29f7aac2a8d50b481f46b25c0c0f54212ac92bcc
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T14:45:10.614804Z
@@ -46,9 +46,9 @@ nodes:
       anchor:
         file: store/migration_startup_test.go
         symbol: TestUpgradeFrom0100PreservesWork
-        hash: sha256:64cb8b61274b3750deeded72a2aba880f981c5319e1a435ae32e5fa944a33f99
-        struct_hash: sha256:7876b0ad180596f6d691b1c8a604461e3681e0a0c2d940b912e764a72ea3bf0e
-        doc_struct_hash: sha256:7876b0ad180596f6d691b1c8a604461e3681e0a0c2d940b912e764a72ea3bf0e
-        lines: [113, 247]
+        hash: sha256:02ed2298b245ba9745a4a11bef2ba91bf00a14884451c30dc42c3aa96a41130d
+        struct_hash: sha256:272663c6adf13dd4bc2960e504cdff83669bd0c620aba9af931a2174e8e73c5d
+        doc_struct_hash: sha256:272663c6adf13dd4bc2960e504cdff83669bd0c620aba9af931a2174e8e73c5d
+        lines: [113, 255]
       status: fresh
       since: 2026-12-28T17:45:13.036297Z

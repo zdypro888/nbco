@@ -183,6 +183,11 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		       'receipt',1,repeat('a',64),status,rev FROM (VALUES ('void',2),('posted',1)) v(status,rev);
 		INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot)
 			SELECT id,revision,2,CASE WHEN status='void' THEN 'void' ELSE 'record' END,details FROM expenses`)
+	advance("0121")
+	exec(`INSERT INTO expense_policies(proposed_by,category,body,require_note,status,reviewed_by,reviewed_at)
+   VALUES (1,'材料','补充用途',true,'active',1,now()),(1,'','核对名称',false,'draft',NULL,NULL);
+   INSERT INTO day_reminders(user_id,kind,source_id,version,remind_at)
+   VALUES (1,'task',2,7,now()+interval '1 hour')`)
 	// A second startup and queue refresh must leave the same result.
 	for range 2 {
 		if err := s.migrate(ctx); err != nil {
@@ -208,7 +213,10 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		AND (SELECT count(*) FROM task_flow_spans p JOIN tasks t ON p.task_id=t.id
 		     WHERE NOT p.partial AND p.started_at=t.submitted_at AND p.status='done')=2
 		AND EXISTS (SELECT 1 FROM task_flow_spans WHERE task_id=3 AND partial)
-		AND NOT EXISTS (SELECT 1 FROM connection_access)
+		AND NOT EXISTS (SELECT 1 FROM day_entries)
+  AND EXISTS (SELECT 1 FROM day_reminders WHERE user_id=1 AND kind='task' AND source_id=2 AND version=7)
+  AND (SELECT count(*) FROM expense_policies WHERE settings IS NULL AND scope_key IS NULL)=2
+  AND NOT EXISTS (SELECT 1 FROM connection_access)
 		AND NOT EXISTS (SELECT 1 FROM script_shares)
 		AND (SELECT count(*) FROM conversation_eval_cases WHERE assertions->>'fixture' IN ('expense','commitment')
 		     AND NOT enabled AND reviewed_by IS NULL)=2`).Scan(&preserved); err != nil || !preserved {
@@ -216,7 +224,7 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 	}
 	month := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	report, err := s.ExpenseReport(ctx, 2, false, month)
-	if err != nil || len(report.Totals) != 1 || report.Totals[0].Posted != 4000 || report.Posted != 1 {
+	if err != nil || len(report.Totals) != 1 || report.Totals[0].Posted != 4000 || report.Posted != 1 || len(report.Policies) != 1 || !report.Policies[0].RequireNote || report.Policies[0].Settings != nil {
 		t.Fatalf("upgraded expense totals %+v, err %v", report, err)
 	}
 	var decisions string
