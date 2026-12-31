@@ -12,14 +12,16 @@ nodes:
         - id: e_1a9247f3
           kind: pitfall
           text: 小屏 .system-popover 用 position:fixed 和 :root 上的安全区变量。对顶栏本身设置 backdrop-filter 会改变其固定定位包含块，故把玻璃放在 .topbar::before。横屏收底栏仅应响应可写文字控件，匹配所有 input 会让外观开关聚焦时列表跳动。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T09:52:07.242426Z
+          confirmed_at: 2026-12-31T10:06:11.291767Z
           author: codex
         - id: e_120506da
           kind: contract
           text: 降低透明度只在 html 上切 data-solid，不重新 renderApp 或销毁工作台。WebView 禁用存储时仍须允许当页切换。原生减少透明度或增强对比度优先，CSS 保持正文与验收表单为实底。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T09:52:07.246618Z
+          confirmed_at: 2026-12-31T10:06:11.768162Z
           author: codex
       keywords:
         - 玻璃 透明度 导航
