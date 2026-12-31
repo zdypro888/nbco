@@ -17,8 +17,22 @@ nodes:
         struct_hash: sha256:b33ab9eb61da3d2ffcace7202c27b765e817498391a188a81e8e2d9b689c8078
         doc_struct_hash: sha256:b33ab9eb61da3d2ffcace7202c27b765e817498391a188a81e8e2d9b689c8078
         lines: [125, 572]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_a9cb76d3
+          kind: contract
+          text: ui_apply_items 与 ui_publish_page 的 items 共用 ihtmlItemSchema。前者只做局部 PutItems，不能指望整页审核替它规范样式；后者将 views 转为页面 Item，复用 reviewIHTMLPage，revise 阻止原子发布。跨路径的主题约束还要靠 workspaceGuide 和工作区渲染适配。
+          confidence: verified
+          at: 2026-12-31T16:56:03.429642Z
+          confirmed_at: 2026-12-31T16:56:11.309028Z
+          author: codex
+      keywords:
+        - ui_apply_items
+        - ui_publish_page
+        - 页面样式
+        - 设计审核
+        - 局部更新
     - id: gateway/httpapi/ihtml_tools.go#ihtmlTool
       level: function
       anchor:
