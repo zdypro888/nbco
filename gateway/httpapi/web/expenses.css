@@ -13,7 +13,7 @@
   color: inherit;
   padding: 0;
 }
-.expenses :is(h1, strong, b), .ex-detail :is(strong,b) { overflow-wrap: anywhere; }
+.expenses :is(h2, strong, b), .ex-detail :is(strong,b) { overflow-wrap: anywhere; }
 :where(.expenses) :where(button:not(.btn)), .ex-link, .ex-library > button { min-height: 36px; }
 .ex-head, .ex-top, .ex-controls, .ex-end, .ex-label, .ex-filter, .ex-clean,
 .ex-file:not([hidden]), .ex-pager, .ex-month, .ex-pick, .ex-tabs, .ex-find, .ex-library > button {
@@ -22,7 +22,7 @@
   gap: 10px;
 }
 .ex-head { flex-wrap: wrap; margin: 0 0 21px; gap: 14px; }
-.ex-head h1 { margin: 0 5px 0 0; font-size: 26px; letter-spacing: -.03em; }
+.ex-label h2 { margin: 0; font: inherit; }
 .ex-pick, .ex-month { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; gap: 0; }
 .ex-pick { padding: 3px; }
 .ex-pick button { min-height: 30px; padding: 3px 14px; color: var(--muted); border-radius: 7px; }
@@ -39,26 +39,13 @@
 }
 .ex-summary, .ex-compose { padding: 20px 23px; }
 .ex-summary {
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: relative;
-  overflow: hidden;
+  display: flex; flex-direction: column; gap: 12px;
 }
-.ex-summary::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 14%;
-  background: url("./horizon.svg") center 53% / cover;
-  mask-image: linear-gradient(240deg,#000,transparent 68%);
-  opacity: .46;
-  z-index: -1;
-  pointer-events: none;
-}
+.ex-label { justify-content: space-between; }
+.ex-cats { padding-top: 10px; border-top: 1px solid var(--line); }
 .ex-label, .ex-top label { color: var(--text); font-size: 16px; font-weight: 620; }
 .ex-label span, .ex-trends small { font-size: 13px; color: #515e77; font-weight: 400; }
-.ex-label span { padding-left: 10px; border-left: 1px solid var(--line-strong); }
+.ex-label span { font-variant-numeric: tabular-nums; }
 .ex-numbers { display: grid; margin-block: auto; overflow-wrap: anywhere; }
 .ex-numbers strong { font-size: clamp(24px,3.6cqi,39px); line-height: 1.23; letter-spacing: -.035em; font-weight: 660; }
 .ex-numbers small { font-size: 15px; font-weight: 600; margin-right: 8px; }
@@ -189,10 +176,8 @@ button.ex-link { font-size: 13px; width: fit-content; }
   .ex-trends summary small { display: none; }
   .ex-filter { padding-inline: 16px; }
   .ex-filter label { max-width: 40%; }
-  .ex-summary::before { background-position: center 62%; }
 }
 @container expenses (max-width: 570px) {
-  .ex-head h1 { display: none; }
   .ex-head { justify-content: space-between; }
   .ex-head .ex-pick { margin-right: auto; }
   .ex-month { margin-left: 0; }
@@ -225,7 +210,8 @@ button.ex-link { font-size: 13px; width: fit-content; }
   .ex-empty { padding-block: 32px; }
 }
 @container expenses (max-width: 340px) {
-  .ex-controls .ti, .ex-export .ti { display: none; }
+  .ex-controls .ti, .ex-head .btn .ti { display: none; }
+  .ex-head .btn { padding-inline: 8px; font-size: 13px; }
   .ex-compose, .ex-summary { padding: 12px; }
   .ex-controls { gap: 7px; }
   .ex-controls .btn { padding-inline: 8px; }
@@ -243,7 +229,7 @@ button.ex-link { font-size: 13px; width: fit-content; }
 }
 @media (max-width: 369px) {
   .ex-edit-line .field:has([name=name]), .ex-edit-line .field:has([name=spec]) { grid-column: 1 / -1; }
-  .ex-head:not(:has(.ex-pick)) .ex-month button { width: 23px; }
+  .ex-head:not(:has(.ex-pick)) .ex-month { min-width: 100%; }
   .ex-head { gap: 6px; }
   .ex-end .btn { flex: 1; }
 }

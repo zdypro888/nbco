@@ -222,7 +222,13 @@ body:has(.login, .connecting) { background: white; }
 .system-info { position: relative; color: var(--muted); margin-right: 8px; font-size: 13px; }
 .system-info summary, .system-popover > * { display: flex; align-items: center; gap: 8px; }
 .system-info summary { list-style: none; cursor: pointer; padding: 8px; border-radius: 9px; }
-.system-info summary::-webkit-details-marker { display: none; }
+.system-info summary::-webkit-details-marker, .chat-options summary::-webkit-details-marker { display: none; }
+.chat-options { position: relative; }
+.chat-options summary { display: grid; list-style: none; cursor: pointer; }
+.chat-options .system-popover { width: 192px; padding: 6px; }
+.chat-options .menu-option { color: var(--text); min-height: 42px; font-size: 14px; padding: 8px 12px; }
+.chat-options .menu-option .ti { color: var(--muted); }
+.chat-options .menu-option:focus-visible { outline-offset: -2px; }
 .system-info summary > .ti { font-size: 12px; }
 .system-info summary > .ti:first-of-type, .system-popover .mobile-status { display: none; }
 .system-info .dot { width: 7px; height: 7px; margin-right: 8px; vertical-align: 2px; }
@@ -257,7 +263,12 @@ body:has(.login, .connecting) { background: white; }
   background: #d63850;
   color: white;
 }
-.mobile-nav, .mobile-title, [data-action=show-search], [data-action=close-search] { display: none; }
+.mobile-nav, div.mobile-title, [data-action=show-search], [data-action=close-search] { display: none; }
+h1.mobile-title { flex: none; font-size: 17px; font-weight: 650; margin: 0 18px 0 0; }
+@media (min-width: 861px) and (max-width: 1160px) {
+  h1.mobile-title { margin-right: 8px; font-size: 16px; }
+  .topbar .sidebar-switch { margin-right: 0; }
+}
 @media (hover: hover) {
   .nav button:not([aria-current]):hover, .icon-btn:hover, .log-link:hover, .system-info summary:hover,
   .system-popover button:hover { background: #ebeff4; color: var(--blue); }
@@ -284,7 +295,7 @@ body:has(.login, .connecting) { background: white; }
   .sidebar .account { padding-left: 12px; gap: 6px; }
   .topbar { gap: 2px; }
   .command-search { width: min(235px, 23vw); min-width: 115px; }
-  .command-search kbd, .command-actions [data-action=chat-history] span { display: none; }
+  .command-search kbd { display: none; }
   .command-actions { margin-left: 5px; }
   .command-actions .btn { padding-inline: 9px; }
 }
@@ -312,7 +323,7 @@ body:has(.login, .connecting) { background: white; }
   .mobile-nav [data-route=chat] .ti { border-radius: 10px; padding: 4px 12px; background: var(--blue-soft); color: var(--blue); }
   .mobile-nav [data-route=chat][aria-current] .ti { color: white; background: var(--blue); }
   .topbar { padding: 0 var(--gutter); gap: 0; }
-  .mobile-title { display: block; font-size: 17px; font-weight: 650; }
+  div.mobile-title, h1.mobile-title { display: block; flex: 0 1 auto; margin-right: 4px; }
   .mobile-title .brand { font-size: 22px; gap: 7px; }
   .command-actions { margin-left: 4px; gap: 4px; }
   .command-actions .btn { padding-inline: 10px; gap: 4px; height: 36px; font-size: 13px; }

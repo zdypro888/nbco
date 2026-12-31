@@ -1,7 +1,8 @@
 import { avatar } from "./shell.js";
 
+const primaryFilters = new Set(["all", "review", "overdue"]);
 const filters = [
-  ["all", "全部在办"], ["review", "待我验收"], ["soon", "24h 内"], ["overdue", "逾期"],
+  ["all", "全部在办"], ["review", "待我验收"], ["soon", "24 小时内"], ["overdue", "逾期"],
   ["input", "待补充"], ["blocked", "前置阻塞"], ["submitted", "已提交"], ["history", "历史"],
 ];
 
@@ -172,9 +173,9 @@ export function renderTaskBoard(board, compact, selected, ui) {
       ${[["all", "全部可见"], ["mine", "负责或协作"], ["assigned", "我分配的"], ["watching", "关注或验收"]].map(([id, label]) =>
         `<option value="${id}" ${role === id ? "selected" : ""}>${label}</option>`).join("")}
     </select>
-    <input name="q" type="search" maxlength="120" aria-label="任务名称、编号或人名" placeholder="任务名称、编号或人名" value="${esc(query)}">
-    <button class="btn" type="submit">筛选</button>
-    ${board.scope || query || role !== "all" ? '<button type="button" class="btn subtle" data-action="board-clear">重置</button>' : ""}
+    <input name="q" type="search" maxlength="120" aria-label="任务名称、编号或人名" placeholder="搜索任务" value="${esc(query)}">
+    <button class="btn" type="submit" aria-label="筛选任务">${icon("search")}<span>筛选</span></button>
+    ${board.scope || query || role !== "all" ? `<button type="button" class="btn subtle" aria-label="重置筛选" data-action="board-clear">${icon("x")}<span>重置</span></button>` : ""}
   </form>`;
   return header + search + `<div id="board-results">${renderTaskRows(board, compact, selected, ui)}</div>`;
 }
@@ -205,9 +206,21 @@ export function renderTaskRows(board, compact, selected, ui) {
   const end = offset + page.tasks.length;
   const controls = filters
     .filter(([key], index) => !compact || (key !== "history" && (index < 4 || key === filter || page.counts[key] > 0)))
-    .map(([key, label]) => `<button type="button" data-board-filter="${key}"${key === "overdue" && page.counts[key] > 0 ? ' class="urgent"' : ""} aria-pressed="${filter === key}">${label} <b>${page.counts[key] ?? 0}</b></button>`).join("");
+    .map(([key, label]) => {
+      const count = page.counts[key] ?? 0;
+      const value = count || key === filter ? ` <b>${count}</b>` : "";
+      return `<button type="button" ${!compact && !primaryFilters.has(key) ? "data-secondary " : ""}data-board-filter="${key}"${key === "overdue" && count > 0 ? ' class="urgent"' : ""} aria-pressed="${filter === key}">${label}${value}</button>`;
+    }).join("");
+  const selectedLabel = filters.find(([key]) => key === filter)?.[1] || "";
+  const other = compact ? "" : `<label class="board-more${primaryFilters.has(filter) ? "" : " active"}">
+    <select data-more-filters aria-label="更多任务状态">
+      <option value="" disabled ${primaryFilters.has(filter) ? "selected" : ""}>更多</option>
+      ${filters.filter(([key]) => !primaryFilters.has(key)).map(([key, label]) =>
+        `<option value="${key}" ${filter === key ? "selected" : ""}>${label} · ${page.counts[key] ?? 0}</option>`).join("")}
+    </select><span aria-hidden="true">${primaryFilters.has(filter) ? "更多" : selectedLabel}</span>${icon("chevron-down")}
+  </label>`;
   const rows = page.tasks.map(task => taskRow(task, page.as_of, selected, ui)).join("");
-  return `<div class="board-filters ${compact ? "compact" : ""}" role="group" aria-label="任务筛选">${controls}</div>
+  return `<div class="board-filters ${compact ? "compact" : ""}" role="group" aria-label="任务筛选">${controls}${other}</div>
     ${rows || `<div class="empty" role="status">${board.exact ? "任务不存在或已不可见。" :
       filter === "all" && !query && role === "all" ? "当前没有在办任务。" : "当前条件下没有任务。"}</div>`}
     ${total > page.limit ? `<footer class="board-pager">

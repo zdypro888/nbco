@@ -538,6 +538,27 @@ a { color: var(--blue); }
 
 .board-filters button[aria-pressed="true"] b { padding: 1px 6px; border-radius: 6px; background: var(--blue-soft); }
 .board-filters [data-board-filter="overdue"].urgent b { color: var(--red); }
+.board-more, .board-search .btn > .ti { display: none; }
+@container (max-width: 680px) {
+  .board-filters:not(.compact) {
+    display: grid; grid-template-columns: 1fr 1fr .8fr 1.2fr;
+    align-items: stretch; gap: 0;
+  }
+  .board-filters [data-secondary] { display: none; }
+  .board-more {
+    position: relative; display: flex; min-width: 0;
+    color: var(--muted); border-bottom: 2px solid transparent;
+  }
+  .board-more.active { color: var(--blue); border-color: currentColor; font-weight: 600; }
+  .board-more { justify-content: center; align-items: center; gap: 3px; font-size: 13px; }
+  .board-more select {
+    position: absolute; inset: 0; width: 100%; min-width: 0;
+    height: 100%; opacity: 0; cursor: pointer;
+  }
+  .board-more:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+  .board-more span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board-more .ti { flex: none; }
+}
 
 .task-line {
   display: grid;
@@ -720,14 +741,19 @@ a { color: var(--blue); }
   .board-heading, .board-pager, .board-search { padding-inline: 12px; gap: 6px; }
   .board-filters { gap: 0; padding: 0 4px; }
   .board-filters button { padding-inline: 7px; min-height: 40px; }
-  .board-search { flex-wrap: wrap; }
+  .board-search { flex-wrap: nowrap; }
+  .board-search .btn { flex: none; width: 38px; padding: 0; }
+  .board-search .btn > .ti { display: inline-block; }
+  .board-search .btn > span { display: none; }
   .board-search select { max-width: 110px; }
-  .board-search input { min-width: 140px; }
+  .board-search input { min-width: 0; }
 }
 
 @container (max-width: 480px) {
   .board-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .board-filters b { font-size: 11px; }
+  .board-filters button, .board-more select { min-height: 44px; }
+  .board-more { font-size: 12px; }
   .board-filters button[aria-pressed="true"] b { padding-inline: 2px; background: none; }
   .task-state { max-width: 100px; }
   .task-time { overflow-wrap: anywhere; }
@@ -738,13 +764,15 @@ a { color: var(--blue); }
 
 @container (max-width: 360px) {
   .board-heading { flex-wrap: wrap; }
+  .board-tools .btn { padding-inline: 8px; }
+  .board-tools .btn > .ti { display: none; }
   .board-asof { display: none; }
   .task-line, .task-line.assigned { grid-template-columns: minmax(0, 1fr) auto; }
   .task-line.assigned { padding-inline: 12px; gap: 6px; }
   .task-line.assigned .avatar { display: none; }
   .task-line > i { display: none; }
   .board-search select { max-width: 95px; }
-  .board-search input { min-width: 110px; }
+  .board-search select { padding-inline: 4px; }
 }
 
 .inspector-dialog {

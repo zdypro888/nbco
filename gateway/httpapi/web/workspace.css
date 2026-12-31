@@ -49,12 +49,13 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   padding: 8px var(--gutter); border-bottom: 1px solid var(--line);
 }
-.assistant-tools :is(h1, h2) { font-size: 17px; margin: 0 10px 0 0; font-weight: 600; }
+.assistant-tools h2 { font-size: 17px; margin: 0 10px 0 0; font-weight: 600; }
 .assistant-tools button { background: var(--panel-soft); color: var(--blue); min-height: 36px; }
-.assistant-tools [data-action=clear-display] { background: transparent; color: var(--muted); }
+.assistant-tools:not(:has(button)):has([data-created-pages]:empty):has([data-draft-status]:empty) {
+  padding-block: 0; border: 0;
+}
 .assistant-tools [data-draft-status]:not(:empty) { flex-basis: 100%; }
 @media (max-width: 860px) {
-  .assistant-tools h1 { display: none; }
   .assistant-tools button { min-height: 40px; }
   .workspace-strip { padding-inline-start: 4px; }
 }
@@ -70,7 +71,6 @@
   #ihtmlWorkspaceMenu .ihtml-hostmenu { gap: 12px; }
   #ihtmlWorkspace .ihtml-actions > button { min-height: 44px; }
   .assistant-tools { gap: 4px; padding-block: 5px; }
-  .assistant-tools [data-created-pages]:not(:empty) { order: 2; flex-basis: 100%; }
 }
 
 /* Keep the underlying workflow (including its focused row and unsubmitted

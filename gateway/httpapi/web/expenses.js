@@ -64,7 +64,6 @@ function monthBar(v, { me, icon }) {
     return `<option value="${n}" ${n===selected?"selected":""}>${n}${unit}</option>`;
   }).join("");
   return `<div class="ex-head">
-    <h1>费用</h1>
     ${me.is_superadmin || v.report.can_review ? `<div class="ex-pick" role="group" aria-label="费用范围">
       <button data-scope="mine" aria-pressed="${!v.team}">我的</button>
       <button data-scope="team" aria-pressed="${v.team}">全公司</button></div>` : ""}
@@ -85,14 +84,14 @@ function totals(r, { esc, icon }) {
       `<div><span>${esc(key)}</span><b>${esc(t.currency)} ${amount(sum)}</b>
       ${Number(sum)>0 && Number(t.posted)>=Number(sum) ? `<meter min="0" max="${esc(t.posted)}" value="${esc(sum)}" aria-label="${esc(key)}占比"></meter>`:""}</div>`));
   return `<section class="ex-summary">
-    <div class="ex-label">${r.team ? "公司" : "个人"}实付<span>已入账 ${r.posted} 笔</span></div>
+    <div class="ex-label"><h2>${r.team ? "公司" : "个人"}实付</h2><span>已入账 ${r.posted} 笔</span></div>
     <div class="ex-numbers">${r.totals.length ? r.totals.map(t =>
       `<div><small>${esc(t.currency)}</small><strong>${amount(t.posted)}</strong></div>`).join("") :
       `<div><strong>0.00</strong></div>`}</div>
-    ${categories.length ? `<details class="ex-cats"><summary>分类明细 ${icon("chevron-down")}</summary>${categories.join("")}</details>` : ""}
     ${r.pending ? `<button class="ex-pending" data-status="pending">${icon("clock")}<span>待核对 ${r.pending} 笔</span>
       <b>${r.totals.filter(t => Number(t.pending)).map(t => esc(t.currency)+" "+amount(t.pending)).join(" · ")}</b>${icon("chevron-right")}</button>` :
       `<div class="ex-clean">${icon("checks")}没有待核对的费用</div>`}
+    ${categories.length ? `<details class="ex-cats"><summary>分类明细 ${icon("chevron-down")}</summary>${categories.join("")}</details>` : ""}
   </section>`;
 }
 

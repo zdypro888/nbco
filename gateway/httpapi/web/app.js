@@ -270,6 +270,7 @@ function leaveSession(message = "") {
 }
 
 function renderLogin(error = "") {
+  document.title = `登录 · ${brandName}`;
   disposeIHTMLWorkspace();
   resetIHTMLAuth();
   const signal = state.session.signal;
@@ -290,6 +291,8 @@ function renderApp(question) {
     return;
   }
   root.innerHTML = shellMarkup();
+  const title = root.querySelector(".topbar h1")?.textContent || "首页";
+  document.title = `${title} · ${brandName}`;
   renderContent(question);
   renderInspector();
   renderLogsOnly();
@@ -758,7 +761,8 @@ function renderLiveBoard(previous) {
   if (focus) {
     const key = ["boardFilter", "boardOffset", "id", "action"].find(k => focus[k]);
     const target = key && [...rows.querySelectorAll("button")].find(button => button.dataset[key] === focus[key] && !button.disabled);
-    (target || rows.querySelector('[data-board-filter][aria-pressed="true"]'))?.focus({ preventScroll: true });
+    if (target?.getClientRects().length) target.focus({ preventScroll: true });
+    else focusBoardFilter(rows);
   }
 }
 
@@ -1030,12 +1034,11 @@ function openAssistantPanel() {
 function renderChatRoute(panel = false) {
   const scope = state.chatScope;
   return `<div class="assistant-tools">
-      ${panel ? '<h2>AI 助手</h2>' : '<h1>AI 助手</h1>'}
+      ${panel ? '<h2>AI 助手</h2>' : ""}
       ${scope ? `<button type="button" data-action="forget-scope" title="取消关联" aria-label="取消关联 ${esc(scope.title)}">${esc(scope.title)} ${icon("x")}</button>` : ""}
       <div data-created-pages aria-live="polite"></div>
-      <button type="button" data-action="capture-page" title="让助手把结果做成可复用的页面">生成页面</button>
-      ${panel ? `<button class="icon-btn" type="button" data-close aria-label="关闭助手" title="关闭助手">${icon("x")}</button>` :
-        '<button type="button" data-action="clear-display" title="清空本页显示，保留历史">清屏</button>'}
+      ${panel ? `<button type="button" data-action="capture-page">生成页面</button>
+        <button class="icon-btn" type="button" data-close aria-label="关闭助手" title="关闭助手">${icon("x")}</button>` : ""}
       <span role="status" data-draft-status></span>
     </div>
     <div class="ihtml-assistant-host" id="ihtmlAssistant">
@@ -1278,6 +1281,8 @@ function mountIHTMLWorkspace(generation, question) {
           button.lastElementChild.textContent = entry.title;
           button.title = entry.title + " · " + entry.name;
         });
+        const active = state.workspacePages.find(entry => entry.name === page);
+        document.title = `${active?.title || "我的页面"} · ${brandName}`;
         rememberPage(account, page);
         const all = root.querySelector(".workspace-strip [data-action=all-pages]");
         if (all) all.hidden = !state.workspacePages.length;
@@ -2714,6 +2719,12 @@ async function selectRow(row) {
   revealInspector();
 }
 
+function focusBoardFilter(container) {
+  const button = container.querySelector('[data-board-filter][aria-pressed="true"]');
+  const target = button?.getClientRects().length ? button : container.querySelector("[data-more-filters]");
+  target?.focus({ preventScroll: true });
+}
+
 async function changeBoard(patch) {
   let section = document.querySelector("#task-board");
   if (!section) return;
@@ -2736,8 +2747,7 @@ async function changeBoard(patch) {
   } else section.innerHTML = boardHTML();
   renderInspector();
   document.querySelector("#inspector").scrollTop = 0;
-  const button = section.querySelector('[data-board-filter][aria-pressed="true"]');
-  button?.focus({ preventScroll: true });
+  focusBoardFilter(section);
   if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
 }
 
@@ -2845,6 +2855,10 @@ onShellEvent("input", event => {
 });
 
 onShellEvent("change", event => {
+  if (event.target.matches("[data-more-filters]") && event.target.value) {
+    void changeBoard({ filter: event.target.value });
+    return;
+  }
   if (event.target.form?.id === "schedule-search" && event.target.name === "status") {
     event.target.form.requestSubmit();
     return;
@@ -3155,8 +3169,9 @@ function showSearch(open) {
 }
 
 document.addEventListener("click", event => {
-  const status = root.querySelector(".system-info[open]");
-  if (status && !status.contains(event.target)) status.open = false;
+  for (const menu of root.querySelectorAll(".topbar details[open]")) {
+    if (!menu.contains(event.target) || event.target.closest("button")) menu.open = false;
+  }
 });
 
 document.addEventListener("keydown", event => {
@@ -3165,7 +3180,7 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     showSearch(true);
   } else if (event.key === "Escape") {
-    const status = root.querySelector(".system-info[open]");
+    const status = root.querySelector(".topbar details[open]");
     if (status) {
       status.open = false;
       status.querySelector("summary").focus();

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:c3875603772d957547e7caaed58a0425b0ab5b75e71113382b857497e61b4f0c
+        hash: sha256:f131defcc4a4a29914113705ac65f1033eb5f1c29d76454344c9fdf8f59fc109
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -119,9 +119,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderLogin
-        hash: sha256:acf0376fb3d496d81ec0271dd0590c93c46ed3d0bd9ba1f0e27a5c389fcc0cf2
-        struct_hash: sha256:4c33309cd05afea0f0a8fb8686cd1bb5f051269daf29e064d0fbb247354e3eed
-        lines: [259, 266]
+        hash: sha256:ff6f97a2f41871fd9e0d5289b2128e660efc7fdf49a350e9171c7b2015d70d0e
+        struct_hash: sha256:4c8ee69a4f1478a1e6bd2fb295ef65c91329ecf13f56c14af60cade4a794a22f
+        lines: [272, 280]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/web/app.js#navItems
@@ -139,9 +139,9 @@ nodes:
       anchor:
         file: gateway/httpapi/web/app.js
         symbol: renderApp
-        hash: sha256:9efbc5ba24f6ee018ac7bbac214d399054029511b718cc43de60d04e31784583
-        struct_hash: sha256:8b0912c15640bbeb791e80f9c7e934f1f1a3868a6c7844ec89b6c6d3c4bf02e9
-        lines: [285, 296]
+        hash: sha256:09159637b960f9cab865e3cef34d36c6f56b9e4f25dfd17ac6ebb84ad9f9bf9d
+        struct_hash: sha256:b7e747dab75b57b38753117508756e767229a37345c396fd24ebec902fe8a068
+        lines: [286, 299]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

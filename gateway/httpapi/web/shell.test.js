@@ -66,7 +66,12 @@ test('compact board preserves actionable filters and the complete board includes
   const full = renderTaskBoard(board, false, null, template);
   assert.match(full, /data-board-filter="history"/);
   assert.match(full, /data-action="compose-task"/);
+  assert.doesNotMatch(compact, /data-more-filters/);
+  assert.match(full, /data-more-filters/);
+  assert.match(full, /<option value="history".*历史 · 5/);
+  assert.doesNotMatch(full, /逾期 <b>0/);
   board.filter = 'blocked';
+  assert.match(renderTaskBoard(board, false, null, template), /<option value="blocked" selected>/);
   assert.match(renderTaskBoard(board, true, null, template), /data-board-filter="blocked" aria-pressed="true"/);
 });
 

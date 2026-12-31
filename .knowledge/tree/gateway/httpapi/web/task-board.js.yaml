@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/task-board.js
-        hash: sha256:ac36bae8fd885c31447e6d7efeb8e0c5ebcdc3d5e6558b6a3ff5126734ba04bb
+        hash: sha256:eabc95b239691d7ace0e1b3b2309cd0d4187b279231841bf22d69e1a40db0606
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T14:40:38.800529Z

@@ -62,11 +62,18 @@ export function renderShell(state, pages, { esc, icon, brand, mark, indicator, m
     ${icon(ico)}${style ? `<span>${label}</span>` : ""}</button>`;
   const logo = `<span class="brand-mark" aria-hidden="true">${esc(mark)}</span><span>${esc(brand)}</span>`;
   const primary = route === "workspace" && !search ? action("create-page", "plus", "新建页面", "btn primary") : chat
-    ? action("chat-history", "history", "对话记录", "btn subtle") + action("new-topic", "plus", "新话题", "btn primary")
+    ? `<details class="chat-options">
+        <summary class="icon-btn" aria-label="对话选项" title="新话题、对话记录和清屏">${icon("dots")}</summary>
+        <div class="system-popover">
+          ${action("new-topic", "plus", "新话题", "menu-option")}
+          ${action("chat-history", "history", "对话记录", "menu-option")}
+          ${action("clear-display", "eye-off", "清屏并保留历史", "menu-option")}
+        </div>
+      </details>` + action("capture-page", "layout-dashboard", "生成页面", "btn primary")
     : home ? (canCreate ? action("compose-task", "plus", "创建任务", "btn") : "")
     : action("focus-chat", "sparkles", "问助手", "btn assistant-link");
   return `<div class="app route-${esc(route)}${search ? " searching" : ""}${logsOpen ? "" : " logs-folded"}${collapsed ? " rail" : ""}">
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="工作导航与账号">
       <button class="brand" data-route="command" title="${esc(brand)} 首页" aria-label="${esc(brand)} 首页">${logo}</button>
       <nav class="nav" id="main-nav" aria-label="主导航">
         ${pages.map(page => (page[3] ? `<div class="nav-group">${page[3]}</div>` : "") + link(page)).join("")}
@@ -80,7 +87,8 @@ export function renderShell(state, pages, { esc, icon, brand, mark, indicator, m
     </nav>
     <header class="topbar">
       <button class="icon-btn sidebar-switch" data-action="sidebar" aria-expanded="${!collapsed}" aria-controls="main-nav" aria-label="切换侧栏" title="切换侧栏">${icon("sidebar")}</button>
-      <div class="mobile-title">${home ? `<span class="brand">${logo}</span>` : search ? "搜索" : current?.[2] || ""}</div>
+      ${home ? `<div class="mobile-title"><span class="brand">${logo}</span></div>` :
+        `<h1 class="mobile-title">${search ? "搜索" : esc(current?.[2] || brand)}</h1>`}
       <div class="command-search">
         ${icon("search")}
         <input type="search" id="globalSearch" aria-label="搜索任务、成员、文件和项目" value="${esc(search?.query || "")}" placeholder="搜索任务、成员、文件…" enterkeyhint="search">
@@ -104,7 +112,7 @@ export function renderShell(state, pages, { esc, icon, brand, mark, indicator, m
     </header>
     <main class="main-shell">
       <section class="content" id="content"></section>
-      <aside class="inspector" id="inspector"></aside>
+      <aside class="inspector" id="inspector" aria-label="当前详情"></aside>
     </main>
     <section class="log-panel">
       <div class="log-head">
