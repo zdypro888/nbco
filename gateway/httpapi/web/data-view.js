@@ -32,6 +32,23 @@ function element(tag, text, className) {
   return node;
 }
 
+// These are the host's existing read-only deep links. Generated columns can
+// expose a stable record number, never supply a destination or an action.
+const destinations = new Map([
+  ["task_id", ["tasks", "task", "打开任务"]],
+  ["schedule_id", ["schedules", "schedule", "打开提醒"]],
+  ["assignee_id", ["tasks", "assignee_id", "查看负责人任务"]],
+  ["project_id", ["tasks", "project_id", "查看项目任务"]],
+]);
+
+export function recordLink(field, id) {
+  const target = destinations.get(field);
+  if (!target || !["number", "string"].includes(typeof id) ||
+      !/^[1-9][0-9]*$/.test(String(id)) || !Number.isSafeInteger(Number(id))) return null;
+  const [view, key, label] = target;
+  return { href: `/?view=${view}&${key}=${id}`, label: `${label} #${id}` };
+}
+
 function table(view, rows) {
   const table = element("table");
   table.setAttribute("aria-label", view.title);
@@ -47,7 +64,15 @@ function table(view, rows) {
     for (const col of view.columns) {
       const td = tr.insertCell();
       td.dataset.label = col.label;
-      td.textContent = viewValue(Object.hasOwn(row, col.field) ? row[col.field] : null, col.format);
+      const value = Object.hasOwn(row, col.field) ? row[col.field] : null;
+      const link = recordLink(col.field, value);
+      if (link) {
+        const a = element("a", "#" + value);
+        a.href = link.href;
+        a.title = link.label;
+        a.setAttribute("aria-label", link.label);
+        td.append(a);
+      } else td.textContent = viewValue(value, col.format);
     }
   }
   return table;
@@ -70,6 +95,12 @@ function showView(node, client, spec) {
   const content = element("div", undefined, "view-rows");
   const status = element("span");
   status.setAttribute("role", "status");
+  content.onclick = event => {
+    if (event.target.closest("a") && client.chat.busy && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      status.textContent = "页面助手还在处理，请稍后再打开记录。";
+    }
+  };
   const back = element("button", "上一页");
   const next = element("button", "下一页");
   const footer = element("footer");
@@ -89,7 +120,7 @@ function showView(node, client, spec) {
     content.setAttribute("aria-busy", "true");
     refresh.textContent = "刷新";
     try {
-      const data = await client.get(viewPath(spec, query, offset), { signal });
+      const data = await client.http.get(viewPath(spec, query, offset), { signal });
       if (signal.aborted) return;
       if (data.source !== spec.source || data.offset !== start || !Array.isArray(data.rows)) throw Error("无效响应");
       const rows = data.rows.slice(0, pageSize);

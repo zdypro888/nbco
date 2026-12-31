@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/data-view.test.js
-        hash: sha256:1ae4985797ee5d7b096461b763d949175879342e7b01a9607c74f7041448c59d
+        hash: sha256:2623c8c6eef9ea8200eb6a84e9b9be90812bf1d2afbcbcb9a9ab12f145a738bf
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:18:46.054446Z

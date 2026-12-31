@@ -23,3 +23,21 @@ test("the renderer preserves zero, false, missing values, literal text and high-
     ["invalid", "datetime", "invalid"], ["9007199254740993","number","9007199254740993"],
   ]) assert.equal(viewValue(v,f),expected);
 });
+
+test("only recognized positive record numbers can lead to existing read-only views", async () => {
+  const { recordLink } = await import("./data-view.js");
+  for (const [field, parameter] of [
+    ["task_id", "tasks&task"], ["schedule_id", "schedules&schedule"],
+    ["project_id", "tasks&project_id"], ["assignee_id", "tasks&assignee_id"],
+  ]) {
+    for (const id of [123, "123"]) {
+      const link = recordLink(field, id);
+      assert.equal(link.href, "/?view=" + parameter + "=123");
+      assert.match(link.label, /#123$/);
+    }
+    for (const id of ["2&task=8", "001", 0, -7, [2], {}, 1.5, "9e2", "9007199254740993", "//site/"]) {
+      assert.equal(recordLink(field, id), null);
+    }
+  }
+  for (const field of ["name", "url", "next", "__proto__", "task_id&action=apply"]) assert.equal(recordLink(field, 1), null);
+});

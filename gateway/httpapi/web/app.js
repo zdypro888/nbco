@@ -1122,7 +1122,7 @@ function scheduleIHTMLWorkspaceMount(question) {
     host.replaceChildren();
     // A direct request exists for this mount only. Retries and restored forms stay drafts.
     mountIHTMLWorkspace(generation, restored ? question : undefined);
-    if (views && ihtmlWorkspace) views.bindDataViews(host, ihtmlWorkspace.http);
+    if (views && ihtmlWorkspace) views.bindDataViews(host, ihtmlWorkspace);
   });
 }
 

@@ -140,6 +140,11 @@ nbco-data-view table { border-collapse: collapse; width: 100%; font-size: 14px; 
 nbco-data-view :is(th, td) { min-width: 8em; max-width: 32em; padding: 14px; text-align: left; border-bottom: 1px solid var(--ui-border); }
 nbco-data-view th { padding-block: 10px; background: var(--ui-bg); font-size: 13px; color: var(--ui-text-muted); }
 nbco-data-view tbody tr:hover { background: var(--ui-surface-hover); }
+nbco-data-view td a {
+  display: inline-flex; align-items: center; min-height: 28px;
+  color: var(--ui-primary-text); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+}
 nbco-data-view td:first-child { font-weight: 580; min-width: 14em; }
 nbco-data-view p { text-align: center; color: var(--ui-text-muted); padding-block: 32px; }
 nbco-data-view footer { flex-wrap: wrap; margin-top: 16px; }
