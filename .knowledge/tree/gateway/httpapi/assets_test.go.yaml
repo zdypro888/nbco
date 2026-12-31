@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/assets_test.go
-        hash: sha256:cfbb69a87fa274802fd97f5a6a2366673b710acaea463e61a356003ff27b50c9
+        hash: sha256:c4c64ffbd3606cf70d051cbad22750941d60cbb47282d20f1a466b60f0a61cf1
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T17:54:01.392127Z
@@ -21,10 +21,10 @@ nodes:
       anchor:
         file: gateway/httpapi/assets_test.go
         symbol: TestEmbeddedControlCenterAssets
-        hash: sha256:846a4b3e676678554e9a009082146687f6312ad2f1a5364bc7b8a5fc22318a12
-        struct_hash: sha256:bfabc8f727d2d5b0619aba286c4953f4a255f8a17ee779985276632ebe300a30
-        doc_struct_hash: sha256:bfabc8f727d2d5b0619aba286c4953f4a255f8a17ee779985276632ebe300a30
-        lines: [23, 101]
+        hash: sha256:e0bcd70b2c5a0998734c3c808b9f239986f4172b1ebc49d146ea6fd72923ac61
+        struct_hash: sha256:d82fbe9e4c368dd0955f97b1858a2d0e2dfdb17054f0c7fa59cd77abd00b2166
+        doc_struct_hash: sha256:d82fbe9e4c368dd0955f97b1858a2d0e2dfdb17054f0c7fa59cd77abd00b2166
+        lines: [23, 107]
       status: fresh
       since: 2026-12-28T17:54:01.392113Z
     - id: gateway/httpapi/assets_test.go#TestWebBundleVersionIncludesNestedDependencies

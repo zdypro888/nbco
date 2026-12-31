@@ -93,7 +93,7 @@ test('delegated controls ignore embedded UI without suppressing SDK handlers', a
 });
 
 test('the appearance switch persists a device flag and tolerates blocked storage', async t => {
-  const { pagesFor, renderShell, restoreAppearance, setSolidSurfaces } = await import('./shell.js');
+  const { pagesFor, renderShell, restoreAppearance, setAppearance } = await import('./shell.js');
   const saved = new Map();
   const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   t.after(() => {
@@ -106,20 +106,34 @@ test('the appearance switch persists a device flag and tolerates blocked storage
   });
   const html = { toggleAttribute(key, on) { this[key] = on; } };
   const shell = () => renderShell({ route: 'command', me: { name: 'demo' } }, pagesFor(false, false),
-    { ...ui, solid: html['data-solid'] });
+    { ...ui, solid: html['data-solid'], prism: html['data-prism'] });
   restoreAppearance(html);
   assert.doesNotMatch(shell(), /data-solid-toggle checked/);
-  setSolidSurfaces(html, true);
+  setAppearance(html, 'data-solid', true);
   assert.deepEqual([...saved], [['nbco_reduce_transparency', '1']]);
   delete html['data-solid'];
   restoreAppearance(html);
   assert.match(shell(), /data-solid-toggle checked/);
-  setSolidSurfaces(html, false);
+  setAppearance(html, 'data-solid', false);
   assert.equal(saved.size, 0);
+  assert.match(shell(), /value="lake" checked/);
+  setAppearance(html, 'data-prism', true);
+  setAppearance(html, 'data-solid', true);
+  const refreshed = { toggleAttribute: html.toggleAttribute };
+  restoreAppearance(refreshed);
+  assert.equal(refreshed['data-solid'], true);
+  assert.equal(refreshed['data-prism'], true);
+  setAppearance(html, 'data-solid', false);
+  assert.match(shell(), /value="prism" checked/);
+  assert.deepEqual([...saved], [['nbco_prism', '1']]);
+  setAppearance(html, 'onclick', true);
+  assert.equal(html.onclick, undefined);
   Object.defineProperty(globalThis, 'localStorage', { get() { throw Error('blocked'); } });
   restoreAppearance(html);
-  setSolidSurfaces(html, true);
+  setAppearance(html, 'data-prism', false);
+  assert.match(shell(), /value="lake" checked/);
+  setAppearance(html, 'data-solid', true);
   assert.match(shell(), /data-solid-toggle checked/);
-  setSolidSurfaces(html, false);
+  setAppearance(html, 'data-solid', false);
   assert.doesNotMatch(shell(), /data-solid-toggle checked/);
 });

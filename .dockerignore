@@ -8,6 +8,7 @@
 !gateway/httpapi/web/index.html
 !gateway/httpapi/web/*.css
 !gateway/httpapi/web/*.svg
+!gateway/httpapi/web/alpine.webp
 !gateway/httpapi/web/*.js
 !scripts/build-worker-releases.sh
 !deploy/worker-sandbox/entrypoint.sh

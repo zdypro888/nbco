@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/shell.js
-        hash: sha256:3eb9a33e7073db158d7bd6591cbe03209bf21e0d67d3195fb27f4898276ff13c
+        hash: sha256:862a8ec5c66d017559b1a8d6b446778c786437908f17708328eb47026055241b
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T12:12:11.048055Z
@@ -22,6 +22,14 @@ nodes:
           confidence: verified
           at: 2026-12-31T09:52:07.246618Z
           confirmed_at: 2026-12-31T10:06:11.768162Z
+          author: codex
+          superseded_by: e_08533867
+        - id: e_08533867
+          kind: contract
+          text: 后台外观用 html 的 data-prism 选背景、data-solid 选择实底，只改同一文档的属性并尽力写设备偏好，不重建页面、编辑器或 iHTML。系统减弱透明度和高对比度优先。WebKit 可能对 prefers-reduced-transparency 的正反查询同时返回 false，所以默认使用支持滤镜时的样式，再正向匹配 reduce 覆盖。业务内容以每块面板为一层，行和嵌套区块共享背景。
+          confidence: verified
+          at: 2026-12-31T12:02:25.956194Z
+          confirmed_at: 2026-12-31T12:02:33.72686Z
           author: codex
       keywords:
         - 玻璃 透明度 导航

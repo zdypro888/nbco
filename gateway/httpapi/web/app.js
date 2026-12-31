@@ -1,7 +1,7 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
-import { onShellEvent, restoreAppearance, setSolidSurfaces, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
+import { onShellEvent, restoreAppearance, setAppearance, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
 import { shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
@@ -305,6 +305,7 @@ function shellMarkup() {
     indicator: modelIndicator(state), model: shortModel(state.currentModel),
     workers: workerCount(), unread: unreadLabel(state.me.unread_notifications),
     canCreate: canUseTool("assign_task"), solid: document.documentElement.hasAttribute("data-solid"),
+    prism: document.documentElement.hasAttribute("data-prism"),
   });
 }
 
@@ -2841,7 +2842,11 @@ onShellEvent("input", event => {
 
 onShellEvent("change", event => {
   if (event.target.matches(".system-info [data-solid-toggle]")) {
-    setSolidSurfaces(document.documentElement, event.target.checked);
+    setAppearance(document.documentElement, "data-solid", event.target.checked);
+    return;
+  }
+  if (event.target.matches(".system-info .scenery input:checked")) {
+    setAppearance(document.documentElement, "data-prism", event.target.value === "prism");
     return;
   }
   if (event.target.matches("[data-more-filters]") && event.target.value) {

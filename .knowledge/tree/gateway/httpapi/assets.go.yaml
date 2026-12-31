@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/assets.go
-        hash: sha256:388355c926a22f71ff5abea6ef18f6b1ee119c839d909143a02eec78a27e917d
+        hash: sha256:7eb5a3902d3cb92e11c414936740175404188ffb4223205397c92de3593526d4
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T17:54:01.3903Z
@@ -59,10 +59,10 @@ nodes:
       anchor:
         file: gateway/httpapi/assets.go
         symbol: buildWebBundle
-        hash: sha256:f7889f5ca33809ce101e2e0fcf8a8e65ce72dfb9fcb0eacb7c4b629c7a311041
-        struct_hash: sha256:009730b82905fb0a72901ba9b2e0443a98b6680d2767d21c289dcdbd96fb8b12
-        doc_struct_hash: sha256:009730b82905fb0a72901ba9b2e0443a98b6680d2767d21c289dcdbd96fb8b12
-        lines: [33, 65]
+        hash: sha256:020ac360fcf1da9306d416b0e1ace4da61efeb0a6ba88132d7de00a1b9c731a9
+        struct_hash: sha256:46fef52983d92302989f0f76d5301f4671ecec077ebdbf3fdcba361f27897bcc
+        doc_struct_hash: sha256:46fef52983d92302989f0f76d5301f4671ecec077ebdbf3fdcba361f27897bcc
+        lines: [33, 71]
       status: fresh
       since: 2026-12-28T17:54:01.39142Z
       entries:
@@ -84,9 +84,9 @@ nodes:
       anchor:
         file: gateway/httpapi/assets.go
         symbol: webBundle.ServeHTTP
-        hash: sha256:fa426a616841c0a4933e92b428d74c29ae28c5311414c51b3e35f3bab1c45e14
-        struct_hash: sha256:70fb6b889ad9c5819fa3b5d674e87e391fb1416228b6e77ed3936e539875ae94
-        doc_struct_hash: sha256:f58c4e0535e0853b72649b11331499c1fb609646239aef3063b7609405b720ca
-        lines: [62, 100]
+        hash: sha256:76b50996d10764f6f1be76675792960a06cc1522da546cefeba872ad9b34deea
+        struct_hash: sha256:98b81dea5586f86ad707ce84d1172f5d1bf491162ee62be8ec9036699c3ffa68
+        doc_struct_hash: sha256:9e7f73cf5d8672854c297e6b2a2ffb81125932c35d29c75ccd0253916936e5c7
+        lines: [73, 113]
       status: fresh
       since: 2026-12-28T17:54:01.391712Z

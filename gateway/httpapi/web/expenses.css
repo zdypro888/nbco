@@ -35,7 +35,7 @@
 .ex-month select:hover { color: var(--blue); }
 .ex-columns { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 18px; }
 .ex-summary, .ex-compose, .ex-register, .ex-trends {
-  background: var(--panel); box-shadow: var(--shadow); border: 1px solid var(--line); border-radius: 17px; min-width: 0;
+  min-width: 0;
 }
 .ex-summary, .ex-compose { padding: 20px 23px; }
 .ex-summary {
@@ -44,7 +44,7 @@
 .ex-label { justify-content: space-between; }
 .ex-cats { padding-top: 10px; border-top: 1px solid var(--line); }
 .ex-label, .ex-top label { color: var(--text); font-size: 16px; font-weight: 620; }
-.ex-label span, .ex-trends small { font-size: 13px; color: #515e77; font-weight: 400; }
+.ex-label span, .ex-trends small { font-size: 13px; color: var(--muted); font-weight: 400; }
 .ex-label span { font-variant-numeric: tabular-nums; }
 .ex-numbers { display: grid; margin-block: auto; overflow-wrap: anywhere; }
 .ex-numbers strong { font-size: clamp(24px,3.6cqi,39px); line-height: 1.23; letter-spacing: -.035em; font-weight: 660; }

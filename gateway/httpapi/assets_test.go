@@ -66,6 +66,12 @@ func TestEmbeddedControlCenterAssets(t *testing.T) {
 			compressed.Header().Get("Vary") != "Accept-Encoding" || plain.Header().Get("Content-Type") != compressed.Header().Get("Content-Type") {
 			t.Fatalf("bad response for %s", name)
 		}
+		if strings.HasSuffix(name, ".webp") {
+			if plain.Header().Get("Content-Type") != "image/webp" || compressed.Header().Get("Content-Encoding") != "" ||
+				!bytes.Equal(compressed.Body.Bytes(), file.raw) || len(file.raw) < 12 || string(file.raw[8:12]) != "WEBP" {
+				t.Fatalf("invalid WebP response for %s", name)
+			}
+		}
 		if compressed.Header().Get("Content-Encoding") == "gzip" {
 			zip, err := gzip.NewReader(compressed.Body)
 			if err != nil {

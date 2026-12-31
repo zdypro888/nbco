@@ -77,7 +77,7 @@ func workerFinalization(id, claimID, kind string, payload any) store.WorkerRunFi
 //go:embed web/index.html
 var indexHTML []byte
 
-//go:embed web/mark.svg web/horizon.svg web/flight.svg web/prism.svg web/shell.css web/shell.js
+//go:embed web/mark.svg web/horizon.svg web/flight.svg web/alpine.webp web/prism.svg web/shell.css web/shell.js
 //go:embed web/data-view.js web/workspace.css web/workspace.js
 //go:embed web/today.js web/waits.js web/evals.js web/extensions.js web/expenses.js web/expenses.css web/expense-forms.js web/expense-review.js
 //go:embed web/app.css web/icons.svg web/app.js web/task-board.js web/login.js web/http-client.js web/team.js

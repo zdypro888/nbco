@@ -50,6 +50,12 @@ func buildWebBundle(files fs.FS) *webBundle {
 			raw = bytes.ReplaceAll(raw, []byte("__IHTML_VERSION__"), []byte(ihtml.UIVersion))
 		}
 		fmt.Fprintf(version, "%s:%x\n", name, sha256.Sum256(raw))
+		// WebP is already compressed. Avoid spending startup time and a
+		// second copy of the wallpaper on a gzip representation.
+		if path.Ext(name) == ".webp" {
+			result.files[name] = webFile{raw: raw}
+			continue
+		}
 		var buf bytes.Buffer
 		zip := gzip.NewWriter(&buf)
 		if _, err := zip.Write(raw); err != nil {
@@ -89,12 +95,14 @@ func (b *webBundle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		headers.Set("Content-Type", "text/javascript; charset=utf-8")
 	case ".css":
 		headers.Set("Content-Type", "text/css; charset=utf-8")
+	case ".webp":
+		headers.Set("Content-Type", "image/webp")
 	case ".svg":
 		headers.Set("Content-Type", "image/svg+xml")
 	}
 	body := asset.raw
 	for coding := range strings.SplitSeq(r.Header.Get("Accept-Encoding"), ",") {
-		if strings.EqualFold(strings.TrimSpace(coding), "gzip") && len(asset.compressed) < len(body) {
+		if strings.EqualFold(strings.TrimSpace(coding), "gzip") && len(asset.compressed) > 0 && len(asset.compressed) < len(body) {
 			body = asset.compressed
 			headers.Set("Content-Encoding", "gzip")
 			break
