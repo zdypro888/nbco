@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/today.go
-        hash: sha256:abd21c26cae677ff2e418e89e3fdb5731bd2ac38451c5372de8328ecdaa3efbb
+        hash: sha256:661f41f8df81c540bf7d5982ffc8bc00ae2e4cbf213a502fcf4b0bd94fbaf9ce
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.84274Z

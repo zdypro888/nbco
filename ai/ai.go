@@ -66,6 +66,7 @@ type Tool struct {
 	// argument names. Nil means the handler owns any target-level check.
 	ResolvePermissionTarget func(context.Context, json.RawMessage) (string, error)
 	GroupSensitive          bool // true 表示不得暴露给群共享会话
+	DirectUserOnly          bool // Keep private tools out of delegated HTTP/MCP sessions.
 	// ApprovalRequired marks a host-provided destructive capability for nbco's
 	// normal cross-turn confirmation wrapper. Built-ins may still use the
 	// central name registry; extensions must declare the property on the tool

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/day_entries_test.go
+      level: file
+      anchor:
+        file: tools/day_entries_test.go
+        hash: sha256:23393d4c79e4bf3e496c3214d02c1e189d8c354057086348686aaac49c8862b9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:36:25.932228Z

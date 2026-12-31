@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_tool_titles.go
-        hash: sha256:708c755edd1d431b4feb3c10082d7dff272226df18ec45d116c0b57a0973914c
+        hash: sha256:f69d64e51634c48ecc18084f6a325d4de1ee453bb0c2640f83f3550efaa5ca23
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T19:04:37.836459Z

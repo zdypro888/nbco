@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: ai/ai.go
-        hash: sha256:9ec52faa287e55f82e126c2316fd9a113b49c95582ea9eac47e3497b853b1b6c
+        hash: sha256:17e803f9623dce1e20b1ed100466f7b99997bc0c998f677ff35788e1fa658972
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: ai/ai.go
         symbol: Tool
-        hash: sha256:0d68c1d79ff8feab9acc74f1c35a7e03d43f25522fa9311e4786259ec135c842
-        struct_hash: sha256:4e923fa5b33a3f4663f5ec84d116e071db025f99c228dd9dd1beb3df907dbf49
-        doc_struct_hash: sha256:dba2b23046fb42fa9def767f07dbdbb2d6ce215f98ec2fc663923f2f718e67fb
-        lines: [22, 87]
+        hash: sha256:a461d570f00ca0f049edbff84035db7fb39464e2e3498d707805631c4df5f1f5
+        struct_hash: sha256:a66e0a16ad7c02b4e795a5476cf14586cb87d2ad1a9bc0fbf2182a2b97d34899
+        doc_struct_hash: sha256:4a6b0c489a051c13f0846d3f03e387b685782e20b191c540117384b7bf2e9d62
+        lines: [38, 106]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: ai/ai.go#ToolMaturity

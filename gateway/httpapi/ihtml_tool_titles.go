@@ -6,6 +6,8 @@ var ihtmlToolTitles = map[string]string{
 	"task_waits":               "分析任务等待",
 	"complete_material":        "完成材料处理",
 	"my_day":                   "我的待办",
+	"get_day_item":             "查看自建待办",
+	"save_day_item":            "管理自建待办",
 	"defer_day_item":           "调整待办提醒",
 	"propose_expense_policy":   "起草费用制度",
 	"preview_expense_policy":   "试算费用策略",

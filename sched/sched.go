@@ -1969,13 +1969,15 @@ func renderTodos(work *store.DailyWork, tz *time.Location) string {
 		}
 	}
 	for _, item := range work.Items {
-		if item.Kind != "" && item.Kind != "task" {
+		if item.Kind != "" && item.Kind != "task" && item.Kind != "custom" {
 			title := textfmt.TruncateRunes(strings.Join(strings.Fields(item.Title), " "), 68)
 			fmt.Fprintf(&b, "\n- [%s] %s", item.Action, title)
 			continue
 		}
 		label := "待处理"
 		switch {
+		case item.Kind == "custom":
+			label = item.Action
 		case item.NeedsInput:
 			label = "需你补充"
 		case item.Status == store.TaskDone:

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/day_entries_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/day_entries_test.go
+        hash: sha256:ae1bbf81eb2e7c1570d6ffed2ccee622c7449c257e2198c10225c9562b8511a2
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:36:25.930887Z

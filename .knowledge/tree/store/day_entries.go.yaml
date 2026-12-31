@@ -1,0 +1,24 @@
+schema: 1
+nodes:
+    - id: store/day_entries.go
+      level: file
+      anchor:
+        file: store/day_entries.go
+        hash: sha256:5349df66b7bed252c2dac1c84704d3873b62f9d2bec7e4a588e163a4fa5feb4e
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:36:25.930092Z
+      entries:
+        - id: e_ae1c78bf
+          kind: contract
+          text: 内置事项仍只读各自的业务真源，自建事项的键按本人和来源隔离，重复投递只复用内容相同的未完成项。更新或关闭必须匹配修订，空更新不影响延后版本。聚合、TG 与日报不读取备注和外部编号。
+          confidence: inferred
+          at: 2026-12-31T00:36:26.892933Z
+          author: codex
+      keywords:
+        - 自建待办
+        - save_day_item
+        - get_day_item
+        - 外部编号
+        - my_day
+        - 今日待办

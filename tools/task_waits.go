@@ -36,6 +36,7 @@ func taskWaitTool(d Deps, u *store.User) ai.Tool {
 		return string(b), err
 	})
 	t.GroupSensitive = true
+	t.DirectUserOnly = true
 	t.AuditMetadataOnly = true
 	return t
 }

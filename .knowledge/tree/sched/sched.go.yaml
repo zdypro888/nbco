@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: sched/sched.go
-        hash: sha256:7632802d6c7c79c443e37d514b1eeef32120410623beddafa587d6cbb3b09cf2
+        hash: sha256:8c690f2f9788f5682d6c6349fd79debebc0572d6aabc861d76dc587153a546f5
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -1067,10 +1067,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: renderTodos
-        hash: sha256:db8f8fc709798d46b53d9dd859695e90b00e3b925ae39d7b098d2eea4a5c7953
-        struct_hash: sha256:9214d33407dfac0f563b0a752577fc5694b84d632b611c93c0b22f286ae54010
-        doc_struct_hash: sha256:7fb74558e9914966d8b463275e11e954290491979d8c20818beff3f1d9af9479
-        lines: [1951, 1997]
+        hash: sha256:8543b69804ae7ff104665235d1a37c593dd1c3d94444630f52c2a2108d078d00
+        struct_hash: sha256:f953fc0a4eb4c1c082b44ddba863a656ad4aa525ca0fc180cdf8c7b2a60745a6
+        doc_struct_hash: sha256:dddf2166ce51d99959c7f92cd1f9a4b4bc8a48567696a10037a038c99ca6e2d1
+        lines: [1959, 2007]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#renderDigest

@@ -49,10 +49,19 @@ const dayScopeSQL = followupScopeSQL + `,
  SELECT 'followup',id,(extract(epoch FROM event_at)*1000000)::bigint,
  left(group_title || ' · ' || coalesce(nullif(title,''),'群聊约定'),120),kind,
  NULL,false,false,0,'',false,CASE WHEN kind='risk' THEN 1 ELSE 4 END,event_at,1 FROM candidates WHERE review_id IS NULL
- ),day_items AS (SELECT * FROM sources WHERE EXISTS (SELECT 1 FROM viewer))`
+ ),day_items AS (
+ SELECT sources.*,''::text AS source FROM sources WHERE EXISTS (SELECT 1 FROM viewer)
+ UNION ALL
+ SELECT 'custom',e.id,e.revision,e.title,'open',e.deadline,coalesce(e.deadline<now(),false),false,0,'',false,
+ CASE WHEN e.deadline<now() THEN 2 WHEN e.deadline<=now()+interval '24 hours' THEN 3 ELSE 5 END,
+ coalesce(e.deadline,e.updated_at),1,e.source
+ FROM day_entries e JOIN viewer v ON v.id=e.user_id WHERE e.closed_at IS NULL
+ )`
 
 func (i DailyWorkItem) action() string {
 	switch i.Kind {
+	case "custom":
+		return "自建 · " + i.Source
 	case "material":
 		if i.Status == "needs_input" {
 			return "补充材料"

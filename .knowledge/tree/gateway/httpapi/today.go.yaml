@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/today.go
-        hash: sha256:e43af2fdfa0fdbe750eee225f232c3b1bbc8c2bf2c7d628a2df7ee82c64a6bed
+        hash: sha256:020080af925213a4eba6b7e2b763e49c519a0e8142fdafc2cceb0b4e11ce4233
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.838122Z

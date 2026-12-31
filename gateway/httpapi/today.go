@@ -20,6 +20,24 @@ func (s *Server) handleToday(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
+	if q.Has("item") {
+		id, err := parseID(q.Get("item"))
+		if err != nil {
+			writeJSON(w, 400, map[string]string{"error": "请核对待办编号"})
+			return
+		}
+		entry, err := s.store.GetDayEntry(r.Context(), u.ID, id, "", "")
+		if errors.Is(err, store.ErrNotFound) {
+			writeJSON(w, 404, map[string]string{"error": "待办不存在或不可见"})
+			return
+		}
+		if err != nil {
+			writeJSON(w, 500, map[string]string{"error": "待办查询失败"})
+			return
+		}
+		writeJSON(w, 200, entry)
+		return
+	}
 	if q.Has("material") {
 		id, err := parseID(q.Get("material"))
 		if err != nil {
@@ -43,7 +61,11 @@ func (s *Server) handleToday(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "请检查分页起点"})
 		return
 	}
-	page, err := s.store.Today(r.Context(), u.ID, 6, offset, q.Get("later") == "1")
+	page, err := s.store.TodayForSource(r.Context(), u.ID, 6, offset, q.Get("later") == "1", q.Get("source"))
+	if errors.Is(err, store.ErrConflict) {
+		writeJSON(w, 400, map[string]string{"error": "请检查来源或分页起点"})
+		return
+	}
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": "今日待办读取失败"})
 		return

@@ -1323,7 +1323,7 @@ func (s *Server) handleToolInvoke(w http.ResponseWriter, r *http.Request) {
 		if item.Name != name {
 			continue
 		}
-		if strings.TrimSpace(r.Header.Get("X-Ihtml-User")) != "" && (item.Domain == tools.CapabilityFinance || name == "my_day" || name == "task_waits" || name == "defer_day_item" || name == "complete_material") {
+		if strings.TrimSpace(r.Header.Get("X-Ihtml-User")) != "" && needsDirectUser(item) {
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "请使用本人账号处理个人或财务事项"})
 			return
 		}
@@ -4079,13 +4079,20 @@ func buildWorkerSkillContent(trigger, summary, procedure, constraints string) (s
 	return store.EncodeSkillContent(store.NewSkillContent(trigger, summary, procedure, constraints))
 }
 
+// Keep the same identity boundary for the form endpoint and the MCP catalog.
+func needsDirectUser(t ai.Tool) bool { return t.DirectUserOnly || t.Domain == tools.CapabilityFinance }
+
 // mcpServer 对外 MCP：按 token 换用户，暴露其权限内的工具集。
 func (s *Server) mcpServer(r *http.Request) *mcp.Server {
 	u := s.authenticate(r)
 	if u == nil {
 		return nil
 	}
-	return mcpbridge.NewServer("nbco", "1", tools.StripApprovalRequired(tools.ForUserContext(r.Context(), s.deps, u, nil)))
+	ts := tools.ForUserContext(r.Context(), s.deps, u, nil)
+	if strings.TrimSpace(r.Header.Get("X-Ihtml-User")) != "" {
+		ts = slices.DeleteFunc(ts, needsDirectUser)
+	}
+	return mcpbridge.NewServer("nbco", "1", tools.StripApprovalRequired(ts))
 }
 
 // Serve 启动 HTTP/HTTPS 服务并随 ctx 关停。certFile/keyFile 为空时走明文 HTTP。

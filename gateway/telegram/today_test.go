@@ -21,7 +21,14 @@ func TestPrivateTodayHasSafeLinks(t *testing.T) {
 	if _, err = conn.Exec(ctx, `INSERT INTO material_cases(owner_id,source,source_ref,title) VALUES($1,'upload','first','<文件>')`, u.ID); err != nil {
 		t.Fatal(err)
 	}
+	title, note := "<自建>", "仅在详情可见"
+	if _, err = s.SaveDayEntry(ctx, u.ID, store.DayChange{Action: "create", Source: "<外部&来源>", ExternalKey: "secret-key", Title: &title, Note: &note}, ""); err != nil {
+		t.Fatal(err)
+	}
 	body := g.todaySummary(ctx, u.ID)
+	if !strings.Contains(body, "&lt;自建&gt;") || !strings.Contains(body, "&lt;外部&amp;来源&gt;") || !strings.Contains(body, "/work/?view=command&amp;item=") || strings.Contains(body, note) || strings.Contains(body, "secret-key") {
+		t.Fatal(body)
+	}
 	if !strings.Contains(body, "&lt;文件&gt;") || !strings.Contains(body, "/work/?view=command&amp;material=") || !strings.Contains(body, "/work/?view=command") {
 		t.Fatal(body)
 	}

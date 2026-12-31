@@ -106,6 +106,7 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 	}
 	for i, t := range ts {
 		ts[i].GroupSensitive = true
+		ts[i].DirectUserOnly = true
 		ts[i].AuditMetadataOnly = true
 		ts[i].Handler = func(ctx context.Context, raw json.RawMessage) (string, error) {
 			if d.Store == nil || store.IsGroupChannel(interactionChannel(ctx)) {

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/httpapi.go
-        hash: sha256:cfbcfdd0888cf211ef61346171870f50019fff8b22e793446a0554aa3cd8e5e4
+        hash: sha256:d23a6d6cfa308f4364b98887ef4cf31529aee69931f10d1cadf371da44bb2969
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -457,10 +457,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleToolInvoke
-        hash: sha256:95be8fe4c6207445c0658356cd7a4e0526f795297e417f98261b72b7e985fd8d
-        struct_hash: sha256:ccf20fc10169ace1475fc95e142f955b908a37a1d624d9dbfffd94fc63aca49e
-        doc_struct_hash: sha256:ccf20fc10169ace1475fc95e142f955b908a37a1d624d9dbfffd94fc63aca49e
-        lines: [1244, 1352]
+        hash: sha256:226568abf992d244dc3d188dfff268b06f92f4a7db4b4dd2722e25bc431a08c8
+        struct_hash: sha256:57932404012315ac619c2a269863c7383d1b463a4336fb5f33040ae2aa7cc572
+        doc_struct_hash: sha256:57932404012315ac619c2a269863c7383d1b463a4336fb5f33040ae2aa7cc572
+        lines: [1290, 1398]
       status: fresh
       since: 2026-07-20T08:38:49.997524Z
       entries:
@@ -1286,10 +1286,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.mcpServer
-        hash: sha256:046ebc7532a7b2596836b93e6dc4df3501970c0b5533c9daa74a69d57dc48855
-        struct_hash: sha256:fd9b0c5d3f3a949509a1127c2e109b2c891b0fbc9a6ffeb35bca2bb313096359
-        doc_struct_hash: sha256:b257580853a1ad922b421cdd7995f36f8f48a269e256d5b2eb98c8baba77c28d
-        lines: [2766, 2773]
+        hash: sha256:e1e410f91a6d4f6beda533d4c1f8b07e41fa9149aed404ff2fb4a8527857c68a
+        struct_hash: sha256:1028a494511e225b1e0872af7df85fb2cd8f817fb6285d97b7a359b1a7a35efd
+        doc_struct_hash: sha256:733175f017f8f7da591cb2e744670fd9e0e3f8f6bfc9004786c3c803956686e7
+        lines: [4085, 4096]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server.Serve

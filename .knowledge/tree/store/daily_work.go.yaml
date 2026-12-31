@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/daily_work.go
-        hash: sha256:c31dc072f382d36239cdcfbe5bdec372e587fb6ca1771d81557a22586bf418b3
+        hash: sha256:cbc2658d5147be7c858736905dd0d2d2a48329a0375402dea1795c375a5e1106
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:30:09.726546Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: DailyWork
-        hash: sha256:e98caaef0a567450c9a226c4d4e7fe98d7bcfe2d1be877dd2768bb9c2e1c1cbf
-        struct_hash: sha256:584c17b3fd3cbc72d9fdd75d9a76db56d709d301c299b6c6a035e70eff4c523b
-        doc_struct_hash: sha256:584c17b3fd3cbc72d9fdd75d9a76db56d709d301c299b6c6a035e70eff4c523b
-        lines: [29, 37]
+        hash: sha256:0ef011ddaa694a8a70fbc16832250b56ac81f4439b2c8612c93664e1dcdea84f
+        struct_hash: sha256:7501948feb5e9c4ff36bc8a1269740f7025d8777d74dde5e064c6996ae040489
+        doc_struct_hash: sha256:7501948feb5e9c4ff36bc8a1269740f7025d8777d74dde5e064c6996ae040489
+        lines: [29, 38]
       status: fresh
       since: 2026-12-28T15:30:09.727102Z
     - id: store/daily_work.go#DailyWorkItem
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/daily_work.go
         symbol: DailyWorkItem
-        hash: sha256:ec57eb1c318144d08d3b5eae6c2873516760b276e9a43a349b4e134c1c7bc602
-        struct_hash: sha256:d122d41e42e52fe711cdf56752b3ee563c90f02dfeebc9c38ba7038a21904683
-        doc_struct_hash: sha256:d122d41e42e52fe711cdf56752b3ee563c90f02dfeebc9c38ba7038a21904683
-        lines: [62, 76]
+        hash: sha256:6e0b70f9e0f7a097d74bf8670981f33c09c81624deb1a47ceffec97019b917c6
+        struct_hash: sha256:2a5043cdbf6857f0d59c36f1f18eb3f5fe1ad7aa746e62ff3caf9fa1bb0f7a44
+        doc_struct_hash: sha256:2a5043cdbf6857f0d59c36f1f18eb3f5fe1ad7aa746e62ff3caf9fa1bb0f7a44
+        lines: [63, 78]
       status: fresh
       since: 2026-12-28T15:30:09.727724Z
     - id: store/daily_work.go#Store.DailyWorkFor
@@ -38,7 +38,7 @@ nodes:
         hash: sha256:bdf9529c895b9cacc8e992fdd8bd2d584f83f843c6322f82325cafe99992191e
         struct_hash: sha256:55fc8fe5857f2c25084537be90d1d8d71e6b6ee7176bef8c49c991a85babf09e
         doc_struct_hash: sha256:9f971f6d88c2650482abc2c600ebfd23a5f2576fb7aad7b84f4c8713b08f8449
-        lines: [78, 84]
+        lines: [80, 86]
       status: fresh
       since: 2026-12-28T15:30:09.728263Z
       entries:

@@ -24,13 +24,17 @@ func (g *Gateway) todaySummary(ctx context.Context, user int64) string {
 	}
 	for _, i := range w.Items {
 		title := html.EscapeString(textfmt.TruncateRunes(strings.Join(strings.Fields(i.Title), " "), 70))
-		fmt.Fprintf(&b, "\n\n<b>%s</b> · %s", i.Action, title)
+		fmt.Fprintf(&b, "\n\n<b>%s</b> · %s", html.EscapeString(i.Action), title)
 		link := ""
+		if i.Deadline != nil {
+			fmt.Fprintf(&b, " · %s", i.Deadline.In(g.timeZone()).Format("01-02 15:04"))
+		}
 		switch i.Kind {
-		case "task":
-			if i.Deadline != nil {
-				fmt.Fprintf(&b, " · %s", i.Deadline.In(g.timeZone()).Format("01-02 15:04"))
+		case "custom":
+			if base := g.workspaceURL("command"); base != "" {
+				link = fmt.Sprintf("%s&item=%d", base, i.ID)
 			}
+		case "task":
 			if base := g.workspaceURL("tasks"); base != "" {
 				link = fmt.Sprintf("%s&task=%d", base, i.ID)
 			}

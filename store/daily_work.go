@@ -27,6 +27,7 @@ func (s *Store) DueReportUsers(ctx context.Context, key, occurrence string, now 
 }
 
 type DailyWork struct {
+	Sources []string        `json:"sources,omitempty"`
 	Total   int             `json:"total"`
 	Overdue int             `json:"overdue"`
 	Input   int             `json:"input"`
@@ -60,6 +61,7 @@ func (s *Store) UnmetTaskCounts(ctx context.Context, ids []int64) (map[int64]int
 }
 
 type DailyWorkItem struct {
+	Source     string     `json:"source,omitempty"`
 	ID         int64      `json:"id"`
 	Kind       string     `json:"kind"`
 	Revision   int64      `json:"revision"`
@@ -84,25 +86,33 @@ func (s *Store) DailyWorkFor(ctx context.Context, userID int64, limit int) (*Dai
 }
 
 func (s *Store) Today(ctx context.Context, userID int64, limit, offset int, later bool) (*DailyWork, error) {
-	if userID <= 0 || limit < 1 || limit > 100 || offset < 0 {
+	return s.TodayForSource(ctx, userID, limit, offset, later, "")
+}
+
+// Filter before counts and pagination. Only labels are returned, never
+// private notes or the integration's external identifiers.
+func (s *Store) TodayForSource(ctx context.Context, userID int64, limit, offset int, later bool, source string) (*DailyWork, error) {
+	source = daySource(source)
+	if userID <= 0 || limit < 1 || limit > 100 || offset < 0 || offset > 1000000 || source != "" && !dayLabel(source, 32) {
 		return nil, ErrConflict
 	}
 	rows, err := s.pool.Query(ctx, dayScopeSQL+`,
  live AS MATERIALIZED(
  SELECT w.*,d.remind_at FROM day_items w LEFT JOIN day_reminders d ON d.user_id=$1
  AND d.kind=w.kind AND d.source_id=w.id AND d.version=w.revision AND d.remind_at>now()
+ WHERE $5::text='' OR w.source=$5
  ),counts AS (
  SELECT count(*) FILTER(WHERE remind_at IS NULL),
   count(*) FILTER(WHERE remind_at IS NULL AND overdue),
   count(*) FILTER(WHERE remind_at IS NULL AND needs_input),
   count(*) FILTER(WHERE remind_at IS NULL AND kind='task' AND status='done'),
   count(*) FILTER(WHERE remind_at IS NULL AND remaining>0),
-  count(remind_at) FROM live
+  count(remind_at),ARRAY(SELECT DISTINCT source FROM day_items WHERE source<>'' ORDER BY source LIMIT 100) FROM live
  ),page AS (
  SELECT * FROM live WHERE (remind_at IS NOT NULL)=$4 ORDER BY remind_at,rank,sort_time NULLS LAST,priority,kind,id LIMIT $2 OFFSET $3
  )
- SELECT counts.*,p.id,p.kind,p.revision,p.title,p.status,p.deadline,p.overdue,p.needs_input,p.remaining,p.month,p.team,p.remind_at
- FROM counts LEFT JOIN page p ON true ORDER BY p.remind_at,p.rank,p.sort_time NULLS LAST,p.priority,p.kind,p.id`, userID, limit, offset, later)
+ SELECT counts.*,p.id,p.kind,p.revision,p.title,p.status,p.deadline,p.overdue,p.needs_input,p.remaining,p.month,p.team,p.remind_at,coalesce(p.source,'')
+ FROM counts LEFT JOIN page p ON true ORDER BY p.remind_at,p.rank,p.sort_time NULLS LAST,p.priority,p.kind,p.id`, userID, limit, offset, later, source)
 	if err != nil {
 		return nil, err
 	}
@@ -115,7 +125,7 @@ func (s *Store) Today(ctx context.Context, userID int64, limit, offset int, late
 		var rev *int64
 		var remaining *int
 		var overdue, input, team *bool
-		if err := rows.Scan(&work.Total, &work.Overdue, &work.Input, &work.Review, &work.Blocked, &work.Later, &id, &kind, &rev, &title, &status, &item.Deadline, &overdue, &input, &remaining, &month, &team, &item.Until); err != nil {
+		if err := rows.Scan(&work.Total, &work.Overdue, &work.Input, &work.Review, &work.Blocked, &work.Later, &work.Sources, &id, &kind, &rev, &title, &status, &item.Deadline, &overdue, &input, &remaining, &month, &team, &item.Until, &item.Source); err != nil {
 			return nil, err
 		}
 		if id == nil {
