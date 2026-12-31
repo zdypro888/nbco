@@ -77,6 +77,18 @@ test('assistant display snapshots never migrate to another user', () => {
   assert.equal(calls[2].opts.storageKey, 'nbco-assistant:99');
 });
 
+test('workspace and chat follow the light panel palette even over a dark wallpaper', () => {
+  for (const route of ['workspace', 'chat']) {
+    const { context, calls } = fixture(route);
+    vm.runInContext('mountIHTMLWorkspace(3)', context);
+    const { theme } = calls[0].opts;
+    assert.equal(theme.mode, 'light');
+    assert.equal(theme.text, 'var(--text)');
+    assert.equal(theme.muted, 'var(--muted)');
+    assert.equal(theme.bg, 'var(--bg)');
+  }
+});
+
 test('workspace retains full mount and stale/other routes never mount', () => {
   const { context, calls, state, menu } = fixture('workspace');
   vm.runInContext('mountIHTMLWorkspace(2)', context);

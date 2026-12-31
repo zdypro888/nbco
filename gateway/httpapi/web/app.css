@@ -25,6 +25,7 @@
   --radius: 26px;
   /* Solid defaults work without filters and for accessibility settings. */
   --glass: var(--panel);
+  --sheet: linear-gradient(#ffffffad, #ffffffad), var(--glass);
   --chrome: #17365c;
   --wallpaper: none;
   --sky: var(--bg);
@@ -54,7 +55,7 @@
   :root:where(:not([data-solid])) {
     --wallpaper: url("./alpine.webp");
     --sky: #22518d;
-    --sky-shade: linear-gradient(#07285454, transparent 30%);
+    --sky-shade: linear-gradient(#07285463 136px, transparent max(35%, 280px));
     --soften: blur(3px);
     --sky-text: white;
     --frost: blur(24px) saturate(122%);
@@ -198,6 +199,7 @@ a { color: var(--blue); }
 
 .app {
   isolation: isolate;
+  background: var(--sky);
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -218,7 +220,11 @@ a { color: var(--blue); }
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background: var(--sky-shade, none), var(--wallpaper) 62% 20% / cover no-repeat var(--sky);
+  background: var(--sky-shade, none), var(--wallpaper) var(--frame, 62% 20% / cover) no-repeat var(--sky);
+}
+/* Leave the horizon beside the desktop composer. */
+@media (min-width: 981px) and (min-aspect-ratio: 4/3) {
+  :root:not([data-prism]) .route-command:not(.searching) { --frame: left 22% / 122vw auto; }
 }
 /* Small WebViews can composite transparent layers without backdrop blur.
    Soften fine detail on the static wallpaper, never the text or controls. */
@@ -303,7 +309,8 @@ a { color: var(--blue); }
 }
 /* Blur once per pane, never per row. Nested sections share the tint. */
 :where(.surface, .main-shell > .inspector, .metric, .ex-summary, .ex-compose,
-       .ex-register, .ex-trends, .ihtml-workspace-shell) {
+       .ex-register, .ex-trends, .ihtml-workspace-shell, .home .page-shelf,
+       .home :is([data-home-main], [data-home-side]):not(:empty)) {
   background: var(--glass);
   border: 1px solid var(--rim);
   border-radius: var(--radius);
@@ -945,6 +952,11 @@ a { color: var(--blue); }
   overscroll-behavior: contain;
 }
 
+.inspector-dialog, .action-dialog, .assistant-panel, .log-panel {
+  background: var(--sheet);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
 .inspector-dialog::backdrop, .action-dialog::backdrop, .assistant-panel::backdrop {
   background: rgb(33 48 86 / 24%);
   -webkit-backdrop-filter: var(--scrim);
@@ -1027,7 +1039,6 @@ body:has(.inspector-dialog[open]) { overflow: hidden; }
   max-height: calc(var(--app-content-height) - 32px);
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: var(--panel);
   box-shadow: var(--glint), 0 16px 64px rgb(10 27 57 / 18%);
   overscroll-behavior: contain;
 }
@@ -1266,7 +1277,6 @@ body:has(.action-dialog[open]) { overflow: hidden; }
 
 .log-panel {
   grid-area: log;
-  background: var(--panel);
   border-top: 1px solid var(--line);
   overflow: hidden;
   display: flex;

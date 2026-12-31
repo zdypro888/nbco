@@ -186,8 +186,11 @@ export function greeting(name, draft, { icon, esc }, now = new Date()) {
   const date = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
   return `<header class="welcome">
     <div class="welcome-copy">
-      <h1>${hello}${name ? `，${esc(name)}` : ""}</h1>
-      <span class="today">${icon("calendar")}${esc(date)}</span>
+      <span class="assistant-orb" aria-hidden="true"></span>
+      <div>
+        <h1>${hello}${name ? `，${esc(name)}` : ""}</h1>
+        <span class="today">${esc(date)}</span>
+      </div>
     </div>
     <form class="assistant-start" id="assistant-start">
       <textarea name="goal" rows="2" maxlength="8000" enterkeyhint="send" aria-label="告诉 AI 助手你的工作目标">${esc(draft || "")}</textarea>

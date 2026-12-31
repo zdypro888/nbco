@@ -15,6 +15,12 @@ nodes:
           confidence: inferred
           at: 2026-12-31T07:37:18.063577Z
           author: codex
+        - id: e_2efe9b89
+          kind: contract
+          text: iHTML 工作区的原生数据页由 SDK 在 .ihtml-app 下为各 nbco-data-view 包一层 section。workspace.css 仅在这类纯数据页和空态透出宿主背景。混合内容、自定义 HTML、编辑态和运行时布局保留内容画布。更新 SDK 时核对 DOM 和手机端从空态进入页面的样式。
+          confidence: inferred
+          at: 2026-12-31T12:20:24.244254Z
+          author: codex
       keywords:
         - 我的页面
         - workspace_page

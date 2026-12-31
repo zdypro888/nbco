@@ -1222,7 +1222,12 @@ function mountIHTMLWorkspace(generation, question) {
           return loadRoute("tasks", { taskID: Number(id) });
         },
       } : undefined,
-      theme: "inherit",
+      // The SDK's automatic probe sees the wallpaper behind our light glass.
+      // Bind it to the surface palette so forms and generated views match.
+      theme: {
+        mode: "light", primary: "var(--blue)", bg: "var(--bg)",
+        text: "var(--text)", muted: "var(--muted)",
+      },
       locale: "zh",
       strings: {
         new_session: "清屏",

@@ -2,14 +2,15 @@
    column, so layouts get the full available width even on a tablet. */
 .route-workspace:not(.searching) .main-shell > .content {
   padding: 0;
-  margin: 14px 16px 16px;
+  margin: var(--gutter);
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 .ihtml-workspace-shell {
   height: 100%; min-width: 0; display: flex; flex-direction: column;
-  background: var(--glass);
+  overflow: hidden;
+  border-radius: inherit;
 }
 .workspace-strip { flex: none; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-inline-start: var(--gutter); }
 .workspace-strip:has([data-action=all-pages]:not([hidden])) { border-bottom: 1px solid var(--line); }
@@ -30,20 +31,34 @@
 }
 #ihtmlWorkspaceMenu .mi > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #ihtmlWorkspaceMenu .mi.active { background: var(--panel); box-shadow: var(--lens); color: var(--blue); font-weight: 600; }
-#ihtmlWorkspace { min-width: 0; min-height: 0; flex: 1; background: var(--panel); }
+#ihtmlWorkspace { min-width: 0; min-height: 0; flex: 1; }
 #ihtmlWorkspace > .ihtml-root {
   display: flex; flex-direction: column; height: 100%; min-height: 0;
-  --ui-primary: var(--blue);
 }
 #ihtmlWorkspace > .ihtml-root > .ihtml-app {
   min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain;
   padding: var(--gutter); scroll-padding: 16px;
+  background: var(--panel);
 }
+/* The SDK wraps each data view in a section. Preserve the authored canvas
+   for HTML, mixed pages and runtime layouts. */
+#ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> .ihtml-empty),
+#ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> section > nbco-data-view):not(:has(> :not(section), > section > :not(nbco-data-view))) {
+  background: transparent;
+  --ui-text: var(--text);
+  --ui-text-muted: var(--muted);
+  --ui-primary-text: var(--blue);
+  --ui-surface: transparent;
+  --ui-bg: var(--panel-soft);
+  --ui-surface-hover: var(--control);
+  --ui-border: var(--line);
+}
+
 #ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> :is(.ui-page, .ihtml-shell, .ihtml-runtime-root)) { padding: 0; }
 #ihtmlWorkspace > .ihtml-root > .ihtml-actions {
   flex: none; position: static; margin: 0; width: 100%; border: 0;
   padding: 10px var(--gutter); border-radius: 0; box-shadow: none;
-  background: var(--ui-surface); border-top: 1px solid var(--ui-border);
+  background: var(--panel-soft); border-top: 1px solid var(--line);
   justify-content: flex-end; backdrop-filter: none;
 }
 #ihtmlWorkspace .ihtml-actions > button { box-shadow: none; border-radius: 20px; font-weight: 550; min-height: 40px; }
@@ -88,7 +103,7 @@
 body:has(.assistant-panel[open]) { overflow: hidden; }
 .assistant-panel[open] {
   display: flex; flex-direction: column; padding: 0; border: 0;
-  background: var(--panel); color: var(--text); overflow: hidden;
+  color: var(--text); overflow: hidden;
   width: clamp(480px, 45vw, 700px);
   max-width: calc(100% - var(--app-safe-left) - var(--app-safe-right));
   height: var(--app-content-height); max-height: var(--app-content-height);
@@ -98,7 +113,7 @@ body:has(.assistant-panel[open]) { overflow: hidden; }
 @media (min-width: 661px) {
   .assistant-panel[open] { border-radius: 24px 0 0 24px; }
 }
-.assistant-panel .assistant-tools { padding-inline: 16px; background: linear-gradient(120deg, #eff7ff, #f3efff); }
+.assistant-panel .assistant-tools { padding-inline: 16px; background: linear-gradient(120deg, #d6ebff70, #e2d9ff75); }
 .assistant-panel [data-close] { background: transparent; color: var(--muted); }
 .assistant-panel [data-created-pages]:not(:empty) { order: 2; flex-basis: 100%; }
 .assistant-panel [data-action=forget-scope] {
@@ -128,14 +143,14 @@ nbco-data-view :is(header, form, footer) {
   min-width: 0;
 }
 nbco-data-view header { flex-wrap: wrap; margin-bottom: 16px; gap: 14px; }
-nbco-data-view h2 { margin: 0 auto 0 0; font-size: 19px; line-height: 1.5; }
+nbco-data-view h2 { margin: 0 auto 0 0; font-size: 21px; line-height: 1.5; }
 nbco-data-view :is(input, button) {
   font: inherit;
   font-size: 14px;
   color: inherit;
-  background: inherit;
+  background: var(--control);
   border: 1px solid var(--ui-border);
-  border-radius: 8px;
+  border-radius: 20px;
   padding: 7px 12px;
   min-height: 38px;
 }
