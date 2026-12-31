@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/telegram_followups.go
-        hash: sha256:1ad7c25531c95f7d9f02a3e2411dfd96bedafd35fc5ba08d756f8f311c114ef1
+        hash: sha256:87d009b4d64948e7a7057db65db36e9e759a9299143b4607c05912a02c7b1004
         lines: [0, 0]
       status: undigested
       since: 2026-12-29T08:09:39.860902Z
@@ -89,3 +89,14 @@ nodes:
         lines: [85, 106]
       status: fresh
       since: 2026-12-29T08:29:27.822623Z
+    - id: store/telegram_followups.go#followupScopeSQL
+      level: decl
+      anchor:
+        file: store/telegram_followups.go
+        symbol: followupScopeSQL
+        hash: sha256:7c4fa1cc081e572de4695423c44311bda390c0705a2b7d954bd11abe0c3bbf49
+        struct_hash: sha256:e554c716622b27183dbe18cde864f642079d51464e0309065419ddb4cc1443f3
+        doc_struct_hash: sha256:b9472e6822553487a7a3a31bba23eca5655d92fbdab9693e94f5ed4659aee17a
+        lines: [47, 87]
+      status: fresh
+      since: 2026-12-31T02:02:50.225223Z

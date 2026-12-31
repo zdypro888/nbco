@@ -64,7 +64,7 @@ settings AS MATERIALIZED (
      SELECT 1 FROM effective_active a WHERE a.user_id=u.id AND a.action='manage_telegram_group'
      AND a.target IN ('_all','telegram:group:' || (m.config->>'chat_id'))))
 ), candidates AS NOT MATERIALIZED (
- SELECT e.id,e.event_at,e.kind,e.title,e.content,e.source_message_id,e.metadata,
+ SELECT e.id,e.event_at,e.kind,e.title,e.content,e.source_message_id,e.metadata,e.actor_user_id,
         NOT (e.metadata ? 'follow_up') AS is_hint,
         (extract(epoch FROM e.updated_at)*1000000)::bigint::text || ':' ||
           coalesce(e.project_id,gp.project_id,0)::text AS version,

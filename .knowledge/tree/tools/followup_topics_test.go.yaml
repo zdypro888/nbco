@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/followup_topics_test.go
+      level: file
+      anchor:
+        file: tools/followup_topics_test.go
+        hash: sha256:62e7101399a83a37d72dca49bbea8458da331c23ce1c7191221dc4356ac3e9e7
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T02:02:50.214842Z

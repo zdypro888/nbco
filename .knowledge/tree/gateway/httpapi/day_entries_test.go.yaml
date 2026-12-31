@@ -4,7 +4,18 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/day_entries_test.go
-        hash: sha256:ae1bbf81eb2e7c1570d6ffed2ccee622c7449c257e2198c10225c9562b8511a2
+        hash: sha256:01f0280ad3b47d5109ade8d55d94695661a7607d1ab630ec014b62f1864cd9cb
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T00:36:25.930887Z
+    - id: gateway/httpapi/day_entries_test.go#TestTodayAndExpenseDirectUserCatalog
+      level: function
+      anchor:
+        file: gateway/httpapi/day_entries_test.go
+        symbol: TestTodayAndExpenseDirectUserCatalog
+        hash: sha256:91068613fa92f41e43f089e7e6e8c0c754a3554cce41d915e1f35cd1ce6911f4
+        struct_hash: sha256:44a319028c8db439bc2b959c7c3bff8aa3c98d962f887ceab42129395b382d51
+        doc_struct_hash: sha256:44a319028c8db439bc2b959c7c3bff8aa3c98d962f887ceab42129395b382d51
+        lines: [57, 122]
+      status: fresh
+      since: 2026-12-31T02:02:50.22212Z

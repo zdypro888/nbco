@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/capabilities.go
-        hash: sha256:fa70d8ed93fe179cff41db48c3e0c45c32bb6e0f65f5ac5f69e13ab48a705224
+        hash: sha256:14722bbc375eeebc8cec22d0092cf0ea9fd0560f54c586bb66942bed299a7475
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -189,10 +189,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: toolDomain
-        hash: sha256:296b81a8d16697679acbf2478abe1757c08b49b17489ea61ecf2b460b42577d9
-        struct_hash: sha256:f89654c5c32f7a2241ed3178302a09ecec9f9de5bb7a3460c97783799fbdd95f
-        doc_struct_hash: sha256:f89654c5c32f7a2241ed3178302a09ecec9f9de5bb7a3460c97783799fbdd95f
-        lines: [88, 291]
+        hash: sha256:fe6505a7bb99805402c18ad29d5ac1c9fcb0bbc8ebd810437df64a880e99f31f
+        struct_hash: sha256:c7435b939a8fc1de9178fe24818500f23e21db73d4c91ce3832314b9df036eae
+        doc_struct_hash: sha256:c7435b939a8fc1de9178fe24818500f23e21db73d4c91ce3832314b9df036eae
+        lines: [88, 296]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/capabilities.go#toolEffect
@@ -200,10 +200,10 @@ nodes:
       anchor:
         file: tools/capabilities.go
         symbol: toolEffect
-        hash: sha256:7ee75f54e4be093b4ae4d84005861944ad3b1624b3462a32a484d21f364adff7
-        struct_hash: sha256:625b86ac3e5799f0d35916accfdb8ce80a2ab7e555329c3332f9629161678724
-        doc_struct_hash: sha256:625b86ac3e5799f0d35916accfdb8ce80a2ab7e555329c3332f9629161678724
-        lines: [293, 483]
+        hash: sha256:34c1465ee6ddcdc12f384a79d2948050a007308595f55f7138fd3feab3c7f499
+        struct_hash: sha256:7050eef099b0d2748c52fa76cf18327b8abeddefbaaedcc47070dd7431760ec2
+        doc_struct_hash: sha256:7050eef099b0d2748c52fa76cf18327b8abeddefbaaedcc47070dd7431760ec2
+        lines: [298, 493]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
       era_summary: |-

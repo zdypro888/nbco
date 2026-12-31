@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/today.go
-        hash: sha256:b5e9a3f26cef30a11395fec8f6450ef9466679aa7ccb37f6b3180e3fcb0b14e3
+        hash: sha256:8c816bb60dc7a46f2b79f8b79b345e08bcd627cb875f7fdf8518caeb9867562b
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.84274Z
@@ -20,3 +20,14 @@ nodes:
         - daytools
         - defer_day_item
         - complete_material
+    - id: tools/today.go#dayTools
+      level: function
+      anchor:
+        file: tools/today.go
+        symbol: dayTools
+        hash: sha256:241900188fc56df6e478f696313664ef8ca79c17a980681acbc3fd298495d025
+        struct_hash: sha256:811d655d0ce4c045579ff413cb3d7e977444e18b2bfdfd8e33bf1b92f46a8fd4
+        doc_struct_hash: sha256:811d655d0ce4c045579ff413cb3d7e977444e18b2bfdfd8e33bf1b92f46a8fd4
+        lines: [13, 140]
+      status: fresh
+      since: 2026-12-31T02:02:50.216316Z

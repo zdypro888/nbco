@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: tools/expense_advice.go
-        hash: sha256:1740280837b5709fdd4b0d48a523ce6b5d2eb969324444cf7fdc4777cf1e4bf1
+        hash: sha256:7272e4fdb1b23239d5092b8a4af05cf0d432ddfebb3ada30861be6bf61b8925e
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T00:26:11.295966Z
@@ -19,3 +19,25 @@ nodes:
         - preview_expense_policy
         - suggest_expense_question
         - 费用追问
+    - id: tools/expense_advice.go#previewExpensePolicy
+      level: function
+      anchor:
+        file: tools/expense_advice.go
+        symbol: previewExpensePolicy
+        hash: sha256:8579603cc183bd2cae25236c9bc8c20936d9efae0019c21205c1ae63345ea030
+        struct_hash: sha256:9e98994205ccb3d6483d5613bc58bf3f677a955010b386844a9960e57d219e0f
+        doc_struct_hash: sha256:9e98994205ccb3d6483d5613bc58bf3f677a955010b386844a9960e57d219e0f
+        lines: [38, 96]
+      status: fresh
+      since: 2026-12-31T02:02:50.223653Z
+    - id: tools/expense_advice.go#suggestExpenseQuestion
+      level: function
+      anchor:
+        file: tools/expense_advice.go
+        symbol: suggestExpenseQuestion
+        hash: sha256:f7363f999ff32072d380738af3bc66fc4d21fdeec76116c6a2432e7b3915cfb3
+        struct_hash: sha256:60b98643f3f33c234b8b02270af28bc8f58445b5b95099b2c5a1935cfe3e0b10
+        doc_struct_hash: sha256:60b98643f3f33c234b8b02270af28bc8f58445b5b95099b2c5a1935cfe3e0b10
+        lines: [98, 136]
+      status: fresh
+      since: 2026-12-31T02:02:50.2243Z

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/followup_titles.go
+      level: file
+      anchor:
+        file: store/followup_titles.go
+        hash: sha256:e0e060fdefbfb4ebce210a455a1e6fae993ce88cc5366f6c3430c3e3505ab547
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T02:02:50.20942Z

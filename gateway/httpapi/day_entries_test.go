@@ -71,7 +71,7 @@ func TestTodayAndExpenseDirectUserCatalog(t *testing.T) {
 	}
 	s := &Server{store: db, deps: tools.Deps{Store: db}, ihtmlTickets: manager}
 	handler := s.Handler()
-	names := []string{"my_day", "save_day_item", "get_day_item", "defer_day_item", "complete_material", "task_waits", "preview_expense_policy", "suggest_expense_question", "record_expense"}
+	names := []string{"inspect_followups", "my_day", "save_day_item", "get_day_item", "defer_day_item", "complete_material", "task_waits", "preview_expense_policy", "suggest_expense_question", "record_expense"}
 	for _, name := range names {
 		r := httptest.NewRequest("POST", "/api/tools/"+name, strings.NewReader("{}"))
 		r.Header.Set("X-Ihtml-User", ticket)

@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/private_advice.go
+      level: file
+      anchor:
+        file: tools/private_advice.go
+        hash: sha256:baf02e587ecec06a912d54d93c924f9c60a76fd1cfba4e144a266f581b53ca84
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T02:02:50.214995Z

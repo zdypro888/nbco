@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: tools/followup_topics.go
+      level: file
+      anchor:
+        file: tools/followup_topics.go
+        hash: sha256:e835084978aeaa20ece4160a66432f1bb0169ad98de30ab45f3db800d23947c9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T02:02:50.214005Z
+      entries:
+        - id: e_acdcdd8d
+          kind: contract
+          text: 分组只接收页面内的序号，不接受模型提供 ID 或处置动作。序号按数据库事件倒序映射回版本引用。读取后再检查可见性和快照，最终写入仍走本人复核与版本校验。
+          confidence: inferred
+          at: 2026-12-31T02:03:00.182706Z
+          author: codex
+      keywords:
+        - inspect_followups
+        - ai 找相似
+        - 相似进展
