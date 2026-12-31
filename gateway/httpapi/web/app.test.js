@@ -248,6 +248,35 @@ test('action logs show observed iterations and compactions without inventing leg
   assert.match(label,/模型调用 4 次 · 迭代 3 次 · 上下文压缩 1 次/);
 });
 
+test('model settings distinguish the running model, the catalog and actual tool access', () => {
+  const state = {
+    me: {is_superadmin:true},
+    ai: {current_model:'live<1>', default_model:'standard', available_models:['option'], provider:'<provider>'},
+    capabilities:[
+      {domain_label:'任务', available:true}, {domain_label:'任务', available:false},
+      {domain:'<files>', available:true},
+    ],
+  };
+  const ctx = vm.createContext({ state, icon: () => '', modelReport: () => 'report', fmtTime: String });
+  vm.runInContext(['esc','modelOptions','renderModelRoute','modelForm','actionResult','capabilitySummary']
+    .map(functionSource).join('\n'), ctx);
+  const [current,settings] = ctx.renderModelRoute().split('<section class="surface model-settings">');
+  assert.match(current, /live&lt;1/);
+  assert.match(current, /test-model/);
+  assert.doesNotMatch(current, /<provider>|apply-model|modelSelect/);
+  assert.match(settings, /modelSelect/);
+  assert.match(settings, /apply-model/);
+  assert.doesNotMatch(settings, /test-model/);
+  const summary = ctx.capabilitySummary();
+  assert.match(summary, /max="3" value="2"/);
+  assert.match(summary, /任务<\/td><td>1<\/td><td>2/);
+  assert.doesNotMatch(summary, /<files>/);
+  state.capabilities = [];
+  assert.doesNotMatch(ctx.capabilitySummary(), /meter/);
+  state.me.is_superadmin = false;
+  assert.doesNotMatch(ctx.renderModelRoute(), /live|test-model|modelSelect/);
+});
+
 test('model filter preserves a hidden or offline selection and a partial save never resets it', async () => {
   const ai = {available_models:['llm-one','llm-two'], default_model:'llm-default', runtime_model:'old-name',stream_reasoning:true};
   const state = {me:{is_superadmin:true},route:'model',ai};

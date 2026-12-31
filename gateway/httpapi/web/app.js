@@ -824,7 +824,7 @@ function workerStatus(worker) {
 function renderWorkersRoute() {
   if (!state.me?.is_superadmin && !canStartWorkflow()) return `<div class="surface"><div class="empty">需要 AI 员工管理权限。</div></div>`;
   const setup = canUseTool("create_worker") ? `<section class="surface setup-panel">
-    <div class="inline-actions"><h2>接入与配置</h2>
+    <div class="inline-actions"><h2>${icon("robot")}接入与配置</h2>
       ${state.me.is_superadmin ? '<button class="btn subtle" data-route="model">模型设置</button>' : ""}
     </div>
     <div data-worker-routes>${workerRoutes(state.workerRoutes, esc)}</div>
@@ -906,10 +906,27 @@ function renderAssetEffectiveness() {
 function renderModelRoute() {
   if (!state.me?.is_superadmin) return `<div class="surface"><div class="empty">需要超级管理员权限。</div></div>`;
   if (!state.ai) return `<div class="surface"><div class="empty">设置暂时不可用。<button class="btn" data-action="refresh">重试</button></div></div>`;
-  return `<section class="surface section model-settings">
-      <div class="section-head"><h2>模型设置</h2><span class="pill blue">${esc(state.ai.provider || "AI")}</span></div>
-      <div class="inspector-body">${modelForm()}</div>
-    </section>`;
+  const ai = state.ai;
+  return `<section class="surface section model-current">
+    <header>
+      ${icon("brain")}
+      <div>
+        <h2>当前模型 <span class="pill blue">${esc(ai.provider || "AI")}</span></h2>
+        <strong>${esc(ai.current_model || "未读取")}</strong>
+      </div>
+      <button class="btn" type="button" data-action="test-model" aria-describedby="test-model-hint" ${state.testingModel || state.savingModel || !ai.current_model ? "disabled" : ""}>${icon("activity")}测试当前模型</button>
+    </header>
+    <dl>
+      <div><dt>默认模型</dt><dd>${esc(ai.default_model || "未配置")}</dd></div>
+      <div><dt>生效来源</dt><dd>${ai.runtime_model ? "运行时设置" : "配置文件默认值"}</dd></div>
+    </dl>
+    <div id="model-report" role="status">${modelReport(state, { esc, fmtTime })}</div>
+    <p id="test-model-hint">测试会向已保存的模型发送一条短消息，可能产生少量费用。</p>
+  </section>
+  <section class="surface model-settings">
+    <h2>模型设置</h2>
+    ${modelForm()}
+  </section>`;
 }
 
 function modelOptions(ai, selected, query = "") {
@@ -1344,12 +1361,10 @@ function renderInspector() {
     }
     return;
   }
-	if (state.route === "model") {
-    el.innerHTML = state.me?.is_superadmin ? inspectorFrame("工具权限", "tools",
-      `<table class="data-table"><thead><tr><th>领域</th><th>可用</th><th>总数</th></tr></thead>
-       <tbody>${capabilityDomainRows()}</tbody></table>`) : "";
-		return;
-	}
+  if (state.route === "model") {
+    el.innerHTML = state.me?.is_superadmin ? inspectorFrame("工具权限", "tools", capabilitySummary()) : "";
+    return;
+  }
 	if (state.route === "ops") {
 		const health = state.ops?.product_health || {};
 		el.innerHTML = inspectorFrame("运行概况", "activity", `<p class="form-hint">失败按近 24 小时统计，积压和待处理为当前值。</p><dl class="kv"><dt>对话失败</dt><dd>${Number(health.conversation_failures_24h || 0)}</dd><dt>Agent 动作失败</dt><dd>${Number(health.action_failures_24h || 0)}</dd><dt>定时投递失败</dt><dd>${Number(health.delivery_failures_24h || 0)}</dd><dt>外部通知失败 / 不确定</dt><dd>${Number(health.notification_failures_24h || 0)} / ${Number(health.notification_uncertain || 0)}</dd><dt>渠道动作失败 / 中断</dt><dd>${Number(health.external_action_failures_24h || 0)} / ${Number(health.external_action_uncertain || 0)}</dd><dt>领域事件失败 / 积压</dt><dd>${Number(health.domain_outbox_failures_24h || 0)} / ${Number(health.domain_outbox_backlog || 0)}</dd><dt>Telegram 入站失败 / 积压</dt><dd>${Number(health.telegram_inbound_failures_24h || 0)} / ${Number(health.telegram_inbound_backlog || 0)}</dd><dt>Telegram 分片失败 / 不确定</dt><dd>${Number(health.telegram_delivery_failures_24h || 0)} / ${Number(health.telegram_delivery_uncertain || 0)}</dd><dt>Worker 模型失败 / 不确定</dt><dd>${Number(health.worker_llm_failures_24h || 0)} / ${Number(health.worker_llm_uncertain || 0)}</dd><dt>Worker 待输入</dt><dd>${Number(health.worker_needs_input || 0)}</dd></dl>`);
@@ -1607,16 +1622,6 @@ function modelForm() {
   const catalog = ai.model_list_source === "catalog";
   const source = ai.loaded_models_error ? "目录暂不可用" : (catalog ? "供应商目录" : "网关已加载");
   return `<div class="form">
-    <dl class="kv">
-      <dt>当前模型</dt><dd>${esc(ai.current_model || "未读取")}</dd>
-      <dt>默认模型</dt><dd>${esc(ai.default_model || "未配置")}</dd>
-      <dt>生效来源</dt><dd>${ai.runtime_model ? "运行时设置" : "配置文件默认值"}</dd>
-    </dl>
-    <div class="model-test">
-      <button class="btn" type="button" data-action="test-model" aria-describedby="test-model-hint" ${state.testingModel || state.savingModel || !ai.current_model ? "disabled" : ""}>测试当前模型</button>
-      <span id="test-model-hint">仅向已保存的模型发送一句固定短消息，可能产生少量费用。</span>
-    </div>
-    <div id="model-report" role="status">${modelReport(state, { esc, fmtTime })}</div>
     <div class="field">
       <label for="modelFilter">${source} <span class="count" id="modelCount" aria-live="polite">${options.count}</span></label>
       <input class="input" id="modelFilter" type="search" placeholder="搜索模型名称" aria-controls="modelSelect">
@@ -1626,8 +1631,10 @@ function modelForm() {
       <select class="select" id="modelSelect" size="${Math.min(7, Math.max(2, (ai.available_models || ai.loaded_models || []).length + 1))}">${options.html}</select>
     </div>
     ${ai.loaded_models_error ? `<div class="result bad" role="alert">${esc(ai.loaded_models_error)} <button class="btn" data-action="refresh">重试</button></div>` : ""}
-    <label class="checkline"><input type="checkbox" id="streamReasoning" ${ai.stream_reasoning ? "checked" : ""}>展示模型推理过程</label>
-    <button class="btn primary" data-action="apply-model" ${state.testingModel || state.savingModel ? "disabled" : ""}>${icon("device-floppy")}保存设置</button>
+    <div class="model-controls">
+      <label class="checkline"><input type="checkbox" id="streamReasoning" ${ai.stream_reasoning ? "checked" : ""}>展示模型推理过程</label>
+      <button class="btn primary" data-action="apply-model" ${state.testingModel || state.savingModel ? "disabled" : ""}>${icon("device-floppy")}保存设置</button>
+    </div>
     <div id="model-feedback" role="status">${actionResult(catalog ? "供应商目录可能包含非对话模型。请确认目标模型支持对话和工具调用，保存后对新轮次生效。" : "保存后对新轮次生效。")}</div>
   </div>`;
 }
@@ -1670,16 +1677,27 @@ function opsTable() {
     </table>`;
 }
 
-function capabilityDomainRows() {
-  const map = new Map();
+function capabilitySummary() {
+  const total = state.capabilities.length;
+  if (!total) return '<p class="form-hint">能力目录为空。</p>';
+  const domains = new Map();
+  let available = 0;
   for (const c of state.capabilities) {
     const domain = c.domain_label || c.domain || "其他";
-    const row = map.get(domain) || { total: 0, available: 0 };
+    const row = domains.get(domain) || { total: 0, available: 0 };
     row.total++;
-    if (c.available) row.available++;
-    map.set(domain, row);
+    if (c.available) { row.available++; available++; }
+    domains.set(domain, row);
   }
-  return [...map.entries()].sort().map(([domain, row]) => `<tr><td>${esc(domain)}</td><td>${row.available}</td><td>${row.total}</td></tr>`).join("");
+  return `<div class="tool-availability">
+    <div><strong>${available}</strong> / ${total} 个工具可用</div>
+    <meter aria-label="可用工具" max="${total}" value="${available}"></meter>
+  </div>
+  <table class="data-table tool-domains">
+    <thead><tr><th>领域</th><th>可用</th><th>总数</th></tr></thead>
+    <tbody>${[...domains.entries()].sort().map(([domain, row]) =>
+      `<tr><td>${esc(domain)}</td><td>${row.available}</td><td>${row.total}</td></tr>`).join("")}</tbody>
+  </table>`;
 }
 
 function renderLogsOnly() {
