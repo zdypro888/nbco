@@ -21,6 +21,7 @@ type ihtmlAgentToolOptions struct {
 	APIs          []ihtml.APISpec
 	PublicBaseURL string
 	ReviewPage    ihtmlPageReviewer
+	IsSuperadmin  bool
 }
 
 type ihtmlPageInspection struct {
@@ -429,20 +430,32 @@ func ihtmlAgentTools(svc ihtml.ScopedService, options ihtmlAgentToolOptions) []a
 			ai.ToolEffectWrite, false,
 			objectSchema(map[string]any{
 				"page":  ihtmlPageSchema(),
-				"items": map[string]any{"type": "array", "description": "该页完整 Item 集合；每项 page 必须等于 page.name", "items": ihtmlItemSchema()},
+				"items": map[string]any{"type": "array", "description": "该页完整 Item 集合，每项 page 必须等于 page.name。与 views 二选一", "items": ihtmlItemSchema()},
 				"note":  property("string", "简短说明这次完整页面发布的目的"),
-			}, "page", "items"),
+				"views": dataViewsSchema(),
+			}, "page"),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
-					Page  ihtml.Page   `json:"page"`
-					Items []ihtml.Item `json:"items"`
-					Note  string       `json:"note"`
+					Page  ihtml.Page      `json:"page"`
+					Views json.RawMessage `json:"views"`
+					Items []ihtml.Item    `json:"items"`
+					Note  string          `json:"note"`
 				}
 				if err := json.Unmarshal(defaultObject(raw), &args); err != nil {
 					return "参数格式错误。", nil
 				}
+				if len(args.Views) > 0 && string(args.Views) != "null" {
+					if len(args.Items) > 0 {
+						return "请仅提供 views 或 items 之一，页面尚未发布。", nil
+					}
+					items, err := dataViewItems(args.Page, args.Views, options.IsSuperadmin)
+					if err != nil {
+						return "页面尚未发布。" + err.Error(), nil
+					}
+					args.Items = items
+				}
 				if len(args.Items) == 0 {
-					return "items 不能为空。", nil
+					return "请提供非空的 views 或 items。", nil
 				}
 				review := reviewIHTMLPage(ctx, options.ReviewPage, args.Page, args.Items)
 				if review.Verdict == ihtmlReviewRevise {

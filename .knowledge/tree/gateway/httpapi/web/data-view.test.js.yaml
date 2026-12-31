@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/data-view.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/data-view.test.js
+        hash: sha256:1ae4985797ee5d7b096461b763d949175879342e7b01a9607c74f7041448c59d
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T07:18:46.054446Z

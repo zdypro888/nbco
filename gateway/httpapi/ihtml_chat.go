@@ -274,7 +274,7 @@ func (s *ihtmlSharedSession) runTurn(event *ihtml.ChatClientEvent) {
 		System:           ihtmlTurnSystem(s.backend.brandName, s.apis),
 		UntrustedContext: ihtmlBrowserContext(event.ClientContext),
 		Tools: ihtmlAgentTools(s.svc, ihtmlAgentToolOptions{
-			APIs: s.apis, ReviewPage: newIHTMLPageReviewer(s.backend.subcall, s.user),
+			APIs: s.apis, IsSuperadmin: s.user.IsSuperadmin, ReviewPage: newIHTMLPageReviewer(s.backend.subcall, s.user),
 		}),
 		OnEvent: func(step ai.Step) {
 			if step.Kind != ai.StepToolCall || step.ApprovalPending {
@@ -557,7 +557,7 @@ func ihtmlTurnSystem(brandName string, apis []ihtml.APISpec) string {
 - ui_publish_page 会在写入前执行同模型设计审核。design_review.verdict=revise 表示没有提交：按结构化 issues 修正通用布局问题后再次发布；unavailable 表示只缺少设计审核，不得声称已经过视觉验收。
 - 用户明确需要工作台报表时，JS Item 可以用 ihtml.createView(报表对象) 生成只读表格和条形图，挂载到自己的元素。对话中直接使用下述只读格式即可。
 - 最终回答使用简洁 Markdown。不要输出未经过工具执行的“已经上屏/已经保存”。
-`, brandName) + view.MarkdownPrompt + "\n[ihtml 页面设计与实现契约]\n" + ihtml.PageAuthoringGuide
+`, brandName) + view.MarkdownPrompt + "\n[ihtml 页面设计与实现契约]\n" + workspaceGuide
 	if len(apis) == 0 {
 		return system
 	}

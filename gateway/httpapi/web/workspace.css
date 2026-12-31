@@ -1,0 +1,54 @@
+/* A data view adapts to its own slot, including a narrow desktop column. */
+nbco-data-view {
+  container-type: inline-size;
+  display: block;
+  min-width: 0;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+nbco-data-view :is(header, form, footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+nbco-data-view header { flex-wrap: wrap; margin-bottom: 16px; gap: 14px; }
+nbco-data-view h2 { margin: 0 auto 0 0; font-size: 19px; line-height: 1.5; }
+nbco-data-view :is(input, button) {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: inherit;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  min-height: 38px;
+}
+nbco-data-view input { flex: 1; min-width: 0; }
+nbco-data-view button { flex: none; }
+nbco-data-view button:hover:enabled { color: var(--ui-primary-text); background: var(--ui-surface-hover); }
+nbco-data-view .view-rows { max-width: 100%; overflow: auto; }
+nbco-data-view .view-rows[aria-busy] { opacity: .6; }
+nbco-data-view table { border-collapse: collapse; width: 100%; font-size: 14px; }
+nbco-data-view :is(th, td) { min-width: 8em; max-width: 32em; padding: 14px; text-align: left; border-bottom: 1px solid var(--ui-border); }
+nbco-data-view th { padding-block: 10px; background: var(--ui-bg); font-size: 13px; color: var(--ui-text-muted); }
+nbco-data-view tbody tr:hover { background: var(--ui-surface-hover); }
+nbco-data-view td:first-child { font-weight: 580; min-width: 14em; }
+nbco-data-view p { text-align: center; color: var(--ui-text-muted); padding-block: 32px; }
+nbco-data-view footer { flex-wrap: wrap; margin-top: 16px; }
+nbco-data-view footer span { margin-right: auto; color: var(--ui-text-muted); font-size: 13px; }
+@container (max-width: 620px) {
+  nbco-data-view form { width: 100%; }
+  nbco-data-view input { font-size: 16px; }
+  nbco-data-view button { padding-inline: 10px; min-height: 42px; }
+  nbco-data-view header { margin-bottom: 6px; }
+  nbco-data-view thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  nbco-data-view :is(table, tbody, tr) { display: block; }
+  nbco-data-view tbody tr { padding: 13px 0; border-bottom: 1px solid var(--ui-border); }
+  nbco-data-view :is(td, td:first-child) { display: block; border: none; padding: 3px 0; min-width: 0; max-width: none; }
+  nbco-data-view td:first-child { font-size: 16px; }
+  nbco-data-view td:not(:first-child) { display: flex; align-items: baseline; gap: 12px; }
+  nbco-data-view td:not(:first-child)::before { content: attr(data-label); color: var(--ui-text-muted); flex: 0 0 30%; }
+}

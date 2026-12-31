@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_chat.go
-        hash: sha256:8ce15b6844eaf69a13d339aff7a7d40cb4e1510065b8b8eca82bd4619f1c8ca2
+        hash: sha256:0be00d3c5fb63cc3272c023b9e4cea84295aa6d7e2d7cf2332e658dbe9310d7a
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -171,10 +171,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlSharedSession.runTurn
-        hash: sha256:f96bda2977c284f289e70b0109f2a5eec0c5a97db7bced5eb2230f6f7bbc66c0
-        struct_hash: sha256:93f228a8d075281f9ba04d8ec204eadeee1f60e64318afdbb3fbea16ab60be47
-        doc_struct_hash: sha256:93f228a8d075281f9ba04d8ec204eadeee1f60e64318afdbb3fbea16ab60be47
-        lines: [208, 387]
+        hash: sha256:bd28a8bee2e6a52e8243587365eeb2536e42fde07df73765c6f25d49d277d9e8
+        struct_hash: sha256:99e67c4841520f1b648e75e369fc7b47128d639c16e6da9ad1e6e247d19377e1
+        doc_struct_hash: sha256:99e67c4841520f1b648e75e369fc7b47128d639c16e6da9ad1e6e247d19377e1
+        lines: [209, 388]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_chat.go#lastIHTMLUserMessage
@@ -204,9 +204,9 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_chat.go
         symbol: ihtmlTurnSystem
-        hash: sha256:52fcc44b1c81b27c678ef12144e3ddfaaf6b3adbe2965d904fbb9b9a7983cb8e
-        struct_hash: sha256:5092e35a867ce52d6d239f3b0fd5ad07b52fc077c0e8ec862732f35eddf2c755
-        doc_struct_hash: sha256:5092e35a867ce52d6d239f3b0fd5ad07b52fc077c0e8ec862732f35eddf2c755
+        hash: sha256:24dd1847b34d12910d9037e3d403a8d12c87b7972999e49df53157c5b6c4fe7c
+        struct_hash: sha256:a56ab431f2459c2ffe3e6a619ac231ba2694592e82e7b596bcc99b5e5b0c1884
+        doc_struct_hash: sha256:a56ab431f2459c2ffe3e6a619ac231ba2694592e82e7b596bcc99b5e5b0c1884
         lines: [548, 569]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

@@ -88,7 +88,7 @@ func (s *Server) EnableIHTML() error {
 		return &chat.TurnExtension{
 			System: crossChannelIHTMLSystem(),
 			Tools: ihtmlAgentTools(scoped, ihtmlAgentToolOptions{
-				APIs: apis, PublicBaseURL: s.deps.PublicBaseURL,
+				APIs: apis, IsSuperadmin: u.IsSuperadmin, PublicBaseURL: s.deps.PublicBaseURL,
 				ReviewPage: newIHTMLPageReviewer(s.deps.SubcallAI, u),
 			}),
 		}, nil
@@ -190,5 +190,5 @@ func crossChannelIHTMLSystem() string {
 		"已有宿主数据必须由页面通过已登记 API 按稳定 ID 加载，不要把大批业务记录手工复制进源码；派生数据量较大或需要独立更新时，用 ui_put_data 保存结构化 JSON，页面通过 ihtml.kv.get(key) 读取；创建或整体更新页面用 ui_publish_page 原子发布。" +
 		"ui_publish_page 会在写入前执行同模型设计审核：design_review.verdict=revise 表示没有提交，须按 issues 修正后重试；unavailable 表示只缺少设计审核，不得声称已经过视觉验收。" +
 		"发布后用 ui_inspect_page 核对，并把工具返回的 workspace_url 原样交给用户；不要自行拼接地址，也不要用通用工作台首页代替具体页面。" +
-		"\n[ihtml 页面设计与实现契约]\n" + ihtml.PageAuthoringGuide
+		"\n[ihtml 页面设计与实现契约]\n" + workspaceGuide
 }

@@ -1006,8 +1006,12 @@ function scheduleIHTMLWorkspaceMount(question) {
     if (!current()) return;
     const host = document.querySelector(owner.route === "chat" ? "#ihtmlAssistant" : "#ihtmlWorkspace");
     if (!host) return;
+    let views;
     try {
-      await Promise.all([loadWorkspaceAssets(owner.route === "chat"), restore()]);
+      [views] = await Promise.all([
+        owner.route === "workspace" ? import("./data-view.js") : null,
+        loadWorkspaceAssets(owner.route === "chat"), restore(),
+      ]);
     } catch {
       if (!current()) return;
       host.innerHTML = '<div class="empty" role="alert">资源加载失败，请检查网络连接。<button class="btn" type="button">重新加载</button></div>';
@@ -1021,6 +1025,7 @@ function scheduleIHTMLWorkspaceMount(question) {
     host.replaceChildren();
     // A direct request exists for this mount only. Retries and restored forms stay drafts.
     mountIHTMLWorkspace(generation, restored ? question : undefined);
+    if (views && ihtmlWorkspace) views.bindDataViews(host, ihtmlWorkspace.http);
   });
 }
 

@@ -37,13 +37,13 @@ func TestEmbeddedControlCenterAssets(t *testing.T) {
 	html := index.Body.String()
 	if index.Header().Get("Cache-Control") != "no-store" || !strings.Contains(html, prefix+"app.js") ||
 		!strings.Contains(html, prefix+"app.css") || !strings.Contains(html, prefix+"shell.css") ||
-		!strings.Contains(html, prefix+"mark.svg") || !strings.Contains(html, `data-assets="`+prefix+`"`) ||
+		!strings.Contains(html, prefix+"workspace.css") || !strings.Contains(html, prefix+"mark.svg") || !strings.Contains(html, `data-assets="`+prefix+`"`) ||
 		strings.Contains(html, "{{ASSET_PREFIX}}") || strings.Contains(html, "/ui/ihtml.") {
 		t.Fatal("incorrect Web entry point")
 	}
 	// Verify every relative dependency in the actual embed.FS, including
 	// imports of imported modules. A missing asset prevents login altogether.
-	imports := regexp.MustCompile(`(?:from\s+["']|url\(\s*["']?)\./([^"')?#]+)`)
+	imports := regexp.MustCompile(`(?:from\s+["']|import\(\s*["']|url\(\s*["']?)\./([^"')?#]+)`)
 	var raw, transfer int
 	for name, file := range b.files {
 		if strings.HasSuffix(name, ".test.js") {

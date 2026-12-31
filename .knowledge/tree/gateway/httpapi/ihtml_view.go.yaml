@@ -1,0 +1,35 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/ihtml_view.go
+      level: file
+      anchor:
+        file: gateway/httpapi/ihtml_view.go
+        hash: sha256:985a7fd595e75c66fa51d310e66d1e6e60b117e783aea1ef10bdbf457da4bdeb
+        lines: [0, 0]
+      status: undigested
+      since: 2026-12-31T07:18:45.031252Z
+    - id: gateway/httpapi/ihtml_view.go#dataViewItems
+      level: function
+      anchor:
+        file: gateway/httpapi/ihtml_view.go
+        symbol: dataViewItems
+        hash: sha256:bd41412736db87af52e5a28486f31dd1ba8777bf1688264271a1ca5c1958ad0f
+        struct_hash: sha256:8aea09785c665d2a54ca6cf50a9b99d66942928825ed76b312a3fe1f06c61a99
+        doc_struct_hash: sha256:911ba4d45917821b883339b8ff7545f58818c8bec8f86c0e796adb1fe93e2778
+        lines: [88, 122]
+      status: fresh
+      since: 2026-12-31T07:18:45.031174Z
+      entries:
+        - id: e_f20aa628
+          kind: contract
+          text: views 与自定义 items 走同一设计审核、用户作用域、原子发布和修订链。template 内必须是 json.Marshal 原样输出，保持 HTML 转义，不能用关闭转义的工具结果编码器。组件仅持久化配置，打开时再由当前 ihtml 客户端经 /api/data/{source} 取数，发布时的目录检查不能替代读取时的权限。
+          confidence: inferred
+          at: 2026-12-31T07:18:45.037215Z
+          author: codex
+      keywords:
+        - 数据视图
+        - nbco-data-view
+        - ui_publish_page
+        - views
+        - 页面生成
+        - dataviewitems

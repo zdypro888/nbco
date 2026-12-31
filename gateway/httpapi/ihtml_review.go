@@ -56,7 +56,7 @@ func newIHTMLPageReviewer(subcall func(context.Context, *store.User, tools.Subca
 - 不根据业务名称套模板；只审查输入源码能证明的内容。若源码被标记 truncated，将其作为 major，要求拆分后重试。
 
 [ihtml 页面契约]
-` + ihtml.PageAuthoringGuide + "\n\n[待审源码]\n" + string(payload)
+` + workspaceGuide + "\n\n[待审源码]\n" + string(payload)
 		reviewCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()
 		out, err := subcall(reviewCtx, u, tools.SubcallRequest{

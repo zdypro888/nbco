@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_integration.go
-        hash: sha256:0f0a6c899f3dab4f2a59527c84e114e64000696aaca36ff6551fe44a42d24cfa
+        hash: sha256:5235bc49669fc53927b917f5e488eb0137b34cd312cd9ab9d1726e656c85b2ef
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_integration.go
         symbol: Server.EnableIHTML
-        hash: sha256:f7630271c73ff9e5f5964db93d56b6eb2c2e300f6491fdf6bbccf8e59cddef62
-        struct_hash: sha256:dbaaeedb8a51a1aeabc76b13a3a07c159808a24b4b8aee0cec044175545e6b51
-        doc_struct_hash: sha256:321c7232fde5760733aa6dc363c01f745aa4b42951baca8c66c19fed0fff0abf
-        lines: [23, 100]
+        hash: sha256:171cc2c92f7cfa3e6e73c72c1a4f4376cddd0b0f0eb2aa47792e2b7085612100
+        struct_hash: sha256:c38dafda1d5495a29816ec55426d9b6b65785607792cf2c36e784b2fcafca0a7
+        doc_struct_hash: sha256:320e8b1140cf46d6bf692ea520478880a1f73db86591cefa97591405bd71ebcb
+        lines: [23, 101]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_integration.go#timeDurationMilliseconds
@@ -90,9 +90,9 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_integration.go
         symbol: crossChannelIHTMLSystem
-        hash: sha256:59191d6de83abb5a190fb304572582b1bb8da4bdacd33f0072d4851465c6739e
-        struct_hash: sha256:7beaa5f40794911a835ec806e4017a773380f794e563046032e2d844689e3bde
-        doc_struct_hash: sha256:7beaa5f40794911a835ec806e4017a773380f794e563046032e2d844689e3bde
-        lines: [186, 193]
+        hash: sha256:ba4d8651f47a1a29d76b559fbccc96fc1f19170ac933e1ac2a5be2e90b4e579c
+        struct_hash: sha256:aa652a8c3113c059828de616321b4cf51b5cf23d854f6f08da375554461d307e
+        doc_struct_hash: sha256:aa652a8c3113c059828de616321b4cf51b5cf23d854f6f08da375554461d307e
+        lines: [187, 194]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

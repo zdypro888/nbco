@@ -1,0 +1,148 @@
+// The page stores column choices, never rows. Reads belong to the current
+// ihtml mount (including its auth renewal and cancellation on destroy).
+const clients = new WeakMap();
+const pageSize = 20;
+const identifier = /^[a-z][a-z0-9_]*$/;
+const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+
+export function viewPath({ source, filters = [] }, search, offset) {
+  if (!identifier.test(source) || !Number.isInteger(offset) || offset < 0 || offset > 10000) throw Error("视图参数无效");
+  // Read one extra row to establish whether there really is another page.
+  const params = new URLSearchParams({ limit: pageSize + 1, offset });
+  if (search) params.set("q", search);
+  for (const { field, value } of filters) {
+    if (!identifier.test(field) || params.has(`filter.${field}`) || !value) throw Error("视图筛选条件无效");
+    params.set(`filter.${field}`, value);
+  }
+  return `/api/data/${source}?${params}`;
+}
+
+export function viewValue(value, format) {
+  if (value == null || value === "") return "—";
+  if (typeof value === "boolean") return value ? "是" : "否";
+  if (format === "datetime" && typeof value === "string" && Number.isFinite(Date.parse(value))) return dateFormat.format(new Date(value));
+  if (format === "number" && typeof value === "number") return value.toLocaleString("zh-CN", { maximumFractionDigits: 20 });
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function table(view, rows) {
+  const table = element("table");
+  table.setAttribute("aria-label", view.title);
+  const head = table.createTHead().insertRow();
+  for (const col of view.columns) {
+    const th = element("th", col.label);
+    th.scope = "col";
+    head.append(th);
+  }
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const col of view.columns) {
+      const td = tr.insertCell();
+      td.dataset.label = col.label;
+      td.textContent = viewValue(Object.hasOwn(row, col.field) ? row[col.field] : null, col.format);
+    }
+  }
+  return table;
+}
+
+function showView(node, client, spec) {
+  const heading = element("h2", spec.title);
+  const form = element("form");
+  const field = element("input");
+  field.type = "search";
+  field.maxLength = 200;
+  field.placeholder = "搜索记录";
+  field.setAttribute("aria-label", "搜索" + spec.title);
+  const find = element("button", "搜索");
+  const refresh = element("button", "刷新");
+  refresh.type = "button";
+  form.append(field, find, refresh);
+  const header = element("header");
+  header.append(heading, form);
+  const content = element("div", undefined, "view-rows");
+  const status = element("span");
+  status.setAttribute("role", "status");
+  const back = element("button", "上一页");
+  const next = element("button", "下一页");
+  const footer = element("footer");
+  footer.append(status, back, next);
+  node.replaceChildren(header, content, footer);
+  let request;
+  let query = "";
+  let offset = 0;
+  const load = async (start, search) => {
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    query = search;
+    offset = start;
+    back.disabled = next.disabled = true;
+    status.textContent = "正在读取…";
+    content.setAttribute("aria-busy", "true");
+    refresh.textContent = "刷新";
+    try {
+      const data = await client.get(viewPath(spec, query, offset), { signal });
+      if (signal.aborted) return;
+      if (data.source !== spec.source || data.offset !== start || !Array.isArray(data.rows)) throw Error("无效响应");
+      const rows = data.rows.slice(0, pageSize);
+      const more = data.rows.length > pageSize;
+      const capped = more && start + pageSize > 10000;
+      next.disabled = !more || capped;
+      status.textContent = rows.length ? `第 ${start + 1}–${start + rows.length} 条${capped ? " · 请缩小搜索范围" : ""}` : "本页无记录";
+      content.replaceChildren(rows.length ? table(spec, rows) : element("p", query ? "没有匹配的记录，试试其他关键词。" : "当前范围内暂无记录。"));
+      content.scrollLeft = 0;
+    } catch (err) {
+      if (signal.aborted) return;
+      const denied = [401, 403, 404].includes(err.status);
+      content.replaceChildren(element("p", denied ? "数据源已不可用或当前账号无权查看。" : "暂时无法读取数据，请重试。"));
+      status.textContent = "读取失败";
+      refresh.textContent = "重试";
+      next.disabled = true;
+    } finally {
+      if (!signal.aborted) {
+        back.disabled = offset === 0;
+        content.removeAttribute("aria-busy");
+      }
+    }
+  };
+  form.onsubmit = event => { event.preventDefault(); void load(0, field.value.trim()); };
+  field.oninput = () => { if (query && !field.value) void load(0, ""); };
+  back.onclick = () => load(offset - pageSize, query);
+  next.onclick = () => load(offset + pageSize, query);
+  refresh.onclick = () => load(offset, query);
+  void load(0, "");
+  return () => request?.abort();
+}
+
+export function bindDataViews(host, client) {
+  clients.set(host, client);
+  if (customElements.get("nbco-data-view")) return;
+  customElements.define("nbco-data-view", class extends HTMLElement {
+    connectedCallback() {
+      // The layout editor may reparent an item in the same tick.
+      const client = clients.get(this.closest("#ihtmlWorkspace"));
+      if (!client || this.stop) return;
+      try {
+        this.spec ??= JSON.parse(this.querySelector(":scope > template").content.textContent);
+        this.stop = showView(this, client, this.spec);
+      } catch {
+        this.textContent = "视图配置无效，请让助手检查数据源和列。";
+      }
+    }
+    disconnectedCallback() {
+      queueMicrotask(() => {
+        if (this.isConnected) return;
+        this.stop?.();
+        this.stop = null;
+      });
+    }
+  });
+}

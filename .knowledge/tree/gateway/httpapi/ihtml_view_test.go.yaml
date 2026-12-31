@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/ihtml_view_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/ihtml_view_test.go
+        hash: sha256:c7d94b30542b6d14f3b77a64b10945a610377390b10d1e224aa97f1f58e1d6a1
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T07:18:46.053213Z

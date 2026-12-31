@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/assets_test.go
-        hash: sha256:72406da640507f327cbdaafc9ba27fa22d848ad2ca28b799d182babedf518ed3
+        hash: sha256:cfbb69a87fa274802fd97f5a6a2366673b710acaea463e61a356003ff27b50c9
         lines: [0, 0]
       status: undigested
       since: 2026-12-28T17:54:01.392127Z
@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: gateway/httpapi/assets_test.go
         symbol: TestEmbeddedControlCenterAssets
-        hash: sha256:e339ad55ffd269f6c599a343e8b9f6884fefd33e16d3497d05d8d7442ce44cec
-        struct_hash: sha256:1e4528cc8ff5cc2ab1a96d8e1ee0c39fed9d61cc5c48e574aace29b9dad147d1
-        doc_struct_hash: sha256:1e4528cc8ff5cc2ab1a96d8e1ee0c39fed9d61cc5c48e574aace29b9dad147d1
+        hash: sha256:846a4b3e676678554e9a009082146687f6312ad2f1a5364bc7b8a5fc22318a12
+        struct_hash: sha256:bfabc8f727d2d5b0619aba286c4953f4a255f8a17ee779985276632ebe300a30
+        doc_struct_hash: sha256:bfabc8f727d2d5b0619aba286c4953f4a255f8a17ee779985276632ebe300a30
         lines: [23, 101]
       status: fresh
       since: 2026-12-28T17:54:01.392113Z
