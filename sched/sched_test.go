@@ -338,3 +338,42 @@ func TestRenderEmptyTelegramGroupDigestDoesNotInferAbsence(t *testing.T) {
 		}
 	}
 }
+
+func TestDailyBriefKeepsReviewAndHintsDistinct(t *testing.T) {
+	now := time.Date(2026, 12, 31, 9, 0, 0, 0, tz)
+	submitted := now.Add(-3157*time.Hour - 43*time.Minute)
+	work := &store.DailyWork{Total: 1, Review: 1, FollowupHints: 12, Items: []store.DailyWorkItem{
+		{ID: 13, Kind: "task", Title: "环境检查", Status: store.TaskDone, SubmittedAt: &submitted},
+	}}
+	var s Scheduler
+	s.SetWorkspaceURL("https://example.org/work/")
+	got := formatDailyWork(work, now, s.taskURL)
+	for _, want := range []string{"今日有 1 个待办", "待验收 1", "#13 [待你验收] 环境检查", "2026-08-21 提交", "已等 131 天 13 小时", "12 条群聊线索，未列入待办", "https://example.org/work/?view=tasks&task=13", "https://example.org/work/?view=tasks&followups=1"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("%s: %s", want, got)
+		}
+	}
+	if strings.Contains(got, "3157") || strings.Count(got, "#13") != 1 {
+		t.Fatal(got)
+	}
+	for _, base := range []string{"", "http://example.org", "https://u@a.com", "https://a.com?x=1", "https://example.org/#/other"} {
+		s.SetWorkspaceURL(base)
+		if s.taskURL != "" || !strings.Contains(formatDailyWork(work, now, s.taskURL), "/followups") {
+			t.Fatal(base)
+		}
+	}
+	work.Followups = 11
+	work.Total += 11 + 2
+	for range 5 {
+		work.Items = append(work.Items, store.DailyWorkItem{Kind: "followup", Title: "消息确认", Action: "跟进"})
+	}
+	got = renderTodos(work, tz)
+	if strings.Count(got, "消息确认") != 3 || !strings.Contains(got, "另有 8 项群聊跟进") || !strings.Contains(got, "另有 2 个待办") {
+		t.Fatal(got)
+	}
+	secs := int64(3157 * 3600)
+	wait := renderTaskWaits(&store.WaitReport{Total: 1, Items: []store.ActiveWait{{WaitSegment: store.WaitSegment{ID: 13, Seconds: &secs}}}})
+	if !strings.Contains(wait, "131 天 13 小时") {
+		t.Fatal(wait)
+	}
+}

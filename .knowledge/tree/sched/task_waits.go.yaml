@@ -4,7 +4,30 @@ nodes:
       level: file
       anchor:
         file: sched/task_waits.go
-        hash: sha256:087fb2a04827e6df8417e1787bf99a78e70b5368eb03c75b2e3858d32cbe4487
+        hash: sha256:30095f7e8d8b4cafa293704c0cdce768d4bb99375447bd43ce6685e0189a1fdd
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:46:03.815857Z
+    - id: sched/task_waits.go#renderTaskWaits
+      level: function
+      anchor:
+        file: sched/task_waits.go
+        symbol: renderTaskWaits
+        hash: sha256:95c39814fb6dd8b823465c93b5b84f80476d56513499de43f460ee368fb3713b
+        struct_hash: sha256:4b1b978ae8e4712a3e865c6b176546db71075b8d64bc7443589d409b163adade
+        doc_struct_hash: sha256:4b1b978ae8e4712a3e865c6b176546db71075b8d64bc7443589d409b163adade
+        lines: [24, 44]
+      status: fresh
+      since: 2026-12-31T01:53:35.907092Z
+      entries:
+        - id: e_edbf9894
+          kind: contract
+          text: 日报渲染的是 DailyTaskWaits 已按收件人和版本排除的剩余事项。计时使用当前等待段完整 Seconds，不能替换为近几日的 InWindow。完整看板使用 TaskWaits，不应套用日报筛选。
+          confidence: inferred
+          at: 2026-12-31T01:53:35.910808Z
+          author: codex
+      keywords:
+        - 需要推进的等待
+        - 已等
+        - 验收等待
+        - rendertaskwaits

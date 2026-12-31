@@ -116,3 +116,51 @@ func TestTaskWaitsMergeConcurrentPrerequisites(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestDailyTaskWaitsSkipOnlyCurrentReviewAndPersonalDelays(t *testing.T) {
+	s, ctx := openTestStore(t), t.Context()
+	admin, other, u := mkUser(t, s, "owner", true), mkUser(t, s, "other", true), mkUser(t, s, "u", false)
+	p := mkProject(t, s, admin.ID)
+	submit := func(a *User, title string) *Task {
+		item := mkTask(t, s, p.ID, a.ID, u.ID, title, nil)
+		result, _, err := s.SubmitTask(ctx, item.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return result
+	}
+	mine := submit(admin, "mine")
+	theirs := submit(other, "theirs")
+	day, err := s.DailyWorkFor(ctx, admin.ID, 10)
+	if err != nil || day.Total != 1 || day.Items[0].ID != mine.ID {
+		t.Fatal(day, err)
+	}
+	check := func(shown []DailyWorkItem, id int64, total int) {
+		t.Helper()
+		w, err := s.DailyTaskWaits(ctx, admin.ID, shown, 1)
+		if err != nil || w.Total != total || w.Stages[2].Open != 2 || len(w.Items) != 1 || w.Items[0].ID != id {
+			t.Fatal(w, err)
+		}
+	}
+	check(day.Items, theirs.ID, 1)
+	stale := day.Items[0]
+	stale.Revision--
+	check([]DailyWorkItem{stale}, mine.ID, 2)
+	stale = day.Items[0]
+	stale.Kind = "custom"
+	check([]DailyWorkItem{stale}, mine.ID, 2)
+	until := time.Now().Add(time.Hour)
+	if err := s.DelayDayItem(ctx, admin.ID, DayDelay{ID: mine.ID, Kind: "task", Revision: day.Items[0].Revision, Until: &until}); err != nil {
+		t.Fatal(err)
+	}
+	check(nil, theirs.ID, 1)
+	if all, err := s.TaskWaits(ctx, admin.ID, 7, 5, 0); err != nil || all.Total != 2 {
+		t.Fatal(all, err)
+	}
+	if all, err := s.DailyTaskWaits(ctx, other.ID, nil, 5); err != nil || all.Total != 2 {
+		t.Fatal(all, err)
+	}
+	if _, err := s.DailyTaskWaits(ctx, u.ID, nil, 3); !errors.Is(err, ErrForbidden) {
+		t.Fatal(err)
+	}
+}

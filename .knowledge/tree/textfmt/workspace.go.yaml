@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: textfmt/workspace.go
+      level: file
+      anchor:
+        file: textfmt/workspace.go
+        hash: sha256:83a2e38e9ba2f2386db8dd2902154bf0d870e13269caf467303ab34b48365366
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T01:53:28.260103Z

@@ -8,21 +8,26 @@ import (
 	"github.com/zdypro888/nbco/textfmt"
 )
 
+func waitAge(n int64) string {
+	switch {
+	case n >= 86400:
+		return fmt.Sprintf("已等 %d 天 %d 小时", n/86400, n/3600%24)
+	case n >= 3600:
+		return fmt.Sprintf("已等 %d 小时 %d 分", n/3600, n%3600/60)
+	case n >= 60:
+		return fmt.Sprintf("已等 %d 分钟", n/60)
+	default:
+		return "刚开始等待"
+	}
+}
+
 func renderTaskWaits(r *store.WaitReport) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "需要推进的等待 · %d 项", r.Total)
 	for _, item := range r.Items {
 		age := "起点未知"
 		if item.Seconds != nil {
-			n := *item.Seconds
-			switch {
-			case n >= 3600:
-				age = fmt.Sprintf("已等 %d 小时 %d 分", n/3600, n%3600/60)
-			case n >= 60:
-				age = fmt.Sprintf("已等 %d 分钟", n/60)
-			default:
-				age = "刚开始等待"
-			}
+			age = waitAge(*item.Seconds)
 		}
 		title := textfmt.TruncateRunes(strings.Join(strings.Fields(item.Title), " "), 42)
 		action := textfmt.TruncateRunes(strings.Join(strings.Fields(item.NextAction()), " "), 45)

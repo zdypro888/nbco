@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/telegram/telegram.go
-        hash: sha256:634ccf138f5bc6849f384733897800ee9a4be128dc54863583310582012043c6
+        hash: sha256:e9271e79a30e12909760ed33de30985ee5ed5c6917070b8f76d0f27385cdf31b
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -2704,10 +2704,10 @@ nodes:
       anchor:
         file: gateway/telegram/telegram.go
         symbol: Gateway.workspaceURL
-        hash: sha256:29328fff1f15505fc8740dabf36fd6ffd4ce82c66f47a7273ce37096bbe2b854
-        struct_hash: sha256:578a992ce1426df6fc7a8c04821358f61bfa409c70f08e99b05dba64568b1a20
-        doc_struct_hash: sha256:578a992ce1426df6fc7a8c04821358f61bfa409c70f08e99b05dba64568b1a20
-        lines: [4324, 4330]
+        hash: sha256:26daf9f0296c26b88e0137090991004aa1759dc03dee44d665aca4f5aeb86c39
+        struct_hash: sha256:af96c819cb1d5637420214f83aeadfe55432e296474c2980aa0f37ceb3bbf5dc
+        doc_struct_hash: sha256:af96c819cb1d5637420214f83aeadfe55432e296474c2980aa0f37ceb3bbf5dc
+        lines: [4355, 4357]
       status: fresh
       since: 2026-12-29T08:12:48.006236Z
     - id: gateway/telegram/telegram.go#groupMonitorFact.requiresFollowup

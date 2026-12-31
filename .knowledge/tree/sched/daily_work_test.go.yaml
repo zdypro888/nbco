@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: sched/daily_work_test.go
-        hash: sha256:0d6bc1b918df3bf7e429ebf17515a5e67d0e1e909252fa05154cd201509c90d3
+        hash: sha256:6f4ea5981be2be6f2afe04816ac974279d3ff02333fcff1bb8dc023b83152897
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:30:09.724056Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: sched/daily_work_test.go
         symbol: TestDailyReportsAndBlockedNoticesSurviveRestart
-        hash: sha256:315828da82bb03c3cdd7bbcedc58c337543912f916e66088709d545fc5d0dfc4
-        struct_hash: sha256:a1a3c4f5d4e59bcbb6627c5adb13618221556ece528107d098921d57cd7a347c
-        doc_struct_hash: sha256:a1a3c4f5d4e59bcbb6627c5adb13618221556ece528107d098921d57cd7a347c
-        lines: [14, 98]
+        hash: sha256:d3733d14ad33dc06f84010538336bab6224e142819e43185689c2c189fa73531
+        struct_hash: sha256:88919666bafb3e4c100f3f7c37428358da2dc52ca251fbacdb71e7841cefd654
+        doc_struct_hash: sha256:88919666bafb3e4c100f3f7c37428358da2dc52ca251fbacdb71e7841cefd654
+        lines: [14, 100]
       status: fresh
       since: 2026-12-28T15:30:09.725346Z
     - id: sched/daily_work_test.go#BenchmarkDailySummarySettled

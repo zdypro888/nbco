@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/telegram/today.go
-        hash: sha256:b61275a0abd6fa3cbe4a7a2be1aefade53bf525897acaced0cb412d42061f16c
+        hash: sha256:3417a7032ccb59e0c389a907d1409346b337dc7009e80fa60b44ec2163b1f4d9
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.839054Z

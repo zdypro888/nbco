@@ -66,6 +66,7 @@ type Scheduler struct {
 	bus       *events.Bus // 任务过期等事件交 AI 介入；nil 时回退模板（测试或降级）
 	channel   string      // AI 结果按该渠道格式化并投递；执行上下文使用独立自动化会话
 	tz        *time.Location
+	taskURL   string
 	dailyHour int // -1 关闭每日/每周汇总
 
 	aiPool           *pool // AI 轮次限并发（护后端网关）：催办/周报/画像/定时 AI 推送
@@ -82,6 +83,11 @@ func New(s *store.Store, n notify.Notifier, orch *chat.Orchestrator, bus *events
 		store: s, notifier: n, orch: orch, bus: bus, channel: channel, tz: tz, dailyHour: dailyHour,
 		aiPool: newPool(aiConcurrency), sendPool: newPool(sendConcurrency),
 	}
+}
+
+// SetWorkspaceURL sets optional authenticated deep links before Run.
+func (s *Scheduler) SetWorkspaceURL(base string) {
+	s.taskURL = textfmt.WorkspaceURL(base, "tasks")
 }
 
 // SetReminderFilter installs a channel-specific check before Run. Returning
@@ -1845,10 +1851,10 @@ func (s *Scheduler) maybeDailySummary(ctx context.Context) {
 			}
 			var parts []string
 			if work.Total > 0 {
-				parts = append(parts, renderTodos(work, s.tz))
+				parts = append(parts, formatDailyWork(work, local, s.taskURL))
 			}
 			if u.IsSuperadmin {
-				waits, err := s.store.TaskWaits(ctx, u.ID, 7, 3, 0)
+				waits, err := s.store.DailyTaskWaits(ctx, u.ID, work.Items, 3)
 				if err != nil {
 					s.retryAutomation(ctx, run, "管理日报读取等待任务失败: "+err.Error())
 					return
@@ -1958,6 +1964,11 @@ func renderWorkEvidenceDigest(stats *store.WorkEvidenceStats, recent []*store.Wo
 
 // renderTodos 个人待办清单（纯函数，可单测）。
 func renderTodos(work *store.DailyWork, tz *time.Location) string {
+	return formatDailyWork(work, time.Now().In(tz), "")
+}
+
+func formatDailyWork(work *store.DailyWork, now time.Time, taskURL string) string {
+	tz := now.Location()
 	var b strings.Builder
 	fmt.Fprintf(&b, "今日有 %d 个待办", work.Total)
 	for _, stat := range []struct {
@@ -1968,7 +1979,17 @@ func renderTodos(work *store.DailyWork, tz *time.Location) string {
 			fmt.Fprintf(&b, " · %s %d", stat.label, stat.n)
 		}
 	}
+	const followupExamples = 3
+	var listedFollowups, listedOther int
 	for _, item := range work.Items {
+		if item.Kind == "followup" {
+			if listedFollowups >= followupExamples {
+				continue
+			}
+			listedFollowups++
+		} else {
+			listedOther++
+		}
 		if item.Kind != "" && item.Kind != "task" && item.Kind != "custom" {
 			title := textfmt.TruncateRunes(strings.Join(strings.Fields(item.Title), " "), 68)
 			fmt.Fprintf(&b, "\n- [%s] %s", item.Action, title)
@@ -1989,6 +2010,14 @@ func renderTodos(work *store.DailyWork, tz *time.Location) string {
 		}
 		title := textfmt.TruncateRunes(strings.Join(strings.Fields(item.Title), " "), 72)
 		fmt.Fprintf(&b, "\n- #%d [%s] %s", item.ID, label, title)
+		if item.Kind == "task" && item.Status == store.TaskDone {
+			if at := item.SubmittedAt; at != nil && !at.After(now) {
+				fmt.Fprintf(&b, "（%s 提交，%s）", at.In(tz).Format("2006-01-02"), waitAge(int64(now.Sub(*at)/time.Second)))
+			}
+			if taskURL != "" {
+				fmt.Fprintf(&b, "\n  查看交付并验收 %s&task=%d", taskURL, item.ID)
+			}
+		}
 		if item.Remaining > 0 {
 			fmt.Fprintf(&b, " · 等待 %d 项前置", item.Remaining)
 		}
@@ -2000,8 +2029,21 @@ func renderTodos(work *store.DailyWork, tz *time.Location) string {
 			fmt.Fprintf(&b, "（%s %s）", due, item.Deadline.In(tz).Format("01-02 15:04"))
 		}
 	}
-	if work.Total > len(work.Items) {
-		fmt.Fprintf(&b, "\n另有 %d 个待办，可在工作中心查看。", work.Total-len(work.Items))
+	if n := work.Total - work.Followups - listedOther; n > 0 {
+		fmt.Fprintf(&b, "\n另有 %d 个待办，可在工作中心查看。", n)
+	}
+	if more := work.Followups - listedFollowups; more > 0 {
+		fmt.Fprintf(&b, "\n另有 %d 项群聊跟进。", more)
+	}
+	if work.FollowupHints > 0 {
+		fmt.Fprintf(&b, "\n另有 %d 条群聊线索，未列入待办。", work.FollowupHints)
+	}
+	if work.Followups+work.FollowupHints > 0 {
+		if taskURL != "" {
+			fmt.Fprintf(&b, "\n整理群聊跟进 %s&followups=1", taskURL)
+		} else {
+			b.WriteString("\n在工作中心查看「群聊跟进」，或私聊发送 /followups。")
+		}
 	}
 	return b.String()
 }

@@ -55,6 +55,10 @@ func TestFollowupSummaryUsesFrozenFactsWithoutNotifying(t *testing.T) {
 	if err != nil || day.Total != 2 || day.Followups != 2 || day.FollowupHints != 1 {
 		t.Fatal(day, err)
 	}
+	view := toTelegramHTML(g.todaySummary(ctx, u.ID))
+	if strings.Contains(view, "旧风险") || !strings.Contains(view, "1 条群聊线索") || !strings.Contains(view, "followups=1") {
+		t.Fatal(view)
+	}
 	got := toTelegramHTML(g.followupSummary(ctx, u.ID))
 	for _, want := range []string{"待处理 3 项", "甲&amp;乙", "确认 &lt;X&gt;", "复查预算", "旧风险", `https://t.me/c/1234567890/6`, `https://example.org/work/?view=tasks&amp;followups=1`} {
 		if !strings.Contains(got, want) {

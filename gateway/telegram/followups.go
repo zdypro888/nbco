@@ -31,13 +31,18 @@ func (g *Gateway) followupSummary(ctx context.Context, userID int64) string {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "<b>群聊跟进 · 待处理 %d 项</b>", page.Pending)
+	if page.Hints > 0 {
+		fmt.Fprintf(&b, "\n其中 %d 条为未确认的线索，可在工作中心批量核对。", page.Hints)
+	}
 	for _, item := range page.Items {
 		title := strings.TrimSpace(item.Title)
 		if title == "" {
 			title = item.Content
 		}
 		label := "约定"
-		if item.Kind == store.WorkEvidenceRisk {
+		if item.Hint {
+			label = "线索"
+		} else if item.Kind == store.WorkEvidenceRisk {
 			label = "风险"
 		}
 		fmt.Fprintf(&b, "\n\n<b>%s</b> · %s · %s\n%s", label,

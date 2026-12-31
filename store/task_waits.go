@@ -85,11 +85,30 @@ const waitSegmentsSQL = `WITH recent AS MATERIALIZED (
         started_at,ended_at,partial
  FROM recent WHERE status IN ('awaiting_input','done')
 )
-SELECT w.task_id,left(t.title,120),w.stage,w.started_at,w.ended_at,w.partial
+SELECT w.task_id,left(t.title,120),w.stage,w.started_at,w.ended_at,w.partial,t.revision,
+ CASE WHEN $2::bigint>0 AND w.ended_at IS NULL THEN EXISTS (
+   SELECT 1 FROM day_reminders d WHERE d.user_id=$2 AND d.kind='task'
+   AND d.source_id=t.id AND d.version=t.revision AND d.remind_at>now()) ELSE false END
 FROM waits w JOIN tasks t ON t.id=w.task_id
 ORDER BY w.started_at,w.task_id`
 
 func (s *Store) TaskWaits(ctx context.Context, viewer int64, days, limit, offset int) (*WaitReport, error) {
+	return s.taskWaits(ctx, viewer, days, limit, offset, nil)
+}
+
+// DailyTaskWaits only filters the recipient's outgoing brief. The dashboard
+// and task_waits still show every wait, including personally deferred items.
+func (s *Store) DailyTaskWaits(ctx context.Context, viewer int64, shown []DailyWorkItem, limit int) (*WaitReport, error) {
+	listed := make(map[int64]int64, len(shown))
+	for _, item := range shown {
+		if item.Kind == "task" && (item.Status == TaskDone || item.NeedsInput) {
+			listed[item.ID] = item.Revision
+		}
+	}
+	return s.taskWaits(ctx, viewer, 7, limit, 0, listed)
+}
+
+func (s *Store) taskWaits(ctx context.Context, viewer int64, days, limit, offset int, listed map[int64]int64) (*WaitReport, error) {
 	if viewer <= 0 || days < 1 || days > 90 || limit < 1 || limit > 50 || offset < 0 {
 		return nil, ErrConflict
 	}
@@ -107,7 +126,11 @@ func (s *Store) TaskWaits(ctx context.Context, viewer int64, days, limit, offset
 		return nil, ErrForbidden
 	}
 	start := r.At.Add(-time.Duration(days) * 24 * time.Hour)
-	rows, err := tx.Query(ctx, waitSegmentsSQL, start)
+	var reminderOwner int64
+	if listed != nil {
+		reminderOwner = viewer
+	}
+	rows, err := tx.Query(ctx, waitSegmentsSQL, start, reminderOwner)
 	if err != nil {
 		return nil, err
 	}
@@ -115,8 +138,9 @@ func (s *Store) TaskWaits(ctx context.Context, viewer int64, days, limit, offset
 	for rows.Next() {
 		var seg WaitSegment
 		var since time.Time
-		var partial bool
-		if err = rows.Scan(&seg.ID, &seg.Title, &seg.Stage, &since, &seg.End, &partial); err != nil {
+		var partial, deferred bool
+		var revision int64
+		if err = rows.Scan(&seg.ID, &seg.Title, &seg.Stage, &since, &seg.End, &partial, &revision, &deferred); err != nil {
 			return nil, err
 		}
 		for i := range r.Stages {
@@ -147,7 +171,9 @@ func (s *Store) TaskWaits(ctx context.Context, viewer int64, days, limit, offset
 					st.Longest = &seg
 				}
 			}
-			if seg.End == nil {
+			// Filter before the limit, so a duplicate doesn't displace
+			// someone else's actionable review. Preserve the full statistics.
+			if seg.End == nil && !deferred && listed[seg.ID] != revision {
 				r.Items = append(r.Items, ActiveWait{WaitSegment: seg})
 			}
 		}

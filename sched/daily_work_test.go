@@ -71,12 +71,14 @@ func TestDailyReportsAndBlockedNoticesSurviveRestart(t *testing.T) {
 		t.Fatalf("saturated pool: claimed=%d err=%v", claimed, err)
 	}
 	s = newScheduler()
+	s.SetWorkspaceURL("https://workspace.example")
 	s.maybeDailySummary(ctx)
 	s.sendPool.wait()
 	if len(received[alice.ID]) != 1 || !strings.Contains(received[alice.ID][0], "前置阻塞 2") ||
 		strings.Contains(received[alice.ID][0], "confidential") || len(received[bob.ID]) != 0 ||
 		len(received[reviewer.ID]) != 1 || !strings.Contains(received[reviewer.ID][0], "待你验收") ||
-		len(received[boss.ID]) != 1 || !strings.Contains(received[boss.ID][0], "全局概览") {
+		len(received[boss.ID]) != 1 || !strings.Contains(received[boss.ID][0], "全局概览") ||
+		strings.Count(received[boss.ID][0], "confidential") != 1 || !strings.Contains(received[boss.ID][0], "https://workspace.example/?view=tasks&task=") {
 		t.Fatalf("wrong personal reports: %v", received)
 	}
 	for range 2 {

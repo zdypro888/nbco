@@ -6,6 +6,7 @@ import (
 	"html"
 	"strings"
 
+	"github.com/zdypro888/nbco/store"
 	"github.com/zdypro888/nbco/textfmt"
 )
 
@@ -26,7 +27,11 @@ func (g *Gateway) todaySummary(ctx context.Context, user int64) string {
 		title := html.EscapeString(textfmt.TruncateRunes(strings.Join(strings.Fields(i.Title), " "), 70))
 		fmt.Fprintf(&b, "\n\n<b>%s</b> · %s", html.EscapeString(i.Action), title)
 		link := ""
-		if i.Deadline != nil {
+		if i.Kind == "task" && i.Status == store.TaskDone {
+			if i.SubmittedAt != nil {
+				fmt.Fprintf(&b, " · %s 提交", i.SubmittedAt.In(g.timeZone()).Format("2006-01-02"))
+			}
+		} else if i.Deadline != nil {
 			fmt.Fprintf(&b, " · %s", i.Deadline.In(g.timeZone()).Format("01-02 15:04"))
 		}
 		switch i.Kind {
@@ -57,6 +62,9 @@ func (g *Gateway) todaySummary(ctx context.Context, user int64) string {
 		if link != "" {
 			fmt.Fprintf(&b, `  <a href="%s">处理</a>`, html.EscapeString(link))
 		}
+	}
+	if w.FollowupHints > 0 {
+		fmt.Fprintf(&b, "\n\n另有 %d 条群聊线索，未列入待办。%s", w.FollowupHints, g.followupLink())
 	}
 	if base := g.workspaceURL("command"); base != "" {
 		fmt.Fprintf(&b, `

@@ -4353,11 +4353,7 @@ func (g *Gateway) fileCenterURL() string {
 }
 
 func (g *Gateway) workspaceURL(view string) string {
-	parsed, err := url.Parse(g.publicBaseURL)
-	if err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
-		return ""
-	}
-	return strings.TrimRight(parsed.String(), "/") + "/?view=" + url.QueryEscape(view)
+	return textfmt.WorkspaceURL(g.publicBaseURL, view)
 }
 
 func safeTelegramFilename(name string) string {

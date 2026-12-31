@@ -331,6 +331,7 @@ func run(configPath string, checkConfig bool) error {
 		slog.Info("未配置 telegram_token，网页成员使用站内通知")
 	}
 	scheduler := sched.New(st, hub, orch, bus, systemChannel, tz, *cfg.DailySummaryHour, cfg.SchedAIConcurrency)
+	scheduler.SetWorkspaceURL(cfg.PublicBaseURL)
 	if tg != nil {
 		scheduler.SetReminderFilter(tg.SuppressBlockedReminder)
 	}
