@@ -24,6 +24,8 @@ nodes:
         - 详情弹窗
         - 选中提醒
         - loadschedules
+        - modelselect
+        - 模型列表
     - id: gateway/httpapi/web/app.js#esc
       level: function
       anchor:

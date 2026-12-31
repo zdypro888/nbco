@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/learning.js
-        hash: sha256:8692fa78410270681737faf947abaa19cc5d4f56225438554abf205feb3d59d1
+        hash: sha256:c4607f690ab6a5b9bedfec9981355be6db1af4b66107fd0537f8f4cec127040a
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T04:51:48.807267Z
@@ -17,3 +17,7 @@ nodes:
         - 交付覆盖
         - 验收覆盖
         - 项目经验
+        - practice-filters
+        - experience filters
+        - 经验状态
+        - practicepanel

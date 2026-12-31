@@ -39,6 +39,7 @@ test("coverage separates missing feedback, unsuccessful delivery, and control ta
   }
   assert.doesNotMatch(result, /6 项未报告|NaN|undefined|提升/);
   const list = practicePanel({ items: [{ ...active, current }] }, ui);
+  assert.match(list, /role="group" aria-label="经验状态"/);
   assert.match(list, /交付 4\/11 · 首次通过 50% · 1\/2/);
   assert.match(list, /交付 6\/6 · 首次通过 100% · 2\/2/);
 });

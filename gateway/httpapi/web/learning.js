@@ -76,7 +76,7 @@ export function practicePanel(page, ui) {
   return `<section class="surface section practice-list">
     <div class="section-head"><h2>项目经验</h2><span class="spacer"></span>
       <button class="btn subtle" data-practice-offset="${offset}">刷新列表</button></div>
-    <div class="board-filters practice-filters" aria-label="经验状态">${filters}</div>
+    <div class="board-filters practice-filters" role="group" aria-label="经验状态">${filters}</div>
     ${items.length ? items.map(p => practiceRow(p, ui)).join("") : `<div class="learning-empty">
       <strong>${status || offset ? "没有匹配的经验" : "从一次验收开始"}</strong>
       <p>${blank}</p>
