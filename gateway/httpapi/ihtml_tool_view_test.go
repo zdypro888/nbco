@@ -119,3 +119,27 @@ func TestIHTMLResearchAndScriptPresentations(t *testing.T) {
 		}
 	}
 }
+
+func TestIHTMLWorkspaceResultsExposeOnlyVerifiedPageKeys(t *testing.T) {
+	for _, tc := range []struct{ name, raw, status, result string }{
+		{"ui_publish_page", `{"ok":true,"committed":true,"verified":true,"registered":true,"page":{"name":"mine","title":"private"},"workspace_url":"https://private.example","design_review":{"summary":"private"}}`, ihtml.ChatToolSuccess, `{"workspace_pages":["mine"]}`},
+		{"ui_publish_page", `{"ok":false,"committed":false,"design_review":{"verdict":"revise","issues":["private"]}}`, ihtml.ChatToolError, ""},
+		{"ui_publish_page", `{"ok":true,"committed":true,"verified":false,"page":"mine"}`, ihtml.ChatToolUnknown, ""},
+		{"ui_publish_page", `{"ok":true,"committed":true,"verified":true,"registered":true,"page":{"name":"../private"}}`, ihtml.ChatToolUnknown, ""},
+		{"ui_apply_items", `{"ok":true,"workspace_urls":{"two":"private","one":"private","../private":"private"}}`, ihtml.ChatToolSuccess, `{"workspace_pages":["one","two"]}`},
+		{"ui_inspect_page", `{"registered":true,"page":{"name":"mine"},"recent_errors":["private"]}`, ihtml.ChatToolSuccess, ""},
+		{"ui_get_data", `{"key":"private","value":"private"}`, ihtml.ChatToolSuccess, ""},
+		{"ui_get_item", `{"content":"private"}`, ihtml.ChatToolSuccess, ""},
+		{"ui_put_data", `{"ok":true,"committed":true,"verified":false,"verification_error":"private"}`, ihtml.ChatToolUnknown, ""},
+	} {
+		event := ihtmlToolEvent(ai.Step{ToolName: tc.name, Result: tc.raw})
+		if event.ToolStatus != tc.status || string(event.ToolResult) != tc.result || strings.Contains(event.ToolSummary, "private") {
+			t.Errorf("%s: %#v", tc.name, event)
+		}
+		for _, step := range []ai.Step{{ToolName: tc.name, Result: tc.raw, Replayed: true}, {ToolName: tc.name, Result: tc.raw, ApprovalRejected: true}, {ToolName: tc.name, Result: tc.raw, Err: "error"}} {
+			if v := ihtmlToolEvent(step); len(v.ToolResult) != 0 || v.ToolStatus == ihtml.ChatToolSuccess {
+				t.Errorf("unexecuted result %#v", v)
+			}
+		}
+	}
+}

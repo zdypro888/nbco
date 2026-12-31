@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -64,12 +65,80 @@ func ihtmlToolEvent(step ai.Step) ihtml.ChatStreamEvent {
 				// A legacy textual receipt carries no interactive approval card.
 				event.ToolStatus, message = ihtml.ChatToolUnknown, "等待确认，尚未执行。"
 			}
+		} else if strings.HasPrefix(step.ToolName, "ui_") && ihtmlToolTitles[step.ToolName] != "" {
+			message = ihtmlWorkspaceResult(&event, step.Result)
 		} else {
 			message = ihtmlResearchSummary(step.ToolName, message)
 		}
 	}
 	event.ToolSummary = compactIHTMLToolSummary(textfmt.RedactSecrets(message))
 	return event
+}
+
+// Forward only validated registry keys, never item code, saved JSON, model
+// feedback or a URL. The browser must resolve them against its own registry.
+func ihtmlWorkspaceResult(event *ihtml.ChatStreamEvent, raw string) string {
+	var receipt struct {
+		OK, Committed, Verified, Registered bool
+		Page                                json.RawMessage
+		URLs                                map[string]string `json:"workspace_urls"`
+	}
+	names := []string{}
+	summary := "页面模块已更新。"
+	switch event.ToolName {
+	case "ui_publish_page":
+		// A committed but unreadable publication carries a string page name.
+		// It must not be retried as if the write had failed.
+		if json.Unmarshal([]byte(raw), &receipt) != nil || !receipt.Committed {
+			event.ToolStatus = ihtml.ChatToolError
+			return "页面未发布，请检查参数或设计审查意见。"
+		}
+		var page ihtml.Page
+		if !receipt.OK || !receipt.Verified || !receipt.Registered || json.Unmarshal(receipt.Page, &page) != nil ||
+			ihtml.ValidatePageName(page.Name) != nil {
+			event.ToolStatus = ihtml.ChatToolUnknown
+			return "页面已提交，仍需核对保存结果。"
+		}
+		names = append(names, page.Name)
+		summary = "页面已发布，已核对保存结果。"
+	case "ui_apply_items":
+		if json.Unmarshal([]byte(raw), &receipt) != nil || !receipt.OK {
+			event.ToolStatus = ihtml.ChatToolError
+			return "页面模块未更新。"
+		}
+		for name := range receipt.URLs {
+			if ihtml.ValidatePageName(name) == nil {
+				names = append(names, name)
+			}
+		}
+		slices.Sort(names)
+	case "ui_put_data":
+		if json.Unmarshal([]byte(raw), &receipt) != nil || !receipt.Committed {
+			event.ToolStatus = ihtml.ChatToolError
+			return "页面数据未保存。"
+		}
+		if !receipt.Verified {
+			event.ToolStatus = ihtml.ChatToolUnknown
+			return "页面数据已提交，仍需核对保存结果。"
+		}
+		return "已核对保存的页面数据。"
+	case "ui_inspect_page":
+		if json.Unmarshal([]byte(raw), &receipt) != nil || !receipt.Registered {
+			event.ToolStatus = ihtml.ChatToolUnknown
+			return "未找到已登记的页面。"
+		}
+		return "已核对页面登记信息。"
+	default:
+		if !json.Valid([]byte(raw)) {
+			event.ToolStatus = ihtml.ChatToolError
+			return "未取得有效的操作结果。"
+		}
+		return "操作完成。"
+	}
+	if len(names) > 0 {
+		event.ToolResult, _ = json.Marshal(map[string][]string{"workspace_pages": names[:min(len(names), 8)]})
+	}
+	return summary
 }
 
 // Keep raw page content, generated code and search snippets out of the activity

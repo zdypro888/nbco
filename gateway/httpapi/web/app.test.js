@@ -618,13 +618,16 @@ test('page discovery compares with the registry at send time and omits browser d
   const { context, state, calls } = fixture('chat');
   const previous = [{ name: 'original' }], updates = [];
   state.workspacePages = previous;
-  Object.assign(context, { icon() {}, esc() {}, refreshPages: (owner, ticket, ui, before) => updates.push(before) });
+  Object.assign(context, { icon() {}, esc() {}, refreshPages: (owner, ticket, ui, before, saved) => updates.push([before, [...saved]]) });
   context.mountIHTMLWorkspace(3);
   const { contextProvider, onChatEvent } = calls[0].opts;
   assert.equal(contextProvider().page.title, 'AI 助手');
   state.workspacePages = [...previous, { name: 'new' }];
+  const event = { type: 'tool_result', tool_name: 'ui_publish_page', tool_status: 'success' };
+  await onChatEvent({ ...event, tool_result: { workspace_pages: ['original'] } });
+  await onChatEvent({ ...event, tool_status: 'error', tool_result: { workspace_pages: ['unpublished'] } });
   await onChatEvent({ type: 'assistant_done', continuation_pending: true });
   await onChatEvent({ type: 'assistant_done', background_replay: true });
   await onChatEvent({ type: 'assistant_done' });
-  assert.deepEqual(updates, [previous]);
+  assert.deepEqual(updates, [[previous, ['original']]]);
 });

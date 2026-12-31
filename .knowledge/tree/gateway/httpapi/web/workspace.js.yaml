@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/workspace.js
-        hash: sha256:0685d4d465ed9d45ce1abb7aaf6a5bdcbfb8de336fa4d4c3463cf7bbe5670f79
+        hash: sha256:7e42e4a6ece662c65f2b30237e864380ab3fb9fba499b5446abc203fc3190fb5
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:37:07.89845Z
@@ -42,8 +42,20 @@ nodes:
       anchor:
         file: gateway/httpapi/web/workspace.js
         symbol: refreshPages
-        hash: sha256:c8a8e8e4c3e32e34ec565c81c85c7565e1b19561d213c491670a47ed0e6ff060
-        struct_hash: sha256:bda536b02ee03549de8ab2eab11f00dcdd3cf378de50f85123e7af1f665d79d3
-        lines: [82, 108]
+        hash: sha256:cfdee5576288f7964f03120dbf2780dc3cdfcee915d910aba59b03b28e516904
+        struct_hash: sha256:779e84d627fce0fdbb58f6be5c011c7d0ee56cfcc1805972e792b2444ca549e5
+        lines: [82, 113]
       status: fresh
       since: 2026-12-31T07:46:43.86053Z
+      entries:
+        - id: e_00ed11ac
+          kind: pitfall
+          text: 注册表无内容版本。工具通报的更新只从 tool_result.workspace_pages 取稳定名并在当前会话可见目录复核。不能按目录顺序或模型说法推断更新；旧版缺少回执才用发送前的目录推断新增。
+          confidence: inferred
+          at: 2026-12-31T07:49:13.224002Z
+          author: codex
+      keywords:
+        - workspace_pages
+        - 已更新
+        - 新页面提示
+        - 页面回执

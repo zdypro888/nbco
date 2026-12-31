@@ -79,7 +79,7 @@ export function choosePage(state, ui, openForm) {
 
 // Runs apart from the main dashboard and chat mount. A slow or unavailable
 // registry must never suppress a user's question or replace their draft.
-export async function refreshPages(owner, ticket, ui, beforeTurn) {
+export async function refreshPages(owner, ticket, ui, beforeTurn, savedPages) {
   const { signal } = owner.controller;
   const seq = owner.pageRead = (owner.pageRead || 0) + 1;
   const panel = owner.assistantPanel;
@@ -97,10 +97,15 @@ export async function refreshPages(owner, ticket, ui, beforeTurn) {
     const pages = pageList(data.pages);
     owner.workspacePages = pages;
     if (list?.isConnected) list.innerHTML = shelf(owner, ui);
-    if (notice && beforeTurn) {
-      const known = new Set(beforeTurn.map(p => p.name));
-      const additions = pages.filter(p => !known.has(p.name));
-      notice.innerHTML = additions.length ? `<span>新页面</span>${additions.map(page => pageLink(page, ui)).join("")}` : "";
+    if (notice) {
+      // Ignore unrelated changes from another tab when the publisher
+      // returned a receipt. Resolve names only against the fresh registry.
+      const known = new Set(beforeTurn?.map(p => p.name));
+      const links = pages.filter(p => savedPages ? savedPages.has(p.name) : beforeTurn && !known.has(p.name));
+      if (!links.length) return;
+      const label = !beforeTurn ? "已保存页面" : links.every(p => !known.has(p.name)) ? "新页面" :
+        links.every(p => known.has(p.name)) ? "已更新" : "已保存页面";
+      notice.innerHTML = `<span>${label}</span>${links.map(page => pageLink(page, ui)).join("")}`;
     }
   } catch {
     if (current() && list?.isConnected) list.innerHTML = shelf(owner, ui, true);

@@ -1172,7 +1172,7 @@ function mountIHTMLWorkspace(generation, question) {
     const direct = !panel && state.chatDraft;
     const draft = direct || state.assistantDrafts?.get(draftKey);
     let opening = true;
-    let beforeTurn;
+    let beforeTurn, savedPages;
     const assertCurrent = signal => {
       if (generation !== ihtmlMountGeneration || account !== state.me?.id || !chatOnly || panel !== state.assistantPanel || signal?.aborted) {
         throw new Error("当前会话已切换。");
@@ -1228,14 +1228,21 @@ function mountIHTMLWorkspace(generation, question) {
       },
       starters: chatOnly && !draft && !state.chatScope ? ["帮我排一下今天的优先级", "整理本周进展和阻塞", "哪些材料还需要处理？"] : undefined,
       onChatEvent: async event => {
-        if (generation !== ihtmlMountGeneration || account !== state.me?.id ||
-            !["assistant_done", "turn_error", "turn_paused"].includes(event.type) || event.continuation_pending) return;
+        if (generation !== ihtmlMountGeneration || account !== state.me?.id || event.background_replay) return;
+        if (chatOnly && event.type === "tool_result" && ["ui_publish_page", "ui_apply_items"].includes(event.tool_name)) {
+          savedPages ??= new Set();
+          if (event.tool_status === "success" && Array.isArray(event.tool_result?.workspace_pages)) {
+            for (const name of event.tool_result.workspace_pages) savedPages.add(name);
+          }
+          return;
+        }
+        if (!["assistant_done", "turn_error", "turn_paused"].includes(event.type) || event.continuation_pending) return;
         const note = (panel || root).querySelector?.("[data-draft-status]");
         if (note) note.textContent = "";
-        if (chatOnly && event.type === "assistant_done" && !event.background_replay) {
-          void refreshPages(state, getIHTMLTicket, { esc, icon }, beforeTurn ?? state.workspacePages);
-          beforeTurn = undefined;
+        if (chatOnly && event.type === "assistant_done") {
+          void refreshPages(state, getIHTMLTicket, { esc, icon }, beforeTurn ?? state.workspacePages, savedPages);
         }
+        if (event.type !== "turn_paused") beforeTurn = savedPages = undefined;
         if (!state.me.is_superadmin) return;
         const me = await api("/api/me", { quiet: true });
         if (generation !== ihtmlMountGeneration || me.id !== state.me?.id) return;

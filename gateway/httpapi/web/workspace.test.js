@@ -39,8 +39,8 @@ test('current ticket and latest registry determine the shelf and new-page link, 
   replace(t, 'document', { querySelector: key => key === '[data-created-pages]' ? note : list });
   const reads = [];
   replace(t, 'fetch', (path, opts) => new Promise(resolve => reads.push({ path, opts, resolve })));
-  const load = async (names, beforeTurn) => {
-    const pending = refreshPages(owner, () => 'personal-ticket', ui, beforeTurn);
+  const load = async (names, beforeTurn, savedPages) => {
+    const pending = refreshPages(owner, () => 'personal-ticket', ui, beforeTurn, savedPages);
     await Promise.resolve();
     const { path, opts, resolve } = reads.shift();
     assert.equal(path, '/ui/api/pages');
@@ -61,7 +61,10 @@ test('current ticket and latest registry determine the shelf and new-page link, 
   await (await load(['initial', 'new_page'], before))();
   assert.match(note.innerHTML, /workspace_page=new_page/);
   assert.doesNotMatch(note.innerHTML, /initial/);
-  await (await load(['new_page'], owner.workspacePages))();
+  await (await load(['other', 'new_page'], owner.workspacePages, new Set(['new_page', 'hidden'])))();
+  assert.match(note.innerHTML, /已更新.*workspace_page=new_page/);
+  assert.doesNotMatch(note.innerHTML, /other|hidden/);
+  await (await load(['new_page'], owner.workspacePages, new Set()))();
   assert.equal(note.innerHTML, '');
   await refreshPages(owner, () => { throw new Error('unavailable'); }, ui);
   assert.match(list.innerHTML, /retry-pages/);
