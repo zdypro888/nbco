@@ -222,7 +222,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"tasks": {
 		DataSource: DataSource{
-			Name: "tasks", Description: "任务全字段读模型；普通用户只看自己分配或执行的任务，超管可看全部。",
+			Name: "tasks", Description: "任务清单。成员可以查看自己分配、负责或参与的任务。超级管理员可以查看全部任务。",
 			Fields: []string{"task_id", "project_id", "parent_id", "assigner_id", "assignee_id", "title", "goal", "description", "acceptance", "kind", "priority", "deadline", "status", "depends_on", "milestone_id", "created_at", "updated_at"},
 		},
 		query: `SELECT jsonb_build_object(
@@ -349,7 +349,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"files": {
 		DataSource: DataSource{
-			Name: "files", Description: "文件元数据；不暴露物理路径或哈希，普通用户只看自己上传或自己任务引用的文件。",
+			Name: "files", Description: "文件信息。成员可以查看自己上传或可见任务引用的文件。结果不含存储路径和哈希。",
 			Fields: []string{"file_id", "source", "original_name", "mime_type", "size_bytes", "created_by", "content_index_status", "content_chunk_count", "content_index_truncated", "vector_index_status", "created_at"},
 		},
 		query: `SELECT jsonb_build_object(
@@ -424,7 +424,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"schedules": {
 		DataSource: DataSource{
-			Name: "schedules", Description: "定时任务和自动化；普通用户只看发给自己或自己创建的条目。",
+			Name: "schedules", Description: "定时任务和自动化。成员可以查看自己创建或发给自己的提醒，也能查看生效中的全员提醒及自己有投递记录的全员提醒。",
 			Fields: []string{"schedule_id", "title", "kind", "message", "fire_at", "interval_s", "status", "last_fired", "target", "targets_viewer", "delivery_enabled", "recipient_policy", "mode", "daily_at", "weekdays", "created_by", "source_kind", "source_key", "created_at", "updated_at"},
 		},
 		query: `SELECT jsonb_build_object(

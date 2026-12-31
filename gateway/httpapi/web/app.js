@@ -1,7 +1,7 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
-import { onShellEvent, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables } from "./shell.js";
+import { onShellEvent, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
 import { shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
@@ -1811,23 +1811,7 @@ function typeLabel(file) {
 }
 
 function statusPill(status) {
-  const map = {
-    active: ["green", "活跃"],
-    disabled: ["red", "已停用"],
-    cancelled: ["amber", "已取消"],
-    pending: ["amber", "待处理"],
-    in_progress: ["blue", "进行中"],
-    awaiting_input: ["amber", "待补充"],
-    done: ["teal", "待验收"],
-    accepted: ["green", "已完成"],
-    split: ["blue", "已拆分"],
-    queued: ["amber", "排队中"],
-    claimed: ["blue", "执行中"],
-    retry_wait: ["amber", "等待重试"],
-    dispatch_paused: ["amber", "已暂停派发"],
-    completed: ["green", "执行完成"],
-  };
-  const [cls, label] = map[status] || ["blue", status || "未知"];
+  const [cls, label] = statusAppearance(status);
   return `<span class="pill ${cls}">${esc(label)}</span>`;
 }
 

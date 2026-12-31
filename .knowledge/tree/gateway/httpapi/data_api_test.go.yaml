@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/data_api_test.go
+      level: file
+      anchor:
+        file: gateway/httpapi/data_api_test.go
+        hash: sha256:46c8731ee5ff6bc52bc6ae2091c4df0354304e15e1a660fc783624e1fa32787b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T08:10:31.676182Z
+    - id: gateway/httpapi/data_api_test.go#TestDataViewScopeTracksParticipantAccess
+      level: function
+      anchor:
+        file: gateway/httpapi/data_api_test.go
+        symbol: TestDataViewScopeTracksParticipantAccess
+        hash: sha256:e58729aded60d43fcfdc5d51180445a5ccb87dc841ceeb0e7070016ba615b1db
+        struct_hash: sha256:406f6d15eeda621bdb6e1401cd1af156619f667c1f23ff65c76ac3174042af30
+        doc_struct_hash: sha256:406f6d15eeda621bdb6e1401cd1af156619f667c1f23ff65c76ac3174042af30
+        lines: [72, 115]
+      status: fresh
+      since: 2026-12-31T08:10:31.682338Z

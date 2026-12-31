@@ -1,10 +1,14 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/zdypro888/nbco/store"
 )
 
 func TestDataReadQueryFromRequest(t *testing.T) {
@@ -63,4 +67,49 @@ func TestIHTMLDataAPIsPublishPermissionAwareContract(t *testing.T) {
 			t.Fatalf("data API catalog is missing %q: %s", expected, joined)
 		}
 	}
+}
+
+func TestDataViewScopeTracksParticipantAccess(t *testing.T) {
+	db, boss, member := openAdminAPIFixture(t)
+	ctx := t.Context()
+	token, err := db.IssueAPIToken(ctx, member.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	project, err := db.CreateProject(ctx, "scope", "", boss.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	task, err := db.CreateTask(ctx, &store.Task{ProjectID: project.ID, AssigneeID: boss.ID, AssignerID: boss.ID, Title: "handover"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := (&Server{store: db}).Handler()
+	read := func(want int) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/api/data/tasks?filter.status=pending&limit=21", nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		var page struct {
+			Description string `json:"source_description"`
+			Rows        []struct {
+				ID int64 `json:"task_id"`
+			} `json:"rows"`
+		}
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &page) != nil ||
+			!strings.Contains(page.Description, "参与") || len(page.Rows) != want || want == 1 && page.Rows[0].ID != task.ID {
+			t.Fatalf("expected %d visible tasks with scope, got status %d and %+v", want, rec.Code, page)
+		}
+	}
+	read(0)
+	_, err = db.ReplaceTaskParticipants(ctx, task.ID, boss.ID, []store.TaskParticipantInput{{UserID: member.ID, Role: store.TaskParticipantWatcher}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	read(1)
+	if _, err := db.ReplaceTaskParticipants(ctx, task.ID, boss.ID, nil); err != nil {
+		t.Fatal(err)
+	}
+	read(0)
 }

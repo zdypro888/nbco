@@ -41,3 +41,25 @@ test("only recognized positive record numbers can lead to existing read-only vie
   }
   for (const field of ["name", "url", "next", "__proto__", "task_id&action=apply"]) assert.equal(recordLink(field, 1), null);
 });
+
+test("a submitted delivery is awaiting review, and other sources keep their own meanings", async () => {
+  const { cellValue } = await import("./data-view.js");
+  assert.equal(cellValue("tasks", "status", "done"), "待验收");
+  assert.equal(cellValue("tasks", "status", "accepted"), "已完成");
+  assert.equal(cellValue("files", "status", "done"), "done");
+  assert.equal(cellValue("tasks", "title", "done"), "done");
+  assert.equal(cellValue("tasks", "status", "constructor"), "constructor");
+  assert.equal(cellValue("tasks", "status", null), "—");
+});
+
+test("read scope reports applied search and filters even for fields omitted from the table", async () => {
+  const { viewScope } = await import("./data-view.js");
+  const spec = { source: "tasks", columns: [{ field: "status", label: "进度" }] };
+  const response = { source: "tasks", source_description: "当前可见任务" };
+  assert.deepEqual(viewScope(spec, response, ""), { summary: "数据范围", lines: ["当前可见任务"] });
+  spec.filters = [{ field: "status", value: "done" }, { field: "assignee_id", value: "7" }];
+  assert.deepEqual(viewScope(spec, response, "<img>"), {
+    summary: "数据范围 · 2 项固定筛选 · 已搜索",
+    lines: ["当前可见任务", "进度 (status) = 待验收 (done)", "assignee_id = 7", "关键词「<img>」"],
+  });
+});

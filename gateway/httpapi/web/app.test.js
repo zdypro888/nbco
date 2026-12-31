@@ -173,7 +173,8 @@ test('task board renders real state, escaped labels and counts for overlapping f
     tasks:[{ id:5, priority:'high', remaining_dependencies:1, title:'A < B', assignee_name:'示例', status:'awaiting_input'}],
     counts:{all:1,blocked:1,input:1,overdue:0,review:0,soon:0,history:0}, limit:20,
   };
-  const ui = vm.createContext({ root: { dataset: { assets: '/assets/version/' } } });
+  const { statusAppearance } = await import('./shell.js');
+  const ui = vm.createContext({ statusAppearance, root: { dataset: { assets: '/assets/version/' } } });
   vm.runInContext(['esc','fmtTime','icon','statusPill'].map(functionSource).join('\n'),ui);
   const html = renderTaskBoard(board,false,{kind:'task',id:5},ui);
   assert.match(html,/\/assets\/version\/icons\.svg#/);

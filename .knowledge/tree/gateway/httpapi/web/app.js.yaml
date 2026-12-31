@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:58366b3de0a464ca9b460a49d50699ce9f4d34e0f1b27c9d0c8d1ba06aa052f6
+        hash: sha256:362a1c546984c52e5b8d1098e56d1429b5254ee954353b706e83605d95827c89
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -26,6 +26,8 @@ nodes:
         - loadschedules
         - modelselect
         - 模型列表
+        - statuspill
+        - 任务状态文案
     - id: gateway/httpapi/web/app.js#esc
       level: function
       anchor:

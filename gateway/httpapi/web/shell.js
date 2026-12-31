@@ -6,6 +6,28 @@ export function onShellEvent(type, handler, capture = false) {
   }, capture);
 }
 
+// The task board and live task views must agree on submission and acceptance.
+const states = {
+  active: ["green", "活跃"],
+  disabled: ["red", "已停用"],
+  cancelled: ["amber", "已取消"],
+  pending: ["amber", "待处理"],
+  in_progress: ["blue", "进行中"],
+  awaiting_input: ["amber", "待补充"],
+  done: ["teal", "待验收"],
+  accepted: ["green", "已完成"],
+  split: ["blue", "已拆分"],
+  queued: ["amber", "排队中"],
+  claimed: ["blue", "执行中"],
+  retry_wait: ["amber", "等待重试"],
+  dispatch_paused: ["amber", "已暂停派发"],
+  completed: ["green", "执行完成"],
+};
+
+export function statusAppearance(status) {
+  return Object.hasOwn(states, status) ? states[status] : ["blue", status || "未知"];
+}
+
 // Shared navigation and home views. Access comes from the caller's live capabilities.
 export function pagesFor(admin, workflows, worker = false) {
   const pages = [

@@ -4,7 +4,23 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/data-view.js
-        hash: sha256:4f20a7ae2459f7dcd0fe095e332db14d5771a08539909675d6e1b760af867788
+        hash: sha256:aafc19237961628b384dce3e11996953f7b45b9d1fda20284a2719510b2de988
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:18:46.054198Z
+      entries:
+        - id: e_b2328633
+          kind: pitfall
+          text: 只有 tasks 来源的 status 列和同字段筛选沿用任务看板状态。done 是已交付待验收，accepted 才是验收通过。显示搜索条件要取成功读取请求的关键词，输入框可能已被用户改动。
+          confidence: inferred
+          at: 2026-12-31T08:10:54.74835Z
+          author: codex
+      keywords:
+        - 数据范围
+        - viewscope
+        - cellvalue
+        - 任务状态文案
+        - statuspill
+        - statusappearance
+        - 待验收
+        - nbco-data-view

@@ -1,3 +1,5 @@
+import { statusAppearance } from "./shell.js";
+
 // The page stores column choices, never rows. Reads belong to the current
 // ihtml mount (including its auth renewal and cancellation on destroy).
 const clients = new WeakMap();
@@ -49,6 +51,33 @@ export function recordLink(field, id) {
   return { href: `/?view=${view}&${key}=${id}`, label: `${label} #${id}` };
 }
 
+export function cellValue(source, field, value, format) {
+  if (source === "tasks" && field === "status" && typeof value === "string" && value) {
+    return statusAppearance(value)[1];
+  }
+  return viewValue(value, format);
+}
+
+// Describe what the server actually returned. Draft input and a generated
+// title may each differ from the query behind the currently visible rows.
+export function viewScope(spec, response, search) {
+  const filters = spec.filters || [];
+  const parts = ["数据范围"];
+  const lines = [response.source_description || response.source];
+  if (filters.length) parts.push(`${filters.length} 项固定筛选`);
+  for (const { field, value } of filters) {
+    const label = spec.columns.find(c => c.field === field)?.label;
+    const key = label ? `${label} (${field})` : field;
+    const display = cellValue(spec.source, field, value);
+    lines.push(`${key} = ${display}${display === value ? "" : " (" + value + ")"}`);
+  }
+  if (search) {
+    parts.push("已搜索");
+    lines.push(`关键词「${search}」`);
+  }
+  return { summary: parts.join(" · "), lines };
+}
+
 function table(view, rows) {
   const table = element("table");
   table.setAttribute("aria-label", view.title);
@@ -72,7 +101,7 @@ function table(view, rows) {
         a.title = link.label;
         a.setAttribute("aria-label", link.label);
         td.append(a);
-      } else td.textContent = viewValue(value, col.format);
+      } else td.textContent = cellValue(view.source, col.field, value, col.format);
     }
   }
   return table;
@@ -92,6 +121,11 @@ function showView(node, client, spec) {
   form.append(field, find, refresh);
   const header = element("header");
   header.append(heading, form);
+  const scope = element("details", undefined, "view-scope");
+  const summary = element("summary");
+  const explanation = element("div");
+  scope.append(summary, explanation);
+  scope.hidden = true;
   const content = element("div", undefined, "view-rows");
   const status = element("span");
   status.setAttribute("role", "status");
@@ -105,7 +139,7 @@ function showView(node, client, spec) {
   const next = element("button", "下一页");
   const footer = element("footer");
   footer.append(status, back, next);
-  node.replaceChildren(header, content, footer);
+  node.replaceChildren(header, scope, content, footer);
   let request;
   let query = "";
   let offset = 0;
@@ -123,6 +157,10 @@ function showView(node, client, spec) {
       const data = await client.http.get(viewPath(spec, query, offset), { signal });
       if (signal.aborted) return;
       if (data.source !== spec.source || data.offset !== start || !Array.isArray(data.rows)) throw Error("无效响应");
+      const info = viewScope(spec, data, query);
+      summary.textContent = info.summary + " · " + new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) + " 读取";
+      explanation.replaceChildren(...info.lines.map(line => element("div", line)));
+      scope.hidden = false;
       const rows = data.rows.slice(0, pageSize);
       const more = data.rows.length > pageSize;
       const capped = more && start + pageSize > 10000;
@@ -132,6 +170,8 @@ function showView(node, client, spec) {
       content.scrollLeft = 0;
     } catch (err) {
       if (signal.aborted) return;
+      scope.hidden = true;
+      explanation.replaceChildren();
       const denied = [401, 403, 404].includes(err.status);
       content.replaceChildren(element("p", denied ? "数据源已不可用或当前账号无权查看。" : "暂时无法读取数据，请重试。"));
       status.textContent = "读取失败";

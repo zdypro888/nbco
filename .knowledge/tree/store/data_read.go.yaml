@@ -4,10 +4,19 @@ nodes:
       level: file
       anchor:
         file: store/data_read.go
-        hash: sha256:698fbf94cf9f0eaf2f8e345b59b3070644c14db12d37c3c5e190f361cf781bd9
+        hash: sha256:ec15354e3ce40dc237b2c0da7daee4a6caff492b5870af7e73a49e03433cbb30
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      keywords:
+        - query_data curated sources
+        - permission-aware read models
+        - semantic fields visibility
+        - stable ids
+        - 任务全字段读模型
+        - 成员参与任务
+        - 数据范围
+        - 任务清单
     - id: store/data_read.go#DataSource
       level: decl
       anchor:
@@ -57,9 +66,9 @@ nodes:
       anchor:
         file: store/data_read.go
         symbol: dataSourceDefs
-        hash: sha256:32f9abad24f16090dc436ba578bcae536dc12dbd4ec9d568b2ec9f0679ca7fb7
-        struct_hash: sha256:4c45713343c62240a21ae7113d2532b58d1176efd8d2043cd0911e8b50e89c43
-        doc_struct_hash: sha256:4c45713343c62240a21ae7113d2532b58d1176efd8d2043cd0911e8b50e89c43
+        hash: sha256:b42e533f3a3ee6596c98820f04cc3a4eda3f637bb71aa68cb2a291747efba7b1
+        struct_hash: sha256:4acdd8b08aa37a4076eff9be646d90589603580b9f83f9028580f73b3d0bdc7a
+        doc_struct_hash: sha256:4acdd8b08aa37a4076eff9be646d90589603580b9f83f9028580f73b3d0bdc7a
         lines: [57, 813]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -71,6 +80,12 @@ nodes:
           at: 2026-08-20T13:02:08.191323Z
           confirmed_at: 2026-08-20T14:59:32.911758Z
           author: codex-mcp-client
+        - id: e_05b3c2c5
+          kind: contract
+          text: Description 随授权读取结果的 source_description 进入生成页的数据范围，也给 AI 选择数据源。改可见范围时须同步核对说明和查询。例如 tasks 包含 task_participants 参与者，schedules 包含生效或有本人投递记录的全员提醒。说明只做解释，实际范围由 SQL 重新校验。
+          confidence: inferred
+          at: 2026-12-31T08:10:54.355477Z
+          author: codex
       keywords:
         - query_data curated sources
         - permission-aware read models

@@ -65,7 +65,8 @@ func (s *Server) handleReadData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"source": query.Source, "rows": rows, "count": len(rows), "limit": query.Limit,
+		"source": query.Source, "source_description": source.Description,
+		"rows": rows, "count": len(rows), "limit": query.Limit,
 		"offset": query.Offset, "next_offset": query.Offset + len(rows), "page_full": len(rows) == query.Limit,
 	})
 }
