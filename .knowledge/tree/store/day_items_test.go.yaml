@@ -8,3 +8,26 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.842041Z
+    - id: store/day_items_test.go#TestTodayCrossMonthPrivacyAndLiveSources
+      level: function
+      anchor:
+        file: store/day_items_test.go
+        symbol: TestTodayCrossMonthPrivacyAndLiveSources
+        hash: sha256:e9b07791b4d6168dcbcefdc555b00844382dbfee8fa60a89ce23edda73469041
+        struct_hash: sha256:2dacfa3e9a3ff1abd348dcc4bd426a308cace7a0443fc919904533c7aea83785
+        doc_struct_hash: sha256:2dacfa3e9a3ff1abd348dcc4bd426a308cace7a0443fc919904533c7aea83785
+        lines: [10, 118]
+      status: fresh
+      since: 2026-12-31T00:57:03.798968Z
+      entries:
+        - id: e_6c60e879
+          kind: contract
+          text: 跨月未完成费用以原单版本为准。经办人的延后提醒不改变复核人视图，退回会让旧版延后失效。仅有管理员身份与获授 review_expenses 的可见范围分别验证。
+          confidence: verified
+          at: 2026-12-31T00:57:03.802469Z
+          confirmed_at: 2026-12-31T00:57:25.345989Z
+          author: codex
+      keywords:
+        - 跨月核对
+        - 延期提醒
+        - testtodaycrossmonthprivacyandlivesources

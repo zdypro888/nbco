@@ -30,3 +30,34 @@ nodes:
         lines: [127, 143]
       status: fresh
       since: 2026-08-20T13:01:42.710148Z
+    - id: tools/idempotency.go#toolInvocationRequestKey
+      level: function
+      anchor:
+        file: tools/idempotency.go
+        symbol: toolInvocationRequestKey
+        hash: sha256:a0881070b83a8c36b4c0949a66e640b78d755eca6a07f24e3afce6caed9e53f0
+        struct_hash: sha256:55a3edea23cd1ec4b7d237be9fa4ee2aa0f49e7af2b7cad9258d96373387dc93
+        doc_struct_hash: sha256:55a3edea23cd1ec4b7d237be9fa4ee2aa0f49e7af2b7cad9258d96373387dc93
+        lines: [99, 105]
+      status: fresh
+      since: 2026-12-31T00:53:25.073248Z
+      entries:
+        - id: e_45482757
+          kind: contract
+          text: 请求键按调用者、工具名和本次调用身份生成，缺少调用身份时返回空值。接入外部待办跨请求复用的是本人、来源、外部编号，不能把调用身份当作长期的外部编号。
+          confidence: inferred
+          at: 2026-12-31T00:53:25.076869Z
+          author: codex
+          superseded_by: e_eae682f2
+        - id: e_eae682f2
+          kind: contract
+          text: 请求键由调用者、工具名与本次调用身份生成，缺少调用身份时返回空值。save_day_item 跨请求复用依靠 day_entries 的 (user_id,source,external_key)，客户端不能把本次调用身份当作长期的外部编号。
+          confidence: verified
+          at: 2026-12-31T00:53:31.238223Z
+          confirmed_at: 2026-12-31T00:57:24.006927Z
+          author: codex
+      keywords:
+        - toolinvocationrequestkey
+        - 调用去重
+        - requestkey
+        - 请求键

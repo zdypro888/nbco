@@ -8,3 +8,27 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.55996Z
+    - id: tools/expenses_test.go#TestRecoverInterruptedExpenseFromOriginalRevision
+      level: function
+      anchor:
+        file: tools/expenses_test.go
+        symbol: TestRecoverInterruptedExpenseFromOriginalRevision
+        hash: sha256:6219183bfe4b8b422d9da6f9f531420124b78b28bf08068493d7683ae4907f8c
+        struct_hash: sha256:35dd60677b0ff9f61511ff566443d5309b7e0ba1ae437f3c11a5d53159495170
+        doc_struct_hash: sha256:35dd60677b0ff9f61511ff566443d5309b7e0ba1ae437f3c11a5d53159495170
+        lines: [72, 124]
+      status: fresh
+      since: 2026-12-31T00:57:03.491407Z
+      entries:
+        - id: e_de4b3e71
+          kind: contract
+          text: 模拟记账已提交但未确认回执，随后记录被作废。以相同标识重试需取原始版本的结果；以另一用户或超出有效时间读取不得恢复，作废状态也不能被回滚。
+          confidence: verified
+          at: 2026-12-31T00:57:03.495771Z
+          confirmed_at: 2026-12-31T00:57:24.896289Z
+          author: codex
+      keywords:
+        - 原版回执
+        - 费用重试
+        - 作废后恢复
+        - testrecoverinterruptedexpensefromoriginalrevision

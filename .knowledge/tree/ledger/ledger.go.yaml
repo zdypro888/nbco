@@ -8,3 +8,28 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:13:57.012708Z
+    - id: ledger/ledger.go#Draft.Normalize
+      level: function
+      anchor:
+        file: ledger/ledger.go
+        symbol: Draft.Normalize
+        hash: sha256:e2d71c69f559371ff19c71751e90624a3a76a437723ff00bb277ad7f374bab4e
+        struct_hash: sha256:48aa7019738c586872a6768e813f9d1628dc60e86e1d888ce66d549617c281d2
+        doc_struct_hash: sha256:48aa7019738c586872a6768e813f9d1628dc60e86e1d888ce66d549617c281d2
+        lines: [164, 225]
+      status: fresh
+      since: 2026-12-31T00:53:24.756372Z
+      entries:
+        - id: e_40a4e490
+          kind: contract
+          text: 策略回放与单价比较依赖 Normalize 保证每个明细实付为正，单品漏填金额才能从总额补全。数量与单位同时缺省时，金额仍计入账目，该项不进入单价和购买量基准。
+          confidence: verified
+          at: 2026-12-31T00:53:24.761647Z
+          confirmed_at: 2026-12-31T00:57:23.545916Z
+          author: codex
+      keywords:
+        - item.amount
+        - 明细金额
+        - 数量与单位
+        - 单价基准
+        - draft.normalize

@@ -16,12 +16,20 @@ nodes:
           at: 2026-12-30T14:19:22.084343Z
           confirmed_at: 2026-12-30T14:19:31.683454Z
           author: codex
+          superseded_by: e_447d366b
         - id: e_729688b8
           kind: contract
           text: 两次 OCR 读取是同一份凭据。任一数字串不一致须排除第二份并提示核对，数字一致时第二份也只作文字辨认参考。凭据始终待核对。
           confidence: verified
           at: 2026-12-30T18:12:04.742544Z
           confirmed_at: 2026-12-30T18:12:16.238404Z
+          author: codex
+        - id: e_447d366b
+          kind: pitfall
+          text: 凭据文字和用户描述是无工具模型的输入。凭据一律待核对，数字碰巧等于日期或数量不能作为实付证据。首次价格疑点由模型结合语境提出。历史提醒由 store 根据已发布设置调用 ReviewPlan.Assess，直接调用 ledger.Assess 只会走默认参数。
+          confidence: verified
+          at: 2026-12-31T00:57:03.178917Z
+          confirmed_at: 2026-12-31T00:57:24.452518Z
           author: codex
       keywords:
         - expenserecognitioninput
