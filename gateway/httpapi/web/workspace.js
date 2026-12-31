@@ -79,10 +79,13 @@ export function choosePage(state, ui, openForm) {
 
 // Runs apart from the main dashboard and chat mount. A slow or unavailable
 // registry must never suppress a user's question or replace their draft.
-export async function refreshPages(owner, ticket, ui, afterTurn = false) {
+export async function refreshPages(owner, ticket, ui, beforeTurn) {
   const { signal } = owner.controller;
   const seq = owner.pageRead = (owner.pageRead || 0) + 1;
-  const current = () => !signal.aborted && seq === owner.pageRead && !owner.search;
+  const panel = owner.assistantPanel;
+  const current = () => !signal.aborted && seq === owner.pageRead && panel === owner.assistantPanel && (!owner.search || panel);
+  const notice = beforeTurn !== undefined && (panel || document).querySelector("[data-created-pages]");
+  if (notice) notice.innerHTML = "";
   const list = document.querySelector(".home .page-shelf");
   try {
     const token = await ticket();
@@ -91,13 +94,12 @@ export async function refreshPages(owner, ticket, ui, afterTurn = false) {
       headers: { "X-Ihtml-User": token }, signal, timeoutMs: 6000,
     });
     if (!current()) return;
-    const previous = owner.workspacePages;
     const pages = pageList(data.pages);
     owner.workspacePages = pages;
     if (list?.isConnected) list.innerHTML = shelf(owner, ui);
-    const notice = document.querySelector("[data-created-pages]");
-    if (notice && afterTurn) {
-      const additions = previous ? pages.filter(p => !previous.some(old => old.name === p.name)) : [];
+    if (notice && beforeTurn) {
+      const known = new Set(beforeTurn.map(p => p.name));
+      const additions = pages.filter(p => !known.has(p.name));
       notice.innerHTML = additions.length ? `<span>新页面</span>${additions.map(page => pageLink(page, ui)).join("")}` : "";
     }
   } catch {

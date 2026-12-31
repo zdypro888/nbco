@@ -1,7 +1,7 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
-import { pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables } from "./shell.js";
+import { onShellEvent, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables } from "./shell.js";
 import { shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
@@ -77,6 +77,8 @@ function createState() {
     homeDraft: "",
     chatDraft: "",
     chatScope: null,
+    assistantPanel: null,
+    assistantDrafts: new Map(),
     logVersion: 0,
     currentModel: "",
     modelObservation: null,
@@ -281,7 +283,8 @@ function navItems() {
 }
 
 function renderApp(question) {
-  disposeIHTMLWorkspace();
+  // A refresh of the underlying form must not interrupt an open conversation.
+  if (!state.assistantPanel) disposeIHTMLWorkspace();
   if (!state.me) {
     renderLogin();
     return;
@@ -987,18 +990,56 @@ function renderCapabilityRows(query = "") {
   return `<table class="data-table"><thead><tr><th>能力</th><th>领域</th><th>成熟度</th><th>操作与权限</th><th>近30天调用</th><th>失败</th><th>最后使用</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function renderChatRoute() {
+function openAssistantPanel() {
+  const owner = state;
+  if (owner.assistantPanel || ihtmlWorkspace) return;
+  const { signal } = owner.controller;
+  const inspector = root.querySelector("#inspector");
+  owner.chatScope = assistantScope(owner, navItems(), !!inspector?.getClientRects().length && !!selectedItem()?.item);
+  const panel = owner.assistantPanel = document.createElement("dialog");
+  panel.className = "assistant-panel";
+  panel.setAttribute("aria-label", "问助手");
+  panel.innerHTML = renderChatRoute(true);
+  const finish = () => {
+    signal.removeEventListener("abort", finish);
+    if (owner.assistantPanel !== panel) return;
+    owner.assistantPanel = null;
+    owner.chatScope = null;
+    if (owner === state) disposeIHTMLWorkspace();
+    panel.close();
+    panel.remove();
+  };
+  const requestClose = event => {
+    event.preventDefault();
+    if (ihtmlWorkspace?.chat.busy) {
+      panel.querySelector("[data-draft-status]").textContent = "助手还在处理。可以先停止本轮，再关闭。";
+      return;
+    }
+    finish();
+  };
+  panel.querySelector("[data-close]").onclick = requestClose;
+  panel.addEventListener("cancel", requestClose);
+  panel.addEventListener("close", finish, { once: true });
+  signal.addEventListener("abort", finish, { once: true });
+  document.body.append(panel);
+  panel.showModal();
+  void refreshPages(owner, getIHTMLTicket, { esc, icon });
+  scheduleIHTMLWorkspaceMount();
+}
+
+function renderChatRoute(panel = false) {
   const scope = state.chatScope;
   return `<div class="assistant-tools">
-      <h1>AI 助手</h1>
+      ${panel ? '<h2>AI 助手</h2>' : '<h1>AI 助手</h1>'}
       ${scope ? `<button type="button" data-action="forget-scope" title="取消关联" aria-label="取消关联 ${esc(scope.title)}">${esc(scope.title)} ${icon("x")}</button>` : ""}
       <div data-created-pages aria-live="polite"></div>
       <button type="button" data-action="capture-page" title="让助手把结果做成可复用的页面">生成页面</button>
-      <button type="button" data-action="clear-display" title="清空本页显示，保留历史">清屏</button>
+      ${panel ? `<button class="icon-btn" type="button" data-close aria-label="关闭助手" title="关闭助手">${icon("x")}</button>` :
+        '<button type="button" data-action="clear-display" title="清空本页显示，保留历史">清屏</button>'}
       <span role="status" data-draft-status></span>
     </div>
-    <section class="ihtml-assistant-host" id="ihtmlAssistant" aria-label="AI 助手">
-    <div class="empty" role="status">正在连接助手…</div></section>`;
+    <div class="ihtml-assistant-host" id="ihtmlAssistant">
+    <div class="empty" role="status">正在连接助手…</div></div>`;
 }
 
 function renderWorkspaceRoute() {
@@ -1017,6 +1058,16 @@ function disposeIHTMLWorkspace() {
   ihtmlMountGeneration++;
   if (!ihtmlWorkspace) return;
   if (ihtmlMountOwner.chatOnly && String(state.me?.id || "") === ihtmlMountOwner.userID) {
+    // Unsent text stays in the current account's memory. A contextual draft
+    // is never sent from the home composer or restored against another task.
+    const { host, draftKey } = ihtmlMountOwner;
+    const input = host?.querySelector?.(".ihtml-chat-foot textarea");
+    if (input && state.assistantDrafts) {
+      const drafts = state.assistantDrafts;
+      drafts.delete(draftKey);
+      if (input.value) drafts.set(draftKey, input.value);
+      if (drafts.size > 8) drafts.delete(drafts.keys().next().value);
+    }
     // getMessages() returns display text without the original message IDs.
     const messages = ihtmlWorkspace.chat.getMessages().map((m, index) => ({ ...m, id: `snapshot-${index}` }));
     assistantDisplay = { userID: ihtmlMountOwner.userID, messages };
@@ -1029,10 +1080,12 @@ function disposeIHTMLWorkspace() {
 function scheduleIHTMLWorkspaceMount(question) {
   const generation = ihtmlMountGeneration;
   const owner = state;
-  const current = () => owner === state && generation === ihtmlMountGeneration;
+  const panel = owner.assistantPanel;
+  const chatOnly = !!panel || owner.route === "chat";
+  const current = () => owner === state && generation === ihtmlMountGeneration && panel === owner.assistantPanel;
   let restored = false;
   const restore = async () => {
-    if (owner.route !== "chat") return;
+    if (!chatOnly) return;
     try {
       const page = await api("/api/assistant/history", { quiet: true, timeoutMs: 5000 });
       if (current()) {
@@ -1045,13 +1098,13 @@ function scheduleIHTMLWorkspaceMount(question) {
   };
   queueMicrotask(async () => {
     if (!current()) return;
-    const host = document.querySelector(owner.route === "chat" ? "#ihtmlAssistant" : "#ihtmlWorkspace");
+    const host = (panel || document).querySelector(chatOnly ? "#ihtmlAssistant" : "#ihtmlWorkspace");
     if (!host) return;
     let views;
     try {
       [views] = await Promise.all([
-        owner.route === "workspace" ? import("./data-view.js") : null,
-        loadWorkspaceAssets(owner.route === "chat"), restore(),
+        chatOnly ? null : import("./data-view.js"),
+        loadWorkspaceAssets(chatOnly), restore(),
       ]);
     } catch {
       if (!current()) return;
@@ -1100,10 +1153,11 @@ function resetIHTMLAuth() {
 }
 
 function mountIHTMLWorkspace(generation, question) {
-  if (generation !== ihtmlMountGeneration || !["workspace", "chat"].includes(state.route)) return;
-  const chatOnly = state.route === "chat";
-  const host = document.querySelector(chatOnly ? "#ihtmlAssistant" : "#ihtmlWorkspace");
-  const menu = document.querySelector("#ihtmlWorkspaceMenu");
+  const panel = state.assistantPanel;
+  const chatOnly = !!panel || state.route === "chat";
+  if (generation !== ihtmlMountGeneration || (!chatOnly && state.route !== "workspace")) return;
+  const host = (panel || document).querySelector(chatOnly ? "#ihtmlAssistant" : "#ihtmlWorkspace");
+  const menu = chatOnly ? null : document.querySelector("#ihtmlWorkspaceMenu");
   const mount = chatOnly ? window.ihtml?.mountChat : window.ihtml?.mount;
   if (!host || (!chatOnly && !menu) || typeof mount !== "function") {
     if (host) host.textContent = "ihtml 内核未加载。";
@@ -1114,9 +1168,13 @@ function mountIHTMLWorkspace(generation, question) {
     if (chatOnly) host.textContent = "";
     const snapshot = chatOnly && assistantDisplay.userID === String(state.me.id) ? assistantDisplay : null;
     const account = state.me.id;
+    const draftKey = panel ? state.route + ":" + (state.chatScope?.title || "") : "chat";
+    const direct = !panel && state.chatDraft;
+    const draft = direct || state.assistantDrafts?.get(draftKey);
     let opening = true;
+    let beforeTurn;
     const assertCurrent = signal => {
-      if (generation !== ihtmlMountGeneration || account !== state.me?.id || state.route !== "chat" || signal?.aborted) {
+      if (generation !== ihtmlMountGeneration || account !== state.me?.id || !chatOnly || panel !== state.assistantPanel || signal?.aborted) {
         throw new Error("当前会话已切换。");
       }
     };
@@ -1155,7 +1213,7 @@ function mountIHTMLWorkspace(generation, question) {
           jobs_pause: "暂停派发",
           jobs_resume: "恢复派发",
           jobs_open_failed: "暂时无法打开任务，请在本轮对话结束后重试。",
-          welcome: state.chatDraft || snapshot?.messages?.length
+          welcome: draft || snapshot?.messages?.length
             ? "需要确认时，请先核对操作对象和影响。"
             : "<strong>今天想做什么？</strong>可以查进度、整理材料，或把常看的结果做成页面。",
           composer_placeholder: "输入问题或描述工作目标…",
@@ -1168,11 +1226,16 @@ function mountIHTMLWorkspace(generation, question) {
           welcome: "你可以提问，或说明要如何调整当前页面。",
         }),
       },
-      starters: chatOnly && !state.chatDraft && !state.chatScope ? ["帮我排一下今天的优先级", "整理本周进展和阻塞", "哪些材料还需要处理？"] : undefined,
+      starters: chatOnly && !draft && !state.chatScope ? ["帮我排一下今天的优先级", "整理本周进展和阻塞", "哪些材料还需要处理？"] : undefined,
       onChatEvent: async event => {
         if (generation !== ihtmlMountGeneration || account !== state.me?.id ||
             !["assistant_done", "turn_error", "turn_paused"].includes(event.type) || event.continuation_pending) return;
-        if (chatOnly && event.type === "assistant_done") void refreshPages(state, getIHTMLTicket, { esc, icon }, true);
+        const note = (panel || root).querySelector?.("[data-draft-status]");
+        if (note) note.textContent = "";
+        if (chatOnly && event.type === "assistant_done" && !event.background_replay) {
+          void refreshPages(state, getIHTMLTicket, { esc, icon }, beforeTurn ?? state.workspacePages);
+          beforeTurn = undefined;
+        }
         if (!state.me.is_superadmin) return;
         const me = await api("/api/me", { quiet: true });
         if (generation !== ihtmlMountGeneration || me.id !== state.me?.id) return;
@@ -1188,7 +1251,12 @@ function mountIHTMLWorkspace(generation, question) {
       storageKey: `nbco-${chatOnly ? "assistant" : "dynamic-workspace"}:${state.me.id}`,
       scriptNonce: root.dataset.cspNonce || "",
       onAuthError: resetIHTMLAuth,
-      contextProvider: chatOnly ? () => ({ page: { path: "/chat", visible_text: "", ...state.chatScope } }) : undefined,
+      contextProvider: chatOnly ? () => {
+        // Capture before sending. A concurrent directory read can resolve
+        // with the just-published page before assistant_done is delivered.
+        beforeTurn = state.workspacePages;
+        return { page: { path: "/chat", title: "AI 助手", visible_text: "", ...state.chatScope } };
+      } : undefined,
       initialMessages: snapshot?.messages,
       initialOperations: snapshot?.operations,
       params: snapshot?.operations?.length ? { nbco_preview: "1" } : undefined,
@@ -1216,16 +1284,15 @@ function mountIHTMLWorkspace(generation, question) {
         syncBrowserLocation();
       },
     });
-    ihtmlMountOwner = { chatOnly, userID: String(state.me.id) };
-    if (chatOnly && state.chatDraft) {
+    ihtmlMountOwner = { chatOnly, userID: String(state.me.id), host, draftKey };
+    if (chatOnly && draft) {
       const instance = ihtmlWorkspace;
       instance.ready().then(async () => {
-        if (generation !== ihtmlMountGeneration || instance !== ihtmlWorkspace || !state.chatDraft) return;
+        if (generation !== ihtmlMountGeneration || instance !== ihtmlWorkspace || (direct && state.chatDraft !== direct)) return;
         if (host.querySelector?.("textarea")?.value) return;
-        const draft = state.chatDraft;
         if (!instance.chat.draft(draft)) return;
-        state.chatDraft = "";
-        if (question === draft && !snapshot?.operations?.length) await instance.chat.send();
+        if (direct) state.chatDraft = "";
+        if (direct && question === direct && !snapshot?.operations?.length) await instance.chat.send();
       }).catch(() => {
         if (generation === ihtmlMountGeneration) addLog("chat", "WARN", "对话未就绪，请核对发送状态。");
       });
@@ -1325,6 +1392,7 @@ function renderInspector() {
 function inspectorFrame(title, ico, body) {
   return `
     <div class="inspector-head">${icon(ico)}<h2>${esc(title)}</h2>
+      <button class="btn inspector-ask" type="button" data-action="focus-chat">${icon("sparkles")}问助手</button>
       <button class="btn subtle inspector-close" data-action="close-inspector" aria-label="关闭详情">${icon("x")}关闭</button></div>
     <div class="inspector-body">${body}</div>`;
 }
@@ -2666,7 +2734,7 @@ async function changeBoard(patch) {
   if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
 }
 
-document.addEventListener("submit", event => {
+onShellEvent("submit", event => {
   if (event.target.id === "assistant-start") {
     event.preventDefault();
     if (state.route !== "command" || !event.target.isConnected) return;
@@ -2751,13 +2819,13 @@ for (const type of ["dragover", "dragleave", "drop"]) {
   });
 }
 
-document.addEventListener("toggle", event => {
+onShellEvent("toggle", event => {
   if (event.target.open && event.target.matches?.(".task-activity")) {
     void loadActivity(event.target, api, { esc, fmtBytes, fmtTime, icon });
   }
 }, true);
 
-document.addEventListener("input", event => {
+onShellEvent("input", event => {
   if (event.target.id === "capability-query") {
     state.capabilityQuery = event.target.value;
     const results = document.querySelector("#capability-results");
@@ -2769,7 +2837,7 @@ document.addEventListener("input", event => {
   if (event.target.dataset.material) state.materialDraft[event.target.dataset.material] = event.target.value;
 });
 
-document.addEventListener("change", event => {
+onShellEvent("change", event => {
   if (event.target.form?.id === "schedule-search" && event.target.name === "status") {
     event.target.form.requestSubmit();
     return;
@@ -2784,7 +2852,14 @@ document.addEventListener("change", event => {
   }
 });
 
-document.addEventListener("click", async event => {
+onShellEvent("click", async event => {
+  // Changing the host route destroys the live SDK connection.
+  if (ihtmlWorkspace?.chat?.busy && event.target.closest("[data-route], [data-open-page], [data-action=refresh], [data-action=new-topic]")) {
+    event.preventDefault();
+    const note = (state.assistantPanel || root).querySelector("[data-draft-status]");
+    if (note) note.textContent = "助手还在处理。请等本轮完成，或先停止再切换。";
+    return;
+  }
   const pageLink = event.target.closest(".page-shelf [data-open-page], [data-created-pages] [data-open-page]");
   if (pageLink) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -2883,16 +2958,16 @@ document.addEventListener("click", async event => {
   } else if (action === "create-page" && state.route === "command") {
     document.querySelector("#assistant-start [data-mode=page]")?.click();
   } else if (action === "create-page" || action === "capture-page") {
-    const host = root.querySelector("#ihtmlAssistant, #ihtmlWorkspace");
-    const note = root.querySelector("[data-draft-status]");
+    const container = state.assistantPanel || root;
+    const host = container.querySelector("#ihtmlAssistant, #ihtmlWorkspace");
+    const note = container.querySelector("[data-draft-status]");
     if (host && note) startPageDraft(host, ihtmlWorkspace?.chat, note);
   } else if (action === "forget-scope") {
     state.chatScope = null;
     btn.remove();
     ihtmlWorkspace?.chat.open();
   } else if (action === "focus-chat") {
-    state.chatScope = assistantScope(state, navItems(), !!root.querySelector("#inspector")?.getClientRects().length);
-    await loadRoute("chat");
+    openAssistantPanel();
   } else if (action === "sidebar") {
     state.collapsed = !state.collapsed;
     document.querySelector(".app").classList.toggle("rail", state.collapsed);
@@ -2932,6 +3007,7 @@ document.addEventListener("click", async event => {
       ihtmlWorkspace?.chat.clear();
       state.chatScope = null;
       state.chatDraft = "";
+      state.assistantDrafts.clear();
       void loadRoute("chat");
     });
   } else if (action === "draft-goal") {
@@ -3043,7 +3119,7 @@ document.addEventListener("click", async event => {
   }
 });
 
-document.addEventListener("input", event => {
+onShellEvent("input", event => {
   const field = event.target.dataset?.taskField;
   if (field) {
     const panel = event.target.closest(".task-actions");

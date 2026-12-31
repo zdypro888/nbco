@@ -576,3 +576,55 @@ test('a reminder leaving the home list closes its detail dialog and cannot reope
   context.revealInspector();
   assert.equal(inspector.scrollTop, undefined);
 });
+
+test('inline assistant restores only the same visible record, without resubmitting it', async () => {
+  const { context, state, host } = fixture('tasks');
+  const field = { value: '' };
+  const panel = { querySelector: () => host };
+  const options = [], sent = [];
+  state.assistantPanel = panel;
+  state.assistantDrafts = new Map();
+  state.chatScope = { path: '/tasks', title: '任务 #1' };
+  host.querySelector = () => field;
+  context.window.ihtml.mountChat = (_, opts) => {
+    options.push(opts);
+    return { ready: async () => {}, destroy() {}, chat: {
+      draft: value => field.value = value, getMessages: () => [], send: () => sent.push(field.value),
+    } };
+  };
+  context.mountIHTMLWorkspace(3);
+  assert.equal(options[0].contextProvider().page.title, '任务 #1');
+  assert.equal(options[0].contextProvider().page.visible_text, '');
+  field.value = '这项工作还需要什么材料？';
+  state.chatScope = null;
+  assert.equal(options[0].contextProvider().page.path, '/chat');
+  context.disposeIHTMLWorkspace();
+  state.chatScope = { path: '/tasks', title: '任务 #2' };
+  field.value = '';
+  context.mountIHTMLWorkspace(4);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(field.value, '');
+  context.disposeIHTMLWorkspace();
+  state.chatScope.title = '任务 #1';
+  context.mountIHTMLWorkspace(5, '这项工作还需要什么材料？');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(field.value, '这项工作还需要什么材料？');
+  assert.deepEqual(sent, []);
+  state.assistantPanel = null;
+  await assert.rejects(async () => options[2].tasks.list({}), /会话已切换/);
+});
+
+test('page discovery compares with the registry at send time and omits browser details after unlinking', async () => {
+  const { context, state, calls } = fixture('chat');
+  const previous = [{ name: 'original' }], updates = [];
+  state.workspacePages = previous;
+  Object.assign(context, { icon() {}, esc() {}, refreshPages: (owner, ticket, ui, before) => updates.push(before) });
+  context.mountIHTMLWorkspace(3);
+  const { contextProvider, onChatEvent } = calls[0].opts;
+  assert.equal(contextProvider().page.title, 'AI 助手');
+  state.workspacePages = [...previous, { name: 'new' }];
+  await onChatEvent({ type: 'assistant_done', continuation_pending: true });
+  await onChatEvent({ type: 'assistant_done', background_replay: true });
+  await onChatEvent({ type: 'assistant_done' });
+  assert.deepEqual(updates, [previous]);
+});

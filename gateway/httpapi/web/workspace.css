@@ -49,7 +49,7 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   padding: 8px var(--gutter); border-bottom: 1px solid var(--line);
 }
-.assistant-tools h1 { font-size: 17px; margin: 0 10px 0 0; font-weight: 600; }
+.assistant-tools :is(h1, h2) { font-size: 17px; margin: 0 10px 0 0; font-weight: 600; }
 .assistant-tools button { background: var(--panel-soft); color: var(--blue); min-height: 36px; }
 .assistant-tools [data-action=clear-display] { background: transparent; color: var(--muted); }
 .assistant-tools [data-draft-status]:not(:empty) { flex-basis: 100%; }
@@ -71,6 +71,36 @@
   #ihtmlWorkspace .ihtml-actions > button { min-height: 44px; }
   .assistant-tools { gap: 4px; padding-block: 5px; }
   .assistant-tools [data-created-pages]:not(:empty) { order: 2; flex-basis: 100%; }
+}
+
+/* Keep the underlying workflow (including its focused row and unsubmitted
+   fields) mounted. The dialog follows the same Telegram and keyboard insets. */
+.inspector-ask { display: none; }
+.inspector-dialog .inspector-ask { display: inline-flex; margin-left: auto; color: var(--blue); min-height: 40px; }
+.inspector-dialog .inspector-ask + .inspector-close { margin-left: 0; }
+.inspector-dialog .inspector-head { flex-wrap: wrap; }
+body:has(.assistant-panel[open]) { overflow: hidden; }
+.assistant-panel[open] {
+  display: flex; flex-direction: column; padding: 0; border: 0;
+  background: var(--panel); color: var(--text); overflow: hidden;
+  width: clamp(480px, 45vw, 700px);
+  max-width: calc(100% - var(--app-safe-left) - var(--app-safe-right));
+  height: var(--app-content-height); max-height: var(--app-content-height);
+  margin: var(--app-safe-top) var(--app-safe-right) var(--app-safe-bottom) auto;
+  box-shadow: -6px 0 40px rgb(20 33 65 / 10%);
+}
+.assistant-panel::backdrop { background: rgb(17 29 50 / 25%); }
+.assistant-panel .assistant-tools { padding-inline: 16px; }
+.assistant-panel [data-close] { background: transparent; color: var(--muted); }
+.assistant-panel [data-created-pages]:not(:empty) { order: 2; flex-basis: 100%; }
+.assistant-panel [data-action=forget-scope] {
+  border-radius: 18px; color: var(--muted); font-size: 13px; min-height: 34px;
+}
+@media (max-width: 660px) {
+  .assistant-panel[open] { width: 100%; }
+  .assistant-panel .assistant-tools { padding-inline: 10px; }
+  .assistant-panel .assistant-tools h2 { font-size: 15px; margin-right: 4px; }
+  .assistant-panel .assistant-tools button { padding-inline: 8px; }
 }
 
 /* A data view adapts to its own slot, including a narrow desktop column. */

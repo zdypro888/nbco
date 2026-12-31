@@ -1,3 +1,11 @@
+// Actions in a generated page or the SDK's chat belong to that instance.
+// Do not interpret common names like data-action or form ids as host commands.
+export function onShellEvent(type, handler, capture = false) {
+  document.addEventListener(type, event => {
+    if (!event.target.closest?.("#ihtmlWorkspace, #ihtmlAssistant")) return handler(event);
+  }, capture);
+}
+
 // Shared navigation and home views. Access comes from the caller's live capabilities.
 export function pagesFor(admin, workflows, worker = false) {
   const pages = [

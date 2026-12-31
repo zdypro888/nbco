@@ -39,8 +39,8 @@ test('current ticket and latest registry determine the shelf and new-page link, 
   replace(t, 'document', { querySelector: key => key === '[data-created-pages]' ? note : list });
   const reads = [];
   replace(t, 'fetch', (path, opts) => new Promise(resolve => reads.push({ path, opts, resolve })));
-  const load = async (names, done = false) => {
-    const pending = refreshPages(owner, () => 'personal-ticket', ui, done);
+  const load = async (names, beforeTurn) => {
+    const pending = refreshPages(owner, () => 'personal-ticket', ui, beforeTurn);
     await Promise.resolve();
     const { path, opts, resolve } = reads.shift();
     assert.equal(path, '/ui/api/pages');
@@ -55,15 +55,18 @@ test('current ticket and latest registry determine the shelf and new-page link, 
   await stale();
   assert.doesNotMatch(list.innerHTML, /obsolete/);
   assert.match(list.innerHTML, /workspace_page=initial/);
-  await (await load(['initial', 'new_page'], true))();
+  const before = owner.workspacePages;
+  // The in-flight directory read can already see the new page before the response arrives.
+  await (await load(['initial', 'new_page']))();
+  await (await load(['initial', 'new_page'], before))();
   assert.match(note.innerHTML, /workspace_page=new_page/);
   assert.doesNotMatch(note.innerHTML, /initial/);
-  await (await load(['new_page'], true))();
+  await (await load(['new_page'], owner.workspacePages))();
   assert.equal(note.innerHTML, '');
   await refreshPages(owner, () => { throw new Error('unavailable'); }, ui);
   assert.match(list.innerHTML, /retry-pages/);
   assert.doesNotMatch(list.innerHTML, /new_page/);
-  const cancelled = await load(['late'], true);
+  const cancelled = await load(['late'], owner.workspacePages);
   owner.controller.abort();
   await cancelled();
   assert.deepEqual(owner.workspacePages.map(p => p.name), ['new_page']);

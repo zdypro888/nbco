@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/workspace.js
-        hash: sha256:7de69f3ffaacd497cdf02953c54d699c7e22e129d2cfc1b529209f8579b35e2b
+        hash: sha256:0685d4d465ed9d45ce1abb7aaf6a5bdcbfb8de336fa4d4c3463cf7bbe5670f79
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:37:07.89845Z
@@ -37,3 +37,13 @@ nodes:
       since: 2026-12-31T07:37:07.900438Z
       lineage:
         - gateway/httpapi/web/app.js#normalizeWorkspacePage
+    - id: gateway/httpapi/web/workspace.js#refreshPages
+      level: function
+      anchor:
+        file: gateway/httpapi/web/workspace.js
+        symbol: refreshPages
+        hash: sha256:c8a8e8e4c3e32e34ec565c81c85c7565e1b19561d213c491670a47ed0e6ff060
+        struct_hash: sha256:bda536b02ee03549de8ab2eab11f00dcdd3cf378de50f85123e7af1f665d79d3
+        lines: [82, 108]
+      status: fresh
+      since: 2026-12-31T07:46:43.86053Z

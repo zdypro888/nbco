@@ -69,3 +69,20 @@ test('compact board preserves actionable filters and the complete board includes
   board.filter = 'blocked';
   assert.match(renderTaskBoard(board, true, null, template), /data-board-filter="blocked" aria-pressed="true"/);
 });
+
+test('delegated controls ignore embedded UI without suppressing SDK handlers', async t => {
+  const { onShellEvent } = await import('./shell.js');
+  let listener, hits = 0;
+  const previous = globalThis.document;
+  t.after(() => previous ? globalThis.document = previous : delete globalThis.document);
+  globalThis.document = { addEventListener(type, fn, capture) {
+    assert.equal(type, 'click');
+    assert.equal(capture, false);
+    listener = fn;
+  } };
+  onShellEvent('click', () => hits++);
+  for (const root of ['#ihtmlWorkspace', '#ihtmlAssistant', '#own-panel']) {
+    listener({ target: { closest: selector => selector.includes(root) ? {} : null } });
+  }
+  assert.equal(hits, 1);
+});
