@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: mcptools/catalog_test.go
-        hash: sha256:69fb527135dc821a6a1b5d87aad04d6a6d953f7308ad041f55efa5390b42b3b0
+        hash: sha256:677befd79a2dd80436881672da3142e79c4e08885e672220d48392ec4b08c0c4
         lines: [0, 0]
       status: undigested
       since: 2026-12-30T10:45:53.592929Z
@@ -24,9 +24,9 @@ nodes:
       anchor:
         file: mcptools/catalog_test.go
         symbol: TestCatalogRecovery
-        hash: sha256:d0288bf70d7acd27c1afcb0cf4a13c806f65202454baad35edbe6a9cb2637513
-        struct_hash: sha256:5876902924ed4ca206a071201661b3fd3f3b21a3d06ab81d230497a453fcef3c
-        doc_struct_hash: sha256:5876902924ed4ca206a071201661b3fd3f3b21a3d06ab81d230497a453fcef3c
+        hash: sha256:53dc2b8f328be9a2d033f3ae71cbf2edc19c8c69f2fe7f359fa9e53a3855931d
+        struct_hash: sha256:6b460e31910b5b74183fd2c7935e7975de9419df655090add51c828f96106894
+        doc_struct_hash: sha256:6b460e31910b5b74183fd2c7935e7975de9419df655090add51c828f96106894
         lines: [98, 136]
       status: fresh
       since: 2026-12-30T10:45:53.593581Z

@@ -105,7 +105,7 @@ func TestCatalogRecovery(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !online.Load() {
 			first.Store(true)
-			http.Error(w, "offline", 503)
+			http.Error(w, "offline", http.StatusServiceUnavailable)
 			return
 		}
 		h.ServeHTTP(w, r)
