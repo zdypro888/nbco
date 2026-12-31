@@ -34,3 +34,29 @@ func TestExpensePoliciesWebApproval(t *testing.T) {
 	}
 	a.request("POST", path, `{"action":"retire"}`, "", 200)
 }
+
+func TestExpenseSettingsWebPreviewAndPublication(t *testing.T) {
+	db, boss, user := openAdminAPIFixture(t)
+	a, m := newTeamClient(t, db, boss), newTeamClient(t, db, user)
+	const settings = `"settings":{"price_rise_pct":40,"quantity_rise_pct":80,"history_months":3,"match_days":0}`
+	if r := m.tool("preview_expense_policy", "{}", ""); r.Status != "rejected" {
+		t.Fatal(r)
+	}
+	if r := a.tool("preview_expense_policy", "{"+settings+"}", ""); r.Status != "succeeded" || r.Data["preview"] == nil {
+		t.Fatal(r)
+	}
+	if r := a.tool("propose_expense_policy", `{"body":"检查异常涨幅",`+settings+"}", "numeric-policy"); r.Status != "succeeded" {
+		t.Fatal(r)
+	}
+	var r ledger.Report
+	if err := json.Unmarshal([]byte(a.request("GET", "/api/expenses?scope=team", "", "", 200)), &r); err != nil || len(r.Policies) != 1 || r.Policies[0].Settings.MatchDays != 0 {
+		t.Fatal(r, err)
+	}
+	path := fmt.Sprint("/api/expenses/policies/", r.Policies[0].ID)
+	a.request("POST", path, `{"action":"publish"}`, "", 409)
+	a.request("POST", path, `{"action":"publish","replace_id":19}`, "", 409)
+	a.request("POST", path, `{"action":"publish","replace_id":0}`, "", 200)
+	if got := m.request("GET", "/api/expenses", "", "", 200); !strings.Contains(got, `"match_days":0`) || strings.Contains(got, `"proposer"`) {
+		t.Fatal(got)
+	}
+}

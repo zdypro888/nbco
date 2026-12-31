@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/expenses.go
-        hash: sha256:3fb8869f7937bcb1eb920515747ccef4b0126ea3c5e3f2ab628ff97dfaa2bd5c
+        hash: sha256:28f2cbeb58a878e3bfdb7f53dabf4991b501f10c5676be66bbde1db7ec211b1d
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:34:41.574093Z

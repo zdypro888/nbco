@@ -150,13 +150,14 @@ func (s *Server) handleExpensePolicy(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := parseID(r.PathValue("id"))
 	var in struct {
-		Action string `json:"action"`
+		Action    string `json:"action"`
+		ReplaceID *int64 `json:"replace_id"`
 	}
 	if err != nil || decodeJSON(w, r, &in) != nil || in.Action != "publish" && in.Action != "reject" && in.Action != "retire" {
 		writeJSON(w, 400, map[string]string{"error": "请核对制度和审核操作"})
 		return
 	}
-	err = s.store.DecideExpensePolicy(r.Context(), u.ID, id, in.Action)
+	err = s.store.DecideExpensePolicyReplacing(r.Context(), u.ID, id, in.Action, in.ReplaceID)
 	switch {
 	case errors.Is(err, store.ErrConflict):
 		writeJSON(w, 409, map[string]string{"error": "制度状态已变更，请刷新后核对"})

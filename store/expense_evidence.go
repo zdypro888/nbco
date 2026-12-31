@@ -68,3 +68,28 @@ func (s *Store) CanReadProof(ctx context.Context, user, id, file int64) bool {
  SELECT 1 FROM effective_active WHERE user_id=u.id AND action='review_expenses' AND target='_all')))`, user, id, file).Scan(&allowed)
 	return err == nil && allowed
 }
+
+// PendingExpenseFacts checks a single revision without loading any employee
+// identities, attachments, revision history or prior explanations.
+func (s *Store) PendingExpenseFacts(ctx context.Context, actor, id int64, revision int, team bool) (ledger.Draft, []ledger.Check, error) {
+	var d ledger.Draft
+	var checks []ledger.Check
+	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly, IsoLevel: pgx.RepeatableRead})
+	if err != nil {
+		return d, nil, err
+	}
+	defer tx.Rollback(ctx)
+	canReview, err := expenseAccess(ctx, tx, actor, false)
+	if err != nil {
+		return d, nil, err
+	}
+	if team && !canReview {
+		return d, nil, ErrForbidden
+	}
+	err = tx.QueryRow(ctx, `SELECT details - 'merchant' - 'invoice_no' - 'invoice_code', checks
+ FROM expenses WHERE id=$1 AND (owner_id=$2 OR $3) AND revision=$4 AND status='pending' AND refund_of IS NULL`, id, actor, team, revision).Scan(&d, &checks)
+	if err != nil {
+		return d, nil, wrapErr(err)
+	}
+	return d, checks, tx.Commit(ctx)
+}

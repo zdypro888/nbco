@@ -36,7 +36,7 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 	month := p("string", "月份 YYYY-MM，默认本月")
 	scope := enumP("默认仅本人，team 限超级管理员或已授权的财务复核人", "mine", "team")
 	ts := []ai.Tool{
-		recoverableResultTool(tool("record_expense", "私聊记账。仅在本人明确要求时，用 text 原话或本人凭据 file_id 识别一笔费用、发票或小票，自动分类并核对单价、数量与重复项。若待核对，转述问题，等本人回答。不要代填、重复登记或使用假设示例。", obj(map[string]any{
+		recoverableResultTool(tool("record_expense", "私聊记账。仅在本人明确要求时，用 text 原话或本人凭据 file_id 识别一笔费用、发票或小票，自动分类并核对单价、数量与重复项。若待核对，结合明细和疑点自然追问最需要澄清的一点，保留事实，不猜原因，等本人回答。不要代填、重复登记或使用假设示例。", obj(map[string]any{
 			"text":    p("string", "原样转交本人的消费说明，不推测和补写"),
 			"file_id": p("integer", "本人上传的凭据，可经 list_recent_files 取得"),
 			"entry":   manualEntrySchema(),
@@ -65,8 +65,18 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 			"target_id":     p("integer", "merge 目标原费用编号"), "target_revision": p("integer", "merge 目标原费用版本"),
 			"refund_amount": p("string", "refund 实际退回的正金额，沿用原币种"), "refund_date": p("string", "refund 实际到账日期 YYYY-MM-DD"), "reason": p("string", "本人说明，最多500字"), "replacement": expenseSchema(),
 		}, "id", "revision", "action", "reason"), func(ctx context.Context, raw json.RawMessage) (string, error) { return reviewExpense(ctx, d, u, raw) }),
-		tool("propose_expense_policy", "仅限有财务复核权的人员按明确要求起草适用于公司的费用说明，提交人工审核。请勿写入任何个人信息、票据编号或个案原文，草稿不产生实际效力。", obj(map[string]any{
-			"category": p("string", "匹配费用分类，留空适用于全部类别"), "body": p("string", "准备向全员公开的制度内容，最多 240 字"), "require_note": p("boolean", "发布后是否必须逐笔说明，默认仅提示"),
+		tool("preview_expense_policy", "财务复核人可用指定月数据逐笔试算核对策略。分类留空为通用范围，已有专项范围不参与通用试算。可传 settings 比较，或在用户要求优化时传 suggest=true 让 AI 只基于汇总给出建议。只读，不代替确认或发布。", obj(map[string]any{
+			"category": p("string", "可选分类"), "month": month, "settings": reviewSettingsSchema(), "suggest": p("boolean", "用户要求时才调用模型给建议，与 settings 二选一"),
+		}), func(ctx context.Context, raw json.RawMessage) (string, error) {
+			return previewExpensePolicy(ctx, d, u, raw)
+		}),
+		tool("suggest_expense_question", "根据一笔待核对费用的当前版本和实际疑点，建议一个具体追问。只读，不发送、不代答、不确认。", obj(map[string]any{
+			"id": p("integer", "费用编号"), "revision": p("integer", "当前版本"), "scope": scope,
+		}, "id", "revision"), func(ctx context.Context, raw json.RawMessage) (string, error) {
+			return suggestExpenseQuestion(ctx, d, u, raw)
+		}),
+		tool("propose_expense_policy", "仅限有财务复核权的人员按明确要求起草适用于公司的费用说明或数值策略，提交人工审核。数值策略先用 preview_expense_policy 试算，不可同时设置 require_note。请勿写入任何个人信息、票据编号或个案原文，草稿不产生实际效力。", obj(map[string]any{
+			"category": p("string", "匹配费用分类，留空适用于全部类别"), "body": p("string", "准备向全员公开的制度内容，最多 240 字"), "require_note": p("boolean", "发布后是否必须逐笔说明，默认仅提示"), "settings": reviewSettingsSchema(),
 		}, "body"), func(ctx context.Context, raw json.RawMessage) (string, error) {
 			var in store.ExpensePolicyDraft
 			if err := decode(raw, &in); err != nil {
@@ -398,6 +408,15 @@ func policyNotes(r ledger.Report, category string) string {
 		mode := "参考"
 		if rule.RequireNote {
 			mode = "需逐笔说明"
+		}
+		if s := rule.Settings; s != nil {
+			if rule.Category == "" {
+				if category != "" && ledger.PublishedPlan(r.Policies)[ledger.MatchKey(category)].Settings != nil {
+					continue
+				}
+				scope = "无专项策略的分类"
+			}
+			mode = fmt.Sprintf("单价涨幅 %d%%，数量涨幅 %d%%，回看 %d 个月，补票相差不超过 %d 天", s.PriceRisePct, s.QuantityRisePct, s.HistoryMonths, s.MatchDays)
 		}
 		fmt.Fprintf(&b, "\n已发布费用制度 #%d（%s · %s）%s\n", rule.ID, scope, mode, rule.Body)
 	}

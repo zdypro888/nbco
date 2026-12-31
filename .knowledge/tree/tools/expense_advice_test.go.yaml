@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: tools/expense_advice_test.go
+      level: file
+      anchor:
+        file: tools/expense_advice_test.go
+        hash: sha256:41bf9763679cd1147af6a7e78cca3f278815dce6e3079d08d8321bd6c471ae8a
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:26:11.296616Z

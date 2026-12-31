@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: tools/expense_advice.go
+      level: file
+      anchor:
+        file: tools/expense_advice.go
+        hash: sha256:1740280837b5709fdd4b0d48a523ce6b5d2eb969324444cf7fdc4777cf1e4bf1
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:26:11.295966Z
+      entries:
+        - id: e_c9c70cc9
+          kind: contract
+          text: 模型仅在显式请求时生成建议。试算只交出汇总统计。追问用指定待核对版本的最少数据，排除人员、票号、商家和原始说明。返回前重新检查权限与版本，追问不得写进决定是否再次确认的 checks。
+          confidence: inferred
+          at: 2026-12-31T00:26:12.454848Z
+          author: codex
+      keywords:
+        - preview_expense_policy
+        - suggest_expense_question
+        - 费用追问
