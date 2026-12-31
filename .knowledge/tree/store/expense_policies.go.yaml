@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expense_policies.go
-        hash: sha256:7210d12a0c38846d6020f7ed1edeeac57ae336be5cbdc47e2f8755daaa203129
+        hash: sha256:77b99da4df7aff1f11d63cef8fd6f0e29b2884107602abb74361c54ba81263af
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:53:21.361405Z
@@ -16,8 +16,14 @@ nodes:
           at: 2026-12-30T16:53:24.099883Z
           confirmed_at: 2026-12-30T17:58:03.215435Z
           author: codex
+        - id: e_e7ca559a
+          kind: contract
+          text: 数值策略只有一套已发布配置能占用同一归一化分类，发布必须核对同域 replace_id（0 表示没有）。普通文本制度和强制说明独立叠加，不能通过发布一组参数停掉。
+          confidence: inferred
+          at: 2026-12-31T00:22:49.565324Z
+          author: codex
       keywords:
-        - 费用制度
-        - 费用规则
-        - 例外说明
-        - 财务复核
+        - 费用策略
+        - propose_expense_policy
+        - 参数替换
+        - 跨月补票

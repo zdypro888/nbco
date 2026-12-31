@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: store/expense_review_settings_test.go
+      level: file
+      anchor:
+        file: store/expense_review_settings_test.go
+        hash: sha256:cf6f31f645c5139ddae91bf4bf0dcc934fd744ec7395ea4cf932e6333a21afbf
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T00:22:48.7982Z

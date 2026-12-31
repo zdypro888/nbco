@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/expenses.go
-        hash: sha256:dd3ed7b5c8489b2e0297623c2b7611a5d4b8614e39bbd81c67048cda35a5afe8
+        hash: sha256:6e07b2177b0e6787f9430b6e0ac19d6cb035faf5d9411c1f50fb4719f275d862
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T13:16:33.375594Z
@@ -50,10 +50,10 @@ nodes:
       anchor:
         file: store/expenses.go
         symbol: Store.ExpenseReport
-        hash: sha256:2cba037e207e7226e31df119c680d5d89dd13143fd7cd21ebd44bdbc68512c55
-        struct_hash: sha256:4ad1fc72ddb47d3145d1467c11e106f87a554e53e92f6e26ae8cf486b64c0fc5
-        doc_struct_hash: sha256:4ad1fc72ddb47d3145d1467c11e106f87a554e53e92f6e26ae8cf486b64c0fc5
-        lines: [86, 121]
+        hash: sha256:043fcb00ec65daac01c843b2f49636d4b13178d2ca29215344a67369c22bec73
+        struct_hash: sha256:aff650f9af339593a17d039425f32c0a3591eabbde90284dc4211ae28ceaac2d
+        doc_struct_hash: sha256:aff650f9af339593a17d039425f32c0a3591eabbde90284dc4211ae28ceaac2d
+        lines: [91, 132]
       status: fresh
       since: 2026-12-30T16:53:21.442857Z
     - id: store/expenses.go#assessExpense
@@ -61,10 +61,10 @@ nodes:
       anchor:
         file: store/expenses.go
         symbol: assessExpense
-        hash: sha256:a565d61cc484952ec037557dbf931b1d371ea2b70a13aa43e8f9777ad818901c
-        struct_hash: sha256:38cf8abb1435a564f6b92a6047901b5135c670955ec8109ae1697551ee142610
-        doc_struct_hash: sha256:38cf8abb1435a564f6b92a6047901b5135c670955ec8109ae1697551ee142610
-        lines: [143, 163]
+        hash: sha256:923b9fc74e5d51427d76db99a381d0f083edcebe302301c6c18f2f61bb125610
+        struct_hash: sha256:13d7465784f6a1f59fd87e7c1325884720dbc32bbe1914f74e789d6c00bd6a78
+        doc_struct_hash: sha256:13d7465784f6a1f59fd87e7c1325884720dbc32bbe1914f74e789d6c00bd6a78
+        lines: [154, 179]
       status: fresh
       since: 2026-12-30T16:53:21.444743Z
     - id: store/expenses.go#Store.ReviewExpense

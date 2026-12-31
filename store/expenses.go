@@ -57,14 +57,19 @@ func scanExpense(row pgx.Row) (ledger.Entry, error) {
 	return e, wrapErr(err)
 }
 
-func expenseHistory(ctx context.Context, tx pgx.Tx, ownerID, exclude int64, month time.Time) ([]ledger.Entry, error) {
-	months := ledger.CalendarMonths(month)
-	first := months[0] + "-01"
-	until := time.Date(month.Year(), month.Month()+1, 1, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
+// Month boundaries control report rows, never the proof matching window.
+// Outside the report month, load only posted history and nearby originals.
+func expenseHistory(ctx context.Context, tx pgx.Tx, ownerID, exclude int64, month time.Time, months, days int) ([]ledger.Entry, error) {
+	start := time.Date(month.Year(), month.Month(), 1, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 1, 0)
+	date := func(v time.Time) string { return v.Format(time.DateOnly) }
+	first, matchFrom, last := date(start.AddDate(0, -months, 0)), date(start.AddDate(0, 0, -days)), date(end.AddDate(0, 0, days))
 	rows, err := tx.Query(ctx, expenseRow+`
  WHERE ($1::bigint=0 OR e.owner_id=$1) AND e.spent_on >= $2 AND e.spent_on < $3 AND e.id<>$4
- AND (e.status='posted' OR e.spent_on >= $5)
- ORDER BY e.spent_on DESC,e.id DESC LIMIT $6`, ownerID, first, until, exclude, months[2]+"-01", ledger.MaxEntries+1)
+ AND ((e.spent_on >= $5 AND e.spent_on < $6)
+   OR (e.status='posted' AND e.spent_on >= $7 AND e.spent_on < $5)
+   OR (e.status<>'void' AND e.refund_of IS NULL AND e.spent_on >= $8))
+ ORDER BY e.spent_on DESC,e.id DESC LIMIT $9`, ownerID, min(first, matchFrom), last, exclude, date(start), date(end), first, matchFrom, ledger.MaxEntries+1)
 	if err != nil {
 		return nil, err
 	}
@@ -100,18 +105,24 @@ func (s *Store) ExpenseReport(ctx context.Context, actor int64, team bool, month
 		}
 		scope = 0
 	}
-	entries, err := expenseHistory(ctx, tx, scope, 0, month)
+	policies, err := expensePolicies(ctx, tx, team)
 	if err != nil {
 		return ledger.Report{}, err
 	}
-	r := ledger.Summarize(month, team, entries)
+	plan := ledger.PublishedPlan(policies)
+	months, days := plan.Bounds()
+	if team {
+		days = 0
+	}
+	entries, err := expenseHistory(ctx, tx, scope, 0, month, months, days)
+	if err != nil {
+		return ledger.Report{}, err
+	}
+	r := plan.Summarize(month, team, entries)
 	r.CanReview = admin
-	r.Policies, err = expensePolicies(ctx, tx, team)
-	if err != nil {
-		return ledger.Report{}, err
-	}
+	r.Policies = policies
 	if !team {
-		ledger.SuggestMatches(r.Entries, entries)
+		plan.SuggestMatches(r.Entries, entries)
 		r.Aliases, err = expenseAliases(ctx, tx, actor)
 		if err != nil {
 			return ledger.Report{}, err
@@ -142,15 +153,20 @@ func (s *Store) ExpenseReceipt(ctx context.Context, actor, fileID int64) (*File,
 
 func assessExpense(ctx context.Context, tx pgx.Tx, ownerID, exclude int64, d ledger.Draft, extra []ledger.Check) (string, []ledger.Check, error) {
 	day, _ := time.Parse(time.DateOnly, d.Date)
-	history, err := expenseHistory(ctx, tx, ownerID, exclude, day)
-	if err != nil {
+	// Publication waits for the current registration or acknowledgement.
+	if _, err := tx.Exec(ctx, "LOCK TABLE expense_policies IN SHARE MODE"); err != nil {
 		return "", nil, err
 	}
-	checks := append(ledger.Assess(d, history), extra...)
 	rules, err := expensePolicies(ctx, tx, false)
 	if err != nil {
 		return "", nil, err
 	}
+	plan := ledger.PublishedPlan(rules)
+	history, err := expenseHistory(ctx, tx, ownerID, exclude, day, plan.Effective(d.Category).HistoryMonths, 0)
+	if err != nil {
+		return "", nil, err
+	}
+	checks := append(plan.Assess(d, history), extra...)
 	for _, rule := range rules {
 		if rule.RequireNote && rule.Applies(d.Category) {
 			checks = append(checks, rule.Check())
@@ -180,12 +196,17 @@ func snapshotExpenseNote(ctx context.Context, tx pgx.Tx, id, actor int64, action
 	}
 	if action == "record" && e.Status == ledger.Pending && e.FileID != 0 {
 		day, _ := time.Parse(time.DateOnly, e.Date)
-		history, err := expenseHistory(ctx, tx, e.OwnerID, e.ID, day)
+		rules, err := expensePolicies(ctx, tx, false)
+		if err != nil {
+			return e, err
+		}
+		plan := ledger.PublishedPlan(rules)
+		history, err := expenseHistory(ctx, tx, e.OwnerID, e.ID, day, 0, plan.Effective(e.Category).MatchDays)
 		if err != nil {
 			return e, err
 		}
 		tmp := []ledger.Entry{e}
-		ledger.SuggestMatches(tmp, history)
+		plan.SuggestMatches(tmp, history)
 		e = tmp[0]
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO expense_events(expense_id,revision,actor_id,action,snapshot,note)
