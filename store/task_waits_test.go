@@ -154,7 +154,7 @@ func TestDailyTaskWaitsSkipOnlyCurrentReviewAndPersonalDelays(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(nil, theirs.ID, 1)
-	if all, err := s.TaskWaits(ctx, admin.ID, 7, 5, 0); err != nil || all.Total != 2 {
+	if all, err := s.TaskWaits(ctx, admin.ID, 7, 5, 0); err != nil || all.Total != 2 || all.Items[0].Revision != day.Items[0].Revision {
 		t.Fatal(all, err)
 	}
 	if all, err := s.DailyTaskWaits(ctx, other.ID, nil, 5); err != nil || all.Total != 2 {

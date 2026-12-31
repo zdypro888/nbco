@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: store/task_waits.go
-        hash: sha256:0da94d8603f283aa00444d013a8beb6a9f0a1603d6319dd0028450a50b4e2a79
+        hash: sha256:678aef4097be160d723a810353f578c62ab612fc7a7a8098304e9a4ef7a45f89
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:46:03.81458Z
@@ -21,3 +21,25 @@ nodes:
         - 等待时长
         - 管理瓶颈
         - task_waits
+    - id: store/task_waits.go#ActiveWait
+      level: decl
+      anchor:
+        file: store/task_waits.go
+        symbol: ActiveWait
+        hash: sha256:791dc3066fe4fee5b91753b24e5f2a8708ac569edb1dd43400de341b18cd2f07
+        struct_hash: sha256:eb9f5c5bec42feb79b0519ad76e3948ca7aabb728ce838ed8ab5a7cb3fdeb046
+        doc_struct_hash: sha256:eb9f5c5bec42feb79b0519ad76e3948ca7aabb728ce838ed8ab5a7cb3fdeb046
+        lines: [44, 53]
+      status: fresh
+      since: 2026-12-31T02:11:56.327319Z
+    - id: store/task_waits.go#Store.taskWaits
+      level: function
+      anchor:
+        file: store/task_waits.go
+        symbol: Store.taskWaits
+        hash: sha256:13c105132da4c88ec6d7136181f85168dd1c43d8cc5b51dd6b0ec962782fadc3
+        struct_hash: sha256:0d7dec94990bfd8970e3de6d1749af42110ce44675e40b639d04da25cd667ede
+        doc_struct_hash: sha256:0d7dec94990bfd8970e3de6d1749af42110ce44675e40b639d04da25cd667ede
+        lines: [112, 205]
+      status: fresh
+      since: 2026-12-31T02:11:56.32815Z

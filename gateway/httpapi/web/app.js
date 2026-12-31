@@ -360,8 +360,8 @@ function renderContent(question) {
     el.innerHTML = renderCommandRoute();
     el.querySelector("[data-extensions]")?.addEventListener("click", () =>
       openExtensions({ me:state.me, signal:state.controller.signal, esc, fmtTime, api }));
-    mountToday(el.querySelector("[data-today]"),state,{esc,icon,fmtTime,api,invoke:invokeTool,open:openDayItem});
-    mountWaits(el.querySelector("[data-waits]"),state.controller.signal,{esc,fmtTime,api,open:id=>loadRoute("tasks",{taskID:id})});
+    const onToday = mountWaits(el.querySelector("[data-waits]"),state.controller.signal,{esc,fmtTime,api,open:id=>loadRoute("tasks",{taskID:id})});
+    mountToday(el.querySelector("[data-today]"),state,{esc,icon,fmtTime,api,invoke:invokeTool,open:openDayItem,onToday});
     break;
   }
   if (state.route === "ops" || state.route === "learning") labelTables(el);

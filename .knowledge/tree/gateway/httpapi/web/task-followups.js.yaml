@@ -12,8 +12,9 @@ nodes:
         - id: e_11b855d1
           kind: contract
           text: AI 结果只能重排本页且版本匹配的行，操作必须来自人工选择并展示确认清单。按数据库返回的事件倒序识别最新一条，不能信任模型给出的顺序、标题或操作。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T02:10:06.871006Z
+          confirmed_at: 2026-12-31T02:12:13.500126Z
           author: codex
       keywords:
         - openfollowups

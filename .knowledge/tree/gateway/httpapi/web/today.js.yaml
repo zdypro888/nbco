@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/today.js
-        hash: sha256:7cd6d207dc54f31251827de755d43e64b77ee0281003ec606980126967f628ce
+        hash: sha256:c0501d70449b1d891fc1fa549872175015473f9d96e86820720ce479c107bab9
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:40:59.838392Z

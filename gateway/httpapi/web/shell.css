@@ -673,6 +673,8 @@ body:has(.login, .connecting) { background: white; }
  .day-line select {width:68px;min-height:36px}
 }
 
+.wait-shared > summary {border-top:1px solid var(--line);padding:14px var(--day-pad);font-size:13px;color:var(--muted);cursor:pointer}
+.wait-shared > summary:hover {color:var(--blue)}
 .wait-item, .wait-stats {border-top:1px solid var(--line);padding:12px var(--day-pad);font-size:13px;color:var(--muted);overflow-wrap:anywhere;line-height:1.65}
 .wait-item>div {display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .wait-item b {margin-left:auto;font-size:12px;font-weight:500}

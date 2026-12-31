@@ -62,10 +62,12 @@ export function mountToday(root, owner, ui) {
       root.hidden=!html;
       if(root.innerHTML!==html)root.innerHTML=html;
       page=data;
+      ui.onToday?.(later ? [] : data.items);
     } catch {
       if (seq!==generation || signal.aborted) return;
       root.hidden=false;
       page=null;
+      ui.onToday?.([]);
       root.innerHTML='<button class="text-link" data-refresh>重新读取今日待办</button>';
     }
   }

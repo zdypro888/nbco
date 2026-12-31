@@ -43,6 +43,7 @@ type WaitTask struct {
 
 type ActiveWait struct {
 	WaitSegment
+	Revision   int64      `json:"revision"`
 	Current    WaitTask   `json:"current"`
 	Upstream   []WaitTask `json:"upstream"`
 	Downstream []WaitTask `json:"downstream"`
@@ -173,8 +174,8 @@ func (s *Store) taskWaits(ctx context.Context, viewer int64, days, limit, offset
 			}
 			// Filter before the limit, so a duplicate doesn't displace
 			// someone else's actionable review. Preserve the full statistics.
-			if seg.End == nil && !deferred && listed[seg.ID] != revision {
-				r.Items = append(r.Items, ActiveWait{WaitSegment: seg})
+			if shown, ok := listed[seg.ID]; seg.End == nil && !deferred && (!ok || shown != revision) {
+				r.Items = append(r.Items, ActiveWait{WaitSegment: seg, Revision: revision})
 			}
 		}
 	}

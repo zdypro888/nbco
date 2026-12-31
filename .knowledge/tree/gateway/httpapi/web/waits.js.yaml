@@ -4,7 +4,21 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/waits.js
-        hash: sha256:92518e7d23e0c988df9451ee624d76dbf01060d941d6af3b52b1caf6cc453226
+        hash: sha256:f9c978b86599edb0acd491d3f4d9e6965d717f36b6591b3136135601c78f43a8
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T16:46:03.815557Z
+      entries:
+        - id: e_51a88fde
+          kind: contract
+          text: 团队等待保留原始总数和明细。只在首页当前显示的个人待办是相同任务、版本和决策时折叠。切换页、来源、稍后或待办读取失败时不可继续折叠已经不在页面的工作。
+          confidence: verified
+          at: 2026-12-31T02:11:55.928076Z
+          confirmed_at: 2026-12-31T02:12:12.947675Z
+          author: codex
+      keywords:
+        - mountwaits
+        - waitrows
+        - 团队等待
+        - 折叠等待
+        - 今日待办

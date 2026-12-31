@@ -9,7 +9,7 @@ export function waitTime(seconds) {
   return minutes?minutes+" 分钟":"不足 1 分钟";
 }
 
-export function waitRows(report,offset,{esc,fmtTime}) {
+export function waitRows(report,offset,{esc,fmtTime},today=[]) {
   const {total,days,items,stages}=report;
   if(!total&&!stages.some(s=>s.ended))return "";
   const link=t=>`<button class="text-link" data-task="${Number(t.id)}">#${Number(t.id)} ${esc(t.title)}</button>`;
@@ -30,6 +30,15 @@ export function waitRows(report,offset,{esc,fmtTime}) {
         ${w.affected>w.downstream.length?"仅显示前 10 项":""}</details>`:""}
     </article>`;
   }
+  // Only collapse what is actually visible above, never a new submission
+  // or a separate dependency decision for the same project.
+  const shared=[],separate=[];
+  for (const item of items) {
+    const match = item.revision && today.some(t=>t.kind==="task" && t.id===item.id &&
+      t.revision===item.revision && !t.until && (
+        item.stage==="review" && t.status==="done" || item.stage==="input" && t.needs_input));
+    (match ? shared : separate).push(item);
+  }
   const stats=stages.map(s=>{
     const n=s.open+s.ended-s.unknown;
     if(!n&&!s.unknown)return "";
@@ -40,7 +49,11 @@ export function waitRows(report,offset,{esc,fmtTime}) {
   }).join("");
   return `<div class="section-head"><h2>团队等待</h2><span class="count">${total}</span>
     <span class="spacer"></span><button class="text-link" data-sync>刷新</button></div>
-    ${items.map(row).join("")}
+    ${separate.map(row).join("")}
+    ${shared.length ? `<details class="wait-shared">
+      <summary>${shared.length} 项已列入今日待办 · 查看等待详情</summary>
+      ${shared.map(row).join("")}
+    </details>` : ""}
     ${total>size?`<div class="day-pager"><button class="text-link" data-offset="${offset-size}" ${offset?"":"disabled"}>上一页</button>
       ${1+offset/size} / ${Math.ceil(total/size)}
       <button class="text-link" data-offset="${offset+size}" ${offset+size>=total?"disabled":""}>下一页</button></div>`:""}
@@ -53,19 +66,28 @@ export function waitRows(report,offset,{esc,fmtTime}) {
 
 export function mountWaits(root,signal,ui) {
   if(!root)return;
-  let days=7,offset=0,seq=0;
+  let days=7,offset=0,seq=0,report,today=[],lastHTML;
+  function render() {
+    if(!report || signal.aborted || !root.isConnected)return;
+    const html=waitRows(report,offset,ui,today);
+    if(html===lastHTML)return;
+    const expanded=[".wait-stats",".wait-shared"].filter(selector=>root.querySelector(selector)?.open);
+    root.innerHTML=lastHTML=html;
+    root.hidden=!html;
+    for(const selector of expanded)root.querySelector(selector)?.setAttribute("open","");
+  }
   async function load(){
     const current=++seq;
-    const expanded=root.querySelector(".wait-stats")?.open;
+    report=null;
     try{
       const data=await ui.api("/api/admin/task-waits?days="+days+"&offset="+offset,{quiet:true,signal});
       if(current!==seq||signal.aborted||!root.isConnected)return;
       if(!data.items.length&&offset){offset=0;return load();}
-      root.innerHTML=waitRows(data,offset,ui);
-      root.hidden=!root.innerHTML;
-      if(expanded&&!root.hidden)root.querySelector(".wait-stats").open=true;
+      report=data;
+      render();
     }catch{
       if(signal.aborted||current!==seq)return;
+      lastHTML=null;
       root.hidden=false;
       root.innerHTML='<button class="text-link" data-sync>重新读取团队等待</button>';
     }
@@ -80,4 +102,5 @@ export function mountWaits(root,signal,ui) {
     void load();
   };
   void load();
+  return rows=>{today=rows;render();};
 }

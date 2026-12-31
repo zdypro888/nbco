@@ -12,8 +12,9 @@ nodes:
         - id: e_c9c70cc9
           kind: contract
           text: 模型仅在显式请求时生成建议。试算只交出汇总统计。追问用指定待核对版本的最少数据，排除人员、票号、商家和原始说明。返回前重新检查权限与版本，追问不得写进决定是否再次确认的 checks。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T00:26:12.454848Z
+          confirmed_at: 2026-12-31T02:11:55.441484Z
           author: codex
       keywords:
         - preview_expense_policy

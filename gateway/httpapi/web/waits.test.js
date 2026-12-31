@@ -13,3 +13,20 @@ test("task waits show the decision, impact, missing starts and clipped time",()=
   assert.equal(waitTime(3671),"1 小时 1 分");
   assert.equal(waitTime(86400*8),"8 天 0 小时");
 });
+
+test("only collapse matching visible decisions, preserve other work and totals",()=>{
+  const ui={esc:String,fmtTime:String};
+  const one={id:1,title:"复核",stage:"review",revision:3,upstream:[],current:{actors:["负责人"],action:"验收"}};
+  const two={...one,id:2,stage:"input",title:"答复"};
+  const report={total:2,days:7,items:[one,two],stages:[]};
+  const mine={kind:"task",id:1,status:"done",revision:3};
+  const show=rows=>waitRows(report,0,ui,rows);
+  const html=show([mine]);
+  assert.match(html,/团队等待<\/h2><span class="count">2<\/span>/);
+  assert.match(html,/#2 答复[\s\S]*1 项已列入今日待办[\s\S]*#1 复核/);
+  assert.match(show([mine,{...mine,id:2,status:"awaiting_input",needs_input:true}]),/2 项已列入/);
+  for (const changed of [{kind:"custom"},{revision:2},{until:"明天"},{status:"in_progress"}]) {
+    assert.doesNotMatch(show([{...mine,...changed}]),/wait-shared/);
+  }
+  assert.doesNotMatch(waitRows({...report,items:[{...one,stage:"dependency"}]},0,ui,[mine]),/wait-shared/);
+});
