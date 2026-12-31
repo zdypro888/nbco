@@ -6,6 +6,22 @@ export function onShellEvent(type, handler, capture = false) {
   }, capture);
 }
 
+// A device preference, independent of the signed-in identity. Keep it on
+// <html> so a shell rebuild or a login in the same WebView retains the choice.
+const solidKey = "nbco_reduce_transparency";
+export function restoreAppearance(html) {
+  try { html.toggleAttribute("data-solid", localStorage.getItem(solidKey) === "1"); }
+  catch { /* Private WebViews may disallow storage. */ }
+}
+
+export function setSolidSurfaces(html, solid) {
+  html.toggleAttribute("data-solid", solid);
+  try {
+    if (solid) localStorage.setItem(solidKey, "1");
+    else localStorage.removeItem(solidKey);
+  } catch { /* The preference still applies in this document. */ }
+}
+
 // The task board and live task views must agree on submission and acceptance.
 const states = {
   active: ["green", "活跃"],
@@ -73,7 +89,7 @@ export function morePages(state, pages, ui) {
     </nav>`;
 }
 
-export function renderShell(state, pages, { esc, icon, brand, mark, indicator, model, workers, telegram, unread, canCreate }) {
+export function renderShell(state, pages, { esc, icon, brand, mark, indicator, model, workers, telegram, unread, canCreate, solid }) {
   const { route, search, logsOpen, collapsed } = state;
   const current = pages.find(page => route === page[0]);
   const home = route === "command" && !search;
@@ -120,12 +136,13 @@ export function renderShell(state, pages, { esc, icon, brand, mark, indicator, m
       <span class="spacer"></span>
       ${action("show-search", "search", "搜索")}
       <details class="system-info">
-        <summary aria-label="运行状态 · ${indicator.label}" title="运行状态"><span data-model-status><span class="dot ${indicator.color}"></span>${indicator.label}</span>${icon("activity")}${icon("chevron-down")}</summary>
+        <summary aria-label="运行状态与外观 · ${indicator.label}" title="运行状态与外观"><span data-model-status><span class="dot ${indicator.color}"></span>${indicator.label}</span>${icon("activity")}${icon("chevron-down")}</summary>
         <div class="system-popover">
           <strong>运行状态</strong><span class="mobile-status">${indicator.label}</span>
           <span>${icon("activity")}${telegram ? "Telegram" : "Web"}</span>
           <span data-worker-count title="实时在线或最近活跃 / 已启用的 AI 员工">${esc(workers)}</span>
           ${state.me.is_superadmin ? `<button data-route="model" title="模型管理 · ${esc(state.currentModel || "未设置")}">${icon("brain")}<span class="status-model-name">${esc(model)}</span>${icon("chevron-right")}</button>` : ""}
+          <label class="appearance">降低透明度<input type="checkbox" role="switch" data-solid-toggle ${solid ? "checked" : ""}></label>
         </div>
       </details>
       ${action("refresh", "refresh", "刷新")}

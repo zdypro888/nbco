@@ -86,7 +86,7 @@ nodes:
         hash: sha256:0f8eb1ef0ea5472d202081776d60779a276cc309e4c2c03b4f63f62754ed495f
         struct_hash: sha256:955538bcde47f59e32c0c52e92f80d065124546e795a1a50aef7cbe81a674684
         doc_struct_hash: sha256:955538bcde47f59e32c0c52e92f80d065124546e795a1a50aef7cbe81a674684
-        lines: [80, 84]
+        lines: [80, 85]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#LLMConfig

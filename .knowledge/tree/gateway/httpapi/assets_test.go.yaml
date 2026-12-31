@@ -6,8 +6,15 @@ nodes:
         file: gateway/httpapi/assets_test.go
         hash: sha256:cfbb69a87fa274802fd97f5a6a2366673b710acaea463e61a356003ff27b50c9
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-12-28T17:54:01.392127Z
+      entries:
+        - id: e_f4aea75a
+          kind: contract
+          text: TestEmbeddedControlCenterAssets 使用打包后文件核对 JS 相对 import 和 CSS url(./...) 依赖并逐个检查版本化缓存、gzip 与 ETag。新增图案使用相对 URL 并同步 httpapi.go 的 webAssets 清单，磁盘上单独有文件不会使线上可用。
+          confidence: inferred
+          at: 2026-12-31T09:52:07.646311Z
+          author: codex
     - id: gateway/httpapi/assets_test.go#TestEmbeddedControlCenterAssets
       level: function
       anchor:

@@ -1,9 +1,15 @@
 /* Reserve space for page controls. Include the SDK menu and content in one
    column, so layouts get the full available width even on a tablet. */
-.route-workspace:not(.searching) .main-shell > .content { padding: 0; overflow: hidden; }
+.route-workspace:not(.searching) .main-shell > .content {
+  padding: 0;
+  margin: 14px 16px 16px;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
 .ihtml-workspace-shell {
   height: 100%; min-width: 0; display: flex; flex-direction: column;
-  background: var(--panel);
+  background: var(--glass);
 }
 .workspace-strip { flex: none; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-inline-start: var(--gutter); }
 .workspace-strip:has([data-action=all-pages]:not([hidden])) { border-bottom: 1px solid var(--line); }
@@ -14,18 +20,17 @@
 .page-directory .page-shelf a:hover { background: var(--panel-soft); }
 .ihtml-workspace-menu { flex: 1; min-width: 0; overflow: auto; scrollbar-width: thin; }
 #ihtmlWorkspaceMenu .ihtml-hostmenu {
-  flex-direction: row; gap: 18px; width: max-content; min-width: 100%;
-  padding: 0 14px;
+  flex-direction: row; gap: 6px; width: max-content; min-width: 100%;
+  padding: 6px;
 }
 #ihtmlWorkspaceMenu .ihtml-hostmenu:empty { display: none; }
 #ihtmlWorkspaceMenu .mi {
-  flex: none; width: auto; max-width: min(240px, 70vw); min-height: 48px;
-  padding: 8px 4px; border-radius: 0; color: var(--muted);
-  border-bottom: 2px solid transparent;
+  flex: none; width: auto; max-width: min(240px, 70vw); min-height: 38px;
+  padding: 8px 14px; border-radius: 22px; color: var(--muted);
 }
 #ihtmlWorkspaceMenu .mi > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#ihtmlWorkspaceMenu .mi.active { background: transparent; border-color: var(--blue); color: var(--blue); font-weight: 600; }
-#ihtmlWorkspace { min-width: 0; min-height: 0; flex: 1; }
+#ihtmlWorkspaceMenu .mi.active { background: var(--panel); box-shadow: var(--lens); color: var(--blue); font-weight: 600; }
+#ihtmlWorkspace { min-width: 0; min-height: 0; flex: 1; background: var(--panel); }
 #ihtmlWorkspace > .ihtml-root {
   display: flex; flex-direction: column; height: 100%; min-height: 0;
   --ui-primary: var(--blue);
@@ -41,7 +46,7 @@
   background: var(--ui-surface); border-top: 1px solid var(--ui-border);
   justify-content: flex-end; backdrop-filter: none;
 }
-#ihtmlWorkspace .ihtml-actions > button { box-shadow: none; border-radius: 9px; font-weight: 550; min-height: 40px; }
+#ihtmlWorkspace .ihtml-actions > button { box-shadow: none; border-radius: 20px; font-weight: 550; min-height: 40px; }
 #ihtmlWorkspace .ihtml-settings-entry { border-color: var(--ui-border); }
 #ihtmlWorkspace nbco-data-view { margin: 0 auto 16px; max-width: 1280px; }
 #ihtmlWorkspace .ihtml-empty:not(.ihtml-error-state) > button { border-radius: 10px; }
@@ -57,6 +62,7 @@
 .assistant-tools [data-draft-status]:not(:empty) { flex-basis: 100%; }
 @media (max-width: 860px) {
   .assistant-tools button { min-height: 40px; }
+  .route-workspace:not(.searching) .main-shell > .content { margin: 9px 6px 4px; border-radius: 16px; }
   .workspace-strip { padding-inline-start: 4px; }
 }
 .assistant-tools [data-created-pages] { flex: 1; min-width: 0; }
@@ -68,7 +74,7 @@
 [data-draft-status]:not(:empty) { display: block; font-size: 13px; color: var(--amber); }
 .workspace-strip [data-draft-status]:not(:empty) { padding: 8px var(--gutter); }
 @media (max-width: 660px) {
-  #ihtmlWorkspaceMenu .ihtml-hostmenu { gap: 12px; }
+  #ihtmlWorkspaceMenu .ihtml-hostmenu { gap: 2px; padding: 4px; }
   #ihtmlWorkspace .ihtml-actions > button { min-height: 44px; }
   .assistant-tools { gap: 4px; padding-block: 5px; }
 }
@@ -89,8 +95,10 @@ body:has(.assistant-panel[open]) { overflow: hidden; }
   margin: var(--app-safe-top) var(--app-safe-right) var(--app-safe-bottom) auto;
   box-shadow: -6px 0 40px rgb(20 33 65 / 10%);
 }
-.assistant-panel::backdrop { background: rgb(17 29 50 / 25%); }
-.assistant-panel .assistant-tools { padding-inline: 16px; }
+@media (min-width: 661px) {
+  .assistant-panel[open] { border-radius: 24px 0 0 24px; }
+}
+.assistant-panel .assistant-tools { padding-inline: 16px; background: linear-gradient(120deg, #eff7ff, #f3efff); }
 .assistant-panel [data-close] { background: transparent; color: var(--muted); }
 .assistant-panel [data-created-pages]:not(:empty) { order: 2; flex-basis: 100%; }
 .assistant-panel [data-action=forget-scope] {

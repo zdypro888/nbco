@@ -1,7 +1,7 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
-import { onShellEvent, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
+import { onShellEvent, restoreAppearance, setSolidSurfaces, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
 import { shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
@@ -26,6 +26,7 @@ import {
 } from "./library.js";
 
 const root = document.querySelector("#root");
+restoreAppearance(document.documentElement);
 const brandName = String(root?.dataset.brandName || "nbco").trim() || "nbco";
 const brandMark = brandName.toLowerCase() === "nbco" ? "" : Array.from(brandName)[0]?.toUpperCase();
 // Normal browsers and private networks should not depend on telegram.org.
@@ -303,7 +304,7 @@ function shellMarkup() {
     esc, icon, brand: brandName, mark: brandMark, telegram: !!tg,
     indicator: modelIndicator(state), model: shortModel(state.currentModel),
     workers: workerCount(), unread: unreadLabel(state.me.unread_notifications),
-    canCreate: canUseTool("assign_task"),
+    canCreate: canUseTool("assign_task"), solid: document.documentElement.hasAttribute("data-solid"),
   });
 }
 
@@ -2573,7 +2574,7 @@ async function startUpgrade() {
 function updateModelDisplay(error) {
   const status = document.querySelector("[data-model-status]");
   const indicator = modelIndicator(state);
-  status?.closest("summary")?.setAttribute("aria-label", `运行状态 · ${indicator.label}`);
+  status?.closest("summary")?.setAttribute("aria-label", `运行状态与外观 · ${indicator.label}`);
   if (status) status.innerHTML = `<span class="dot ${indicator.color}"></span>${indicator.label}`;
   const mobile = document.querySelector(".mobile-status");
   if (mobile) mobile.textContent = indicator.label;
@@ -2839,6 +2840,10 @@ onShellEvent("input", event => {
 });
 
 onShellEvent("change", event => {
+  if (event.target.matches(".system-info [data-solid-toggle]")) {
+    setSolidSurfaces(document.documentElement, event.target.checked);
+    return;
+  }
   if (event.target.matches("[data-more-filters]") && event.target.value) {
     void changeBoard({ filter: event.target.value });
     return;

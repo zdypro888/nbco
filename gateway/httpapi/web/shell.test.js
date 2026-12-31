@@ -91,3 +91,35 @@ test('delegated controls ignore embedded UI without suppressing SDK handlers', a
   }
   assert.equal(hits, 1);
 });
+
+test('the appearance switch persists a device flag and tolerates blocked storage', async t => {
+  const { pagesFor, renderShell, restoreAppearance, setSolidSurfaces } = await import('./shell.js');
+  const saved = new Map();
+  const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  t.after(() => {
+    if (storage) Object.defineProperty(globalThis, 'localStorage', storage);
+    else delete globalThis.localStorage;
+  });
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: k => saved.get(k), setItem: (k, v) => saved.set(k, v), removeItem: k => saved.delete(k) },
+  });
+  const html = { toggleAttribute(key, on) { this[key] = on; } };
+  const shell = () => renderShell({ route: 'command', me: { name: 'demo' } }, pagesFor(false, false),
+    { ...ui, solid: html['data-solid'] });
+  restoreAppearance(html);
+  assert.doesNotMatch(shell(), /data-solid-toggle checked/);
+  setSolidSurfaces(html, true);
+  assert.deepEqual([...saved], [['nbco_reduce_transparency', '1']]);
+  delete html['data-solid'];
+  restoreAppearance(html);
+  assert.match(shell(), /data-solid-toggle checked/);
+  setSolidSurfaces(html, false);
+  assert.equal(saved.size, 0);
+  Object.defineProperty(globalThis, 'localStorage', { get() { throw Error('blocked'); } });
+  restoreAppearance(html);
+  setSolidSurfaces(html, true);
+  assert.match(shell(), /data-solid-toggle checked/);
+  setSolidSurfaces(html, false);
+  assert.doesNotMatch(shell(), /data-solid-toggle checked/);
+});
