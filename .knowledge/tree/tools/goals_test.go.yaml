@@ -13,12 +13,27 @@ nodes:
       anchor:
         file: tools/goals_test.go
         symbol: openToolsTestStore
-        hash: sha256:0dd1ddac6c9d68221aea35c4ef90dd502a526efecf468e1abee7499cc6bc8e34
-        struct_hash: sha256:613e72d565a4b6cc1928076d3b7236de28c33d742acc146e29640378231d056f
-        doc_struct_hash: sha256:613e72d565a4b6cc1928076d3b7236de28c33d742acc146e29640378231d056f
+        hash: sha256:937a24072335dc63aef8b5c5db1777ee518fcf6733b3316c5fc7a535b2bda34b
+        struct_hash: sha256:50bd802909e56117030881578d9a7d4bf02f87c7087a8f3c40b90de0683bc2a4
+        doc_struct_hash: sha256:50bd802909e56117030881578d9a7d4bf02f87c7087a8f3c40b90de0683bc2a4
         lines: [17, 48]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_c02acddb
+          kind: pitfall
+          text: openToolsTestStore 持有 advisory lock 7767002 并清空 users 等表。其他包的集成测试并不全部使用这把锁，例如 chat 的群消息记录会持有刚创建的用户编号。并发的多轮 go test 必须各用独立测试库，单轮用 -p 1。否则清理会干扰另一轮的外键与统计断言。
+          confidence: inferred
+          at: 2026-12-31T08:18:52.913682Z
+          author: codex
+      keywords:
+        - tools truncate users
+        - testunknowngroupspeakerisnotattributedtotranscriptowner
+        - chat sessions fixture
+        - nbco_test_pg_dsn
+        - chat_sessions_user_id_fkey
+        - opentoolsteststore
+        - 并发测试库
     - id: tools/goals_test.go#mkToolsUser
       level: function
       anchor:

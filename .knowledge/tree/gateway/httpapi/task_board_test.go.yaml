@@ -30,3 +30,17 @@ nodes:
         lines: [19, 50]
       status: fresh
       since: 2026-12-28T16:06:23.798522Z
+      entries:
+        - id: e_e25bca1a
+          kind: contract
+          text: openAdminAPIFixture 会清空测试库并重置身份序列。需要跨多次请求观察同一身份或票据的授权变化时，复用一份 fixture，在请求之间调整参与关系。不能中途再开 fixture，否则会丢失历史或等待本测试持有的数据库锁。
+          confidence: inferred
+          at: 2026-12-31T08:27:04.913813Z
+          author: codex
+      keywords:
+        - openadminapifixture
+        - 成员权限
+        - 测试账号
+        - nbco_test_pg_dsn
+        - 任务参与关系
+        - 工作台票据

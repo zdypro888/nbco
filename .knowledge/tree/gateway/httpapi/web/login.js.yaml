@@ -8,3 +8,17 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:50:59.485155Z
+      entries:
+        - id: e_f04feb2a
+          kind: pitfall
+          text: mountLogin 先画包含品牌的连接状态，再读取 GET /api/bootstrap 决定登录、首位管理员与 Telegram 引导。页面加载或品牌出现并不表示初始化完成。测试登录入口时应等待表单和初始化结果，并检查连接失败提示，避免把拦截请求的测试策略误判为线上错误。
+          confidence: inferred
+          at: 2026-12-31T08:27:04.555454Z
+          author: codex
+      keywords:
+        - 登录
+        - bootstrap
+        - mountlogin
+        - 无法连接服务
+        - 初始化
+        - 首位管理员
