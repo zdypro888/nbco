@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/workspace.test.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/workspace.test.js
+        hash: sha256:3e841fac5a4c9e6f6a7e99b570a3ff20e1ab8db1bb344546936a8946e2c13cc9
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T07:37:07.898661Z

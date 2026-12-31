@@ -1,3 +1,78 @@
+/* Reserve space for page controls. Include the SDK menu and content in one
+   column, so layouts get the full available width even on a tablet. */
+.route-workspace:not(.searching) .main-shell > .content { padding: 0; overflow: hidden; }
+.ihtml-workspace-shell {
+  height: 100%; min-width: 0; display: flex; flex-direction: column;
+  background: var(--panel);
+}
+.workspace-strip { flex: none; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-inline-start: var(--gutter); }
+.workspace-strip:has([data-action=all-pages]:not([hidden])) { border-bottom: 1px solid var(--line); }
+.workspace-strip [data-draft-status] { flex-basis: 100%; }
+.workspace-strip .icon-btn { min-height: 44px; }
+.page-directory > input { margin-bottom: 12px; }
+.page-directory .page-shelf p { color: var(--muted); }
+.page-directory .page-shelf a:hover { background: var(--panel-soft); }
+.ihtml-workspace-menu { flex: 1; min-width: 0; overflow: auto; scrollbar-width: thin; }
+#ihtmlWorkspaceMenu .ihtml-hostmenu {
+  flex-direction: row; gap: 18px; width: max-content; min-width: 100%;
+  padding: 0 14px;
+}
+#ihtmlWorkspaceMenu .ihtml-hostmenu:empty { display: none; }
+#ihtmlWorkspaceMenu .mi {
+  flex: none; width: auto; max-width: min(240px, 70vw); min-height: 48px;
+  padding: 8px 4px; border-radius: 0; color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+#ihtmlWorkspaceMenu .mi > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ihtmlWorkspaceMenu .mi.active { background: transparent; border-color: var(--blue); color: var(--blue); font-weight: 600; }
+#ihtmlWorkspace { min-width: 0; min-height: 0; flex: 1; }
+#ihtmlWorkspace > .ihtml-root {
+  display: flex; flex-direction: column; height: 100%; min-height: 0;
+  --ui-primary: var(--blue);
+}
+#ihtmlWorkspace > .ihtml-root > .ihtml-app {
+  min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain;
+  padding: var(--gutter); scroll-padding: 16px;
+}
+#ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> :is(.ui-page, .ihtml-shell, .ihtml-runtime-root)) { padding: 0; }
+#ihtmlWorkspace > .ihtml-root > .ihtml-actions {
+  flex: none; position: static; margin: 0; width: 100%; border: 0;
+  padding: 10px var(--gutter); border-radius: 0; box-shadow: none;
+  background: var(--ui-surface); border-top: 1px solid var(--ui-border);
+  justify-content: flex-end; backdrop-filter: none;
+}
+#ihtmlWorkspace .ihtml-actions > button { box-shadow: none; border-radius: 9px; font-weight: 550; min-height: 40px; }
+#ihtmlWorkspace .ihtml-settings-entry { border-color: var(--ui-border); }
+#ihtmlWorkspace nbco-data-view { margin: 0 auto 16px; max-width: 1280px; }
+#ihtmlWorkspace .ihtml-empty:not(.ihtml-error-state) > button { border-radius: 10px; }
+.assistant-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px var(--gutter); border-bottom: 1px solid var(--line);
+}
+.assistant-tools h1 { font-size: 17px; margin: 0 10px 0 0; font-weight: 600; }
+.assistant-tools button { background: var(--panel-soft); color: var(--blue); min-height: 36px; }
+.assistant-tools [data-action=clear-display] { background: transparent; color: var(--muted); }
+.assistant-tools [data-draft-status]:not(:empty) { flex-basis: 100%; }
+@media (max-width: 860px) {
+  .assistant-tools h1 { display: none; }
+  .assistant-tools button { min-height: 40px; }
+  .workspace-strip { padding-inline-start: 4px; }
+}
+.assistant-tools [data-created-pages] { flex: 1; min-width: 0; }
+[data-created-pages]:not(:empty) {
+  display: flex; overflow: auto; gap: 6px; align-items: center;
+  font-size: 13px; white-space: nowrap; color: var(--muted);
+}
+[data-created-pages] a { width: auto; flex: none; max-width: min(260px, 70vw); padding: 6px; color: var(--blue); }
+[data-draft-status]:not(:empty) { display: block; font-size: 13px; color: var(--amber); }
+.workspace-strip [data-draft-status]:not(:empty) { padding: 8px var(--gutter); }
+@media (max-width: 660px) {
+  #ihtmlWorkspaceMenu .ihtml-hostmenu { gap: 12px; }
+  #ihtmlWorkspace .ihtml-actions > button { min-height: 44px; }
+  .assistant-tools { gap: 4px; padding-block: 5px; }
+  .assistant-tools [data-created-pages]:not(:empty) { order: 2; flex-basis: 100%; }
+}
+
 /* A data view adapts to its own slot, including a narrow desktop column. */
 nbco-data-view {
   container-type: inline-size;

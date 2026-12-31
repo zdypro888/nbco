@@ -1,13 +1,13 @@
 // Shared navigation and home views. Access comes from the caller's live capabilities.
 export function pagesFor(admin, workflows, worker = false) {
   const pages = [
-    ["command", "home", "首页", "工作空间"],
+    ["command", "home", "首页", ""],
     ["tasks", "checkbox", "任务", ""],
     ["chat", "sparkles", "AI 助手", ""],
-    ["files", "folder", "文件", ""],
+    ["workspace", "layout-dashboard", "我的页面", ""],
+    ["files", "folder", "文件", "工作"],
     ...(worker ? [] : [["expenses", "receipt", "费用", ""]]),
     ["schedules", "calendar-time", "提醒", ""],
-    ["workspace", "apps", "动态工作台", ""],
     ["people", "users", "团队成员", "团队"],
   ];
   if (admin || workflows) pages.push(["workers", "robot", "AI 员工", ""]);
@@ -53,10 +53,10 @@ export function renderShell(state, pages, { esc, icon, brand, mark, indicator, m
   const action = (name, ico, label, style = "") => `<button class="${style || "icon-btn"}" data-action="${name}" title="${label}" aria-label="${label}">
     ${icon(ico)}${style ? `<span>${label}</span>` : ""}</button>`;
   const logo = `<span class="brand-mark" aria-hidden="true">${esc(mark)}</span><span>${esc(brand)}</span>`;
-  const primary = route === "workspace" && !search ? "" : chat
+  const primary = route === "workspace" && !search ? action("create-page", "plus", "新建页面", "btn primary") : chat
     ? action("chat-history", "history", "对话记录", "btn subtle") + action("new-topic", "plus", "新话题", "btn primary")
-    : home && canCreate ? action("compose-task", "plus", "创建任务", "btn primary")
-    : action("focus-chat", "sparkles", "问助手", home ? "btn primary" : "btn assistant-link");
+    : home ? (canCreate ? action("compose-task", "plus", "创建任务", "btn") : "")
+    : action("focus-chat", "sparkles", "问助手", "btn assistant-link");
   return `<div class="app route-${esc(route)}${search ? " searching" : ""}${logsOpen ? "" : " logs-folded"}${collapsed ? " rail" : ""}">
     <aside class="sidebar">
       <button class="brand" data-route="command" title="${esc(brand)} 首页" aria-label="${esc(brand)} 首页">${logo}</button>
@@ -115,16 +115,22 @@ export function greeting(name, draft, { icon, esc }, now = new Date()) {
   const hello = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
   const date = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
   return `<header class="welcome">
-    <div class="panorama" aria-hidden="true"></div>
     <div class="welcome-copy">
-      <div class="today">${icon("calendar")}${esc(date)}</div>
       <h1>${hello}${name ? `，${esc(name)}` : ""}</h1>
+      <span class="today">${icon("calendar")}${esc(date)}</span>
     </div>
     <form class="assistant-start" id="assistant-start">
-      ${icon("sparkles")}
-      <input type="text" name="goal" value="${esc(draft || "")}" maxlength="8000" enterkeyhint="send" autocomplete="off" aria-label="告诉 AI 助手你的工作目标" placeholder="有什么需要我帮忙的？">
-      <button aria-label="发送给 AI 助手" title="发送给 AI 助手">${icon("arrow-up")}</button>
+      <textarea name="goal" rows="2" maxlength="8000" enterkeyhint="send" aria-label="告诉 AI 助手你的工作目标">${esc(draft || "")}</textarea>
+      <div class="goal-controls">
+        <div role="group" aria-label="助手模式">
+          <button type="button" data-mode="chat">${icon("sparkles")}对话</button>
+          <button type="button" data-mode="page">${icon("layout-dashboard")}生成页面</button>
+        </div>
+        <span class="spacer"></span><span class="goal-hint">Shift + Enter 换行</span>
+        <button type="submit" aria-label="发送给 AI 助手" disabled>${icon("arrow-up")}</button>
+      </div>
     </form>
+    <div class="goal-prompts" role="group" aria-label="填写示例"></div>
   </header>`;
 }
 
@@ -133,7 +139,7 @@ export function shortcuts(canInvite, icon) {
     ["go-files", "folder-up", "上传文件"],
     ["create-schedule", "calendar-time", "新建提醒"],
     canInvite ? ["invite-member", "user-plus", "邀请成员"] : ["open-inbox", "bell", "站内通知"],
-    ["draft-goal", "sparkles", "拆解目标"],
+    ["chat-history", "history", "对话记录"],
   ];
   return `<section class="surface shortcuts"><h2>快捷操作</h2>
     <div>${actions.map(([action, ico, label]) =>
@@ -151,8 +157,7 @@ export function agenda(items, more, { icon, esc, fmtTime, scheduleTitle }) {
       `<button class="agenda-item" data-select-kind="schedule" data-id="${s.id}" aria-controls="inspector">
         <span>${esc(scheduleTitle(s))}</span><time title="本地时间">${esc(fmtTime(s.fire_at))}</time>
       </button>`).join("") : `<div class="agenda-empty">
-        ${icon("calendar-time")}
-        <p>还没有安排提醒</p>
+        <p>暂无提醒</p>
         <button class="text-link" data-action="create-schedule">${icon("plus")}新建提醒</button>
       </div>`}
   </section>`;

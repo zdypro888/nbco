@@ -1,0 +1,39 @@
+schema: 1
+nodes:
+    - id: gateway/httpapi/web/workspace.js
+      level: file
+      anchor:
+        file: gateway/httpapi/web/workspace.js
+        hash: sha256:7de69f3ffaacd497cdf02953c54d699c7e22e129d2cfc1b529209f8579b35e2b
+        lines: [0, 0]
+      status: fresh
+      since: 2026-12-31T07:37:07.89845Z
+      entries:
+        - id: e_092c1757
+          kind: contract
+          text: 个人页面的标题和可见性只能取自当前票据的 /ui/api/pages 或实时 SDK nav；最近访问只影响排序。助手完成后的新页面提示比对同一账号两次成功目录的 name，不解析回答文本；工作台 onChange 取 SDK 注册顺序，不能套用最近访问排序。
+          confidence: inferred
+          at: 2026-12-31T07:37:18.063577Z
+          author: codex
+      keywords:
+        - 我的页面
+        - workspace_page
+        - 页面目录
+        - recent pages
+        - 生成页面
+        - 工作台
+        - ai 上下文
+        - 页面货架
+        - refreshpages
+    - id: gateway/httpapi/web/workspace.js#normalizeWorkspacePage
+      level: function
+      anchor:
+        file: gateway/httpapi/web/workspace.js
+        symbol: normalizeWorkspacePage
+        hash: sha256:6fc49c5f552c19bf128d599ab04a8ffd05ed98216abef3d033291260ff1381d3
+        struct_hash: sha256:1aed690bd93157765fdd1b14ab9d060972d47ac3a465fb86cdb9dfeebaed7a2d
+        lines: [3, 6]
+      status: fresh
+      since: 2026-12-31T07:37:07.900438Z
+      lineage:
+        - gateway/httpapi/web/app.js#normalizeWorkspacePage

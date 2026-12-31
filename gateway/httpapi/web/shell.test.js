@@ -16,8 +16,9 @@ test('mobile and desktop expose the same authorized pages and account controls',
     const mobile = html.split('class="mobile-nav"')[1].split('</nav>')[0];
     const desktop = html.split('id="main-nav"')[1].split('</nav>')[0];
     const routes = text => Array.from(text.matchAll(/data-route="(\w+)"/g), match => match[1]);
-    assert.deepEqual(routes(mobile), ['command', 'tasks', 'chat', 'files']);
+    assert.deepEqual(routes(mobile), ['command', 'tasks', 'chat', 'workspace']);
     assert.ok(routes(more).includes('expenses'));
+    assert.ok(routes(more).includes('files'));
     assert.ok(!pagesFor(admin, workflows, true).some(p => p[0] === 'expenses'));
     assert.deepEqual(routes(desktop), [...routes(mobile), ...routes(more)]);
     assert.equal(html.includes('data-route="workers"'), admin || workflows);
@@ -39,7 +40,9 @@ test('home uses local time, escapes names and keeps drafts out of links', async 
   const banner = greeting('<林>', '"><img src=x>', ui, now);
   assert.match(banner, /早上好，&lt;林/);
   assert.match(banner, /12月30日/);
-  assert.match(banner, /value="&quot;>&lt;img/);
+  assert.match(banner, /<textarea [^>]*>&quot;>&lt;img/);
+  assert.match(banner, /data-mode="page"/);
+  assert.match(banner, /data-mode="chat"/);
   assert.doesNotMatch(banner, /<img|href=|action=/);
   assert.match(avatar('🌏 A', esc), /🌏/);
   assert.match(greeting('陈', '', ui, new Date(2026, 11, 30, 21)), /晚上好/);

@@ -1,15 +1,15 @@
 :root {
   color-scheme: light;
-  --bg: #f6f7fb;
+  --bg: #f7f8fa;
   --panel: #fff;
-  --panel-soft: #f8f9fd;
-  --line: #e6e9f1;
-  --line-strong: #d5dbe8;
-  --text: #1e263c;
-  --muted: #626e85;
-  --muted-2: #66728a;
-  --blue: #4655db;
-  --blue-soft: #eef0ff;
+  --panel-soft: #f5f7fa;
+  --line: #e5e8ed;
+  --line-strong: #d2d8e1;
+  --text: #1b2535;
+  --muted: #596679;
+  --muted-2: #647084;
+  --blue: #3456d1;
+  --blue-soft: #eaf0ff;
   --green: #137657;
   --green-soft: #e8f8f1;
   --amber: #9b590a;
@@ -18,8 +18,8 @@
   --red-soft: #fff0f0;
   --teal: #087867;
   --teal-soft: #e5f8f5;
-  --shadow: 0 2px 5px rgb(36 49 84 / 3%);
-  --sidebar: 218px;
+  --shadow: 0 1px 2px rgb(26 39 63 / 3%);
+  --sidebar: 214px;
   --inspector: clamp(332px, 26vw, 410px);
   --gutter: clamp(18px, 2.1vw, 36px);
   --log: min(248px, 36vh);
@@ -128,7 +128,7 @@ a { color: var(--blue); }
   height: var(--app-content-height);
   display: grid;
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
-  grid-template-rows: 68px minmax(0, 1fr) var(--log);
+  grid-template-rows: 60px minmax(0, 1fr) var(--log);
   grid-template-areas:
     "side top"
     "side main"
@@ -204,38 +204,12 @@ a { color: var(--blue); }
 :is(.route-workspace, .route-chat, .route-command, .searching) .main-shell > .inspector:not(.inspector-inline),
 .main-shell > .inspector:empty { display: none; }
 
-.route-workspace:not(.searching) .main-shell > .content {
-  padding: 0;
-  overflow: hidden;
-}
-
-.ihtml-workspace-shell {
-  height: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
-  background: var(--panel);
-}
-
-.ihtml-workspace-menu {
-  min-width: 0;
-  padding: 10px 8px;
-  border-right: 1px solid var(--line);
-  overflow: auto;
-}
-
-.ihtml-workspace-host {
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-}
-
 .surface {
   min-width: 0;
   overflow-x: auto;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
 }
 
@@ -299,7 +273,7 @@ a { color: var(--blue); }
   background: var(--blue);
   border-color: var(--blue);
   color: #fff;
-  box-shadow: 0 2px 4px rgb(70 85 219 / 14%), inset 0 1px 0 rgb(255 255 255 / 12%);
+  box-shadow: 0 1px 2px rgb(35 56 104 / 10%);
 }
 .btn.primary:enabled:hover { background: #3443c6; border-color: #3443c6; }
 .btn.primary:focus-visible { outline-color: white; outline-offset: -4px; }
@@ -1388,11 +1362,6 @@ body:has(.action-dialog[open]) { overflow: hidden; }
   .section-head h2 { font-size: 16px; }
   .inbox-dialog .dialog-body { padding: 12px; }
   .inbox-meta .btn { min-height: 40px; }
-  .ihtml-workspace-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .ihtml-workspace-menu { max-width: 100%; padding: 6px; border: 0; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
-  .route-workspace .ihtml-workspace-menu .ihtml-menu-root { min-width: max-content; }
-  .route-workspace .ihtml-workspace-menu .ihtml-hostmenu { flex-direction: row; }
-  .route-workspace .ihtml-workspace-menu .ihtml-hostmenu .mi { width: auto; min-width: max-content; white-space: nowrap; }
   .form-row { grid-template-columns: minmax(0, 1fr); }
   .route-learning .metrics { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 }

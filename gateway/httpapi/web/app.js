@@ -2,6 +2,7 @@ import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSc
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
 import { pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables } from "./shell.js";
+import { shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
@@ -53,6 +54,8 @@ function createState() {
     me: null,
     route: knownViews.has(requestedView) ? requestedView : "command",
     workspacePage: requestedWorkspacePage,
+    workspacePages: null,
+    homeMode: "chat",
     loading: false,
     notice: "",
     files: [],
@@ -73,6 +76,7 @@ function createState() {
     collapsed: false,
     homeDraft: "",
     chatDraft: "",
+    chatScope: null,
     logVersion: 0,
     currentModel: "",
     modelObservation: null,
@@ -186,11 +190,6 @@ function fmtBytes(n) {
   return `${(n / 1024 / 1024 / 1024).toFixed(1)} GB`;
 }
 
-function normalizeWorkspacePage(value) {
-  const page = String(value || "").trim();
-  return /^[a-z0-9][a-z0-9_-]{0,63}$/.test(page) ? page : "";
-}
-
 function syncBrowserLocation() {
   const next = new URL(window.location.href);
   next.searchParams.set("view", state.route);
@@ -287,15 +286,19 @@ function renderApp(question) {
     renderLogin();
     return;
   }
-  root.innerHTML = renderShell(state, navItems(), {
+  root.innerHTML = shellMarkup();
+  renderContent(question);
+  renderInspector();
+  renderLogsOnly();
+}
+
+function shellMarkup() {
+  return renderShell(state, navItems(), {
     esc, icon, brand: brandName, mark: brandMark, telegram: !!tg,
     indicator: modelIndicator(state), model: shortModel(state.currentModel),
     workers: workerCount(), unread: unreadLabel(state.me.unread_notifications),
     canCreate: canUseTool("assign_task"),
   });
-  renderContent(question);
-  renderInspector();
-  renderLogsOnly();
 }
 
 function shortModel(model) {
@@ -306,7 +309,7 @@ function shortModel(model) {
 function renderContent(question) {
   const el = document.querySelector("#content");
   if (!el) return;
-  if (state.loading) {
+  if (state.loading && (state.route !== "command" || state.search)) {
     el.innerHTML = `<div class="surface"><div class="empty">加载中…</div></div>`;
     return;
   }
@@ -354,12 +357,14 @@ function renderContent(question) {
     break;
   case "chat":
     el.innerHTML = renderChatRoute();
+    void refreshPages(state, getIHTMLTicket, { esc, icon });
     scheduleIHTMLWorkspaceMount(question);
     break;
   default:
     el.innerHTML = renderCommandRoute();
-    el.querySelector("[data-extensions]")?.addEventListener("click", () =>
-      openExtensions({ me:state.me, signal:state.controller.signal, esc, fmtTime, api }));
+    bindComposer(el.querySelector(".welcome"), state, icon);
+    void refreshPages(state, getIHTMLTicket, { esc, icon });
+    if (!state.loading) renderHomeDetails(el);
     const onToday = mountWaits(el.querySelector("[data-waits]"),state.controller.signal,{esc,fmtTime,api,open:id=>loadRoute("tasks",{taskID:id})});
     mountToday(el.querySelector("[data-today]"),state,{esc,icon,fmtTime,api,invoke:invokeTool,open:openDayItem,onToday});
     break;
@@ -414,6 +419,30 @@ function openDayItem(item) {
 }
 
 function renderCommandRoute() {
+  return `<div class="home">
+    ${greeting(state.me.name, state.homeDraft, { esc, icon })}
+    <div class="home-columns">
+      <div class="home-feed">
+        ${state.me.is_worker ? "" : '<section class="surface section day-panel" data-today><div class="section-head"><h2>今日待办</h2><span role="status">正在读取…</span></div></section>'}
+        ${state.me.is_superadmin && !state.me.is_worker ? '<section class="surface section day-panel" data-waits hidden></section>' : ""}
+        <div data-home-main></div>
+      </div>
+      <aside class="home-side">
+        <section class="page-shelf">${shelf(state, { esc, icon })}</section>
+        <div data-home-side></div>
+      </aside>
+    </div>
+  </div>`;
+}
+
+function boardSummary() {
+  const counts = state.board.page?.counts;
+  return counts ? `在办 ${Number(counts.all)}${counts.overdue ? ` · 逾期 ${Number(counts.overdue)}` : ""}` : "";
+}
+
+// Let the goal, private inbox and pages open before heavier operational reads.
+// Never rebuild the text area (including an active IME composition) on completion.
+function renderHomeDetails(el) {
 	const materialCases = state.me?.is_superadmin ? (state.ops?.materials?.active || state.materials) : state.materials;
 	const pendingMaterials = materialCases.length;
   const workerRuns = state.me?.is_superadmin ? state.workerRuns : [];
@@ -435,15 +464,15 @@ function renderCommandRoute() {
     summary.push(["activity", "异常类别", state.ops ? exceptionCount : "—", "ops"]);
     summary.push(["robot", "执行队列", workerRuns.length, "tasks"]);
   }
-  return `<div class="home">
-    ${greeting(state.me.name, state.homeDraft, { esc, icon })}
-    <div class="home-columns">
-      <div class="home-feed">
-        ${state.me.is_worker ? "" : '<section class="surface section day-panel" data-today hidden></section>'}
-        ${state.me.is_superadmin && !state.me.is_worker ? '<section class="surface section day-panel" data-waits hidden></section>' : ""}
-        ${boardSection()}
+  el.querySelector("[data-home-main]").innerHTML = `
+        ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
+        ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
+        <details class="home-fold" ${state.me.is_worker || state.boardMessage || !state.board.page ? "open" : ""}>
+          <summary>任务看板 <span data-home-totals>${boardSummary()}</span>${icon("chevron-down")}</summary>
+          ${boardSection()}
+        </details>
         ${decisions.length ? `<details class="surface section decision-list">
-          <summary>待决策（${decisions.length === 50 ? "最近 50" : decisions.length}）</summary>
+          <summary>待决策<span class="spacer"></span><span>${decisions.length === 50 ? "最近 50" : decisions.length} 项</span>${icon("chevron-down")}</summary>
           ${decisions.map(item => item.RefType === "task" && item.RefID ?
             `<button class="task-line" data-select-kind="task" data-id="${item.RefID}" aria-controls="inspector">
               <span class="task-main"><span class="task-title">${esc(item.Title)}</span>
@@ -453,24 +482,21 @@ function renderCommandRoute() {
         </details>` : ""}
         ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(exceptions),
           `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
-        ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
-        ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
-        ${workerRuns.length ? queueSection("Worker 执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12))) : ""}
-        ${evidence.length ? queueSection("近期工作证据", evidence.length, renderWorkEvidenceRows()) : ""}
-      </div>
-      <aside class="home-side">
-        ${shortcuts(canUseTool("invite_employee"), icon)}
+        ${workerRuns.length ? queueSection("执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12))) : ""}
+        ${evidence.length ? `<details class="home-fold"><summary>近期工作记录 <span>${evidence.length} 条</span>${icon("chevron-down")}</summary>
+          <div class="surface">${renderWorkEvidenceRows()}</div></details>` : ""}`;
+  el.querySelector("[data-home-side]").innerHTML = `
         ${scheduleOverview(activeSchedules)}
-        <section class="surface home-overview"><h2>工作概览</h2>
+        ${shortcuts(canUseTool("invite_employee"), icon)}
+        <section class="home-overview"><h2>工作概览</h2>
           ${summary.map(([ico, label, value, route]) =>
             `<button ${route ? `data-route="${route}"` : 'data-action="open-inbox"'}>${icon(ico)}${label}
               <b ${route ? "" : "data-unread"}>${esc(value)}</b>${icon("chevron-right")}</button>`).join("")}
           ${state.me.can_review_programs || state.me.has_connections ?
             `<button data-extensions>${icon("tools")}工具与连接<b></b>${icon("chevron-right")}</button>` : ""}
-        </section>
-      </aside>
-    </div>
-  </div>`;
+        </section>`;
+  el.querySelector("[data-extensions]")?.addEventListener("click", () =>
+    openExtensions({ me: state.me, signal: state.controller.signal, esc, fmtTime, api }));
 }
 
 function metric(ico, label, value, note) {
@@ -703,6 +729,8 @@ function syncWorkerQueue(tasks) {
 
 function renderLiveBoard(previous) {
   syncWorkerQueue(state.board.page.tasks);
+  const totals = document.querySelector("[data-home-totals]");
+  if (totals) totals.textContent = boardSummary();
   const section = document.querySelector("#task-board");
   const rows = section?.querySelector("#board-results");
   if (!rows) return;
@@ -960,14 +988,27 @@ function renderCapabilityRows(query = "") {
 }
 
 function renderChatRoute() {
-  return `<section class="ihtml-assistant-host" id="ihtmlAssistant" aria-label="AI 助手">
+  const scope = state.chatScope;
+  return `<div class="assistant-tools">
+      <h1>AI 助手</h1>
+      ${scope ? `<button type="button" data-action="forget-scope" title="取消关联" aria-label="取消关联 ${esc(scope.title)}">${esc(scope.title)} ${icon("x")}</button>` : ""}
+      <div data-created-pages aria-live="polite"></div>
+      <button type="button" data-action="capture-page" title="让助手把结果做成可复用的页面">生成页面</button>
+      <button type="button" data-action="clear-display" title="清空本页显示，保留历史">清屏</button>
+      <span role="status" data-draft-status></span>
+    </div>
+    <section class="ihtml-assistant-host" id="ihtmlAssistant" aria-label="AI 助手">
     <div class="empty" role="status">正在连接助手…</div></section>`;
 }
 
 function renderWorkspaceRoute() {
   return `
     <section class="ihtml-workspace-shell">
-      <nav class="ihtml-workspace-menu" id="ihtmlWorkspaceMenu" aria-label="动态工作台页面"></nav>
+      <div class="workspace-strip">
+        <button type="button" class="icon-btn" data-action="all-pages" aria-label="搜索我的页面" title="搜索我的页面" hidden>${icon("list")}</button>
+        <nav class="ihtml-workspace-menu" id="ihtmlWorkspaceMenu" aria-label="切换页面"></nav>
+        <span role="status" data-draft-status></span>
+      </div>
       <div class="ihtml-workspace-host" id="ihtmlWorkspace"><div class="empty" role="status">正在打开工作台…</div></div>
     </section>`;
 }
@@ -1073,6 +1114,7 @@ function mountIHTMLWorkspace(generation, question) {
     if (chatOnly) host.textContent = "";
     const snapshot = chatOnly && assistantDisplay.userID === String(state.me.id) ? assistantDisplay : null;
     const account = state.me.id;
+    let opening = true;
     const assertCurrent = signal => {
       if (generation !== ihtmlMountGeneration || account !== state.me?.id || state.route !== "chat" || signal?.aborted) {
         throw new Error("当前会话已切换。");
@@ -1115,18 +1157,23 @@ function mountIHTMLWorkspace(generation, question) {
           jobs_open_failed: "暂时无法打开任务，请在本轮对话结束后重试。",
           welcome: state.chatDraft || snapshot?.messages?.length
             ? "需要确认时，请先核对操作对象和影响。"
-            : "<strong>今天想处理什么？</strong>我可以帮你查进度、拆解目标，或整理团队的交付。",
+            : "<strong>今天想做什么？</strong>可以查进度、整理材料，或把常看的结果做成页面。",
           composer_placeholder: "输入问题或描述工作目标…",
         } : {
-          empty_title: "搭建你的工作台",
-          empty_chat_hint: "试着告诉助手「帮我做一个团队周报页，按成员展示本周完成的任务和待办」。",
-          empty_start: "和助手一起搭建",
+          empty_title: "想把哪些信息放在一起？",
+          empty_chat_hint: "告诉助手你想看什么，例如按成员整理本周交付。生成的页面会保存在这里。",
+          empty_start: "描述你的页面",
+          chat_entry: "页面助手",
+          composer_placeholder: "描述要新建的页面，或告诉我哪里需要调整…",
+          welcome: "你可以提问，或说明要如何调整当前页面。",
         }),
       },
-      starters: chatOnly && !state.chatDraft ? ["我有哪些待办需要先处理？", "哪些任务在等我验收？", "帮我整理本周工作进展"] : undefined,
+      starters: chatOnly && !state.chatDraft && !state.chatScope ? ["帮我排一下今天的优先级", "整理本周进展和阻塞", "哪些材料还需要处理？"] : undefined,
       onChatEvent: async event => {
-        if (!state.me?.is_superadmin || generation !== ihtmlMountGeneration ||
+        if (generation !== ihtmlMountGeneration || account !== state.me?.id ||
             !["assistant_done", "turn_error", "turn_paused"].includes(event.type) || event.continuation_pending) return;
+        if (chatOnly && event.type === "assistant_done") void refreshPages(state, getIHTMLTicket, { esc, icon }, true);
+        if (!state.me.is_superadmin) return;
         const me = await api("/api/me", { quiet: true });
         if (generation !== ihtmlMountGeneration || me.id !== state.me?.id) return;
         state.currentModel = me.current_model || "";
@@ -1137,15 +1184,33 @@ function mountIHTMLWorkspace(generation, question) {
       page: state.workspacePage,
       menu,
       chatEntry: true,
+      chatHeader: chatOnly ? "none" : undefined,
       storageKey: `nbco-${chatOnly ? "assistant" : "dynamic-workspace"}:${state.me.id}`,
       scriptNonce: root.dataset.cspNonce || "",
       onAuthError: resetIHTMLAuth,
-      contextProvider: chatOnly ? () => ({ page: { path: "/chat", visible_text: "" } }) : undefined,
+      contextProvider: chatOnly ? () => ({ page: { path: "/chat", visible_text: "", ...state.chatScope } }) : undefined,
       initialMessages: snapshot?.messages,
       initialOperations: snapshot?.operations,
       params: snapshot?.operations?.length ? { nbco_preview: "1" } : undefined,
       onChange: navState => {
+        if (chatOnly || generation !== ihtmlMountGeneration || account !== state.me?.id) return;
         const page = normalizeWorkspacePage(navState?.page);
+        state.workspacePages = pageList(navState.pages || []);
+        // ihtml renders the host menu in registry order before onChange.
+        menu.querySelectorAll(".mi").forEach((button, i) => {
+          const entry = state.workspacePages[i];
+          if (!entry || !button.lastElementChild) return;
+          button.lastElementChild.textContent = entry.title;
+          button.title = entry.title + " · " + entry.name;
+        });
+        rememberPage(account, page);
+        const all = root.querySelector(".workspace-strip [data-action=all-pages]");
+        if (all) all.hidden = !state.workspacePages.length;
+        const note = root.querySelector("[data-draft-status]");
+        if (note) note.textContent = opening && state.workspacePage && state.workspacePage !== page
+          ? "原页面已不可用，当前只显示你能访问的页面。" : "";
+        opening = false;
+        menu.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
         if (page === state.workspacePage) return;
         state.workspacePage = page;
         syncBrowserLocation();
@@ -1730,6 +1795,7 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
   state.controller.abort();
   const controller = state.controller = new AbortController();
   if (state.route !== route) {
+    if (route !== "chat") state.chatScope = null;
     if (state.route === "expenses") state.expenses = newExpenses();
     const filter = state.route === "command" && route === "tasks" ? state.board.filter : "all";
     state.board = { ...newTaskBoard(), filter };
@@ -1786,7 +1852,21 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
     if (!controller.signal.aborted) {
       state.loading = false;
       ensureSelection();
-      renderApp();
+      const home = route === "command" && root.querySelector(".home");
+      if (home) {
+        renderHomeDetails(home);
+        if (state.notice) home.querySelector("[data-home-main]").insertAdjacentHTML("afterbegin",
+          `<div class="result bad page-notice">${esc(state.notice)}</div>`);
+        const shell = document.createElement("template");
+        shell.innerHTML = shellMarkup();
+        for (const selector of ["#main-nav", ".command-actions", "[data-worker-count]"]) {
+          const next = shell.content.querySelector(selector);
+          const current = root.querySelector(selector);
+          if (current.innerHTML !== next.innerHTML) current.innerHTML = next.innerHTML;
+        }
+        updateModelDisplay();
+        renderInspector();
+      } else renderApp();
       if (route === "tasks" && !state.me.is_worker) {
         watchFollowups(state, api, !followups);
         if (followups) showFollowups(Number.isSafeInteger(focus)&&focus>0?focus:0);
@@ -2051,7 +2131,7 @@ async function performGlobalSearch(query) {
   state.controller.abort();
   const controller = state.controller = new AbortController();
   state.notice = "";
-  state.search = null;
+  state.search = { query };
   state.loading = true;
   renderApp();
   try {
@@ -2492,8 +2572,6 @@ function routeFromAction(action) {
   switch (action) {
   case "go-files":
     return "files";
-  case "focus-chat":
-    return "chat";
   default:
     return "";
   }
@@ -2592,9 +2670,11 @@ document.addEventListener("submit", event => {
   if (event.target.id === "assistant-start") {
     event.preventDefault();
     if (state.route !== "command" || !event.target.isConnected) return;
-    const question = event.target.elements.goal.value.trim();
+    const question = goalRequest(state.homeMode, event.target.elements.goal.value);
+    if (!question) return;
     state.homeDraft = "";
-    if (question) state.chatDraft = question;
+    state.homeMode = "chat";
+    state.chatDraft = question;
     void loadRoute("chat", { question });
     return;
   }
@@ -2678,7 +2758,6 @@ document.addEventListener("toggle", event => {
 }, true);
 
 document.addEventListener("input", event => {
-  if (event.target.form?.id === "assistant-start") state.homeDraft = event.target.value;
   if (event.target.id === "capability-query") {
     state.capabilityQuery = event.target.value;
     const results = document.querySelector("#capability-results");
@@ -2706,6 +2785,21 @@ document.addEventListener("change", event => {
 });
 
 document.addEventListener("click", async event => {
+  const pageLink = event.target.closest(".page-shelf [data-open-page], [data-created-pages] [data-open-page]");
+  if (pageLink) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const page = normalizeWorkspacePage(pageLink.dataset.openPage);
+    if (!page) return;
+    pageLink.closest("dialog")?.close();
+    if (state.route === "workspace" && ihtmlWorkspace) {
+      ihtmlWorkspace.nav.go(page);
+      return;
+    }
+    state.workspacePage = page;
+    await loadRoute("workspace");
+    return;
+  }
   const routeBtn = event.target.closest("[data-route]");
   if (routeBtn) {
     state.actionResult = "";
@@ -2773,7 +2867,33 @@ document.addEventListener("click", async event => {
     event.preventDefault();
     return;
   }
-  if (action === "sidebar") {
+  if (action === "all-pages") {
+    choosePage(state, { esc, icon }, openForm);
+  } else if (action === "clear-display" && state.route === "chat") {
+    const note = root.querySelector("[data-draft-status]");
+    if (!ihtmlWorkspace || ihtmlWorkspace.chat.busy) {
+      note.textContent = "请等当前回复完成。";
+    } else {
+      ihtmlWorkspace.chat.clear();
+      root.querySelector("[data-created-pages]").replaceChildren();
+      note.textContent = "";
+    }
+  } else if (action === "retry-pages") {
+    void refreshPages(state, getIHTMLTicket, { esc, icon });
+  } else if (action === "create-page" && state.route === "command") {
+    document.querySelector("#assistant-start [data-mode=page]")?.click();
+  } else if (action === "create-page" || action === "capture-page") {
+    const host = root.querySelector("#ihtmlAssistant, #ihtmlWorkspace");
+    const note = root.querySelector("[data-draft-status]");
+    if (host && note) startPageDraft(host, ihtmlWorkspace?.chat, note);
+  } else if (action === "forget-scope") {
+    state.chatScope = null;
+    btn.remove();
+    ihtmlWorkspace?.chat.open();
+  } else if (action === "focus-chat") {
+    state.chatScope = assistantScope(state, navItems(), !!root.querySelector("#inspector")?.getClientRects().length);
+    await loadRoute("chat");
+  } else if (action === "sidebar") {
     state.collapsed = !state.collapsed;
     document.querySelector(".app").classList.toggle("rail", state.collapsed);
     btn.setAttribute("aria-expanded", String(!state.collapsed));
@@ -2810,6 +2930,7 @@ document.addEventListener("click", async event => {
   } else if (action === "new-topic") {
     await newTopic(api, state.controller.signal, () => {
       ihtmlWorkspace?.chat.clear();
+      state.chatScope = null;
       state.chatDraft = "";
       void loadRoute("chat");
     });

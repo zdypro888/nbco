@@ -12,9 +12,9 @@ export function todayRows(page, later, offset, {icon,esc,fmtTime}, source = "") 
       review ? (item.submitted_at ? fmtTime(item.submitted_at)+" 提交" : "") :
       item.remaining ? "等待 "+item.remaining+" 项前置" :
       item.deadline ? (item.overdue?"已逾期 · ":"截止 ")+fmtTime(item.deadline) : "";
-    return `<div class="day-line">
+    return `<div class="day-line${review ? " review" : ""}">
       <button type="button" class="day-open" data-open="${index}">
-        <span class="day-icon">${icon(marks[item.kind] || "list")}</span>
+        <span class="day-icon">${icon(review ? "checks" : item.kind === "task" ? "checkbox" : marks[item.kind] || "list")}</span>
         <span class="day-body"><span>${review ? '#'+esc(item.id)+' ' : ''}${esc(item.title||item.action)}</span><small class="${item.overdue?"is-overdue":""}">${esc(item.action)}${when?" · "+esc(when):""}</small></span>
         ${icon("chevron-right")}
       </button>
