@@ -675,7 +675,7 @@ function startTask(followup) {
 }
 
 function showFollowups(focus) {
-  openFollowups({ focus,
+  openFollowups({ focus, invoke: canUseTool("inspect_followups") ? invokeTool : null,
     owner: state, api, ui: boardUI(), startTask,
     openTask: taskID => loadRoute("tasks", { taskID }),
   });

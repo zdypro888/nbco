@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:e71f941c0bc395d8faf92212ef31419703eb0b5c9d48272979d9081a3d25b20f
+        hash: sha256:df74bb4aa2c9fa01c5c0f3569f88e6566c754ef2a1d3f2f00de34e79c9d98abb
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z

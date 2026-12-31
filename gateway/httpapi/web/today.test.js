@@ -35,3 +35,19 @@ test("editing text does not round timestamps or remove untouched fields",()=>{
   assert.deepEqual(dayEdits(item,"跟进","一行",""),{clear_deadline:true});
   assert.deepEqual(dayEdits({}," 新待办 ","",""),{title:"新待办"});
 });
+
+test("review dates use the submission and legacy hints stay separate from the daily total",()=>{
+  const item={kind:"task",status:"done",id:13,title:"交付",action:"等待验收",submitted_at:"8 月 21 日",deadline:"8 月 20 日"};
+  const page={items:[item],total:1,later:0,followup_hints:12};
+  const html=todayRows(page,false,0,ui);
+  assert.match(html,/今日待办<\/h2><span class="count">1<\/span>/);
+  assert.match(html,/#13 交付/);
+  assert.match(html,/等待验收 · 8 月 21 日 提交/);
+  assert.doesNotMatch(html,/截止|8 月 20/);
+  assert.match(html,/群聊线索 12 条 · 未计入待办/);
+  assert.match(html,/data-hints/);
+  assert.match(todayRows({...page,total:0,items:[]},false,0,ui),/data-hints/);
+  assert.doesNotMatch(todayRows(page,true,0,ui),/data-hints/);
+  assert.doesNotMatch(todayRows(page,false,0,ui,"自建"),/data-hints/);
+  assert.doesNotMatch(todayRows({...page,items:[{...item,submitted_at:null}]},false,0,ui),/提交|截止/);
+});

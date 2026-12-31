@@ -7,13 +7,15 @@ export function todayRows(page, later, offset, {icon,esc,fmtTime}, source = "") 
   const count = later ? page.later : page.total;
   const sources = page.sources || [];
   const rows = page.items.map((item,index)=>{
+    const review = item.kind === "task" && item.status === "done";
     const when = item.until ? fmtTime(item.until)+" 再提醒" :
+      review ? (item.submitted_at ? fmtTime(item.submitted_at)+" 提交" : "") :
       item.remaining ? "等待 "+item.remaining+" 项前置" :
       item.deadline ? (item.overdue?"已逾期 · ":"截止 ")+fmtTime(item.deadline) : "";
     return `<div class="day-line">
       <button type="button" class="day-open" data-open="${index}">
         <span class="day-icon">${icon(marks[item.kind] || "list")}</span>
-        <span class="day-body"><span>${esc(item.title||item.action)}</span><small class="${item.overdue?"is-overdue":""}">${esc(item.action)}${when?" · "+esc(when):""}</small></span>
+        <span class="day-body"><span>${review ? '#'+esc(item.id)+' ' : ''}${esc(item.title||item.action)}</span><small class="${item.overdue?"is-overdue":""}">${esc(item.action)}${when?" · "+esc(when):""}</small></span>
         ${icon("chevron-right")}
       </button>
       ${later?`<button class="text-link" data-restore="${index}">恢复</button>`:
@@ -30,6 +32,9 @@ export function todayRows(page, later, offset, {icon,esc,fmtTime}, source = "") 
     ${rows||'<p class="form-hint">当前没有需处理的事项。</p>'}
     ${count>size?`<div class="day-pager"><button class="text-link" data-to="${offset-size}" ${offset===0?"disabled":""}>上一页</button>
       ${Math.floor(offset/size)+1} / ${Math.ceil(count/size)}<button class="text-link" data-to="${offset+size}" ${offset+size>=count?"disabled":""}>下一页</button></div>`:""}
+    ${!later && !source && page.followup_hints>0 ? `<div class="day-line day-hints">
+      <span>群聊线索 ${esc(page.followup_hints)} 条 · 未计入待办</span>
+      <button type="button" class="text-link" data-hints>查看整理 ${icon("chevron-right")}</button></div>` : ""}
     <div class="form-error" role="alert"></div>`;
 }
 
@@ -102,6 +107,7 @@ export function mountToday(root, owner, ui) {
     const button=event.target.closest("button");
     if (!button || busy || signal.aborted) return;
     const d=button.dataset;
+    if ("hints" in d) return open({kind:"followup"});
     if ("newItem" in d) return open({kind:"custom",source});
     if (d.open!=null) return open(page.items[Number(d.open)]);
     if (d.restore!=null) return void move(page.items[Number(d.restore)]);

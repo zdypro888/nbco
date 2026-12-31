@@ -44,3 +44,31 @@ test('task confirmation sends the reviewed copy only, with project and assignee 
   });
   assert.equal(result.id, 9);
 });
+
+test('grouping matches exact versions, shows latest first and never selects by itself', async () => {
+  const { followupGroups, selectionRows, followupRow } = await import('./task-followups.js');
+  const esc = value => String(value).replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const ui = { esc, fmtTime: String };
+  const items = [6,5,4,3].map(id => ({ id, kind:'risk', hint:true, version:id+':2',
+    title:'记录'+id+' <img>', content:'<script>摘要', group:'<group>', source_url:'javascript:foo' }));
+  const refs = items.map(({id,version})=>({id,version}));
+  const groups = [[refs[3], refs[0], refs[1]]];
+  const result = followupGroups(items, {count:4,groups});
+  assert.deepEqual(result.groups[0].map(row=>row.id),[6,5,3]);
+  assert.deepEqual(result.others.map(row=>row.id),[4]);
+  const html = selectionRows({...result,selected:new Set()},ui);
+  assert.doesNotMatch(html,/checked|<img|<script|<group|javascript:|data-confirm|data-ignore/);
+  assert.match(html,/最新<\/b> 记录6/);
+  assert.match(html,/本组只选较早的 2 条/);
+  assert.equal((html.match(/data-pick=/g)||[]).length,4);
+  assert.match(selectionRows({...result,selected:new Set([3])},ui), /data-pick="3" checked/);
+  const normal = followupRow(items[0], ui);
+  assert.match(normal, /线索/);
+  assert.doesNotMatch(normal,/风险/);
+  for (const data of [null, {count:3,groups}, {count:4,groups:null},
+    ...[[[refs[0]]],[[refs[3],refs[3]]],[[refs[0],refs[1]],[refs[0],refs[2]]],
+      [[refs[0],{id:11,version:'11:2'}]],[[refs[0],{id:3,version:'3:3'}]]].map(groups=>({count:4,groups}))]) {
+    assert.throws(()=>followupGroups(items,data),/重新读取/);
+  }
+  assert.deepEqual(followupGroups(items,{count:4,groups:[]}).others,items);
+});

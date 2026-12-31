@@ -661,6 +661,9 @@ body:has(.login, .connecting) { background: white; }
 .day-body small.is-overdue {color:var(--red)}
 .day-line select {border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:76px}
 .day-pager {justify-content:center;padding:5px 8px 9px}
+.day-hints {justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px;padding-block:10px}
+.day-hints .text-link {display:inline-flex;align-items:center;color:var(--blue);gap:3px;padding-right:0}
+.day-hints .ti {width:15px;height:15px}
 .day-panel[aria-busy=true] {opacity:.65}
 @media(max-width:550px){
  .day-line,.day-open {gap:6px}

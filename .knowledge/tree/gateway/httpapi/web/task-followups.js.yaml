@@ -4,7 +4,61 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/task-followups.js
-        hash: sha256:58bd61c69bb2977d9f8e88fd27774382eee8d73d9d38234dd463db80112d6eb2
+        hash: sha256:22b748410112dee1b3b53b14926b95bc1746c56bde540cda54a708957eeaedee
         lines: [0, 0]
       status: fresh
       since: 2026-12-29T08:21:57.063924Z
+      entries:
+        - id: e_11b855d1
+          kind: contract
+          text: AI 结果只能重排本页且版本匹配的行，操作必须来自人工选择并展示确认清单。按数据库返回的事件倒序识别最新一条，不能信任模型给出的顺序、标题或操作。
+          confidence: inferred
+          at: 2026-12-31T02:10:06.871006Z
+          author: codex
+      keywords:
+        - openfollowups
+        - showfollowups
+        - 群聊跟进
+        - followup-dialog
+        - 批量整理
+        - ai 找相似
+    - id: gateway/httpapi/web/task-followups.js#followupRow
+      level: function
+      anchor:
+        file: gateway/httpapi/web/task-followups.js
+        symbol: followupRow
+        hash: sha256:7978b021eaa0e259f7d5a5baa757b9e7c96bd828cf856c56a1038f51d029648b
+        struct_hash: sha256:1406d2b7f9ed54fdd3ab30dc2a79ad5d0bdab0be8967b57f155f7da3ba63e3b4
+        lines: [48, 74]
+      status: fresh
+      since: 2026-12-31T02:09:53.44406Z
+    - id: gateway/httpapi/web/task-followups.js#followupGroups
+      level: function
+      anchor:
+        file: gateway/httpapi/web/task-followups.js
+        symbol: followupGroups
+        hash: sha256:410bb9306dac9d253d4aaebbbd6ce6b3a4b43d13a73179bda610798025342289
+        struct_hash: sha256:1d6f842481d49f3ed28d75242fd659fd8fc150b76160fa5dbbe8b074a76ff62b
+        lines: [78, 94]
+      status: fresh
+      since: 2026-12-31T02:09:53.444508Z
+    - id: gateway/httpapi/web/task-followups.js#selectionRows
+      level: function
+      anchor:
+        file: gateway/httpapi/web/task-followups.js
+        symbol: selectionRows
+        hash: sha256:d8eb5518ea8fa0577de15ee68af5ebd2207d79820a82147521158fb370e3af40
+        struct_hash: sha256:e259e6983b8df2d9baca5e13da4d4304cb9972dbe25acc4bd525ead3cde7bdf8
+        lines: [96, 115]
+      status: fresh
+      since: 2026-12-31T02:09:53.444805Z
+    - id: gateway/httpapi/web/task-followups.js#followupMeta
+      level: function
+      anchor:
+        file: gateway/httpapi/web/task-followups.js
+        symbol: followupMeta
+        hash: sha256:09fc5d4c9d2436b29e1e38614721550a88c7a0ea31684405bc787236d8c76798
+        struct_hash: sha256:1de0d4fa342cbccc5862d1f442dac2fa67e1f106623883e96d4af9c91e0c7a24
+        lines: [39, 46]
+      status: fresh
+      since: 2026-12-31T02:09:53.445055Z

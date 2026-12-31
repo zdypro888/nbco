@@ -920,11 +920,29 @@ body:has(.inspector-dialog[open]) { overflow: hidden; }
 .followup-option strong, .followup-option small { display: block; }
 .followup-option strong { color: var(--text); font-size: 14px; margin-bottom: 4px; }
 .followup-dialog form .input { min-width: 0; flex: 1; }
+.followup-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.followup-dialog fieldset > .followup-controls:first-child { padding-top: 12px; }
+.followup-controls .text-link { font-size: 13px; margin: 0; padding-block: 8px; }
+.followup-pick, .followup-check { padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+.followup-pick label { cursor: pointer; display: flex; align-items: start; gap: 10px; font-weight: 550; padding: 3px 0; }
+.followup-pick input { flex: none; margin: 2px 0; width: 18px; height: 18px; accent-color: var(--blue); }
+.followup-pick b { color: var(--blue); font-size: 12px; }
+.followup-pick .followup-meta, .followup-pick details { margin: 4px 0 0 28px; }
+.followup-pick summary { color: var(--muted); cursor: pointer; font-size: 13px; }
+.followup-group { border: 1px solid var(--line); border-radius: 12px; padding-inline: 14px; margin-bottom: 12px; }
+.followup-group .followup-controls { color: var(--text); font-size: 14px; padding-block: 7px; column-gap: 10px; row-gap: 0; }
+.followup-bar { background: var(--panel); position: sticky; bottom: 0; padding-block: 12px; border-top: 1px solid var(--line); }
+.followup-bar .followup-controls { justify-content: end; font-size: 13px; gap: 6px; }
+.followup-bar [data-picked] { margin-right: auto; }
+.followup-bar small { display: block; color: var(--muted); padding-top: 6px; }
+.followup-bar button:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 540px) {
   .followup-dialog .dialog-body { padding: 0 13px 14px; }
   .followup-dialog .board-filters button { padding: 12px 5px; font-size: 13px; }
   .followup-dialog .btn { padding-inline: 8px; }
   .followup-actions, .followup-meta { gap: 6px; }
+  .followup-bar .btn { padding-inline: 7px; font-size: 13px; }
+  .followup-group { padding-inline: 10px; }
 }
 @media (max-width: 360px) {
   .followup-actions .btn { padding-inline: 6px; font-size: 12px; }
