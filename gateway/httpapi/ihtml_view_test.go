@@ -94,9 +94,15 @@ func TestIHTMLViewSpecEnforcesCatalog(t *testing.T) {
 			t.Fatalf("invalid view accepted: %s", raw)
 		}
 	}
-	for _, guide := range []string{ihtmlTurnSystem("demo", nil), crossChannelIHTMLSystem()} {
-		if !strings.Contains(guide, "nbco-data-view") || !strings.Contains(guide, "query_data") {
-			t.Fatal("missing shared data view contract")
+}
+
+func TestIHTMLAuthoringChannelsShareHostThemeAndDataViews(t *testing.T) {
+	for channel, guide := range map[string]string{"web": ihtmlTurnSystem("demo", nil), "private": crossChannelIHTMLSystem()} {
+		for _, marker := range []string{"nbco-data-view", "query_data", "ui-table-wrap", "var(--ui-surface)",
+			"--ui-surface-muted", "--ui-surface-sticky", "data-nbco-paper", "减少透明度"} {
+			if !strings.Contains(guide, marker) {
+				t.Errorf("%s guide missing %q", channel, marker)
+			}
 		}
 	}
 }

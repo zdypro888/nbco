@@ -108,3 +108,52 @@ test('assistant scope uses only visible authorized references, never the body or
   state.expenses = { month: '2026-12', team: true, note: 'private' };
   assert.deepEqual(assistantScope(state, pages, true), { path: '/expenses', title: '2026-12 · 团队费用' });
 });
+
+test('workspace theme follows reattached styles without changing the saved item or observing table rows', async t => {
+  const { bindWorkspaceTheme } = await import('./workspace.js');
+  const observed = [];
+  let update, disconnected = false;
+  replace(t, 'MutationObserver', class {
+    constructor(fn) { update = fn; }
+    observe(target, options) { observed.push([target, options]); }
+    disconnect() { disconnected = true; }
+  });
+  const style = (backgroundColor, extra = {}) => ({
+    backgroundColor, backgroundImage: 'initial', ...extra, writes: {},
+    getPropertyValue(name) { return this[name.replace(/-(.)/g, (_, c) => c.toUpperCase())]; },
+    getPropertyPriority: key => key === 'background-color' ? 'important' : '',
+    setProperty(key, value, priority) { this.writes[key] = [value, priority]; },
+  });
+  const light = style('rgb(255, 255, 255)', { color: 'rgb(122, 135, 147)' });
+  const header = style('rgb(246, 248, 250)', { position: 'sticky' });
+  const card = style('white', { backgroundImage: 'none', borderBottomColor: 'rgb(230, 232, 235)' });
+  const custom = [
+    style('rgb(253, 232, 231)'), style('rgb(21, 49, 86)', { color: 'white' }),
+    style('white', { backgroundImage: 'linear-gradient(red, blue)' }),
+    style('var(--ui-surface)'), style('rgba(255, 255, 255, 0.5)'), style('white', { position: 'fixed' }),
+  ];
+  const sheet = (...styles) => ({ cssRules: [{ cssRules: styles.map(style => ({ selectorText: '.any', style })) }] });
+  const node = { textContent: '.any{background:white}', sheet: sheet(light, header, ...custom) };
+  const app = { hasAttribute: () => false, querySelectorAll: () => [] };
+  const root = { querySelector: () => app, querySelectorAll: () => [node, { sheet: null }] };
+  const stop = bindWorkspaceTheme({ querySelector: () => root });
+  assert.deepEqual(observed, [[root, {childList: true}], [app, {childList: true}]]);
+  assert.deepEqual(light.writes['background-color'], ['var(--nbco-fill, rgb(255, 255, 255))', 'important']);
+  assert.equal(light.writes.color[0], 'var(--nbco-muted, rgb(122, 135, 147))');
+  assert.match(header.writes['background-color'][0], /^var\(--nbco-sticky,/);
+  for (const entry of custom) {
+    assert.equal(entry.writes['background-color'], undefined);
+    assert.equal(entry.writes.color, undefined);
+    assert.equal(entry.writes['--nbco-muted'][0], 'initial');
+  }
+  light.writes = {};
+  update();
+  assert.deepEqual(light.writes, {});
+  node.sheet = sheet(card);
+  update();
+  assert.match(card.writes['background-color'][0], /^var\(--nbco-fill,/);
+  assert.match(card.writes['border-bottom-color'][0], /^var\(--nbco-rule,/);
+  assert.equal(node.textContent, '.any{background:white}');
+  stop();
+  assert.ok(disconnected);
+});

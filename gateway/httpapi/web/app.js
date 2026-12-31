@@ -2,7 +2,7 @@ import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSc
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
 import { onShellEvent, restoreAppearance, setAppearance, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
-import { shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
+import { bindWorkspaceTheme, shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
 import { openFollowups, watchFollowups } from "./task-followups.js";
@@ -1094,6 +1094,7 @@ function disposeIHTMLWorkspace() {
     const messages = ihtmlWorkspace.chat.getMessages().map((m, index) => ({ ...m, id: `snapshot-${index}` }));
     assistantDisplay = { userID: ihtmlMountOwner.userID, messages };
   }
+  ihtmlMountOwner.stopTheme?.();
   try { ihtmlWorkspace.destroy(); } catch { /* already detached */ }
   ihtmlWorkspace = null;
   ihtmlMountOwner = { chatOnly: false, userID: "" };
@@ -1141,7 +1142,10 @@ function scheduleIHTMLWorkspaceMount(question) {
     host.replaceChildren();
     // A direct request exists for this mount only. Retries and restored forms stay drafts.
     mountIHTMLWorkspace(generation, restored ? question : undefined);
-    if (views && ihtmlWorkspace) views.bindDataViews(host, ihtmlWorkspace);
+    if (views && ihtmlWorkspace) {
+      views.bindDataViews(host, ihtmlWorkspace);
+      ihtmlMountOwner.stopTheme = bindWorkspaceTheme(host);
+    }
   });
 }
 

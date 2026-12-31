@@ -264,7 +264,7 @@ func TestIHTMLPageReviewerUsesBoundedToolFreeSubcall(t *testing.T) {
 	reviewer := newIHTMLPageReviewer(func(_ context.Context, got *store.User, req tools.SubcallRequest) (string, error) {
 		called = true
 		if got != u || req.Purpose != "ihtml_design_review" || !req.JSONOutput || req.Reasoning != ai.ReasoningDisabled ||
-			!strings.Contains(req.Prompt, "ui-table-wrap") || !strings.Contains(req.Prompt, `"name":"overview"`) {
+			!strings.Contains(req.Prompt, workspaceGuide) || !strings.Contains(req.Prompt, `"name":"overview"`) {
 			t.Fatalf("review subcall = user:%+v request:%+v", got, req)
 		}
 		return `{"verdict":"pass","summary":"responsive and consistent","issues":[]}`, nil

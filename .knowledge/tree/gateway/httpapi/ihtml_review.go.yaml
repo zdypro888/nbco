@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_review.go
-        hash: sha256:40caf9301274a170cc8bb247139415147846bb3c981bbb164bb0b7be06c1bdca
+        hash: sha256:5a9c6acbe0edcf7badbffa46a360cb22359c3efdf46f87ab440aa96106e951a9
         lines: [0, 0]
       status: undigested
       since: 2026-08-23T06:03:29.655897Z
@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_review.go
         symbol: newIHTMLPageReviewer
-        hash: sha256:a38c50fea949d80fb74a35775a468a0f17512c0beae31b86c6899d82f6f8915a
-        struct_hash: sha256:05d72577f27c9b4d56d22cee1058fb20973948ff374c1d42b3f22f85aaf9f202
-        doc_struct_hash: sha256:05d72577f27c9b4d56d22cee1058fb20973948ff374c1d42b3f22f85aaf9f202
-        lines: [39, 77]
+        hash: sha256:84f3964e4fb9a003882ebaa05f07735539c7f1d34f02d28648fdc134509f60c8
+        struct_hash: sha256:53bb1a5958d5469866a3e0afea1804391efe8f766dae3dac370722046d10a874
+        doc_struct_hash: sha256:53bb1a5958d5469866a3e0afea1804391efe8f766dae3dac370722046d10a874
+        lines: [39, 78]
       status: fresh
       since: 2026-08-23T06:03:29.655852Z
     - id: gateway/httpapi/ihtml_review.go#parseIHTMLDesignReview

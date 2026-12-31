@@ -4,10 +4,25 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_view.go
-        hash: sha256:985a7fd595e75c66fa51d310e66d1e6e60b117e783aea1ef10bdbf457da4bdeb
+        hash: sha256:d9186a99c8ccca0076e4c75f04a640645f1c061b4caff3f69d0a20a2ac8ec07e
         lines: [0, 0]
-      status: undigested
+      status: fresh
       since: 2026-12-31T07:18:45.031252Z
+      entries:
+        - id: e_a8465fa5
+          kind: contract
+          text: workspaceGuide 在 ihtml.PageAuthoringGuide 上补充 NBCO 的内容主题和声明式数据视图约束，供 ihtmlTurnSystem、crossChannelIHTMLSystem 与 newIHTMLPageReviewer 共用。宿主自有的 --ui-surface-sticky 和 data-nbco-paper 由 web/workspace.css 实现，改名需同步；ui_apply_items 的 Item 内容提示也要引导沿用主题。
+          confidence: verified
+          at: 2026-12-31T16:39:09.453073Z
+          confirmed_at: 2026-12-31T16:39:26.889341Z
+          author: codex
+      keywords:
+        - workspaceguide
+        - 设计系统
+        - 玻璃主题
+        - data-nbco-paper
+        - 白底
+        - 主题变量
     - id: gateway/httpapi/ihtml_view.go#dataViewItems
       level: function
       anchor:

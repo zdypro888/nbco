@@ -15,6 +15,9 @@ import (
 // One host contract for the private-channel agent, web assistant and reviewer.
 const workspaceGuide = ihtml.PageAuthoringGuide + `
 宿主已提供导航、切页、页面设置和助手。内容从有意义的标题与主要工作开始，不复制导航，不使用视口固定悬浮层。容器可能与旁边的助手共用宽度。让最重要的信息在 320px 容器和桌面上都容易找到，长文本、长数字、缺失值和键盘操作都应可用。
+新建、改版和局部修改都沿用宿主的玻璃主题。ui-page 和表格行保持透明，背景与模糊由宿主统一绘制。用留白和细分隔线组织内容，不给整页、表格、手机卡片铺白底，不叠加模糊或厚重阴影。
+默认组合 ui-section、ui-toolbar、ui-table-wrap 和 ui-table。需要自定义样式时，卡片用 var(--ui-surface)，表头用 var(--ui-surface-muted)，分隔线用 var(--ui-border)，文字用 var(--ui-text) 和 var(--ui-text-muted)。可滚动的表格容器加 tabindex="0" 并提供可辨识的名称。吸顶表头用 var(--ui-surface-sticky, var(--ui-surface)) 遮住下方内容。手机视图保留字段名和单位。
+检查玻璃和减少透明度两种模式的可读性。保留图表、状态的语义色和用户指定的样式。仅打印预览、原样单据等确需白纸底的内容在局部容器标记 data-nbco-paper。
 普通询问直接回答。用户明确要求保存或调整界面时，先检查 ui_list_state，保留未要求改动的内容。新建页面应使用未占用的名称。
 只读清单优先考虑 ui_publish_page 的 views（与 items 二选一）。query_data 留空 source 查看有权使用的数据源和字段。每个视图只声明标题、source、columns 和可选的精确 filters。宿主组件 nbco-data-view 内的 template 存放 JSON 配置，宿主负责按当前身份读取、搜索、翻页、刷新、加载/空/错状态和响应式布局，无需为组件补写脚本或样式。不可在配置中存入密钥、原始业务行或无权限的数据。视图是分页明细，不能把本页数量当总量。需要汇总、图表或定制交互时用 items。
 `

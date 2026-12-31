@@ -1,5 +1,84 @@
 import { requestJSON } from "./http-client.js";
 
+// The CSSOM has already parsed shorthand, hex and rgb() declarations. Only
+// substitute opaque neutral UI colors, retaining the original for print,
+// paper previews and editors. Never rewrite the saved Item or its scripts.
+function neutralLevel(value) {
+  if (value === "white") return 255;
+  const match = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(value);
+  if (!match) return null;
+  const rgb = match.slice(1).map(Number);
+  const low = Math.min(...rgb);
+  // Near white, even a small channel difference can be a status tint.
+  const tolerance = low >= 200 ? 12 : 32;
+  return Math.max(...rgb) - low <= tolerance ? low : null;
+}
+
+function themeRules(rules) {
+  for (const rule of rules) {
+    if (rule.cssRules) themeRules(rule.cssRules);
+    const style = rule.style;
+    if (!rule.selectorText || !style) continue;
+    const paint = style.backgroundColor;
+    const fill = neutralLevel(paint);
+    const nearWhite = fill >= 240;
+    // An authored color or image owns its descendants' contrast too. The
+    // text and its backdrop often live in different rules (e.g. chart keys).
+    // Blink returns "initial" and WebKit "none" for an omitted image.
+    const image = !["", "initial", "none"].includes(style.backgroundImage);
+    const painted = paint && !["transparent", "initial", "inherit", "unset"].includes(paint);
+    if (image || (painted && !nearWhite) || ["fixed", "absolute"].includes(style.position)) {
+      for (const token of ["fill", "field", "tint", "sticky", "muted", "rule"]) {
+        style.setProperty(`--nbco-${token}`, "initial");
+      }
+      continue;
+    }
+    const replace = (name, token) => {
+      const original = style.getPropertyValue(name);
+      style.setProperty(name, `var(--nbco-${token}, ${original})`, style.getPropertyPriority(name));
+    };
+    // Sticky headers must still mask the rows passing under them.
+    if (nearWhite) {
+      const surface = fill >= 252 ? "fill" : "tint";
+      replace("background-color", style.position === "sticky" ? "sticky" : surface);
+    }
+    const ink = neutralLevel(style.color);
+    if (ink >= 75 && ink <= 155) replace("color", "muted");
+    if (neutralLevel(style.borderColor) >= 210) replace("border-color", "rule");
+    else if (neutralLevel(style.borderBottomColor) >= 210) replace("border-bottom-color", "rule");
+  }
+}
+
+export function bindWorkspaceTheme(host) {
+  const root = host.querySelector(":scope > .ihtml-root");
+  const app = root?.querySelector(":scope > .ihtml-app");
+  if (!app) return;
+
+  // Layout can reparent a section after item-applied, creating a new sheet.
+  // Observe only the two insertion points, never each row or script update.
+  const seen = new WeakSet();
+  if (!app.hasAttribute("tabindex")) app.tabIndex = 0;
+  function update() {
+    for (const node of root.querySelectorAll(":scope > style[data-ihtml-id], :scope > .ihtml-app > section[data-ihtml-id] style")) {
+      const sheet = node.sheet;
+      if (!sheet || seen.has(sheet)) continue;
+      themeRules(sheet.cssRules);
+      seen.add(sheet);
+    }
+    // A saved report may have a second scroll area with no controls.
+    for (const table of app.querySelectorAll(":scope > section[data-ihtml-id] table")) {
+      const box = table.parentElement;
+      if (box.hasAttribute("tabindex")) continue;
+      if (/auto|scroll/.test(getComputedStyle(box).overflow)) box.tabIndex = 0;
+    }
+  }
+  const observer = new MutationObserver(update);
+  observer.observe(root, { childList: true });
+  observer.observe(app, { childList: true });
+  update();
+  return () => observer.disconnect();
+}
+
 export function normalizeWorkspacePage(value) {
   const page = typeof value === "string" ? value.trim() : "";
   return /^[a-z0-9][a-z0-9_-]{0,63}$/.test(page) ? page : "";

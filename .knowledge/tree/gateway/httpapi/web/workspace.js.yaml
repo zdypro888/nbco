@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/workspace.js
-        hash: sha256:7e42e4a6ece662c65f2b30237e864380ab3fb9fba499b5446abc203fc3190fb5
+        hash: sha256:14d3d9f40dd6f8129a15413099c5cf596789233a56d0b6b6004d491c01ea0e67
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:37:07.89845Z
@@ -23,6 +23,7 @@ nodes:
           at: 2026-12-31T12:20:24.244254Z
           confirmed_at: 2026-12-31T12:27:46.896697Z
           author: codex
+          superseded_by: e_bc30f273
         - id: e_528798cd
           kind: contract
           text: 个人页标题和可见性取自当前票据的 /ui/api/pages 或实时 SDK nav。最近访问仅参与展示排序，onChange 用 SDK 注册表顺序对应菜单。助手保存提示须以当前可见名称核验工具回执，仅无回执时才按同一账号发送前后的目录推断新增，不能从回答文字推测。
@@ -30,16 +31,23 @@ nodes:
           at: 2026-12-31T12:27:45.398843Z
           confirmed_at: 2026-12-31T12:27:55.430155Z
           author: codex
+        - id: e_bc30f273
+          kind: contract
+          text: 工作区屏幕模式下，普通 HTML、ui-* 和 nbco-data-view 同用 workspace.css 的宿主玻璃。编辑器、独立布局、打印和局部 data-nbco-paper 需要自己的底色。iHTML 的 CSS Item 直接插入 .ihtml-root，HTML 的 style 位于 .ihtml-app > section[data-ihtml-id] 内。重排后样式表对象会变，只在 item-applied 上改 CSSOM 会丢效果。bindWorkspaceTheme 只观察两层直接子节点，按 sheet 去重；通过带原色回退的变量适配中性浅底，尊重有色区域及其子元素，不回写源码。
+          confidence: verified
+          at: 2026-12-31T16:41:45.765162Z
+          confirmed_at: 2026-12-31T16:43:34.105189Z
+          author: codex
       keywords:
+        - bindworkspacetheme
         - 我的页面
-        - workspace_page
-        - 页面目录
-        - recent pages
-        - 生成页面
-        - 工作台
-        - ai 上下文
-        - 页面货架
-        - refreshpages
+        - 白底
+        - 玻璃主题
+        - ihtml-app
+        - ihtml:item-applied
+        - 工作周报
+        - 样式表
+        - 员工列表
     - id: gateway/httpapi/web/workspace.js#normalizeWorkspacePage
       level: function
       anchor:

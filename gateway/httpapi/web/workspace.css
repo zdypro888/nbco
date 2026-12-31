@@ -30,7 +30,7 @@
   padding: 8px 14px; border-radius: 22px; color: var(--muted);
 }
 #ihtmlWorkspaceMenu .mi > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#ihtmlWorkspaceMenu .mi.active { background: var(--panel); box-shadow: var(--lens); color: var(--blue); font-weight: 600; }
+#ihtmlWorkspaceMenu .mi.active { background: var(--control); box-shadow: var(--lens); color: var(--blue); font-weight: 600; }
 #ihtmlWorkspace { min-width: 0; min-height: 0; flex: 1; }
 #ihtmlWorkspace > .ihtml-root {
   display: flex; flex-direction: column; height: 100%; min-height: 0;
@@ -40,20 +40,65 @@
   padding: var(--gutter); scroll-padding: 16px;
   background: var(--panel);
 }
-/* The SDK wraps each data view in a section. Preserve the authored canvas
-   for HTML, mixed pages and runtime layouts. */
-#ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> .ihtml-empty),
-#ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> section > nbco-data-view):not(:has(> :not(section), > section > :not(nbco-data-view))) {
-  background: transparent;
-  --ui-text: var(--text);
-  --ui-text-muted: var(--muted);
-  --ui-primary-text: var(--blue);
-  --ui-surface: transparent;
-  --ui-bg: var(--panel-soft);
-  --ui-surface-hover: var(--control);
-  --ui-border: var(--line);
+/* Share one frosted pane with generated content. The SDK also uses the same
+   tokens in its editors, dialogs and menus, which need their own solid layer. */
+@media screen {
+  #ihtmlWorkspace > .ihtml-root > .ihtml-app:not(.ihtml-shell, .ihtml-template-runtime-active):not(:has(> .ihtml-runtime-root)) {
+    background: transparent;
+    --nbco-fill: var(--ui-surface);
+    --nbco-field: var(--control);
+    --nbco-sticky: var(--ui-surface-sticky);
+    --nbco-tint: var(--ui-surface-muted);
+    --nbco-muted: var(--ui-text-muted);
+    --nbco-rule: var(--ui-border);
+  }
+  #ihtmlWorkspace > .ihtml-root > .ihtml-app:not(.ihtml-shell, .ihtml-template-runtime-active):not(:has(> .ihtml-runtime-root)),
+  :is(#ihtmlAssistant, #ihtmlWorkspace) .ihtml-msg :is(.ihtml-answer-table-wrap, .ihtml-view) {
+    --ui-text: var(--text);
+    --ui-text-muted: var(--muted);
+    --ui-primary-text: var(--blue);
+    --ui-border: var(--line);
+    --ui-bg: var(--panel-soft);
+    --ui-surface: var(--panel-soft);
+    --ui-surface-muted: color-mix(in srgb, var(--blue) 7%, var(--panel-soft));
+    --ui-surface-sticky: color-mix(in srgb, var(--blue) 8%, var(--panel));
+    --ui-surface-hover: var(--control);
+    --ui-radius: 16px;
+    --ui-shadow: var(--glint), 0 4px 14px #15345d09;
+  }
+  #ihtmlWorkspace .ihtml-app :where(button, input, select, textarea, [aria-pressed]) {
+    --nbco-fill: var(--nbco-field);
+  }
+  /* Preserve authored colors on paper previews, including child rules. */
+  #ihtmlWorkspace [data-nbco-paper] {
+    --nbco-fill: initial;
+    --nbco-field: initial;
+    --nbco-sticky: initial;
+    --nbco-tint: initial;
+    --nbco-muted: initial;
+    --nbco-rule: initial;
+    --ui-bg: var(--panel);
+    --ui-surface: var(--panel);
+    --ui-surface-muted: #f1f5fb;
+    --ui-shadow: none;
+    background-color: var(--panel);
+  }
+  #ihtmlWorkspace .ihtml-app:focus-visible { outline-offset: -3px; }
+  #ihtmlWorkspace .ihtml-app > section > .ui-page { padding: 0; }
+  #ihtmlWorkspace .ui-page > .ui-section:first-child { margin-top: 0; }
+  #ihtmlWorkspace .ui-page > .ui-section:first-child h2 { font-size: 21px; }
+  :is(#ihtmlAssistant, #ihtmlWorkspace) :is(.ihtml-answer-table-wrap, .ihtml-view),
+  #ihtmlWorkspace .ui-table-wrap {
+    box-shadow: var(--ui-shadow);
+    border-radius: var(--ui-radius);
+  }
+  #ihtmlWorkspace .ui-table :is(th, td) { padding-block: 13px; }
+  #ihtmlWorkspace .ui-table th { font-weight: 600; }
+  #ihtmlWorkspace .ui-table tbody tr:focus-within td { background: var(--ui-surface-hover); }
+  #ihtmlWorkspace .ui-card .ui-table-wrap { background: transparent; box-shadow: none; }
+  #ihtmlWorkspace .ui-card.ui-stat { border-color: var(--rim); }
+  #ihtmlWorkspace .ui-card.ui-stat .value { letter-spacing: -.025em; }
 }
-
 #ihtmlWorkspace > .ihtml-root > .ihtml-app:has(> :is(.ui-page, .ihtml-shell, .ihtml-runtime-root)) { padding: 0; }
 #ihtmlWorkspace > .ihtml-root > .ihtml-actions {
   flex: none; position: static; margin: 0; width: 100%; border: 0;
@@ -132,7 +177,6 @@ nbco-data-view {
   display: block;
   min-width: 0;
   color: var(--ui-text);
-  background: var(--ui-surface);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
@@ -161,12 +205,18 @@ nbco-data-view .view-scope { color: var(--ui-text-muted); font-size: 13px; line-
 nbco-data-view .view-scope summary { cursor: pointer; width: fit-content; padding-block: 4px; }
 nbco-data-view .view-scope summary:hover { color: var(--ui-primary-text); }
 nbco-data-view .view-scope > div { padding: 8px 14px; border-left: 2px solid var(--ui-border); }
-nbco-data-view .view-rows { max-width: 100%; overflow: auto; }
+nbco-data-view .view-rows {
+  max-width: 100%; overflow: auto;
+  background: var(--ui-surface); border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius); box-shadow: var(--ui-shadow);
+}
+nbco-data-view .view-rows:focus-visible { outline-offset: -3px; }
 nbco-data-view .view-rows[aria-busy] { opacity: .6; }
 nbco-data-view table { border-collapse: collapse; width: 100%; font-size: 14px; }
 nbco-data-view :is(th, td) { min-width: 8em; max-width: 32em; padding: 14px; text-align: left; border-bottom: 1px solid var(--ui-border); }
-nbco-data-view th { padding-block: 10px; background: var(--ui-bg); font-size: 13px; color: var(--ui-text-muted); }
-nbco-data-view tbody tr:hover { background: var(--ui-surface-hover); }
+nbco-data-view th { padding-block: 12px; background: var(--ui-surface-muted); font-size: 13px; color: var(--ui-text-muted); }
+nbco-data-view tbody tr:last-child td { border-bottom: 0; }
+nbco-data-view tbody tr:is(:hover, :focus-within) { background: var(--ui-surface-hover); }
 nbco-data-view td a {
   display: inline-flex; align-items: center; min-height: 28px;
   color: var(--ui-primary-text); font-weight: 600;
@@ -184,7 +234,12 @@ nbco-data-view footer span { margin-right: auto; color: var(--ui-text-muted); fo
   nbco-data-view .view-scope { margin-bottom: 0; }
   nbco-data-view thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   nbco-data-view :is(table, tbody, tr) { display: block; }
-  nbco-data-view tbody tr { padding: 13px 0; border-bottom: 1px solid var(--ui-border); }
+  nbco-data-view .view-rows { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+  nbco-data-view tbody tr {
+    padding: 10px 14px; background: var(--ui-surface); border: 1px solid var(--rim);
+    border-radius: var(--ui-radius); box-shadow: var(--glint);
+  }
+  nbco-data-view tbody tr + tr { margin-top: 10px; }
   nbco-data-view :is(td, td:first-child) { display: block; border: none; padding: 3px 0; min-width: 0; max-width: none; }
   nbco-data-view td:first-child { font-size: 16px; }
   nbco-data-view td:not(:first-child) { display: flex; align-items: baseline; gap: 12px; }

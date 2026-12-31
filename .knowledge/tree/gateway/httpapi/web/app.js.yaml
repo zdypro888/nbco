@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/app.js
-        hash: sha256:d18cca5893894b12a44da7278bf332cd0e7f0d124bda9c9efe609f6e997844bb
+        hash: sha256:de796dcbf7381bf51a0c509f722ad0e103db34468add7eb2f8ae7fedefdc4c03
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -24,17 +24,11 @@ nodes:
           confirmed_at: 2026-12-31T12:27:45.805143Z
           author: codex
       keywords:
-        - telegram 安全区
-        - --app-content-height
-        - syncviewportmetrics
-        - renderinspector
-        - 详情弹窗
-        - 选中提醒
-        - loadschedules
-        - modelselect
-        - 模型列表
-        - statuspill
-        - 任务状态文案
+        - renderpeopleroute
+        - people-directory
+        - disposeihtmlworkspace
+        - scheduleihtmlworkspacemount
+        - 我的页面
     - id: gateway/httpapi/web/app.js#esc
       level: function
       anchor:

@@ -646,7 +646,7 @@ func ihtmlItemSchema() map[string]any {
 			"title":   property("string", "人类可读用途"),
 			"page":    property("string", "所属页面名；空表示全局"),
 			"order":   property("integer", "应用顺序，小值优先"),
-			"content": property("string", "HTML、CSS 或 JavaScript 源码"),
+			"content": property("string", "HTML、CSS 或 JavaScript 源码。新建和修改都沿用宿主 ui-* 组件和 --ui-* 主题变量，画布透明"),
 			"meta": map[string]any{
 				"type": "object", "description": "可选运行提示，如 slot 或 module",
 				"additionalProperties": map[string]any{"type": "string"},

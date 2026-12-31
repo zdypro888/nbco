@@ -127,6 +127,9 @@ function showView(node, client, spec) {
   scope.append(summary, explanation);
   scope.hidden = true;
   const content = element("div", undefined, "view-rows");
+  content.tabIndex = 0;
+  content.setAttribute("role", "region");
+  content.setAttribute("aria-label", spec.title);
   const status = element("span");
   status.setAttribute("role", "status");
   content.onclick = event => {

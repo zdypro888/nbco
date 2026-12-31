@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/ihtml_tools.go
-        hash: sha256:b65f22a32cc6c68fe719a6a2a4e7b910b5f0455cc0b8aaa544caf09b6505ca0b
+        hash: sha256:06c51fcfa478d44f612a3b6037b74c465e937f70cbf611b86eefeb8856b71f58
         lines: [0, 0]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ihtml_tools.go
         symbol: ihtmlItemSchema
-        hash: sha256:2173242d1276822aae01fd070da0c19cae4c9109613ede61caa2154d36f719b9
-        struct_hash: sha256:024afcc4884bfac6bfeec84a2395e764d9e4877c57ce339b3aa696e8ce150ed5
-        doc_struct_hash: sha256:024afcc4884bfac6bfeec84a2395e764d9e4877c57ce339b3aa696e8ce150ed5
-        lines: [255, 272]
+        hash: sha256:fe9d9d10515917742e382fe314b4613bba49dc1307901cb90dc7fccb238d2cc4
+        struct_hash: sha256:1a8ebca40f9f956301f43440c03967064b09256ef953b2db47f55c1485834788
+        doc_struct_hash: sha256:1a8ebca40f9f956301f43440c03967064b09256ef953b2db47f55c1485834788
+        lines: [640, 657]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ihtml_tools.go#ihtmlPageSchema

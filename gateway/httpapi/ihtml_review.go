@@ -52,6 +52,7 @@ func newIHTMLPageReviewer(subcall func(context.Context, *store.User, tools.Subca
 
 规则：
 - 任何会明显造成低质视觉、横向页面滚动、内容遮挡、不可用控件、缺少关键运行状态、绕过设计系统、整页巨型 Item 或手机端不可读的问题，均为 major 且 verdict=revise。
+- 检查整页容器、表格和窄屏卡片是否用大面积固定白底盖住宿主主题。能从源码确认的违规应指出具体规则、适用宽度和替代组件或变量。不要因单个白色值、吸顶遮挡、局部纸张预览、状态或图表配色误判。
 - minor 不单独阻止发布；最多返回 8 个最有价值的问题，不重写页面，不输出 Markdown。
 - 不根据业务名称套模板；只审查输入源码能证明的内容。若源码被标记 truncated，将其作为 major，要求拆分后重试。
 

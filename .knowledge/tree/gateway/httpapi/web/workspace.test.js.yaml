@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/workspace.test.js
-        hash: sha256:1802f3a5e397605626aa9a8c49a71afa0a339f60b935c585690571d974d90a01
+        hash: sha256:9779877407881b4cc2d33d9ee40661cf7b97cbe55754bc06382d61021f841227
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:37:07.898661Z

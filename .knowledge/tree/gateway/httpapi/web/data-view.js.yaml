@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: gateway/httpapi/web/data-view.js
-        hash: sha256:aafc19237961628b384dce3e11996953f7b45b9d1fda20284a2719510b2de988
+        hash: sha256:e7a5e8c477c3b8c9c2a5acf3f0c409e825401df0bf7c289b18e2a55c91889035
         lines: [0, 0]
       status: fresh
       since: 2026-12-31T07:18:46.054198Z
@@ -12,15 +12,20 @@ nodes:
         - id: e_b2328633
           kind: pitfall
           text: 只有 tasks 来源的 status 列和同字段筛选沿用任务看板状态。done 是已交付待验收，accepted 才是验收通过。显示搜索条件要取成功读取请求的关键词，输入框可能已被用户改动。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-31T08:10:54.74835Z
+          confirmed_at: 2026-12-31T16:43:35.309445Z
+          author: codex
+        - id: e_aabb0e44
+          kind: contract
+          text: nbco-data-view 的 .view-rows 是表格局部滚动区。showView 在异步取数前建立具名且可聚焦的容器，重复换表不应移走焦点。table 在单元格上设置 data-label，workspace.css 按组件宽度显示手机字段名，首列作为卡片标题。
+          confidence: verified
+          at: 2026-12-31T16:43:12.174618Z
+          confirmed_at: 2026-12-31T16:43:34.713676Z
           author: codex
       keywords:
-        - 数据范围
-        - viewscope
-        - cellvalue
-        - 任务状态文案
-        - statuspill
-        - statusappearance
-        - 待验收
-        - nbco-data-view
+        - 实时清单
+        - 我的页面
+        - 移动端标签
+        - view-rows
+        - 玻璃主题
