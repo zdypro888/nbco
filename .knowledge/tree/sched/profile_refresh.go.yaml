@@ -19,6 +19,20 @@ nodes:
         lines: [25, 58]
       status: fresh
       since: 2027-01-01T03:03:42.007865Z
+      entries:
+        - id: e_624c9162
+          kind: contract
+          text: 画像盘点的写入轨迹按真实工具效果记账，未变化的成功调用也会计入 SuccessfulActionCalls。仅在语义审计成功后，按 WithResultData 回执中的 changed 与 user_id 统计实际变化。回执不完整不能算作未变化，更不能重放动作。
+          confidence: verified
+          at: 2027-01-01T03:17:50.107767Z
+          confirmed_at: 2027-01-01T03:18:02.385414Z
+          author: codex
+      keywords:
+        - save_infos_on_user
+        - 工具写入回执
+        - 人员盘点核验
+        - 重复保存
+        - withresultdata
     - id: sched/profile_refresh.go#profileChanges
       level: decl
       anchor:
