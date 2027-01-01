@@ -38,3 +38,14 @@ nodes:
         lines: [93, 103]
       status: fresh
       since: 2026-12-28T17:54:01.392467Z
+    - id: gateway/httpapi/assets_test.go#TestEmbeddedIHTMLVersion
+      level: function
+      anchor:
+        file: gateway/httpapi/assets_test.go
+        symbol: TestEmbeddedIHTMLVersion
+        hash: sha256:2af03a28f80efd018b3bdb1bb1652ef836cc599c51b5c631f2f9ef0c8ebc512d
+        struct_hash: sha256:356c7ab011e9d57c50cb368e776194d2784182b84133da511f820d0b441fc42f
+        doc_struct_hash: sha256:356c7ab011e9d57c50cb368e776194d2784182b84133da511f820d0b441fc42f
+        lines: [16, 21]
+      status: fresh
+      since: 2027-01-01T07:14:41.786814Z

@@ -12,8 +12,9 @@ nodes:
         - id: e_803dbb93
           kind: pitfall
           text: ihtml mountChat 的历史列表必须传唯一消息 id，并为同一完整问答的两方传同一 flowId。若只传 role 和 content，多轮问答可能共享 legacy-user-0，上一条回复会被下一条覆盖。getMessages 只返回用于显示的文本，回退路径也要补 ID。
-          confidence: inferred
+          confidence: verified
           at: 2026-12-28T19:05:11.798915Z
+          confirmed_at: 2027-01-01T07:15:06.190748Z
           author: nbco-local
       keywords:
         - 历史错位

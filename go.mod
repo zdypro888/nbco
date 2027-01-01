@@ -19,7 +19,7 @@ require (
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/qdrant/go-client v1.19.4
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
-	github.com/zdypro888/ihtml v0.7.0
+	github.com/zdypro888/ihtml v0.8.2
 	go.starlark.net v0.0.0-20261221180255-43101ead1d42
 	golang.org/x/net v0.65.0
 	golang.org/x/sync v0.25.0

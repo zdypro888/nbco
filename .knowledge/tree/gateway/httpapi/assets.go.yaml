@@ -73,12 +73,25 @@ nodes:
           at: 2026-12-28T17:54:02.254876Z
           confirmed_at: 2026-12-30T12:50:44.092081Z
           author: nbco-local
+        - id: e_3a9f1b4b
+          kind: contract
+          text: iHTML 版本以 Go 模块的 UIVersion 为准。对 assistant.js 先替换 __IHTML_VERSION__ 再计算整组资源的哈希，升级模块会连带更新控制中心资源前缀以及 /ui/ 聊天和工作台请求的 v 参数。只改查询参数或在前端固定版本会破坏缓存更新与 window.ihtml.version 挂载校验。
+          confidence: verified
+          at: 2027-01-01T07:14:29.160591Z
+          confirmed_at: 2027-01-01T07:14:41.248256Z
+          author: codex
       keywords:
         - web assets
         - 静态资源版本
         - gzip
         - 模块缓存
         - ihtml 懒加载
+        - ihtml 版本
+        - uiversion
+        - __ihtml_version__
+        - ihtml-chat.js
+        - ihtml-workspace.js
+        - sdk 升级
     - id: gateway/httpapi/assets.go#webBundle.ServeHTTP
       level: function
       anchor:
