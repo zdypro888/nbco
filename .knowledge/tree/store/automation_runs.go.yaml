@@ -285,3 +285,25 @@ nodes:
         lines: [198, 213]
       status: fresh
       since: 2026-08-20T12:58:42.741238Z
+    - id: store/automation_runs.go#AutomationRun.Terminal
+      level: function
+      anchor:
+        file: store/automation_runs.go
+        symbol: AutomationRun.Terminal
+        hash: sha256:e143202b388fedb370c25804eb45e97d2463d9f2155c7c4c9a0035d6a7baf6df
+        struct_hash: sha256:496bac5f7c37e1079c29af19c6b608b5036f9fd20df538a536364a5aa9db7af2
+        doc_struct_hash: sha256:e148351dd5991093ec1b3ef0a5ab62a32d51a41fd33c133beb6c0dd97ec5ade5
+        lines: [110, 114]
+      status: fresh
+      since: 2027-01-01T03:03:59.119645Z
+    - id: store/automation_runs.go#Store.AutomationRunsByKeys
+      level: function
+      anchor:
+        file: store/automation_runs.go
+        symbol: Store.AutomationRunsByKeys
+        hash: sha256:1c67cd2067d691704214f0a73d4f2ee6d5517d8334b6258a0f2f5862ddf299c3
+        struct_hash: sha256:54c92063f37b7020ff3da29b565a8be693c89fd658bba8e8f212e7a9a8471107
+        doc_struct_hash: sha256:e2514d2938cfa3302de6aeacbb7bd5c733c94fc617a9787abd63c1deca65560e
+        lines: [116, 135]
+      status: fresh
+      since: 2027-01-01T03:03:59.120622Z

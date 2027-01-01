@@ -107,6 +107,33 @@ func (s *Store) AutomationRunByKey(ctx context.Context, key, occurrence string, 
 		key, occurrence, subjectID))
 }
 
+// Terminal distinguishes finished occurrences from pending deliveries with a
+// prepared outcome and legacy failed rows that are still eligible for retry.
+func (r *AutomationRun) Terminal() bool {
+	return r != nil && (r.Status == "done" || r.Status == "failed" && r.Outcome != "")
+}
+
+// AutomationRunsByKeys reads one immutable batch set in a single round trip.
+// A missing key means it has not been claimed, not that it finished silently.
+func (s *Store) AutomationRunsByKeys(ctx context.Context, key string, subjectID int64, occurrences []string) (map[string]*AutomationRun, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+automationRunCols+` FROM automation_runs
+		WHERE automation_key=$1 AND subject_id=$2 AND occurrence_key=ANY($3::text[])`,
+		key, subjectID, occurrences)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	runs := make(map[string]*AutomationRun, len(occurrences))
+	for rows.Next() {
+		run, err := scanAutomationRun(rows)
+		if err != nil {
+			return nil, err
+		}
+		runs[run.OccurrenceKey] = run
+	}
+	return runs, rows.Err()
+}
+
 // ClaimAutomationRunUntil also records the end of the occurrence's useful
 // execution window. Expired rows become terminal instead of remaining visible
 // as pending work forever.

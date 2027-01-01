@@ -343,10 +343,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.dispatchAutomationAction
-        hash: sha256:2433c07a496c8fae0d026ee2bdaea41b154cef0222fb66b44b10a9bfb8fbc1a3
-        struct_hash: sha256:b519a89d3101ef3a3d8ef2ceebdf50ed9d55c8afd45d8b2ad72253c8a25499c2
-        doc_struct_hash: sha256:5dd85a102ea3cdbee75e50427411d59b81d61141a74839ffc1daf47417ce8e3b
-        lines: [190, 274]
+        hash: sha256:cf70d03dabd824a6798b61e727e235e9c5e3cb060eafe9353edc62a41ebda3bc
+        struct_hash: sha256:a41537e9420db9a9feda07f6153c1b05a370b09063bdaea0026d67e168453c32
+        doc_struct_hash: sha256:a8f584f1749c1d3b150b716caa34d8429bbbf80ad0281b9e978bfb39a64bb1d0
+        lines: [202, 278]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -382,10 +382,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.handleCompletedAutomationAction
-        hash: sha256:c26f69d6c2c2a6545547d51b80ce053da26d45d4549a3125817ce2b4db7bde40
-        struct_hash: sha256:f0be48fa6fd184aa4722f52d6a51e67199f1718a9684abef1140a3985cf90700
-        doc_struct_hash: sha256:f0be48fa6fd184aa4722f52d6a51e67199f1718a9684abef1140a3985cf90700
-        lines: [276, 327]
+        hash: sha256:088c5088865d8e1d502f9115fda302198acfade6597b00863efb57837bf4bf7b
+        struct_hash: sha256:1c22e2ffbd882e2218600b85d9a6f2d85a19c1e197eedf88aa4fcfa4a4a3c091
+        doc_struct_hash: sha256:1c22e2ffbd882e2218600b85d9a6f2d85a19c1e197eedf88aa4fcfa4a4a3c091
+        lines: [292, 346]
       status: fresh
       since: 2026-08-05T08:18:56.690541Z
     - id: sched/sched.go#Scheduler.prepareAutomationResult
@@ -866,21 +866,36 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.maybeProfileRefresh
-        hash: sha256:2aefb7150e8adec433d75e945c6e7aa52e59264bcae77d810330332f95484152
-        struct_hash: sha256:f11ab69a671974a4680bbf7964a48fffe4043e25d14557e054cacde63d8c4957
-        doc_struct_hash: sha256:ce9881c09d0d24b06a6635f82f7ebd5ed2f73833afd5abc08652accf64310d1b
-        lines: [1063, 1143]
-      status: undigested
+        hash: sha256:60863ae358c3f79f6e90c266ae1effcb01b3f831ec4165f939907d77979b7641
+        struct_hash: sha256:8657f66430c8c2158911a748e6876c24083bf0edcc3d8641d116afaf0b5b72aa
+        doc_struct_hash: sha256:10ae3fc889ef1c3324f19bd37c49214381256294854891ef17e759cf54b646ae
+        lines: [1119, 1232]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_c26fed84
+          kind: pitfall
+          text: 画像盘点以管理员和月份冻结名单，再按 :bNN 分开认领。各批即使正文相同也有独立 delivery_key，SendOnce 只能防同一批重放，不能把整月合并。升级时须识别此前已越过投递边界的旧批次，不能用整月新键重发。
+          confidence: verified
+          at: 2027-01-01T02:56:28.391854Z
+          confirmed_at: 2027-01-01T03:04:09.89042Z
+          author: codex
+      keywords:
+        - 盘点
+        - 月度人员盘点
+        - 画像盘点
+        - 重复信息
+        - 批次通知
+        - profile_refresh_last_month
     - id: sched/sched.go#Scheduler.profileRefreshDirective
       level: function
       anchor:
         file: sched/sched.go
         symbol: Scheduler.profileRefreshDirective
-        hash: sha256:7f2697b3ad7c0a4f0cc6f2ac423aa803a0bd2a65819b0e63afffe610bf40061d
-        struct_hash: sha256:2e38e5a262053e7275305a0f9a75e81d8d1a9b1b4d9fa94964234ba0c3cad31e
-        doc_struct_hash: sha256:2e38e5a262053e7275305a0f9a75e81d8d1a9b1b4d9fa94964234ba0c3cad31e
-        lines: [1190, 1238]
+        hash: sha256:90349e1328c068dfea8003e969c3e2c9f3a12f838c994b5151ec9d40d303c22c
+        struct_hash: sha256:6df1c174830f01d003b6a15b9f50d08f7fde9e5758ac3e36327422f41d200629
+        doc_struct_hash: sha256:6df1c174830f01d003b6a15b9f50d08f7fde9e5758ac3e36327422f41d200629
+        lines: [1234, 1285]
       status: fresh
       since: 2026-08-05T08:18:56.712368Z
     - id: sched/sched.go#Scheduler.maybeKnowledgeRefresh
@@ -1161,3 +1176,14 @@ nodes:
         lines: [87, 91]
       status: fresh
       since: 2026-12-29T16:28:08.506337Z
+    - id: sched/sched.go#Scheduler.deliverPreparedAutomation
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.deliverPreparedAutomation
+        hash: sha256:6d99627a1ca463ec33e941c5ff2f0ffeb16ff5e5f9bd8fcffccac72afa08d442
+        struct_hash: sha256:a37ea9a9b22133287a00970fd94129aa3e22956bc61b8ee976a8a279c75b5c09
+        doc_struct_hash: sha256:a37ea9a9b22133287a00970fd94129aa3e22956bc61b8ee976a8a279c75b5c09
+        lines: [280, 290]
+      status: fresh
+      since: 2027-01-01T03:03:59.114724Z

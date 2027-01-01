@@ -1,0 +1,100 @@
+schema: 1
+nodes:
+    - id: sched/profile_refresh.go
+      level: file
+      anchor:
+        file: sched/profile_refresh.go
+        hash: sha256:7d93a1430b777af8612572b7caa7783d6fa59e9f3ceb55ade047645adae115a4
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-01T03:03:42.007939Z
+    - id: sched/profile_refresh.go#profileWriteResult
+      level: function
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: profileWriteResult
+        hash: sha256:a484dc02ad5fe90310c5d1b584795d8c166accdbd4f59931a6595ef04d962d22
+        struct_hash: sha256:ee5236effbaae79f8be4eb69aa5a98d016db6ec5c781808426725a497d2b0569
+        doc_struct_hash: sha256:ee5236effbaae79f8be4eb69aa5a98d016db6ec5c781808426725a497d2b0569
+        lines: [25, 58]
+      status: fresh
+      since: 2027-01-01T03:03:42.007865Z
+    - id: sched/profile_refresh.go#profileChanges
+      level: decl
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: profileChanges
+        hash: sha256:fa51c6876bbcfe7c35157cfb638572f51108a1eccbb14574e3be82b158ce0166
+        struct_hash: sha256:841f5a4d3bfff33dbbddf2142f4df1f8557e66e0933046b625b1117778a65cb2
+        doc_struct_hash: sha256:05bb477c88917200153ac3c7ab30537adff2a3530eb64bc7c0e72cb4f74e8520
+        lines: [19, 23]
+      status: fresh
+      since: 2027-01-01T03:03:59.115973Z
+    - id: sched/profile_refresh.go#Scheduler.deliverProfileRefreshSummary
+      level: function
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: Scheduler.deliverProfileRefreshSummary
+        hash: sha256:6f5afed1c50eebe199cb9f3f607739a3253c148aa291dd884d2429563532c518
+        struct_hash: sha256:65dc2bbe36b0ebc8daf4c4e237930c2fcf362303ed11d9e6516a4f6f7a335ae5
+        doc_struct_hash: sha256:65dc2bbe36b0ebc8daf4c4e237930c2fcf362303ed11d9e6516a4f6f7a335ae5
+        lines: [60, 108]
+      status: fresh
+      since: 2027-01-01T03:03:59.116538Z
+      entries:
+        - id: e_59e6017f
+          kind: contract
+          text: 人员盘点的业务执行单元是快照中的 :bNN，通知单元是每位管理员每月的 :summary。pending 即使带有 outcome 也不能提前汇总。批次处于终态后仅合并未投递过的结果，已准备的汇总必须按原文重用，空结果也须关闭本月。
+          confidence: verified
+          at: 2027-01-01T03:04:10.459256Z
+          confirmed_at: 2027-01-01T03:04:23.715243Z
+          author: codex
+      keywords:
+        - 人员盘点汇总
+        - 画像通知去重
+        - 重复盘点
+        - 月度人员盘点
+    - id: sched/profile_refresh.go#profileSummary
+      level: decl
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: profileSummary
+        hash: sha256:5167befec882774f3d22f2500781c02bd42802bf5e732a6e25976c3277b95a6f
+        struct_hash: sha256:7997d856360d15c9931adc4437e66b703022723d54200c1ad3e6a920593fb726
+        doc_struct_hash: sha256:7997d856360d15c9931adc4437e66b703022723d54200c1ad3e6a920593fb726
+        lines: [110, 114]
+      status: fresh
+      since: 2027-01-01T03:03:59.117072Z
+    - id: sched/profile_refresh.go#profileSummary.add
+      level: function
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: profileSummary.add
+        hash: sha256:25944158cbf41fa4a7ff39d9a1a914244c1319f74cb5209f02f3a5d11bb6e2dd
+        struct_hash: sha256:513805c3584fbf4d44aeb1daeded5d683d8b27928ce283cb3ee9c14805ae297e
+        doc_struct_hash: sha256:513805c3584fbf4d44aeb1daeded5d683d8b27928ce283cb3ee9c14805ae297e
+        lines: [116, 138]
+      status: fresh
+      since: 2027-01-01T03:03:59.117589Z
+    - id: sched/profile_refresh.go#profileSummary.report
+      level: function
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: profileSummary.report
+        hash: sha256:278bd481a00617e2a6cf15f23ee214e69b4ab63c794cf3cdbf1efb58fd907635
+        struct_hash: sha256:189603bc1cfe4b61cac6dd6c3ff978a75f37bf51f8d8ac47fa5623120a710b39
+        doc_struct_hash: sha256:189603bc1cfe4b61cac6dd6c3ff978a75f37bf51f8d8ac47fa5623120a710b39
+        lines: [140, 155]
+      status: fresh
+      since: 2027-01-01T03:03:59.118098Z
+    - id: sched/profile_refresh.go#profileScope
+      level: function
+      anchor:
+        file: sched/profile_refresh.go
+        symbol: profileScope
+        hash: sha256:90f988a8ceef05f1711dbae488d821d2cb610585ead273f0ea6994fe54390b65
+        struct_hash: sha256:536b09fc6d4a970f65d4bbd94e207c2abf68b81127083929592867c1d9cc0fb5
+        doc_struct_hash: sha256:536b09fc6d4a970f65d4bbd94e207c2abf68b81127083929592867c1d9cc0fb5
+        lines: [157, 168]
+      status: fresh
+      since: 2027-01-01T03:03:59.118614Z

@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/profiles.go
         symbol: Store.ReplaceProfiles
-        hash: sha256:1ac09ffef1309c88a2e6048b5bc59dd89a83b9ed6f928f55b271010a2cbfd61b
-        struct_hash: sha256:289d23a2a6ffccc1230f66780a823fa9a12fbcc44095b9fc79ed97a06ab39f43
-        doc_struct_hash: sha256:bbdadfd29dd0a699c3f29e57faf3d9c02e30b45e9aee727299a84b4d05871241
-        lines: [19, 38]
+        hash: sha256:8b0cb1da6f43ebac3618a6a3ae957922bbec87d3eae3aaf18c29fe1b397aca23
+        struct_hash: sha256:ce6c99dad1cbe214611649f9242790449f3363819a900b440a16a99e01a06fd1
+        doc_struct_hash: sha256:802c40a8b609dba2dccdf447828bce907805d5b3e0bf40e64d6c28d5dd4beefd
+        lines: [20, 24]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/profiles.go#Store.ProfilesBy
@@ -63,3 +63,14 @@ nodes:
         lines: [54, 69]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/profiles.go#Store.ReplaceProfilesIfChanged
+      level: function
+      anchor:
+        file: store/profiles.go
+        symbol: Store.ReplaceProfilesIfChanged
+        hash: sha256:98b4bac551457041c54b8a1573bb4d1997a9798f47827f707f6d1fbde28e8e7b
+        struct_hash: sha256:14031467956d7c2d8bf131d153e58bbb70355bd61c94642ca29d370688c60d66
+        doc_struct_hash: sha256:13db20492491698a281a3fdeaffd0275f0ce8d4a4debcead6e9c0dcd2f26b2c8
+        lines: [26, 62]
+      status: fresh
+      since: 2027-01-01T03:03:41.999773Z

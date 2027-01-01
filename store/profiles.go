@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"slices"
 	"time"
 )
 
@@ -18,23 +19,46 @@ type Profile struct {
 
 // ReplaceProfiles 整体替换 author 写在 subject 身上的画像列表（一个事务）。
 func (s *Store) ReplaceProfiles(ctx context.Context, subjectID, authorID int64, contents []string) error {
+	_, err := s.ReplaceProfilesIfChanged(ctx, subjectID, authorID, contents)
+	return err
+}
+
+// ReplaceProfilesIfChanged returns true only after committing a different
+// ordered list. Lock the subject first, including when no profiles exist, so
+// concurrent replacements compare against the last committed list.
+func (s *Store) ReplaceProfilesIfChanged(ctx context.Context, subjectID, authorID int64, contents []string) (bool, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	var locked int64
+	if err := tx.QueryRow(ctx, `SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE`, subjectID).Scan(&locked); err != nil {
+		return false, wrapErr(err)
+	}
+	var existing []string
+	if err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT content FROM profiles
+		WHERE subject_id=$1 AND author_id=$2 ORDER BY position)`, subjectID, authorID).Scan(&existing); err != nil {
+		return false, wrapErr(err)
+	}
+	if slices.Equal(existing, contents) {
+		return false, tx.Commit(ctx)
+	}
 	if _, err := tx.Exec(ctx,
 		`DELETE FROM profiles WHERE subject_id = $1 AND author_id = $2`, subjectID, authorID); err != nil {
-		return err
+		return false, err
 	}
 	for i, c := range contents {
 		if _, err := tx.Exec(ctx,
 			`INSERT INTO profiles (subject_id, author_id, position, content) VALUES ($1, $2, $3, $4)`,
 			subjectID, authorID, i, c); err != nil {
-			return wrapErr(err)
+			return false, wrapErr(err)
 		}
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // ProfilesBy 取 author 写在 subject 身上的画像。

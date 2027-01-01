@@ -82,3 +82,49 @@ func TestRenderUserDirectoryIsTelegramFriendlyAndSeparatesWorkers(t *testing.T) 
 		t.Fatalf("current user must remain in complete directory: %+v", result.Users[0])
 	}
 }
+
+func TestSaveInfosOnUserReturnsCommittedEvidence(t *testing.T) {
+	db := openToolsTestStore(t)
+	author, member := mkToolsUser(t, db, "author", true), mkToolsUser(t, db, "member", false)
+	ctx := WithResultData(t.Context())
+	args, err := json.Marshal(map[string]any{"user_id": member.ID, "infos": []string{"private note", "second private note"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range profileTools(Deps{Store: db}, author) {
+		if tool.Name != "save_infos_on_user" {
+			continue
+		}
+		for _, scope := range [][]int64{nil, {author.ID}} {
+			if out, err := tool.Handler(WithProfileTargets(ctx, scope), args); err != nil || !ToolResultRejected(out) {
+				t.Fatalf("out-of-scope write accepted: %q err=%v", out, err)
+			}
+		}
+		ctx = WithProfileTargets(ctx, []int64{member.ID})
+		var first int64
+		for _, changed := range []bool{true, false} {
+			out, err := tool.Handler(ctx, args)
+			result, ok := ParseToolResult(out)
+			if err != nil || !ok || result.Status != "succeeded" || strings.Contains(out, "private") {
+				t.Fatalf("missing or unsafe receipt %q err=%v", out, err)
+			}
+			var data struct {
+				UserID    int64  `json:"user_id"`
+				AuthorID  int64  `json:"author_id"`
+				Saved     int    `json:"saved_count"`
+				Operation string `json:"operation"`
+				Changed   *bool  `json:"changed"`
+			}
+			if err := json.Unmarshal(result.Data, &data); err != nil || data.UserID != member.ID || data.AuthorID != author.ID || data.Saved != 2 || data.Operation != "replace" || data.Changed == nil || *data.Changed != changed {
+				t.Fatalf("bad receipt %s err=%v", out, err)
+			}
+			items, err := db.ProfilesBy(ctx, member.ID, author.ID)
+			if err != nil || len(items) != 2 || items[0].Content != "private note" || items[1].Content != "second private note" || !changed && items[0].ID != first {
+				t.Fatalf("profile replacement or no-op mismatch, err=%v", err)
+			}
+			first = items[0].ID
+		}
+		return
+	}
+	t.Fatal("missing profile tool")
+}

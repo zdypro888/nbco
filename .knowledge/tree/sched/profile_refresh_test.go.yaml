@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: sched/profile_refresh_test.go
-        hash: sha256:6ebd50e1717d2399a3849660f7efbd5294964358f62245f6e65aa2b17a707a03
+        hash: sha256:bd936165c8c82aababe40895205b695b0eb879497ab80e7717e4eefa0f516ae2
         lines: [0, 0]
       status: undigested
       since: 2026-10-08T18:10:22.724869Z
@@ -30,3 +30,80 @@ nodes:
         lines: [17, 59]
       status: fresh
       since: 2026-12-28T15:30:09.722064Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshReceiptRequiresConfirmedChanges
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshReceiptRequiresConfirmedChanges
+        hash: sha256:440d00391cedecd1e4b50c671cc0ec4b366fcf5f4186c5866e552ef705183d85
+        struct_hash: sha256:67bd3a036a31f6c21a6eeb2d3a2bd8f1fd6a19e7ed1f5a3687a824598b5ac5ff
+        doc_struct_hash: sha256:67bd3a036a31f6c21a6eeb2d3a2bd8f1fd6a19e7ed1f5a3687a824598b5ac5ff
+        lines: [395, 408]
+      status: fresh
+      since: 2027-01-01T03:03:42.016109Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshSendsOneVerifiedSummary
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshSendsOneVerifiedSummary
+        hash: sha256:cda90a665bbb477da0ebc6ef054aacd26c629cc3e5d9afa2ccd3eb126834b97f
+        struct_hash: sha256:b79b08d27ac12a9d9c05b874adc49a2547ecaa7c1a95e9d03ee6f7d4146a8efc
+        doc_struct_hash: sha256:b79b08d27ac12a9d9c05b874adc49a2547ecaa7c1a95e9d03ee6f7d4146a8efc
+        lines: [229, 260]
+      status: fresh
+      since: 2027-01-01T03:03:42.017594Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshEmptyBatchesStaySilent
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshEmptyBatchesStaySilent
+        hash: sha256:00b5070a648e7c446aac2edc212b327537ac5685ff56d08d9ae2a1c0a8d29975
+        struct_hash: sha256:418719ac32e6026f11392f8a7683d969a97a87784772e4e1250f0146f5ad3bb9
+        doc_struct_hash: sha256:418719ac32e6026f11392f8a7683d969a97a87784772e4e1250f0146f5ad3bb9
+        lines: [179, 190]
+      status: fresh
+      since: 2027-01-01T03:03:59.124014Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshWaitsForAllBatches
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshWaitsForAllBatches
+        hash: sha256:d37234202b48810f2e3cbb7d02b260b8181929477a8b2dc48e0f813367174de1
+        struct_hash: sha256:23d439e62ef13afdaf8b4e566656edac2784739bde1da6fd35e78e5d390c7d3a
+        doc_struct_hash: sha256:23d439e62ef13afdaf8b4e566656edac2784739bde1da6fd35e78e5d390c7d3a
+        lines: [307, 323]
+      status: fresh
+      since: 2027-01-01T03:03:59.125384Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshUpgradeExcludesOldDeliveries
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshUpgradeExcludesOldDeliveries
+        hash: sha256:70fe22283b8a00165819eba73a86d17038ababe9886a8ed6a0455338bb1c9304
+        struct_hash: sha256:ece0625efe2f76844ed9a145015a5a8f44cd9f61981326d91bcfbc7a0e01914e
+        doc_struct_hash: sha256:ece0625efe2f76844ed9a145015a5a8f44cd9f61981326d91bcfbc7a0e01914e
+        lines: [325, 372]
+      status: fresh
+      since: 2027-01-01T03:03:59.12672Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshReusesFrozenSummaryAfterInterruption
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshReusesFrozenSummaryAfterInterruption
+        hash: sha256:05f3583f69cf3d436ebdbf3abd786da2fbb80800e94a1b60a43f81e6d38201e5
+        struct_hash: sha256:cc12b33575919193d32e4a0f94414bf02087e2dce0a842502114af901746a172
+        doc_struct_hash: sha256:cc12b33575919193d32e4a0f94414bf02087e2dce0a842502114af901746a172
+        lines: [374, 393]
+      status: fresh
+      since: 2027-01-01T03:03:59.128046Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshConcurrentSummary
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshConcurrentSummary
+        hash: sha256:3a3ca56c72f6238af1785445bf47e435f5f68beb48a5b5fd640752f0723f4714
+        struct_hash: sha256:b8c07ac0e17f6735cb733f6975f748240e834cc58f1709a266bfafc4cf6288dc
+        doc_struct_hash: sha256:b8c07ac0e17f6735cb733f6975f748240e834cc58f1709a266bfafc4cf6288dc
+        lines: [410, 425]
+      status: fresh
+      since: 2027-01-01T03:03:59.12936Z

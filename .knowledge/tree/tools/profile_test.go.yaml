@@ -30,3 +30,14 @@ nodes:
         lines: [30, 74]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/profile_test.go#TestSaveInfosOnUserReturnsCommittedEvidence
+      level: function
+      anchor:
+        file: tools/profile_test.go
+        symbol: TestSaveInfosOnUserReturnsCommittedEvidence
+        hash: sha256:338a1a17557b72c7932178ce97fed161f0a96b84ca8994ca89dd06a51973a642
+        struct_hash: sha256:979ef10f9f3d55b0956243a66acf5811b447220ce64a68767e52001e2b117733
+        doc_struct_hash: sha256:979ef10f9f3d55b0956243a66acf5811b447220ce64a68767e52001e2b117733
+        lines: [86, 130]
+      status: fresh
+      since: 2027-01-01T03:03:42.000415Z

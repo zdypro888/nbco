@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -11,6 +12,14 @@ import (
 	"github.com/zdypro888/nbco/perm"
 	"github.com/zdypro888/nbco/store"
 )
+
+type profileTargetsKey struct{}
+
+// WithProfileTargets further restricts an automated replacement to the
+// members whose facts were loaded. It does not grant write permissions.
+func WithProfileTargets(ctx context.Context, ids []int64) context.Context {
+	return context.WithValue(ctx, profileTargetsKey{}, slices.Clone(ids))
+}
 
 // profileTools 自己的信息与画像。
 func profileTools(d Deps, u *store.User) []ai.Tool {
@@ -154,10 +163,13 @@ func profileTools(d Deps, u *store.User) []ai.Tool {
 					Infos  []string `json:"infos"`
 				}
 				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+					return invalidToolArgumentsResult(err), nil
+				}
+				if ids, limited := ctx.Value(profileTargetsKey{}).([]int64); limited && !slices.Contains(ids, args.UserID) {
+					return rejectedToolResult("out_of_scope", "目标成员不在本次画像盘点范围内。"), nil
 				}
 				if _, err := mustUser(ctx, d.Store, args.UserID); err != nil {
-					return err.Error(), nil
+					return rejectedToolResult("unknown_user", err.Error()), nil
 				}
 				if !u.IsSuperadmin {
 					grants, err := d.Store.PermsOf(ctx, u.ID)
@@ -165,13 +177,21 @@ func profileTools(d Deps, u *store.User) []ai.Tool {
 						return "", err
 					}
 					if !perm.CheckActive(grants, perm.ActWriteProfile, args.UserID) {
-						return "你没有对该用户的 write_profile 权限。", nil
+						return rejectedToolResult("permission_denied", "你没有对该用户的 write_profile 权限。"), nil
 					}
 				}
-				if err := d.Store.ReplaceProfiles(ctx, args.UserID, u.ID, args.Infos); err != nil {
+				changed, err := d.Store.ReplaceProfilesIfChanged(ctx, args.UserID, u.ID, args.Infos)
+				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("已保存 %d 条画像。", len(args.Infos)), nil
+				message := fmt.Sprintf("已保存 %d 条画像。", len(args.Infos))
+				if !changed {
+					message = "画像内容相同，未重复保存。"
+				}
+				return completedToolResult(ctx, message, map[string]any{
+					"user_id": args.UserID, "author_id": u.ID, "operation": "replace",
+					"saved_count": len(args.Infos), "changed": changed,
+				}), nil
 			}),
 	}
 }

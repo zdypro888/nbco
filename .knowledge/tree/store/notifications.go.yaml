@@ -41,3 +41,14 @@ nodes:
         lines: [53, 82]
       status: fresh
       since: 2026-12-28T16:25:17.467846Z
+    - id: store/notifications.go#Store.StartedNotificationKeys
+      level: function
+      anchor:
+        file: store/notifications.go
+        symbol: Store.StartedNotificationKeys
+        hash: sha256:257726d8d035a3bdfd5867322aa1d2be18d200c627012a8e9043554e468001ca
+        struct_hash: sha256:910f8dce1e4534d2f043ee2cdef0eab996a1c17c66b29b7ede091fb9176dea3c
+        doc_struct_hash: sha256:6d1adaa2f05873190f03c245f0f9bfe07f175c0273b396327ea25b13ef618fc6
+        lines: [42, 60]
+      status: fresh
+      since: 2027-01-01T03:03:59.12131Z

@@ -39,6 +39,26 @@ func scanNotificationDelivery(row interface{ Scan(...any) error }) (*Notificatio
 	return &d, nil
 }
 
+// StartedNotificationKeys includes failed and interrupted attempts. All have
+// crossed the delivery boundary, so a replacement report must exclude them.
+func (s *Store) StartedNotificationKeys(ctx context.Context, userID int64, keys []string) (map[string]bool, error) {
+	rows, err := s.pool.Query(ctx, `SELECT delivery_key FROM notification_deliveries
+		WHERE user_id=$1 AND delivery_key=ANY($2::text[])`, userID, keys)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	started := make(map[string]bool)
+	for rows.Next() {
+		var key string
+		if err := rows.Scan(&key); err != nil {
+			return nil, err
+		}
+		started[key] = true
+	}
+	return started, rows.Err()
+}
+
 // BeginNotificationDelivery atomically crosses the no-replay boundary for one
 // logical external notification. created=false means another attempt already
 // started or settled it; callers must inspect Status and must not send again.
