@@ -72,6 +72,33 @@ func TestLoadOpenAIAPI(t *testing.T) {
 	}
 }
 
+func TestCodexFirstConfig(t *testing.T) {
+	binary := filepath.Join(t.TempDir(), "codex")
+	loadPreference := func(user int64, path, provider, key string) (*Config, error) {
+		body := fmt.Sprintf(`{"postgres_dsn":"d","ai":{"provider":%q,"model":"m","api_key":%q,"codex_first":{"user_id":%d,"binary":%q}}}`, provider, key, user, path)
+		return Load(writeConfig(t, body))
+	}
+	c, err := loadPreference(19, binary, "openai", "fixture")
+	if err != nil || c.AI.CodexFirst == nil || c.AI.CodexFirst.UserID != 19 || c.AI.CodexFirst.Binary != binary {
+		t.Fatalf("loading optional Codex preference: %v", err)
+	}
+	for _, tc := range []struct {
+		id                        int64
+		path, provider, key, want string
+	}{
+		{0, binary, "openai", "k", "user_id"},
+		{-1, binary, "openai", "k", "user_id"},
+		{1, "codex", "openai", "k", "binary"},
+		{1, binary + "\n", "openai", "k", "binary"},
+		{1, binary, "claude", "k", "codex_first"},
+		{1, binary, "openai", "", "api_key"},
+	} {
+		if _, err := loadPreference(tc.id, tc.path, tc.provider, tc.key); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("want error about %s, got %v", tc.want, err)
+		}
+	}
+}
+
 func writeConfig(t *testing.T, body string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "nbco.json")

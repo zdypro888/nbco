@@ -442,10 +442,10 @@ nodes:
       anchor:
         file: chat/chat_test.go
         symbol: TestDegenerateReplyRepairUsesOneShotWithoutCapabilities
-        hash: sha256:1a2c27dfddd3c52210cab24c65abde6052b435df7539664b4b951d3ba1eda008
-        struct_hash: sha256:623e0360f92fc931f08e83eadac1e9b80d1c512664985a81dff59fc65d85ca34
-        doc_struct_hash: sha256:623e0360f92fc931f08e83eadac1e9b80d1c512664985a81dff59fc65d85ca34
-        lines: [951, 988]
+        hash: sha256:f76a931b6dafe9f261a483ab3b0c22c6b7fd93dc1517d541e95595ee7c914861
+        struct_hash: sha256:dd3242cbdc5bde149257e76e4f2a4a7de22e95503378c1707f2e435cf788406c
+        doc_struct_hash: sha256:dd3242cbdc5bde149257e76e4f2a4a7de22e95503378c1707f2e435cf788406c
+        lines: [954, 997]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat_test.go#containsString
@@ -723,3 +723,14 @@ nodes:
         lines: [1269, 1346]
       status: fresh
       since: 2026-08-23T07:27:25.28333Z
+    - id: chat/chat_test.go#TestPrivateModelIdentityOnlyForInteractiveOwner
+      level: function
+      anchor:
+        file: chat/chat_test.go
+        symbol: TestPrivateModelIdentityOnlyForInteractiveOwner
+        hash: sha256:569bd1533bb831261b6c5e59ad40835754d392dbbb0b2158c8a4835dab58ea05
+        struct_hash: sha256:37382d78720ff76b4d6290b2cfa790d66ce722270d20b2c0d64fa0b0800bf340
+        doc_struct_hash: sha256:37382d78720ff76b4d6290b2cfa790d66ce722270d20b2c0d64fa0b0800bf340
+        lines: [1765, 1805]
+      status: fresh
+      since: 2027-01-01T13:56:22.631442Z

@@ -739,6 +739,9 @@ func (o *Orchestrator) runTurn(
 		StreamReasoning: o.streamReasoningEnabled(ctx),
 		MaxIterations:   automationOptions.MaxIterations,
 	}
+	if !internal && !u.IsWorker && (channel == tools.WebChatChannel || channel == "telegram") {
+		req.PrivateUserID = u.ID
+	}
 	if resume != nil {
 		req.RequireApproval = true
 		req.EngineSession = resume.approval.EngineSession
@@ -786,6 +789,9 @@ func (o *Orchestrator) runTurn(
 		err := fmt.Errorf("%w: AI engine returned no result", ErrEngine)
 		o.noteEngineResult(req.Model, false, err)
 		return TurnReply{TurnID: turnIDOf(durableTurn)}, err
+	}
+	if res.ModelRoute != "" {
+		diag.Route = fmt.Sprintf("eino:%s/%s", turnMode, res.ModelRoute)
 	}
 	markPendingApprovalSteps(res)
 	if resume != nil {
@@ -847,7 +853,7 @@ func (o *Orchestrator) runTurn(
 		o.noteEngineResult(req.Model, true, nil)
 	}
 	res.Text = sanitizeTurnOutput(res.Text, automationOptions.JSONOutput)
-	slog.Info("轮次完成", "session", sess.ID, "dur", time.Since(start).Round(time.Millisecond),
+	slog.Info("轮次完成", "session", sess.ID, "route", diag.Route, "dur", time.Since(start).Round(time.Millisecond),
 		"steps", len(res.Steps), "in_tokens", res.Usage.InputTokens, "out_tokens", res.Usage.OutputTokens,
 		"reply_len", len(res.Text), "finish_reason", res.FinishReason)
 	slog.Debug("轮次答复", "session", sess.ID, "reply_len", len(res.Text), "reply_sha", contentHash(res.Text))
@@ -1076,6 +1082,9 @@ func (o *Orchestrator) repairDegenerateTurn(ctx context.Context, req *ai.TurnReq
 	// already has all durable business effects. A stateless, tool-free terminal
 	// repair is safe in both cases and cannot replay work.
 	retry.SessionID = "repair-visible-reply"
+	retry.PrivateUserID = 0
+	retry.RequireApproval = false
+	retry.Resume = nil
 	retry.EngineSession = ""
 	retry.DisableSession = true
 	retry.SessionCapability = ""

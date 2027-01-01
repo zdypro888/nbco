@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: ai/einoengine/engine.go
         symbol: Engine
-        hash: sha256:0663b70b32e7e4af4545d00e908742f7d995685c4c82c8ca404cf10708cc12b8
-        struct_hash: sha256:9690adc42c0dc8714438a8892d0b92c9b8a3a7cae3ae840b39747dca728b519c
-        doc_struct_hash: sha256:156498979967353d435617a9002c280fd232a6b92cde2bf556b8ff7ba6b3e8f4
-        lines: [40, 48]
+        hash: sha256:84fef646a072d1915f7a3ffe60f2eb36fa8a0ff267e98adbf430aca12e2d5474
+        struct_hash: sha256:96d7ea040f1c43cbe052995e7517954b142be9838937792fc3a39de4bf5a80bd
+        doc_struct_hash: sha256:605cf89d5a118495f8a58a0475b085bf308ff454e620ebc81e1b9823bb63d91f
+        lines: [17, 21]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: ai/einoengine/engine.go#Option
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: ai/einoengine/engine.go
         symbol: New
-        hash: sha256:167485e428b6c6cd0e0f1c1943f05f226b8b91898625bccd5aa4a6cfed6fd270
-        struct_hash: sha256:839582c1287a3908ef32a66463ce149ab3be82429b8db680a51aaf876b72ea4e
-        doc_struct_hash: sha256:839582c1287a3908ef32a66463ce149ab3be82429b8db680a51aaf876b72ea4e
-        lines: [25, 39]
+        hash: sha256:7d868d8c51476a7312f5661427a9ad7b247429a493de7f1a73ea6560f2f63580
+        struct_hash: sha256:8fb2f31fbfaa4fb8845dd31271288fd3ac0d877feff2d4fea25582480a958428
+        doc_struct_hash: sha256:8fb2f31fbfaa4fb8845dd31271288fd3ac0d877feff2d4fea25582480a958428
+        lines: [28, 54]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -114,10 +114,10 @@ nodes:
       anchor:
         file: ai/einoengine/engine.go
         symbol: Engine.RunTurn
-        hash: sha256:bdc9a177113277a372e47d1570dd8d01cc8201fd9716a52ac798cd319c847986
-        struct_hash: sha256:573256bb6df5c99e03e7ecdc2af0b058c39410606a6029481c8afef3c56fa82a
-        doc_struct_hash: sha256:573256bb6df5c99e03e7ecdc2af0b058c39410606a6029481c8afef3c56fa82a
-        lines: [53, 103]
+        hash: sha256:3d8b15298b77881e974d4fc72d8f019abf4077f0aa6a6425b97e0b9a0db48c7d
+        struct_hash: sha256:85356fa522a638ff20867bd08248f02b6e3e6e7913a20867381fff8793011c43
+        doc_struct_hash: sha256:85356fa522a638ff20867bd08248f02b6e3e6e7913a20867381fff8793011c43
+        lines: [68, 119]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:

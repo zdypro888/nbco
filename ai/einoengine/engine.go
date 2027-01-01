@@ -15,7 +15,10 @@ import (
 )
 
 // Engine owns no model loop; the implementation and regression suite live in ihtml.
-type Engine struct{ runtime *shared.Engine }
+type Engine struct {
+	runtime *shared.Engine
+	prefer  *codexPreference
+}
 type Option = shared.Option
 
 const einoToolSearchReminderKey = shared.ToolSearchReminderKey
@@ -23,19 +26,31 @@ const einoToolSearchReminderKey = shared.ToolSearchReminderKey
 func WithRuntimeStore(store RuntimeStore) Option { return shared.WithRuntimeStore(store) }
 
 func New(ctx context.Context, cfg config.AIConfig, opts ...Option) (*Engine, error) {
-	runtime, err := shared.New(ctx, shared.Config{
+	common := shared.Config{
 		AgentName: "nbco", AgentDescription: "nbco 公司运营中枢",
-		Provider: cfg.Provider, OpenAIAPI: cfg.OpenAIAPI, APIKey: cfg.APIKey,
-		BaseURL: cfg.BaseURL, Model: cfg.Model, MaxTokens: cfg.MaxTokens,
-		MaxCompletionTokens: cfg.MaxCompletionTokens, ReasoningEffort: cfg.ReasoningEffort,
-		Temperature: cfg.Temperature, TimeoutMS: cfg.TimeoutMS, MaxTurns: cfg.MaxTurns,
+		Model: cfg.Model, ReasoningEffort: cfg.ReasoningEffort,
+		TimeoutMS: cfg.TimeoutMS, MaxTurns: cfg.MaxTurns,
 		SummarizeAfterTokens: cfg.SummarizeAfterTokens, SummarizeAfterMessages: cfg.SummarizeAfterMessages,
 		SessionNamespace: "eino:chat", ValidateSessionID: validNBCOSessionID,
-	}, opts...)
+	}
+	api := common
+	api.Provider, api.OpenAIAPI, api.APIKey, api.BaseURL = cfg.Provider, cfg.OpenAIAPI, cfg.APIKey, cfg.BaseURL
+	api.MaxTokens, api.MaxCompletionTokens, api.Temperature = cfg.MaxTokens, cfg.MaxCompletionTokens, cfg.Temperature
+	runtime, err := shared.New(ctx, api, opts...)
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{runtime: runtime}, nil
+	e := &Engine{runtime: runtime}
+	if p := cfg.CodexFirst; p != nil {
+		if err := p.Validate(cfg.Provider); err != nil {
+			return nil, err
+		}
+		e.prefer, err = newCodexPreference(ctx, *p, common, opts...)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return e, nil
 }
 
 func validNBCOSessionID(id string) bool {
@@ -79,12 +94,13 @@ func (e *Engine) RunTurn(ctx context.Context, req *ai.TurnRequest) (*ai.TurnResu
 	if req.OnEvent != nil {
 		input.OnEvent = func(step sharedai.Step) { req.OnEvent(domainStep(step)) }
 	}
-	result, err := e.runtime.RunTurn(ctx, input)
+	result, route, err := e.prefer.run(ctx, req.PrivateUserID, input, e.runtime.RunTurn)
 	if result == nil {
 		return nil, err
 	}
 	out := &ai.TurnResult{
-		Text: result.Text, EngineSession: result.EngineSession, FinishReason: result.FinishReason,
+		ModelRoute: route,
+		Text:       result.Text, EngineSession: result.EngineSession, FinishReason: result.FinishReason,
 		OutputLikelyTruncated: result.OutputLikelyTruncated,
 		Usage:                 ai.Usage(result.Usage), ToolExposure: ai.ToolExposure(result.ToolExposure),
 	}

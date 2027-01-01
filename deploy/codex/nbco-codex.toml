@@ -1,0 +1,3 @@
+# Only visible in this service's mount namespace. Use the signed-in CLI.
+model_provider = "openai"
+check_for_update_on_startup = false

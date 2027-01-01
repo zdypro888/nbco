@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: AIConfig
-        hash: sha256:b89567171687fcc2812b2dbe5e59a6b021258edeb7c39b398b6f7ab93b73cc8e
-        struct_hash: sha256:9726202e5af27a0f06f230287ca8b2cfc87fc6d308618a5247492fdd7f8d88b6
-        doc_struct_hash: sha256:b41f656cdd0340c59f7c9e28ffa06e0d38fbadb98b108d9d907954892b72ec36
-        lines: [46, 90]
+        hash: sha256:f83b10bd826eec4c5250c4485b8fb03e84e398ad4f0bcc11228f39cafae3896b
+        struct_hash: sha256:9cb88057ed7a0f5b8d887a1b59c5d6fbc712ab1cca0f383a4675aa7fa6fbbb9c
+        doc_struct_hash: sha256:69426935231ab80c85c2405efbf456967cfa64db8280af8e8f6f565f62f84b44
+        lines: [69, 114]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#MCPServer
@@ -90,10 +90,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: MCPServer
-        hash: sha256:73cde974ae5b52991ea4327e411a4c2ffb49567957ef2bdf6a4b16e1b87fecc9
-        struct_hash: sha256:8d15dd3cb444cfe4c318037787c9d56e8188eea713462f0fe8ce295db9e78aaf
-        doc_struct_hash: sha256:4cb33f0c88ca8df65eccbee940a42c1b993e0dc9d1e2b4e60fdaee12d29715ac
-        lines: [94, 106]
+        hash: sha256:88218e9b96850583963d35253f922393256b5d192851c4be93dca0a40eb990f0
+        struct_hash: sha256:9a042a1b42c1ebf5cb54377d3ad9b3db84a100004ccaf311e52518ad5190bdc1
+        doc_struct_hash: sha256:c531e34d08054a59e034da3fd3acfc5ca8c6036b82d5e90caa1be332971ff440
+        lines: [116, 128]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -181,10 +181,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: Config.validate
-        hash: sha256:7f282c1e4b5fa00ab99d3a0e61db5c56406a51b7e9cca2e7517a9c67b225bc2f
-        struct_hash: sha256:8eddeb471f8008c7099119a28451162aeca0fe7e1b2af02049100d687de5377d
-        doc_struct_hash: sha256:8eddeb471f8008c7099119a28451162aeca0fe7e1b2af02049100d687de5377d
-        lines: [386, 604]
+        hash: sha256:79f106ead6952982ea6a1d82fe9a6b06a4f402a808fd2d3e30b1f44a75abe66e
+        struct_hash: sha256:5da6ef4475868701087544aab81dbf11969fa59c90d61ea4a45674446e9a4b10
+        doc_struct_hash: sha256:5da6ef4475868701087544aab81dbf11969fa59c90d61ea4a45674446e9a4b10
+        lines: [408, 631]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: config/config.go#invalidBrandRune
@@ -214,10 +214,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: load
-        hash: sha256:f96d510c417ee5203ffbd69a4c96699283f67ae9f1c9860b53018f298b548d47
-        struct_hash: sha256:65827c5b0b2d61216a1e4843d11041fb694a6ab9ce7282bd84e7df6c61c76346
-        doc_struct_hash: sha256:65827c5b0b2d61216a1e4843d11041fb694a6ab9ce7282bd84e7df6c61c76346
-        lines: [208, 243]
+        hash: sha256:77fa320d0c62119b530fa1045c0ab66715bfda3d8c7e991c4238b1444f76ee52
+        struct_hash: sha256:1bd10f0ae887b5b4d2a7584b6fb937105ff5341de42877fe7cae91980aa7b13d
+        doc_struct_hash: sha256:1bd10f0ae887b5b4d2a7584b6fb937105ff5341de42877fe7cae91980aa7b13d
+        lines: [230, 265]
       status: fresh
       since: 2026-12-28T14:53:43.524388Z
       entries:
@@ -245,10 +245,10 @@ nodes:
       anchor:
         file: config/config.go
         symbol: QdrantConfig.loadTLS
-        hash: sha256:5dd1bd30e2a09e4eee1f2462af5a9ff05764321b016263778802c3c0723e4931
-        struct_hash: sha256:8c5336347b8b3fd5979d9b21a5f414f97797e25aae2c61d49b9f4f9aab8120ac
-        doc_struct_hash: sha256:40d2565744e0cf4fbcd907c867fc742b8bc00eb20a2289b6a10b920f3df95cd5
-        lines: [245, 265]
+        hash: sha256:152f07b24e724f72e18b661d19bafc67a5b66fc36f607c8c1a7bc30c53633871
+        struct_hash: sha256:044365a225ea8a327c51840b06f2f68577d8ef30c84df2aac8174339ea3e4979
+        doc_struct_hash: sha256:03c4579f6d6a125da20b3540f3c49e8d48fbedeef12c286b1b764d2929d63ee2
+        lines: [267, 287]
       status: fresh
       since: 2026-12-29T16:16:28.778619Z
       entries:
@@ -286,3 +286,25 @@ nodes:
         lines: [106, 113]
       status: fresh
       since: 2026-12-30T10:45:53.569444Z
+    - id: config/config.go#CodexFirstConfig
+      level: decl
+      anchor:
+        file: config/config.go
+        symbol: CodexFirstConfig
+        hash: sha256:3f1910587448e8cd68cb1a58e740d81d5825c3ef28322e1e06aaf24e636f4678
+        struct_hash: sha256:3005c5efd68d86fc1f2b9e35952518b1a8f87ac3d6e71086a0dbbb12d6ec960b
+        doc_struct_hash: sha256:4749bb1ceb314f23853c14f66f7f2e5a5d1ede656dca60e3ca8ce7dbfb996693
+        lines: [49, 54]
+      status: fresh
+      since: 2027-01-01T13:56:22.617352Z
+    - id: config/config.go#CodexFirstConfig.Validate
+      level: function
+      anchor:
+        file: config/config.go
+        symbol: CodexFirstConfig.Validate
+        hash: sha256:d2e07b6cffe75c3aaf1fb570ebccdf55129c0dc42cc889db61cf911e257bf51d
+        struct_hash: sha256:6244b54f564c12229e681d02bfc015350c9e4872ed8b9f28d047fd0795f759f3
+        doc_struct_hash: sha256:6244b54f564c12229e681d02bfc015350c9e4872ed8b9f28d047fd0795f759f3
+        lines: [56, 67]
+      status: fresh
+      since: 2027-01-01T13:56:22.619456Z

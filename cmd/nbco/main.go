@@ -432,7 +432,8 @@ func buildMaintenanceRunner(cfg *config.Config, st *store.Store, kb *knowledge.S
 	return maintenance.New(maintenance.NewPostgresLedger(st.Pool()), retention.IsEnabled(), jobs...)
 }
 
-// buildEngine 按配置构建 AI 引擎。中枢只走 API 引擎；CLI 只允许在 worker 端用交互式 PTY。
+// buildEngine keeps Eino in charge of the tool loop, including when a
+// private chat uses Codex as an isolated model. PTY jobs stay on workers.
 func buildEngine(ctx context.Context, cfg *config.Config, st *store.Store) (ai.Engine, error) {
 	if cfg.AI.Engine == config.EngineEino {
 		eng, err := einoengine.New(ctx, cfg.AI,

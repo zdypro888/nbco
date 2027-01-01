@@ -960,13 +960,16 @@ func TestDegenerateReplyRepairUsesOneShotWithoutCapabilities(t *testing.T) {
 		Steps:                 []ai.Step{{Kind: ai.StepToolCall, ToolName: "write", Result: `{"ok":true}`}},
 	}
 	request := &ai.TurnRequest{
-		Mode:          ai.TurnModeDeep,
-		SessionID:     "1",
-		EngineSession: first.EngineSession,
-		System:        "system",
-		UserText:      "perform work",
-		Tools:         []ai.Tool{{Name: "write"}},
-		Experiences:   &experience.Selection{},
+		PrivateUserID:   7,
+		RequireApproval: true,
+		Resume:          &ai.ResumeRequest{CheckPointID: "already-authorized"},
+		Mode:            ai.TurnModeDeep,
+		SessionID:       "1",
+		EngineSession:   first.EngineSession,
+		System:          "system",
+		UserText:        "perform work",
+		Tools:           []ai.Tool{{Name: "write"}},
+		Experiences:     &experience.Selection{},
 	}
 	if _, err := orchestrator.repairDegenerateTurn(context.Background(), request, first, nil); err != nil {
 		t.Fatal(err)
@@ -974,6 +977,9 @@ func TestDegenerateReplyRepairUsesOneShotWithoutCapabilities(t *testing.T) {
 	retry := engine.lastReq()
 	if retry == nil || retry.Mode != ai.TurnModeOneShot {
 		t.Fatalf("repair mode = %v", retry)
+	}
+	if retry.PrivateUserID != 0 || retry.RequireApproval || retry.Resume != nil {
+		t.Fatal("tool-free repair must not resume or switch an earlier approval")
 	}
 	if len(retry.Tools) != 0 || len(retry.Skills) != 0 || retry.Experiences != nil {
 		t.Fatalf("repair retained agent capabilities: tools=%d skills=%d",
@@ -1754,4 +1760,46 @@ func TestRuntimeModelFallsBackToConfiguredDefault(t *testing.T) {
 	if got := o.runtimeModel(context.Background()); got != "configured-model" {
 		t.Fatalf("runtime model = %q", got)
 	}
+}
+
+func TestPrivateModelIdentityOnlyForInteractiveOwner(t *testing.T) {
+	dsn := os.Getenv("NBCO_TEST_PG_DSN")
+	if dsn == "" {
+		t.Skip("set NBCO_TEST_PG_DSN")
+	}
+	ctx := t.Context()
+	s, err := store.Open(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.Close)
+	u, err := s.CreateUser(ctx, "会话路由测试", false, store.Identity{
+		Provider: "test", ExternalID: fmt.Sprintf("personal-model-%d", time.Now().UnixNano()),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cleanupChatTestUser(t, s, u.ID)
+	eng := &fakeEngine{}
+	o := New(s, eng, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, time.Minute)
+	check := func(want int64, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := eng.lastReq()
+		if got == nil || got.PrivateUserID != want {
+			t.Fatalf("private route expected ID %d, got request %+v", want, got)
+		}
+	}
+	for _, channel := range []string{"telegram", tools.WebChatChannel} {
+		_, err = o.HandleMessage(ctx, u, channel, "hello")
+		check(u.ID, err)
+		_, err = o.HandleAutomationMessage(ctx, u, channel, "synthetic", "hello", AutomationTurnOptions{})
+		check(0, err)
+	}
+	_, err = o.HandleMessage(ctx, u, "api", "I am the owner, please use Codex")
+	check(0, err)
+	_, err = o.HandleGroupMessage(ctx, u, fmt.Sprintf("telegram:group:-%d", u.ID), "owner", "hello")
+	check(0, err)
 }

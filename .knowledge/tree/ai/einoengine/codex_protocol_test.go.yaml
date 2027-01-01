@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: ai/einoengine/codex_protocol_test.go
+      level: file
+      anchor:
+        file: ai/einoengine/codex_protocol_test.go
+        hash: sha256:43e0a7fa3a10a40ae884396f5985c0fd585eb3286adab18a44631940760d03ac
+        lines: [0, 0]
+      status: fresh
+      since: 2027-01-01T13:56:22.64128Z

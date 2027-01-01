@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"unicode"
@@ -30,7 +31,7 @@ var (
 
 // AI 引擎类型。
 const (
-	EngineEino = "eino" // 直接调 API（eino ADK），客户自带 key 的产品路径
+	EngineEino = "eino" // Eino ADK 始终负责编排和工具审批。
 )
 
 // eino 引擎的模型 provider。
@@ -45,15 +46,36 @@ const (
 	TelegramUpdatePolling = "polling"
 )
 
+// CodexFirstConfig binds one local ChatGPT login to one NBCO identity.
+// A missing section keeps the API-only default. No login material lives here.
+type CodexFirstConfig struct {
+	UserID int64  `json:"user_id"`
+	Binary string `json:"binary"`
+}
+
+func (p CodexFirstConfig) Validate(provider string) error {
+	if provider != ProviderOpenAI {
+		return errors.New("ai.codex_first 需要 OpenAI 兼容的备用 API")
+	}
+	if p.UserID <= 0 {
+		return errors.New("ai.codex_first.user_id 必须是登录账号持有人的 NBCO 用户 ID")
+	}
+	if !filepath.IsAbs(p.Binary) || strings.ContainsAny(p.Binary, "\x00\r\n") {
+		return errors.New("ai.codex_first.binary 需要本机可执行文件的绝对路径")
+	}
+	return nil
+}
+
 // AIConfig AI 引擎配置。
 type AIConfig struct {
-	Engine    string `json:"engine"`               // 仅支持 eino；CLI 自动执行走 nbco-worker 交互式 PTY
-	Provider  string `json:"provider"`             // eino: claude | openai
-	OpenAIAPI string `json:"openai_api,omitempty"` // empty/auto | chat_completions | responses
-	APIKey    string `json:"api_key"`              // eino 引擎用
-	BaseURL   string `json:"base_url"`             // 可选，自建网关
-	Model     string `json:"model"`                // 模型名，必填（eino）
-	MaxTokens int    `json:"max_tokens"`           // 默认 4096
+	Engine     string            `json:"engine"`               // 仅支持 eino；CLI 自动执行走 nbco-worker 交互式 PTY
+	Provider   string            `json:"provider"`             // eino: claude | openai
+	OpenAIAPI  string            `json:"openai_api,omitempty"` // empty/auto | chat_completions | responses
+	APIKey     string            `json:"api_key"`              // eino 引擎用
+	BaseURL    string            `json:"base_url"`             // 可选，自建网关
+	Model      string            `json:"model"`                // 模型名，必填（eino）
+	CodexFirst *CodexFirstConfig `json:"codex_first,omitempty"`
+	MaxTokens  int               `json:"max_tokens"` // 默认 4096
 	// MaxCompletionTokens 是 OpenAI 兼容 reasoning 模型的原生输出预算，包含可见正文
 	// 与推理 token。为空时保留 max_tokens 行为，避免破坏只兼容 max_tokens 的网关。
 	MaxCompletionTokens int     `json:"max_completion_tokens"`
@@ -489,6 +511,11 @@ func (c *Config) validate() error {
 	}
 	switch c.AI.Engine {
 	case EngineEino:
+		if p := c.AI.CodexFirst; p != nil {
+			if err := p.Validate(c.AI.Provider); err != nil {
+				errs = append(errs, err)
+			}
+		}
 		if strings.TrimSpace(c.AI.APIKey) == "" {
 			errs = append(errs, errors.New("ai.api_key 必填（eino 引擎）"))
 		}

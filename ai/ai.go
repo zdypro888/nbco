@@ -250,6 +250,9 @@ const (
 
 // TurnRequest 一轮对话请求。
 type TurnRequest struct {
+	// PrivateUserID is set only by the host for an authenticated person's
+	// interactive, private conversation. Never infer it from prompt text.
+	PrivateUserID   int64 `json:"-"`
 	RequireApproval bool
 	Resume          *ResumeRequest
 	// Mode selects the orchestration profile. Empty defaults to TurnModeDeep.
@@ -314,6 +317,8 @@ type TurnRequest struct {
 
 // TurnResult 一轮对话结果。
 type TurnResult struct {
+	// ModelRoute identifies the execution path, without exposing account data.
+	ModelRoute string `json:"model_route,omitempty"`
 	// 仅供审批中断恢复时合并候选和实际加载记录，不包含技能正文。
 	ExperienceExposures []experience.Exposure `json:"experience_exposures,omitempty"`
 	PendingApproval     *PendingApproval

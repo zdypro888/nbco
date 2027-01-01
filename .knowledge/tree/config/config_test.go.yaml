@@ -162,3 +162,14 @@ nodes:
         lines: [18, 36]
       status: fresh
       since: 2026-12-28T17:42:36.806283Z
+    - id: config/config_test.go#TestCodexFirstConfig
+      level: function
+      anchor:
+        file: config/config_test.go
+        symbol: TestCodexFirstConfig
+        hash: sha256:bc96ebb3f86f6569333f102df24ea43e66e3243c88c4ad31d817e888a3f495f2
+        struct_hash: sha256:25754e4a2fb5c2718fc8785d34628f1b3d2988890b1843363fef9b226c7d6abb
+        doc_struct_hash: sha256:25754e4a2fb5c2718fc8785d34628f1b3d2988890b1843363fef9b226c7d6abb
+        lines: [75, 100]
+      status: fresh
+      since: 2027-01-01T13:56:22.624757Z

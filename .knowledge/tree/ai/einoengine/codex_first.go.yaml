@@ -1,0 +1,82 @@
+schema: 1
+nodes:
+    - id: ai/einoengine/codex_first.go
+      level: file
+      anchor:
+        file: ai/einoengine/codex_first.go
+        hash: sha256:ec4aaef3468b382d017956252cfa20634f609fdb6cc163242ad0839c869cdc1b
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-01T13:56:22.582948Z
+    - id: ai/einoengine/codex_first.go#codexPreference.run
+      level: function
+      anchor:
+        file: ai/einoengine/codex_first.go
+        symbol: codexPreference.run
+        hash: sha256:3900e53feeb54270c3d291dd51ee71cbbc820be2b08d88078b254df5f4230e67
+        struct_hash: sha256:3621ba786bf0ac8a9c265a87441b4d640d9ff4e4f50b99d23a860b367c95853e
+        doc_struct_hash: sha256:3621ba786bf0ac8a9c265a87441b4d640d9ff4e4f50b99d23a860b367c95853e
+        lines: [80, 127]
+      status: fresh
+      since: 2027-01-01T13:56:22.582855Z
+      entries:
+        - id: e_abed2497
+          kind: contract
+          text: PrivateUserID 来自网页助手和 TG 私聊的已认证身份。Codex 和 API 共用产品账本，但 Eino 检查点绑定原通道、账号与授权，不能在额度变化时互相恢复。iHTML 会隐藏供应商错误细节。只依据有效的 Codex 窗口确认额度用尽，若首轮失败，必须先封闭尚未开始的工具与输出回调，才可向 API 提交同一请求。
+          confidence: verified
+          at: 2027-01-01T13:56:50.485487Z
+          confirmed_at: 2027-01-01T13:56:57.818564Z
+          author: codex
+      keywords:
+        - codex_first
+        - 额度耗尽
+        - 自动回切
+        - codex 登录
+        - ratelimits
+        - api_quota
+        - chatgpt
+        - codex rate
+    - id: ai/einoengine/codex_first.go#codexPreference
+      level: decl
+      anchor:
+        file: ai/einoengine/codex_first.go
+        symbol: codexPreference
+        hash: sha256:6cc19c907742e0e29023f61661c1c3b7974c855cc67593f9a1258080433addb8
+        struct_hash: sha256:c6ea6cc1b31ab9ec127bf3d279ae739e5724c71188ea73d8a7a45727868e5218
+        doc_struct_hash: sha256:c6ea6cc1b31ab9ec127bf3d279ae739e5724c71188ea73d8a7a45727868e5218
+        lines: [24, 31]
+      status: fresh
+      since: 2027-01-01T13:56:22.583584Z
+    - id: ai/einoengine/codex_first.go#newCodexPreference
+      level: function
+      anchor:
+        file: ai/einoengine/codex_first.go
+        symbol: newCodexPreference
+        hash: sha256:e009a27ed9df7b24da26b1687dfc2016c8865a78e6c63059f9eecbab9050bfbf
+        struct_hash: sha256:dd9e749e29d704c727d0fafbd7b1f87446aa5bf52456c534e78fb93116c85eb5
+        doc_struct_hash: sha256:f6fd23b18f5172bd6ec2b8d64c7799b7352fddec7dd5a0c85eaf24b0672b4543
+        lines: [33, 46]
+      status: fresh
+      since: 2027-01-01T13:56:22.584232Z
+    - id: ai/einoengine/codex_first.go#codexPreference.exhausted
+      level: function
+      anchor:
+        file: ai/einoengine/codex_first.go
+        symbol: codexPreference.exhausted
+        hash: sha256:3c3bbf20cf99a8921712b899f8214667bab87ee6113aab2e8a9214d98026f8f9
+        struct_hash: sha256:9aaabbb8968474248437db5ac01cbc3e7b27c0323deb8dda051dedcf41e1eecb
+        doc_struct_hash: sha256:70378c1a3f9e4ad373eed43e3a3d962382cf63d2f96d9b220da87cf9bb550279
+        lines: [48, 78]
+      status: fresh
+      since: 2027-01-01T13:56:22.584858Z
+    - id: ai/einoengine/codex_first.go#observeAttempt
+      level: function
+      anchor:
+        file: ai/einoengine/codex_first.go
+        symbol: observeAttempt
+        hash: sha256:84c89eaf848fd01e70c89ba37e158242b0976b9dc1a43c0d11fe35f6d868fd2a
+        struct_hash: sha256:3c54fb3a22aa00f2683930d5f92422fa38349d60cfa4539363ce2bf6e4ffd0b9
+        doc_struct_hash: sha256:db064f9abdb54559166e81f7a33b09e0ca57f758c8c701e49717fa2eeb59666e
+        lines: [129, 166]
+      status: fresh
+      since: 2027-01-01T13:56:22.585492Z

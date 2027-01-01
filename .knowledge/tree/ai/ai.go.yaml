@@ -362,10 +362,10 @@ nodes:
       anchor:
         file: ai/ai.go
         symbol: TurnRequest
-        hash: sha256:355292168b0cae3ca43b4405097bce7a8fe63d6e95a07b22572475d3c0338685
-        struct_hash: sha256:5f816f9efb876eecec54e4a8726e74048b363765acb6cc00a7e3f26a07992b2f
-        doc_struct_hash: sha256:569b664127294431167be0a0d698586dfb4515bffc4d79a054e965d159f1a296
-        lines: [226, 288]
+        hash: sha256:d63a48f77879ca084ed870e4e4c5c17d5b86abe35fac0302f0879d44689edc50
+        struct_hash: sha256:8ff303e4ed632774c085ac5dfff37b0e23b44ae4594329b7ad0e2b7c5cc13e0f
+        doc_struct_hash: sha256:e6299fbff12903d7b0cce992f82a44bd2d2086fa4fe580d42f713e17bff3b8dd
+        lines: [251, 316]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: ai/ai.go#TurnResult
@@ -373,10 +373,10 @@ nodes:
       anchor:
         file: ai/ai.go
         symbol: TurnResult
-        hash: sha256:83e30d89230574051c72b8d62c9df785083c0d1bb69638ef611f36cfb1c28e30
-        struct_hash: sha256:fd72255e8f11ab620d6f27ecbc2e1e885742189da2a7941ee91801b6f9a4ef36
-        doc_struct_hash: sha256:7db7fbf60d632d9cf966ac081639b9f0c5e4774250ecb67808b20b87154b1660
-        lines: [290, 308]
+        hash: sha256:a1e8427022b5af240bc7add045be674c34bcdb0b68a54f46b22bcdb1c16e9e20
+        struct_hash: sha256:2c47148273f333d52a4f43ba1e57b9cf1ec333c390be5f06d2feb9af11d3b97a
+        doc_struct_hash: sha256:bc536491268af78b9baec82d2c3ce692e1cc6219a4b276075d69585d9b4ce66f
+        lines: [318, 338]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: ai/ai.go#Engine

@@ -4,7 +4,7 @@ nodes:
       level: file
       anchor:
         file: cmd/nbco/main.go
-        hash: sha256:c19b13342e2896ece5e030b8c6f4d51dc4ed7bacb199f647a93b7650e3ebfc04
+        hash: sha256:338694fc4da4dbad4a81d1276e163135703d2b5aec126c0899708053cbbf3923
         lines: [0, 0]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -81,10 +81,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: buildEngine
-        hash: sha256:85af4a3a1187cbe77d6bdce9f63310924df3c5a8d93465ab15574a86ec8eded8
-        struct_hash: sha256:dfa440a7cf55e3834f57b9636891f9f7c493a2c70148f11175e8d09ff99a8932
-        doc_struct_hash: sha256:a33478ba190e316e0c28ba64213098d1b43df657ef9e42cc38c40e664c2cec5e
-        lines: [308, 316]
+        hash: sha256:c36d83e4c0fe87ce85f037120e7e857286865aa219fb370f04ec302a4f0291ba
+        struct_hash: sha256:602c86dc986cd7f83d77d6387764cd1b0ad30b9a5419f33dd3cb13a11e016980
+        doc_struct_hash: sha256:29414f89a95b71d3261ac5488204ced31efceb191c74aadc60a1fc627244f046
+        lines: [435, 444]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#runBackfillLoop

@@ -168,8 +168,8 @@ func TestOrchestratorApprovalResumePreservesTurnAndDomainGate(t *testing.T) {
 			if turn.Status != "awaiting_approval" || turn.AssistantMessageID != nil || turn.CompletedAt != nil {
 				t.Fatalf("premature completion: %+v", turn)
 			}
-			if !eng.requests[0].RequireApproval {
-				t.Fatal("native gate disabled")
+			if !eng.requests[0].RequireApproval || eng.requests[0].PrivateUserID != u.ID {
+				t.Fatal("private user or native gate missing")
 			}
 			// Recreate host ownership as on reconnect; no live session is required.
 			o = New(s, eng, tools.Deps{Store: s, TZ: time.UTC}, time.UTC, false, time.Minute)
@@ -207,7 +207,7 @@ func TestOrchestratorApprovalResumePreservesTurnAndDomainGate(t *testing.T) {
 				if err := s.Pool().QueryRow(ctx, `SELECT count(*) FROM pending_approvals WHERE user_id=$1`, u.ID).Scan(&grants); err != nil || grants != 0 {
 					t.Fatal("unused approvals", grants, err)
 				}
-			} else if len(eng.requests) != 2 || eng.requests[1].SessionID != eng.requests[0].SessionID || eng.requests[1].InvocationScope != eng.requests[0].InvocationScope || eng.requests[1].EngineSession != turn.EngineSession {
+			} else if len(eng.requests) != 2 || eng.requests[1].PrivateUserID != u.ID || eng.requests[1].SessionID != eng.requests[0].SessionID || eng.requests[1].InvocationScope != eng.requests[0].InvocationScope || eng.requests[1].EngineSession != turn.EngineSession {
 				t.Fatal("resume changed execution identity")
 			}
 			if _, err := o.ResumeApprovalWithExtension(ctx, u, "web:ihtml", pending[0].ID, map[string]bool{"danger-call": approve}, nil, extension); err == nil {

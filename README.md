@@ -83,7 +83,7 @@ curl -fsS http://127.0.0.1:8900/readyz
 核心设计：
 
 - **自有 Tool 抽象**（`ai.Tool`：名称 + JSON Schema + handler），不绑任何框架。eino、对外 MCP、HTTP API 都是同一套工具的薄适配。
-- **中枢只走 API 引擎**。Eino 直调模型 API。只有 `nbco-worker` 驱动本地客户端，Codex 和 Claude 用交互式 PTY，DSH 用双向 ACP。任务正文不进入命令行，不使用 `claude -p` 或 `codex exec`。
+- **中枢使用 Eino 编排**。默认调用模型 API。可为一位登录账号持有人启用[私聊优先使用 Codex](deploy/codex/README.md)，额度耗尽时自动使用原 API。中枢只向隔离线程提供本轮授权工具。工作机任务仍由 `nbco-worker` 驱动，Codex 和 Claude 用交互式 PTY，DSH 用双向 ACP。任务正文不进入命令行。
 - **Eino 双执行模式**：主对话和可能产生动作的系统轮次只经过一个 `DeepAgent`，由其原生循环负责规划、工具选择、skill 加载、连续执行与最终回答；`tool_search` 延迟发现权限内业务工具，summarization 管理长上下文，patchtoolcalls 修复中断会话的悬空工具调用。nbco 不在 Agent 前再跑意图分类或工具路由，也不在 Agent 后重写正常答复。Memory Miner、摘要压缩和受控内部分析使用普通 `ChatModelAgent` 的 `OneShot` 模式，严格禁止工具和 skill，只做一次生成。Deep 会话事件和 interrupt/cancel checkpoint 持久化到 PostgreSQL，服务重启后继续使用同一 agent 上下文；OneShot 仅用于独立的结构化分析和终端输出截断修复，不参与业务决策。
 - **工具即权限边界**：每个工具 handler 内部做权限校验（超管专属工具只组装给超管），每次调用写审计日志。
 - **分渠道排版**：系统提示按会话渠道注入格式指引——Telegram 使用 HTML 子集，发送失败时可降级为纯文本。网页助手使用 Markdown，支持只读的 `ihtml-view` 报表。普通 API 继续用纯文本。
@@ -128,7 +128,8 @@ curl -fsS http://127.0.0.1:8900/readyz
 | `maintenance.*_retention_days` | 终态投递、Telegram 传输、Eino 运行载荷、自动化快照和维护运行记录的保留期；默认分别为 90/30/30/365/365 天 |
 | `maintenance.file_blob_grace_hours` | 孤儿 Blob 和中断上传的回收宽限，默认 24 小时；权威 `files.storage_path` 引用永不按文件名猜测删除 |
 | `mcp_servers` | 外接 MCP 服务。默认仅超管可用。建议通过 [`tools` 白名单](docs/extensions.md)选定允许的操作和影响范围 |
-| `ai.engine` | 仅支持 `eino`（直调 API） |
+| `ai.engine` | 仅支持 `eino`，默认走 API |
+| `ai.codex_first` | 可选。`user_id` 绑定本机登录持有人的 NBCO 身份，`binary` 指向绝对路径。仅本人网页助手和 Telegram 私聊优先用 Codex。详见[额度切换与部署](deploy/codex/README.md) |
 | `ai.provider` | eino 引擎：`claude` 或 `openai`（兼容网关） |
 | `ai.api_key` / `ai.model` | eino 引擎必填 |
 | `ai.timeout_ms` | 单次模型 API 请求超时，默认 `300000`（5 分钟）；长上下文/慢模型可调大 |
