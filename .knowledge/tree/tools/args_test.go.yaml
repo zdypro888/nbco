@@ -85,3 +85,25 @@ nodes:
         lines: [140, 146]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/args_test.go#TestToolNumbersPreserveIdentity
+      level: function
+      anchor:
+        file: tools/args_test.go
+        symbol: TestToolNumbersPreserveIdentity
+        hash: sha256:5e75ba8b69779a8ae918101532eaa891da8bda52bef6b0724f42578bd169eab7
+        struct_hash: sha256:d00bad8b79d212c0f5aa45734b0e0aed199570d073e4a46ff9e491a788f97f2d
+        doc_struct_hash: sha256:d00bad8b79d212c0f5aa45734b0e0aed199570d073e4a46ff9e491a788f97f2d
+        lines: [177, 205]
+      status: fresh
+      since: 2027-01-01T09:35:00.492215Z
+    - id: tools/args_test.go#TestToolJSONNumbersAndNestedValidation
+      level: function
+      anchor:
+        file: tools/args_test.go
+        symbol: TestToolJSONNumbersAndNestedValidation
+        hash: sha256:8bdb55adf75708686259e7b65b0bf10d5966ca870b920ef0a2d348cffed7f39e
+        struct_hash: sha256:002d770837f8e31edebfe74b60a99d850d625baffddf01a4eb1a0817cf0597d9
+        doc_struct_hash: sha256:002d770837f8e31edebfe74b60a99d850d625baffddf01a4eb1a0817cf0597d9
+        lines: [207, 222]
+      status: fresh
+      since: 2027-01-01T09:35:00.493045Z

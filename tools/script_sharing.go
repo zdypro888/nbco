@@ -87,7 +87,7 @@ func shareInput(ctx context.Context, d Deps, u *store.User, s store.ScriptSnapsh
 	}
 	var schema map[string]any
 	var args map[string]any
-	if len(example.Args) > 8192 || json.Unmarshal(example.Args, &args) != nil || args == nil || json.Unmarshal(s.Schema, &schema) != nil ||
+	if len(example.Args) > 8192 || decodeToolJSON(example.Args, &args) != nil || args == nil || decodeToolJSON(s.Schema, &schema) != nil ||
 		strings.TrimSpace(example.Expected) == "" {
 		return nil, nil, errors.New("请填写模拟参数对象和预期输出")
 	}

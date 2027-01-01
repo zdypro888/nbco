@@ -634,7 +634,7 @@ nodes:
         hash: sha256:e90fd5a526ee4954a91ff43cd3685b50e34885d1d882c21ca4ea9c63093c2325
         struct_hash: sha256:acc83c4b0178742a20e7957f68bbaadac22dcac1a6b2a852ad9eb9c98ef83bac
         doc_struct_hash: sha256:acc83c4b0178742a20e7957f68bbaadac22dcac1a6b2a852ad9eb9c98ef83bac
-        lines: [88, 104]
+        lines: [105, 121]
       status: fresh
       since: 2026-10-12T08:59:27.92003Z
     - id: ai/einoengine/engine.go#domainStep

@@ -90,9 +90,9 @@ nodes:
       anchor:
         file: tools/script_tools.go
         symbol: dynamicScriptTools
-        hash: sha256:7ad6a2e0ddb5c61f564b6167a8b74a2907a32b12229ff7c7a6374c378f5159e9
-        struct_hash: sha256:5e7eafbccfaa56b90b13244fb400a2021edcdfaaf4d0aa1274c0fba0b9487438
-        doc_struct_hash: sha256:5e7eafbccfaa56b90b13244fb400a2021edcdfaaf4d0aa1274c0fba0b9487438
+        hash: sha256:b5622ab3b49dcaf938b8845c93bc42a2bebef80d230e63df6412b02326e53ee1
+        struct_hash: sha256:3292c29215a3a5c362ae744b7aed6ba7475ee9acb91567701c125dd0a6e0507b
+        doc_struct_hash: sha256:3292c29215a3a5c362ae744b7aed6ba7475ee9acb91567701c125dd0a6e0507b
         lines: [68, 132]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -197,9 +197,9 @@ nodes:
       anchor:
         file: tools/script_tools.go
         symbol: runStoredScriptTool
-        hash: sha256:16a6af54cb4263132cb120d75151ba6d27796f89815e164b06af7eba91b4b8df
-        struct_hash: sha256:5114a2f26d23f4296b65f35249b155447b7331924e1c032fe8778c9acb1017b5
-        doc_struct_hash: sha256:5114a2f26d23f4296b65f35249b155447b7331924e1c032fe8778c9acb1017b5
+        hash: sha256:050519a420e23b606a774ae7fedb904159869b3aafddde8bc3834062b6d6787e
+        struct_hash: sha256:d645b036cfebfcb8d8f375731c4680fac8c950684fd50e29db14987936ab9357
+        doc_struct_hash: sha256:d645b036cfebfcb8d8f375731c4680fac8c950684fd50e29db14987936ab9357
         lines: [382, 413]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

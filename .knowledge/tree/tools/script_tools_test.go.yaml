@@ -30,3 +30,14 @@ nodes:
         lines: [41, 66]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/script_tools_test.go#TestStoredScriptNumericConstraint
+      level: function
+      anchor:
+        file: tools/script_tools_test.go
+        symbol: TestStoredScriptNumericConstraint
+        hash: sha256:fac70109bab942b377825f293131b7df08ce8b956d859845387e078274772f34
+        struct_hash: sha256:9f1b71fab7258f5b39b7940b336d4ed4abd05e2e98da06c1d40604f9f3c0ead7
+        doc_struct_hash: sha256:9f1b71fab7258f5b39b7940b336d4ed4abd05e2e98da06c1d40604f9f3c0ead7
+        lines: [13, 34]
+      status: fresh
+      since: 2027-01-01T09:35:00.493502Z

@@ -87,7 +87,7 @@ curl -fsS http://127.0.0.1:8900/readyz
 - **Eino 双执行模式**：主对话和可能产生动作的系统轮次只经过一个 `DeepAgent`，由其原生循环负责规划、工具选择、skill 加载、连续执行与最终回答；`tool_search` 延迟发现权限内业务工具，summarization 管理长上下文，patchtoolcalls 修复中断会话的悬空工具调用。nbco 不在 Agent 前再跑意图分类或工具路由，也不在 Agent 后重写正常答复。Memory Miner、摘要压缩和受控内部分析使用普通 `ChatModelAgent` 的 `OneShot` 模式，严格禁止工具和 skill，只做一次生成。Deep 会话事件和 interrupt/cancel checkpoint 持久化到 PostgreSQL，服务重启后继续使用同一 agent 上下文；OneShot 仅用于独立的结构化分析和终端输出截断修复，不参与业务决策。
 - **工具即权限边界**：每个工具 handler 内部做权限校验（超管专属工具只组装给超管），每次调用写审计日志。
 - **分渠道排版**：系统提示按会话渠道注入格式指引——Telegram 使用 HTML 子集，发送失败时可降级为纯文本。网页助手使用 Markdown，支持只读的 `ihtml-view` 报表。普通 API 继续用纯文本。
-- **[iHTML v0.8.2](https://github.com/zdypro888/ihtml/tree/v0.8.2) 动态工作台**。中枢将同一版本的聊天和编辑器资源嵌入 `/ui/`，打开工作台时才加载编辑器。Item、页面、KV 和修订与 nbco 共用 PostgreSQL，按稳定的内部用户 ID 隔离。通过 `chat.TurnExtension` 将当前用户有权使用的 `ui_*` 工具接入同一个 Orchestrator/Eino DeepAgent，复用模型、会话、权限、知识、技能、审计和上下文压缩。控制中心每次响应签发 CSP nonce，动态脚本无需放开全站 `unsafe-inline`。
+- **[iHTML v0.8.3](https://github.com/zdypro888/ihtml/tree/v0.8.3) 动态工作台**。中枢将同一版本的聊天和编辑器资源嵌入 `/ui/`，打开工作台时才加载编辑器。Item、页面、KV 和修订与 nbco 共用 PostgreSQL，按稳定的内部用户 ID 隔离。通过 `chat.TurnExtension` 将当前用户有权使用的 `ui_*` 工具接入同一个 Orchestrator/Eino DeepAgent，复用模型、会话、权限、知识、技能、审计和上下文压缩。控制中心每次响应签发 CSP nonce，动态脚本无需放开全站 `unsafe-inline`。
 
 ## 配置
 

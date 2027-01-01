@@ -86,7 +86,7 @@ func dynamicScriptTools(ctx context.Context, d Deps, u *store.User, grants []sto
 			continue
 		}
 		schema := map[string]any{}
-		if err := json.Unmarshal(script.InputSchema, &schema); err != nil || schema["type"] != "object" {
+		if err := decodeToolJSON(script.InputSchema, &schema); err != nil || schema["type"] != "object" {
 			continue
 		}
 		if _, err := compileToolSchema(script.Name, schema); err != nil {
@@ -392,7 +392,7 @@ func runStoredScriptTool(ctx context.Context, d Deps, u *store.User, grants []st
 	}
 	schema := map[string]any{"type": "object"}
 	if len(st.InputSchema) > 0 {
-		if err := json.Unmarshal(st.InputSchema, &schema); err != nil || schema["type"] != "object" {
+		if err := decodeToolJSON(st.InputSchema, &schema); err != nil || schema["type"] != "object" {
 			return "", errors.New("脚本输入格式无效")
 		}
 	}

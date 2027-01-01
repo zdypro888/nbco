@@ -8,11 +8,12 @@
 2. 使用 Go 1.27.5 构建，或使用仓库内的 Dockerfile。执行 `go build -o nbco ./cmd/nbco` 后，在**实际服务账户**下运行 `./nbco -config nbco.json -check-config`。它只检查本地配置、凭据引用与时区，数据库连通性、模型授权和 Telegram 投递另行验证。
 3. 保留 `~/.config/credentials` 原有 JSON 结构。只在配置中填写对应的 `credential:/…` 路径。自托管 Qdrant 或本地 Telegram Bot API 若采用新版 systemd 模板，先安装 [启动器及服务配置](../deploy/README.md)。两个服务的字段名和 Bot token 含义不同。
 4. Compose 保持 PostgreSQL 17 和 Qdrant 1.18，更新到 17.12 和 1.18.3。Qdrant Go 客户端固定 1.19.4。自行维护集群时按 [官方升级顺序](https://qdrant.tech/documentation/operations/upgrades/) 逐个小版本升级，客户端与服务端版本差控制在一个小版本内。
-5. Eino 采用 [iHTML v0.8.2 的依赖组合](https://github.com/zdypro888/ihtml/blob/v0.8.2/go.mod) 对应的 `269a188d3782`。更新 Eino 时同时验证 Claude 适配器、模型使用量、会话读写、跨重启审批和上下文压缩。单独改为 `v0.10.0-alpha.35` 在这套依赖下缺少 Claude 适配器使用的 `CacheWriteTokens` 字段。
+5. Eino 采用 [iHTML v0.8.3 的依赖组合](https://github.com/zdypro888/ihtml/blob/v0.8.3/go.mod) 对应的 `269a188d3782`。更新 Eino 时同时验证 Claude 适配器、模型使用量、会话读写、跨重启审批和上下文压缩。单独改为 `v0.10.0-alpha.35` 在这套依赖下缺少 Claude 适配器使用的 `CacheWriteTokens` 字段。
 6. 更新部署文件时一并保留 `docker-compose.local.yml`，完整版 `docker-compose.yml` 会继承其中的 PostgreSQL 和中枢服务定义。原项目仍使用 `nbco.json` 和原来的命名卷。不要把 `nbco-local` 的全新实例当作旧项目的升级入口。
 7. 若启用 Telegram 且填写了 `superadmins`，核对其中的正整数用户 ID。首次设置请用指定账号私聊 `/start`，旧示例里的演示 ID 应删掉。已有的活跃管理员继续沿用。没有指定名单时，在开放外部访问前完成首次设置。
 8. 切换前等待运行中的对话与工作机交付结束，请原用户处理未完成确认，或等待确认过期。模型、供应商和接口协议共同决定引擎会话。跨越 iHTML v0.7.0 升级时，旧版私有上下文和待确认工具调用不能在新会话重放，用户可见的历史记录会保留。首次使用经验时会重新校验当前权限和内容版本。
-9. 从 iHTML v0.7.0 升至 v0.8.2 只需重新构建并发布中枢，沿用现有模型和账号配置。此依赖更新无需额外迁移工作台数据，也不会自动启用独立的 Codex 登录或 MCP 服务。发布后刷新控制中心，分别打开助手和工作台，核对 `/ui/ihtml-chat.js` 和 `/ui/ihtml-workspace.js` 的请求都带有 `?v=0.8.2`。
+9. 从 iHTML v0.7.0 或 v0.8.2 升至 v0.8.3 只需重新构建并发布中枢，沿用现有模型和账号配置。此依赖更新无需额外迁移工作台数据，也不会自动启用独立的 Codex 登录或 MCP 服务。发布后刷新控制中心，分别打开助手和工作台，核对 `/ui/ihtml-chat.js` 和 `/ui/ihtml-workspace.js` 的请求都带有 `?v=0.8.3`。
+10. v0.8.3 按精确数值判断同一轮写入和执行是否重复。脚本输入、参数校验和审批也保留大整数及小数的精度。升级后用两个相邻的大编号验证工具分别执行，再用同一数值的不同十进制写法验证重复调用复用结果。
 
 ### 切换索引连接
 

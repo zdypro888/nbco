@@ -175,10 +175,10 @@ nodes:
       anchor:
         file: tools/data_read.go
         symbol: normalizeDataReadFilters
-        hash: sha256:1ab0a248ea86a7c83be07cdacf83de7aaabcad72f6fbfa29ffda3823c4aee5ce
-        struct_hash: sha256:723d08b57a87d8c5cfe2ee1250bce8564abad5c80bcab91a5edd3fe19b94644a
-        doc_struct_hash: sha256:723d08b57a87d8c5cfe2ee1250bce8564abad5c80bcab91a5edd3fe19b94644a
-        lines: [556, 580]
+        hash: sha256:4ac40b4f759bd5d5a5c4a7e2613f5f93a79119369ad79ab733e0d8d419b56a80
+        struct_hash: sha256:510fe5480652715c8c400bcd61cf225084da2bcedbd607a2c12149fe3e0d388b
+        doc_struct_hash: sha256:510fe5480652715c8c400bcd61cf225084da2bcedbd607a2c12149fe3e0d388b
+        lines: [519, 549]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/data_read.go#renderDataSources

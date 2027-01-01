@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/args.go
         symbol: compileToolSchema
-        hash: sha256:690dbbb8b63c119caddb687787143ef309925ec29f3767aac39c0fe1e8b21aff
-        struct_hash: sha256:f62115d1b17079bb2766d0cfdcbff2974acc3225736cc4e413b78c27295259bf
-        doc_struct_hash: sha256:f62115d1b17079bb2766d0cfdcbff2974acc3225736cc4e413b78c27295259bf
-        lines: [46, 71]
+        hash: sha256:907f188f09c124f78997012a42ae2936432a42f30357bc76cf73fbb8579509fa
+        struct_hash: sha256:c64cceb11a97b7db938fa9958dc42c0a0588640b231c3c0f97aa0b5f5c17a7f1
+        doc_struct_hash: sha256:c64cceb11a97b7db938fa9958dc42c0a0588640b231c3c0f97aa0b5f5c17a7f1
+        lines: [60, 85]
       status: fresh
       since: 2026-07-20T03:54:29.341642Z
     - id: tools/args.go#toolSchemaCacheKey
@@ -68,10 +68,10 @@ nodes:
       anchor:
         file: tools/args.go
         symbol: validateToolArgs
-        hash: sha256:305787d17a14d1a045b1988e323e16fb0009c6c2e5a0d61f69766722aa401d93
-        struct_hash: sha256:c6840bf9f275b4b1a1f7b67ca8128109cdc1a2b84b0e6eaa397fb5ae596717a9
-        doc_struct_hash: sha256:c6840bf9f275b4b1a1f7b67ca8128109cdc1a2b84b0e6eaa397fb5ae596717a9
-        lines: [86, 104]
+        hash: sha256:1517fed0796bab1c1f2b4df065e9add1fd4e49e5d3badd835568b78e0691b65e
+        struct_hash: sha256:7c54f6843987fa2444399d7eb885c2e2fa5b401935fa1a9139d35ad1391c6d6b
+        doc_struct_hash: sha256:7c54f6843987fa2444399d7eb885c2e2fa5b401935fa1a9139d35ad1391c6d6b
+        lines: [141, 150]
       status: fresh
       since: 2026-07-20T03:54:29.342336Z
     - id: tools/args.go#normalizeToolArgs
@@ -79,10 +79,10 @@ nodes:
       anchor:
         file: tools/args.go
         symbol: normalizeToolArgs
-        hash: sha256:f607abc41f564ba5b4685d336df593946e1aabc0a57997b9a3cb88ba32ecd318
-        struct_hash: sha256:6bb642ae53508150e0654c93d5efc7049b4bf7c9e1a37716a0a2075e0691a760
-        doc_struct_hash: sha256:6bb642ae53508150e0654c93d5efc7049b4bf7c9e1a37716a0a2075e0691a760
-        lines: [106, 125]
+        hash: sha256:d0e550f4cf83fd0b6edfebfdd5f793cb1617f7368523f03eb13a1a4f1a445ae0
+        struct_hash: sha256:a4b50706ee69ccae3f4c736d6d68b84c3a2aaf4900d44680b8f8dff0932554f4
+        doc_struct_hash: sha256:a4b50706ee69ccae3f4c736d6d68b84c3a2aaf4900d44680b8f8dff0932554f4
+        lines: [152, 170]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/args.go#normalizeSchemaObject
@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: tools/args.go
         symbol: coerceSchemaValue
-        hash: sha256:cbefacdc1aadff41683eeb0d9d38329fce205670826b7d2e5975faecda3c6512
-        struct_hash: sha256:727379cb321b5e6c8a126c86e32cc6c54adbefd57d30ecafb3963628ad5964cd
-        doc_struct_hash: sha256:727379cb321b5e6c8a126c86e32cc6c54adbefd57d30ecafb3963628ad5964cd
-        lines: [213, 294]
+        hash: sha256:22bfd6e892fd6bef8ec47c79e4f5dddb161d1785121c0945ccffa9bb98dddf3f
+        struct_hash: sha256:e801b19ac800d01ff13eb6364c9d020f732865debe226876ef095db4c97b402d
+        doc_struct_hash: sha256:e801b19ac800d01ff13eb6364c9d020f732865debe226876ef095db4c97b402d
+        lines: [258, 338]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/args.go#parseSchemaInteger
@@ -170,3 +170,31 @@ nodes:
         - 有界缓存
         - 动态工具
         - 缓存淘汰
+    - id: tools/args.go#decodeToolJSON
+      level: function
+      anchor:
+        file: tools/args.go
+        symbol: decodeToolJSON
+        hash: sha256:67d44f39ddb59c9392f25e19fda15e6b1bc5e329a6d794cc868fbd359acc6e62
+        struct_hash: sha256:4ab8de343ad6c83d0a376a76cf3af4f03d440b5a11b08968eb662403219abe0e
+        doc_struct_hash: sha256:ba5dcdcf3930f8dc415814b4b8b265e40c0f708ca23cb75ff74c2b926f99bdb6
+        lines: [46, 58]
+      status: fresh
+      since: 2027-01-01T09:35:00.478466Z
+      entries:
+        - id: e_e975cb18
+          kind: contract
+          text: iHTML 用宿主 NormalizeInput 的输出计算同轮写入、执行的身份。审批、脚本参数与动态 schema 也要完整解码一个值并保留 JSON 数字。任何一处先转 float64 都可能把 2^53 附近的两个编号合并，或改变 minimum 等校验规则。等价的十进制写法由共享引擎比较，业务处理前再按声明类型解码。
+          confidence: verified
+          at: 2027-01-01T09:35:09.73333Z
+          confirmed_at: 2027-01-01T09:35:18.458535Z
+          author: codex
+      keywords:
+        - ihtml
+        - usenumber
+        - normalizeinput
+        - 工具参数
+        - 大整数
+        - 数值精度
+        - 同轮去重
+        - 脚本约束

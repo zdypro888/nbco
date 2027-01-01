@@ -442,10 +442,10 @@ nodes:
       anchor:
         file: tools/tools.go
         symbol: decode
-        hash: sha256:a5c55489b10101d0e96d0ded9ae3e7cb2b231050748d222d49c70f1f01497015
-        struct_hash: sha256:fd6cab8014497320f7c9293e8a2ed63841e9a6d8ee0455e03578eeac248e1d81
-        doc_struct_hash: sha256:52392fc2061b00e36109b3ace763d7a16839fdcd3fee61e95a6ef32f8f28af6c
-        lines: [683, 693]
+        hash: sha256:02c31ce302e836ad304a620cabf2de21bd6092152361fc451060a8b7525b8424
+        struct_hash: sha256:5063238e5031822cfc0846756c10b5e5bebb6fba23d157056e78b83258cf004e
+        doc_struct_hash: sha256:10bf1dd14d2364a24f8519ec005952bbb53511f7d74999fed1f61e9015ce600b
+        lines: [798, 807]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools.go#tool

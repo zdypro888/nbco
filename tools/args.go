@@ -43,6 +43,20 @@ func withArgumentNormalization(t ai.Tool) ai.Tool {
 	return t
 }
 
+// decodeToolJSON preserves the number seen by the model, the approval gate
+// and the handler. A float64 round trip can merge distinct write targets.
+func decodeToolJSON(raw []byte, dst any) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	if err := dec.Decode(dst); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return fmt.Errorf("参数包含多个 JSON 值或多余内容")
+	}
+	return nil
+}
+
 func compileToolSchema(name string, schema map[string]any) (*jsonschema.Schema, error) {
 	if schema == nil {
 		schema = map[string]any{"type": "object", "properties": map[string]any{}}
@@ -56,7 +70,7 @@ func compileToolSchema(name string, schema map[string]any) (*jsonschema.Schema, 
 		return entry.Schema, entry.Err
 	}
 	var document any
-	if err := json.Unmarshal(raw, &document); err != nil {
+	if err := decodeToolJSON(raw, &document); err != nil {
 		return nil, err
 	}
 	compiler := jsonschema.NewCompiler()
@@ -129,19 +143,10 @@ func validateToolArgs(raw json.RawMessage, schema *jsonschema.Schema) error {
 		return nil
 	}
 	var value any
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
-	if err := decoder.Decode(&value); err != nil {
+	if err := decodeToolJSON(raw, &value); err != nil {
 		return fmt.Errorf("参数不是合法 JSON: %w", err)
 	}
-	var trailing any
-	if err := decoder.Decode(&trailing); err != io.EOF {
-		return fmt.Errorf("参数包含多个 JSON 值")
-	}
-	if err := schema.Validate(value); err != nil {
-		return err
-	}
-	return nil
+	return schema.Validate(value)
 }
 
 func normalizeToolArgs(raw json.RawMessage, schema map[string]any) json.RawMessage {
@@ -149,15 +154,8 @@ func normalizeToolArgs(raw json.RawMessage, schema map[string]any) json.RawMessa
 		raw = json.RawMessage("{}")
 	}
 	var value map[string]any
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	if dec.Decode(&value) != nil || value == nil {
-		return raw
-	}
-	var trailing any
-	if err := dec.Decode(&trailing); err != io.EOF {
-		// Preserve the original payload so validateToolArgs rejects trailing JSON.
-		// Normalization must never turn an invalid multi-value input into a valid call.
+	if decodeToolJSON(raw, &value) != nil || value == nil {
+		// Leave malformed input intact so validation rejects it before execution.
 		return raw
 	}
 	if len(schemaProperties(schema)) == 0 {
@@ -295,12 +293,6 @@ func coerceSchemaValue(value any, schema any) any {
 		if parsed, ok := parseSchemaInteger(text); ok {
 			return parsed
 		}
-	case "number":
-		if text, ok := value.(string); ok {
-			if parsed, err := strconv.ParseFloat(strings.TrimSpace(text), 64); err == nil {
-				return parsed
-			}
-		}
 	case "string":
 		switch typed := value.(type) {
 		case json.Number:
@@ -308,17 +300,22 @@ func coerceSchemaValue(value any, schema any) any {
 		case bool:
 			return strconv.FormatBool(typed)
 		}
-	case "object", "array":
+	case "number", "object", "array":
 		text, ok := value.(string)
 		if !ok {
 			break
 		}
 		var decoded any
-		dec := json.NewDecoder(strings.NewReader(text))
-		dec.UseNumber()
-		if dec.Decode(&decoded) == nil {
-			value = decoded
+		if decodeToolJSON([]byte(text), &decoded) != nil {
+			return value
 		}
+		if typ == "number" {
+			if n, ok := decoded.(json.Number); ok {
+				return n
+			}
+			return value
+		}
+		value = decoded
 	}
 	if typ == "object" {
 		object, ok := value.(map[string]any)

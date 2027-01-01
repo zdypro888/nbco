@@ -529,6 +529,12 @@ func normalizeDataReadFilters(in map[string]any) (map[string]string, string) {
 		switch value := value.(type) {
 		case string:
 			out[key] = value
+		case json.Number:
+			if id, ok := parseSchemaInteger(value.String()); ok {
+				out[key] = strconv.FormatInt(id, 10)
+			} else {
+				out[key] = value.String()
+			}
 		case float64:
 			out[key] = strconv.FormatFloat(value, 'f', -1, 64)
 		case bool:

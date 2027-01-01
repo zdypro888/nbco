@@ -8,3 +8,36 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T09:48:38.274477Z
+    - id: tools/agent_toolbox_test.go#writeAgentTestResponse
+      level: function
+      anchor:
+        file: tools/agent_toolbox_test.go
+        symbol: writeAgentTestResponse
+        hash: sha256:80ce5a95e91adeb1a00f6acb7af30808ace32fd73396b1c3e7efbc162dbd04db
+        struct_hash: sha256:8da901a81083e1cf2261e5449f2004ff62d6c57b22680273037ae0968245d8f8
+        doc_struct_hash: sha256:8da901a81083e1cf2261e5449f2004ff62d6c57b22680273037ae0968245d8f8
+        lines: [19, 28]
+      status: fresh
+      since: 2027-01-01T09:35:00.494403Z
+    - id: tools/agent_toolbox_test.go#TestAgentDistinctNumericWriteTargets
+      level: function
+      anchor:
+        file: tools/agent_toolbox_test.go
+        symbol: TestAgentDistinctNumericWriteTargets
+        hash: sha256:715a7798979f9ab2d2ad561d78dec4afb853f9582ea267ab1e04daab67c18a0a
+        struct_hash: sha256:8c33f242a4bb870426098ae0c23d57679f01a3cac51cc513a36f9b5a08eef330
+        doc_struct_hash: sha256:8c33f242a4bb870426098ae0c23d57679f01a3cac51cc513a36f9b5a08eef330
+        lines: [30, 71]
+      status: fresh
+      since: 2027-01-01T09:35:00.495231Z
+    - id: tools/agent_toolbox_test.go#TestLiveNativeDiscoveryAndRepair
+      level: function
+      anchor:
+        file: tools/agent_toolbox_test.go
+        symbol: TestLiveNativeDiscoveryAndRepair
+        hash: sha256:179de4a670295d82b690426d8599a2275b2176f10f94c1267bd1d9dc2c3daee8
+        struct_hash: sha256:911ab9b15766a6e4f3c21edc95da08079fbde8b1a1c30b119666be5b4707625d
+        doc_struct_hash: sha256:1a2403e0888f4d6db223c3791f78569998dca7ddccea0881252db277f4a6d34e
+        lines: [73, 167]
+      status: fresh
+      since: 2027-01-01T09:35:00.496027Z

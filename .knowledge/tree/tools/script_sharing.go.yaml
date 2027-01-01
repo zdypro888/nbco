@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-30T17:16:22.314319Z
+    - id: tools/script_sharing.go#shareInput
+      level: function
+      anchor:
+        file: tools/script_sharing.go
+        symbol: shareInput
+        hash: sha256:7808b4f36ac3fb06d6e576eea7d61374314d7b10ca86f86426b0fb0d4cd4a912
+        struct_hash: sha256:82a87e533d1eeb9ff2ce3b762ae700f54cbb6423d34ed78bb36449834d70f79a
+        doc_struct_hash: sha256:82a87e533d1eeb9ff2ce3b762ae700f54cbb6423d34ed78bb36449834d70f79a
+        lines: [79, 114]
+      status: fresh
+      since: 2027-01-01T09:35:00.491253Z

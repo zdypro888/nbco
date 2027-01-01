@@ -2,12 +2,36 @@ package tools
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/zdypro888/nbco/store"
 )
+
+func TestStoredScriptNumericConstraint(t *testing.T) {
+	const schema = `{"type":"object","properties":{"id":{"type":"integer","minimum":9007199254740993}},"required":["id"]}`
+	var args scriptToolArgs
+	if err := decode([]byte(`{"input_schema":`+schema+`}`), &args); err != nil {
+		t.Fatal(err)
+	}
+	encoded, msg := normalizeScriptToolSchema(args.InputSchema)
+	if msg != "" || !strings.Contains(string(encoded), "9007199254740993") {
+		t.Errorf("saved schema = %s, %s", encoded, msg)
+	}
+	st := &store.ScriptTool{Name: "test_numeric_limit", InputSchema: json.RawMessage(schema),
+		Runtime: "starlark", Source: `def run(args): return str(args["id"])`}
+	run := func(id int64) (string, error) {
+		return runStoredScriptTool(t.Context(), Deps{}, &store.User{ID: 1, IsSuperadmin: true}, nil, st, map[string]any{"id": id})
+	}
+	if _, err := run(9007199254740992); err == nil {
+		t.Error("accepted an ID below the stored minimum")
+	}
+	if got, err := run(9007199254740993); err != nil || got != "9007199254740993" {
+		t.Errorf("minimum ID returned %q, %v", got, err)
+	}
+}
 
 func TestRunStoredScriptToolValidatesComposedCapabilitiesWithoutSideEffects(t *testing.T) {
 	u := &store.User{ID: 1, IsSuperadmin: true}

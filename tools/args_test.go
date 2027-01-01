@@ -173,3 +173,50 @@ func TestNormalizeToolArgsRejectsFractionalInteger(t *testing.T) {
 		t.Fatalf("fractional integer must not be rounded: %s", got)
 	}
 }
+
+func TestToolNumbersPreserveIdentity(t *testing.T) {
+	tool := withArgumentNormalization(ai.Tool{
+		Name: "record_value", Effect: ai.ToolEffectWrite,
+		InputSchema: obj(map[string]any{"value": p("number", "value")}, "value"),
+		Handler: func(_ context.Context, args json.RawMessage) (string, error) {
+			return string(args), nil
+		},
+	})
+	for _, pair := range [][2]string{
+		{"9007199254740992", "9007199254740993"},
+		{"0.1", "0.10000000000000001"},
+		{"0", "1e-500"},
+	} {
+		var hashes [2]string
+		for i, number := range pair {
+			raw := json.RawMessage(`{"value":"` + number + `"}`)
+			want := `{"value":` + number + `}`
+			normalized := tool.NormalizeInput(raw)
+			got, err := tool.Handler(t.Context(), raw)
+			if err != nil || got != want || string(normalized) != want {
+				t.Errorf("%s normalized to %s, handler returned %q, err %v", raw, normalized, got, err)
+			}
+			hashes[i] = ApprovalHash(tool, normalized)
+		}
+		if hashes[0] == hashes[1] {
+			t.Errorf("different values share an approval: %v", pair)
+		}
+	}
+}
+
+func TestToolJSONNumbersAndNestedValidation(t *testing.T) {
+	var filters map[string]any
+	if err := decode([]byte(`{"id":9007199254740993,"page":2.0}`), &filters); err != nil {
+		t.Fatal(err)
+	}
+	got, msg := normalizeDataReadFilters(filters)
+	if msg != "" || got["id"] != "9007199254740993" || got["page"] != "2" {
+		t.Errorf("filters = %v, %s", got, msg)
+	}
+	schema := obj(map[string]any{"values": map[string]any{"type": "array", "items": p("number", "")}}, "values")
+	for _, raw := range []string{`{"values":"[1] [2]"}`, `{"values":["1 2"]}`, `{"values":["NaN"]}`} {
+		if _, err := checkedScriptArgs("test_values", schema, json.RawMessage(raw)); err == nil {
+			t.Errorf("unexpectedly accepted %s", raw)
+		}
+	}
+}

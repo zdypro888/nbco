@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -14,6 +15,60 @@ import (
 	"github.com/zdypro888/nbco/ai/einoengine"
 	"github.com/zdypro888/nbco/config"
 )
+
+func writeAgentTestResponse(w http.ResponseWriter, n int32, name, args, final string) {
+	id := fmt.Sprintf("id-%d", n)
+	var item any = map[string]any{"type": "function_call", "id": "fc-" + id, "call_id": "call-" + id, "name": name, "arguments": args}
+	if name == "" {
+		item = map[string]any{"type": "message", "id": "final", "role": "assistant", "status": "completed", "content": []any{map[string]any{"type": "output_text", "text": final, "annotations": []any{}}}}
+	}
+	event, _ := json.Marshal(map[string]any{"type": "response.completed", "response": map[string]any{"id": id, "object": "response", "created_at": 1, "status": "completed", "model": "fixture", "output": []any{item}}})
+	w.Header().Set("Content-Type", "text/event-stream")
+	fmt.Fprintf(w, "data: %s\n\n", event)
+}
+
+func TestAgentDistinctNumericWriteTargets(t *testing.T) {
+	const first = `{"value":9007199254740992}`
+	const second = `{"value":9007199254740993}`
+	requests := []string{first, `{"value":"9007199254740993"}`, `{"value":9007199254740993.0}`}
+	var turns atomic.Int32
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := turns.Add(1)
+		if int(n) <= len(requests) {
+			writeAgentTestResponse(w, n, "record_value", requests[n-1], "")
+			return
+		}
+		writeAgentTestResponse(w, n, "", "", "done")
+	}))
+	defer provider.Close()
+	eng, err := einoengine.New(t.Context(), config.AIConfig{
+		Provider: "openai", OpenAIAPI: "responses", APIKey: "fixture", BaseURL: provider.URL, Model: "fixture", MaxTurns: 8, MaxTokens: 4096,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writes := map[string]string{}
+	tool := withArgumentNormalization(ai.Tool{
+		Name: "record_value", Effect: ai.ToolEffectWrite, LoadMode: ai.ToolLoadImmediate,
+		InputSchema: obj(map[string]any{"value": p("number", "value")}, "value"),
+		Handler: func(ctx context.Context, args json.RawMessage) (string, error) {
+			if _, seen := writes[string(args)]; seen {
+				t.Error("repeated write")
+			}
+			writes[string(args)] = ai.ToolInvocationKey(ctx)
+			return "saved", nil
+		},
+	})
+	result, err := eng.RunTurn(t.Context(), &ai.TurnRequest{
+		Mode: ai.TurnModeDeep, DisableSession: true, InvocationScope: "numeric-targets", UserText: "保存两条记录", Tools: []ai.Tool{tool},
+	})
+	if err != nil || result == nil || result.Text != "done" || turns.Load() != 4 {
+		t.Fatalf("model calls = %d, err = %v", turns.Load(), err)
+	}
+	if len(writes) != 2 || writes[first] == "" || writes[second] == "" || writes[first] == writes[second] {
+		t.Fatalf("expected separate receipts for two distinct writes, got %v", writes)
+	}
+}
 
 // Only the model's decisions are scripted. Use the native tool search,
 // Responses wire protocol, real isolated jobs, audit storage and file library.
@@ -85,14 +140,7 @@ func TestLiveNativeDiscoveryAndRepair(t *testing.T) {
 			w.WriteHeader(400)
 			return
 		}
-		id := fmt.Sprintf("id-%d", n)
-		var item any = map[string]any{"type": "function_call", "id": "fc-" + id, "call_id": "call-" + id, "name": name, "arguments": args}
-		if name == "" {
-			item = map[string]any{"type": "message", "id": "final", "role": "assistant", "status": "completed", "content": []any{map[string]any{"type": "output_text", "text": "verified-42", "annotations": []any{}}}}
-		}
-		event, _ := json.Marshal(map[string]any{"type": "response.completed", "response": map[string]any{"id": id, "object": "response", "created_at": 1, "status": "completed", "model": "fixture", "output": []any{item}}})
-		w.Header().Set("Content-Type", "text/event-stream")
-		fmt.Fprintf(w, "data: %s\n\n", event)
+		writeAgentTestResponse(w, n, name, args, "verified-42")
 	}))
 	defer provider.Close()
 	sessions := einoengine.NewPostgresRuntimeStore(st.Pool())

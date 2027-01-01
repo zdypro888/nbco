@@ -800,8 +800,7 @@ func decode[T any](raw json.RawMessage, v *T) error {
 	if len(raw) == 0 {
 		raw = json.RawMessage("{}")
 	}
-	dec := json.NewDecoder(strings.NewReader(string(raw)))
-	if err := dec.Decode(v); err != nil {
+	if err := decodeToolJSON(raw, v); err != nil {
 		return fmt.Errorf("参数格式错误: %w", err)
 	}
 	return nil
