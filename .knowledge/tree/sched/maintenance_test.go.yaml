@@ -1,0 +1,153 @@
+schema: 1
+nodes:
+    - id: sched/maintenance_test.go
+      level: file
+      anchor:
+        file: sched/maintenance_test.go
+        hash: sha256:fccb6b523c7a6ccc9f07c448057e65ab53800afe2c040990bdc021aff639e91d
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-01T03:46:45.440676Z
+    - id: sched/maintenance_test.go#TestMaintenanceSerialClaims
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestMaintenanceSerialClaims
+        hash: sha256:4132f1c3923157087d186b7e0366eb6b8fb8943b457130cb99706c8a4c6928ab
+        struct_hash: sha256:74a5a670186e4dab1a0103c0bff0a07135797e8201da07569a19090d51375175
+        doc_struct_hash: sha256:3769f055e6483f0ec0062010b06489698d123665fae6958309136ceb23fcc7cb
+        lines: [20, 48]
+      status: fresh
+      since: 2027-01-01T03:46:45.440565Z
+    - id: sched/maintenance_test.go#maintenanceMonth
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: maintenanceMonth
+        hash: sha256:9f763fe5a676364629375df6048e95001596505882105ea6ed9cd779281a84a8
+        struct_hash: sha256:aa4e8e4aad1a391163d2d2a720c31b862c751199a6f9eed8a8aa7288f9b15d19
+        doc_struct_hash: sha256:aa4e8e4aad1a391163d2d2a720c31b862c751199a6f9eed8a8aa7288f9b15d19
+        lines: [50, 53]
+      status: fresh
+      since: 2027-01-01T03:46:45.443908Z
+    - id: sched/maintenance_test.go#tickMaintenance
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: tickMaintenance
+        hash: sha256:f212a357544207e8dc7a887dfb7a4efaa698e7f9e2f2607df45a1c0cd9b879d8
+        struct_hash: sha256:39602391d62eaa327c7f01949e1f928f781f037c2afb3369ed63a82173c79abe
+        doc_struct_hash: sha256:39602391d62eaa327c7f01949e1f928f781f037c2afb3369ed63a82173c79abe
+        lines: [55, 63]
+      status: fresh
+      since: 2027-01-01T03:46:45.447138Z
+    - id: sched/maintenance_test.go#TestMaintenanceClosedCycleStopsDiscoveryAndScoring
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestMaintenanceClosedCycleStopsDiscoveryAndScoring
+        hash: sha256:2881f43dd5fbec2ec3f409df615dcaf4da1815818eb4f655cfa9f3dce354a25c
+        struct_hash: sha256:9530ec74da38e5d50574bfa610ca83cdec51c67cf6a3d7585b9da4fd11ba7031
+        doc_struct_hash: sha256:9530ec74da38e5d50574bfa610ca83cdec51c67cf6a3d7585b9da4fd11ba7031
+        lines: [65, 96]
+      status: fresh
+      since: 2027-01-01T03:46:45.45051Z
+    - id: sched/maintenance_test.go#reviewFixture
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: reviewFixture
+        hash: sha256:f46ae2f25d8792b92520c2aa8ddcf7a47d2847df41515602f32dcf58a4b45cf1
+        struct_hash: sha256:09f89c45e95a1515490ff75afb42e3272bf1b3c9bc10e98d2ac4adbc200094cf
+        doc_struct_hash: sha256:09f89c45e95a1515490ff75afb42e3272bf1b3c9bc10e98d2ac4adbc200094cf
+        lines: [98, 108]
+      status: fresh
+      since: 2027-01-01T03:46:45.454165Z
+    - id: sched/maintenance_test.go#TestKnowledgeMaintenanceUsesFixedIDsAndOneCompanyReport
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestKnowledgeMaintenanceUsesFixedIDsAndOneCompanyReport
+        hash: sha256:4957c17010f25389080b152547654eb7e6eef8e27d11d34b5f51fa72a4a4be8f
+        struct_hash: sha256:43f4c681ebb4b03f45b3c4ed8a273651b6829061ecec6b8d31f93180060b4c36
+        doc_struct_hash: sha256:43f4c681ebb4b03f45b3c4ed8a273651b6829061ecec6b8d31f93180060b4c36
+        lines: [110, 172]
+      status: fresh
+      since: 2027-01-01T03:46:45.456777Z
+    - id: sched/maintenance_test.go#TestMaintenanceRejectsInvalidWriteScope
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestMaintenanceRejectsInvalidWriteScope
+        hash: sha256:9293c3db676b6712ef45b02319a85da220f65dbf81a3f6533902e67cbee4140e
+        struct_hash: sha256:2c2ab17ac6f731e62aedf51558d5da47d56a4a55d4ae4011bb1e1a0e36b062bc
+        doc_struct_hash: sha256:2c2ab17ac6f731e62aedf51558d5da47d56a4a55d4ae4011bb1e1a0e36b062bc
+        lines: [174, 211]
+      status: fresh
+      since: 2027-01-01T03:46:45.459985Z
+    - id: sched/maintenance_test.go#TestKnowledgeMaintenanceRespectsHistoricalOwner
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestKnowledgeMaintenanceRespectsHistoricalOwner
+        hash: sha256:9ef60fc3d390b06f213b9e055b2cc58ddd89a93160295a491d32d1b5fc54fe2c
+        struct_hash: sha256:a985b7d8c501ee686665b8a03cc74a7706ae90af0dc95d899fd7cd20f267e9eb
+        doc_struct_hash: sha256:a985b7d8c501ee686665b8a03cc74a7706ae90af0dc95d899fd7cd20f267e9eb
+        lines: [213, 240]
+      status: fresh
+      since: 2027-01-01T03:46:45.463043Z
+    - id: sched/maintenance_test.go#knowledgeReviewEngine
+      level: decl
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: knowledgeReviewEngine
+        hash: sha256:61ba9ceb4460cd83a6f37ec34b06d4d4293aca778ee6ce650e657cbbe5e2a43c
+        struct_hash: sha256:e282e8864a6bc97a674ef628f8a9bd83eaa27bec723176cf09acbcbe71792003
+        doc_struct_hash: sha256:1b6f77f29dc51404efb8b943ecc6bf97e77bb58d7dd8797e05a270dc236b0040
+        lines: [242, 248]
+      status: fresh
+      since: 2027-01-01T03:46:45.464579Z
+    - id: sched/maintenance_test.go#knowledgeReviewEngine.Name
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: knowledgeReviewEngine.Name
+        hash: sha256:09106418bc758a06bcbdebf4fa87f774e33c4f117c8fcd21034905f562c32120
+        struct_hash: sha256:cf29442db31a5f3223e0f1ad829b8c8eea31135f3017bf6d25aa6d62c388472d
+        doc_struct_hash: sha256:cf29442db31a5f3223e0f1ad829b8c8eea31135f3017bf6d25aa6d62c388472d
+        lines: [250, 250]
+      status: fresh
+      since: 2027-01-01T03:46:45.466896Z
+    - id: sched/maintenance_test.go#knowledgeReviewEngine.RunTurn
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: knowledgeReviewEngine.RunTurn
+        hash: sha256:88485bba73f836ab68bc4e408cc0aea98855892b579559d20d6465212b4fb962
+        struct_hash: sha256:e80f5130f875f6760a6e2eb7d54ac8ab09df6c6030bfde4edb4565f6807a1233
+        doc_struct_hash: sha256:e80f5130f875f6760a6e2eb7d54ac8ab09df6c6030bfde4edb4565f6807a1233
+        lines: [251, 284]
+      status: fresh
+      since: 2027-01-01T03:46:45.468818Z
+    - id: sched/maintenance_test.go#TestKnowledgeMaintenanceUsesRestrictedToolset
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestKnowledgeMaintenanceUsesRestrictedToolset
+        hash: sha256:75011f8ba0ac9b88df5ea7a184f9d085790b774cc29fabb83594c3855a428642
+        struct_hash: sha256:72788b00c0169b0caf8a21e2d8b5ede1aebcfd9e0df7caea665aede70ad7d3a4
+        doc_struct_hash: sha256:72788b00c0169b0caf8a21e2d8b5ede1aebcfd9e0df7caea665aede70ad7d3a4
+        lines: [286, 317]
+      status: fresh
+      since: 2027-01-01T03:46:45.470441Z
+    - id: sched/maintenance_test.go#TestMaintenanceVersionsCommitWithResult
+      level: function
+      anchor:
+        file: sched/maintenance_test.go
+        symbol: TestMaintenanceVersionsCommitWithResult
+        hash: sha256:5f058bff6d21487c77b9c9a57f961cf7880c4fdba3b1436486a32e12aed98ec0
+        struct_hash: sha256:7a9e34055b0727d6a643f39e75ca399903dba25b82a18eb5050ff94d45b3c43b
+        doc_struct_hash: sha256:7a9e34055b0727d6a643f39e75ca399903dba25b82a18eb5050ff94d45b3c43b
+        lines: [319, 369]
+      status: fresh
+      since: 2027-01-01T03:46:58.119082Z

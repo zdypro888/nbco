@@ -74,3 +74,14 @@ nodes:
         lines: [100, 109]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
+    - id: store/automation_snapshots.go#Store.AutomationSnapshotByKey
+      level: function
+      anchor:
+        file: store/automation_snapshots.go
+        symbol: Store.AutomationSnapshotByKey
+        hash: sha256:de21048e0edbe5b8a80aea9519981ee0fc6858193eae6f2b55943c54337900e1
+        struct_hash: sha256:e382c3c76311a707e0a55f239fb297586903cfe729a47fa7a66cf13cdd2b41e0
+        doc_struct_hash: sha256:5f412cebd9685336d633da2d84cce8c1cba7e1595bfc22901b43bb37dc565f83
+        lines: [35, 40]
+      status: fresh
+      since: 2027-01-01T03:46:45.29801Z

@@ -1,0 +1,231 @@
+schema: 1
+nodes:
+    - id: sched/maintenance.go
+      level: file
+      anchor:
+        file: sched/maintenance.go
+        hash: sha256:2a18798c947d1055d96e54ac733951a33455a32c97abc9a80c486e8c07b998de
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-01T03:46:44.778791Z
+    - id: sched/maintenance.go#Scheduler.advanceMaintenance
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.advanceMaintenance
+        hash: sha256:a6898b0a2fb0a1c0536667047592cc6867357013d22b73bdc4a104d6dacd7e2d
+        struct_hash: sha256:fab4b5b7d5b06a4264d2951878af0947f78bb37063565efd18dec97653e2aded
+        doc_struct_hash: sha256:edd588fcff5b64e530166735a71adcfcc46cc532f38a0a39bf4bd086e64679e8
+        lines: [88, 165]
+      status: fresh
+      since: 2027-01-01T03:46:44.778639Z
+      entries:
+        - id: e_59e6017f
+          kind: contract
+          text: 人员盘点的业务执行单元是快照中的 :bNN，通知单元是每位管理员每月的 :summary。pending 即使带有 outcome 也不能提前汇总。批次处于终态后仅合并未投递过的结果，已准备的汇总必须按原文重用，空结果也须关闭本月。
+          confidence: verified
+          at: 2027-01-01T03:04:10.459256Z
+          confirmed_at: 2027-01-01T03:47:28.352909Z
+          author: codex
+        - id: e_5c08314f
+          kind: contract
+          text: 周期由业务所有者确定。公司治理按范围 0 结算并兼容曾用的管理员汇总键。人员盘点按画像作者分别结算。只根据冻结的 ID 分批，候选被删除、重分类或管理员更换不能改变已执行批次的身份。
+          confidence: verified
+          at: 2027-01-01T03:47:33.954663Z
+          confirmed_at: 2027-01-01T03:47:57.917031Z
+          author: codex
+      keywords:
+        - suppressnotification
+        - 盘点通知
+        - 分批调度
+        - 月度人员盘点
+        - 知识治理
+        - 重复信息
+        - 重复盘点
+        - maintenancejob
+        - maintenancescope
+        - automationcyclesummary
+      lineage:
+        - sched/profile_refresh.go#Scheduler.deliverProfileRefreshSummary
+    - id: sched/maintenance.go#maintenanceJob
+      level: decl
+      anchor:
+        file: sched/maintenance.go
+        symbol: maintenanceJob
+        hash: sha256:4a848be0eec1cb44b2310cc7d88d0cc565bbb99d1309b32d059192ea479e8073
+        struct_hash: sha256:d827e0c994aaf582a001e105f912d3992f48831ae2d52e8b8efd42039d476b87
+        doc_struct_hash: sha256:6684218065580977739fbedf7c88eac81433d847ea3eebd31a7544558e1a5e85
+        lines: [17, 30]
+      status: fresh
+      since: 2027-01-01T03:46:44.812712Z
+    - id: sched/maintenance.go#maintenanceCycle
+      level: decl
+      anchor:
+        file: sched/maintenance.go
+        symbol: maintenanceCycle
+        hash: sha256:a60d2488e3a139bbe679dba2e643a3121c6d003a451f78ac8ceca022e315d1f9
+        struct_hash: sha256:076df5b60e4f92139fe1ee443aff413f4cfc168942ef464fc3c1e02fd19cfcd8
+        doc_struct_hash: sha256:076df5b60e4f92139fe1ee443aff413f4cfc168942ef464fc3c1e02fd19cfcd8
+        lines: [32, 38]
+      status: fresh
+      since: 2027-01-01T03:46:44.816067Z
+    - id: sched/maintenance.go#maintenanceBatch
+      level: decl
+      anchor:
+        file: sched/maintenance.go
+        symbol: maintenanceBatch
+        hash: sha256:be371f1b04ddf23f4efad6999b713f49d826cfecaa94c17635dbf5e7ab413114
+        struct_hash: sha256:ed5431ec9826778d545b651983145a4d01e5b33476e8d4d7e2eacdb4c6fb3123
+        doc_struct_hash: sha256:ed5431ec9826778d545b651983145a4d01e5b33476e8d4d7e2eacdb4c6fb3123
+        lines: [40, 43]
+      status: fresh
+      since: 2027-01-01T03:46:44.839407Z
+    - id: sched/maintenance.go#maintenanceReport
+      level: decl
+      anchor:
+        file: sched/maintenance.go
+        symbol: maintenanceReport
+        hash: sha256:e4eec1e357eb4bceb41118f46f3d628c78de31033e3bde1df77bea49cf8d7d01
+        struct_hash: sha256:9e738914f890709e498c89ef0c6a627d9b46c160be388b4d005364870a158ad5
+        doc_struct_hash: sha256:9e738914f890709e498c89ef0c6a627d9b46c160be388b4d005364870a158ad5
+        lines: [45, 49]
+      status: fresh
+      since: 2027-01-01T03:46:44.866038Z
+      lineage:
+        - sched/profile_refresh.go#profileSummary
+    - id: sched/maintenance.go#Scheduler.monthlyMaintenance
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.monthlyMaintenance
+        hash: sha256:8e2b7ad4a22279ac9ddcadcf3c0bbafe0f88a3d95010fdaa942015a5a90ec88a
+        struct_hash: sha256:45ec8b09ad14ddc032eaddd44aabf4674ef22594060ad4743192e9bb64b97e0a
+        doc_struct_hash: sha256:45ec8b09ad14ddc032eaddd44aabf4674ef22594060ad4743192e9bb64b97e0a
+        lines: [51, 86]
+      status: fresh
+      since: 2027-01-01T03:46:44.89141Z
+    - id: sched/maintenance.go#Scheduler.claimMaintenance
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.claimMaintenance
+        hash: sha256:093ad9fc6544a3d26697b09a1ef1f7b0093f610e76740273af90c63d7f01f790
+        struct_hash: sha256:7432b6a1a029cddf3c36ad78be2abeae65841c3ef5028571f0ecd6c69833f0e6
+        doc_struct_hash: sha256:7432b6a1a029cddf3c36ad78be2abeae65841c3ef5028571f0ecd6c69833f0e6
+        lines: [167, 173]
+      status: fresh
+      since: 2027-01-01T03:46:44.900147Z
+    - id: sched/maintenance.go#Scheduler.executeMaintenanceBatch
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.executeMaintenanceBatch
+        hash: sha256:dd9716730deb822ba5d53e05623f18427def2ea831f008bc553b094a154c00b4
+        struct_hash: sha256:4a14998d420df9a453ff7d0cc7af1c49186dbc40b04c7cda9283dec23154fc88
+        doc_struct_hash: sha256:4a14998d420df9a453ff7d0cc7af1c49186dbc40b04c7cda9283dec23154fc88
+        lines: [175, 223]
+      status: fresh
+      since: 2027-01-01T03:46:44.903086Z
+      entries:
+        - id: e_3700cd14
+          kind: contract
+          text: 当前 dispatchAutomationAction 的 done 只证明末端文本已生成并发送，不证明 directive 的业务动作完成：任意非空 terminal text 都会被存为 result 并 MarkAutomationRunDone。2026-08 线上人员刷新以无关 JSON 完成且零写入，知识刷新以失败告警完成；调用方/UI 不可把 done 当作业务成功。
+          confidence: suspect
+          at: 2026-08-05T07:51:15.933187Z
+          author: codex-mcp-client
+          superseded_by: e_97ad2fed
+        - id: e_97ad2fed
+          kind: contract
+          text: 可写定时维护以 automation_runs 的 action_started 作为不可重放边界；完整 Eino 轮次的真实工具轨迹经 tool-free 评估并受确定性副作用守卫约束后，才把业务 outcome 记为 succeeded/no_change。无成功副作用且轮次完整时可清边界重试；已有写入或中断只做只读核对并记 uncertain/failed。结果先持久化再投递，通知失败只重发同一报告且不得覆盖业务 outcome。
+          confidence: inferred
+          at: 2026-08-05T08:30:54.672359Z
+          confirmed_at: 2026-08-05T09:35:14.515273Z
+          author: codex-mcp-client
+          superseded_by: e_c712f26e
+        - id: e_c712f26e
+          kind: contract
+          text: 可写定时维护以 automation_runs.action_started 作为不可重放业务边界；真实工具轨迹经评估后分别持久化业务 outcome 与结果报告。报告投递使用稳定 notification delivery key：尚未跨边界可重试，渠道失败或状态未知一旦结算就记录 delivery failure 且不盲目重发，不能覆盖已确定的业务 outcome。
+          confidence: verified
+          at: 2026-08-20T12:58:49.554053Z
+          confirmed_at: 2027-01-01T03:47:30.530259Z
+          author: codex-mcp-client
+      lineage:
+        - sched/sched.go#Scheduler.dispatchAutomationAction
+    - id: sched/maintenance.go#Scheduler.recoverMaintenance
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.recoverMaintenance
+        hash: sha256:c2b140be3bd9df9fab204fc6079e165e5cd42fe8ecdf21f0ada28a7c4b54b19c
+        struct_hash: sha256:4814d70507f40355a93cf98112a356bf4ce820eb6573bf7a3e322b9930494d26
+        doc_struct_hash: sha256:4814d70507f40355a93cf98112a356bf4ce820eb6573bf7a3e322b9930494d26
+        lines: [225, 239]
+      status: fresh
+      since: 2027-01-01T03:46:44.905794Z
+      lineage:
+        - sched/sched.go#Scheduler.dispatchAutomationAction
+    - id: sched/maintenance.go#Scheduler.finishMaintenanceBatch
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.finishMaintenanceBatch
+        hash: sha256:3e8fc04ca6ccadc6ffa90fbb8f6efca2aad591376ad381ad794f960891ca0d6e
+        struct_hash: sha256:efa25c141528b4d103c349289d6b070f3e4feec992b566da96eed3a2ea1547a1
+        doc_struct_hash: sha256:efa25c141528b4d103c349289d6b070f3e4feec992b566da96eed3a2ea1547a1
+        lines: [241, 247]
+      status: fresh
+      since: 2027-01-01T03:46:44.908525Z
+    - id: sched/maintenance.go#Scheduler.queueMaintenanceSummary
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.queueMaintenanceSummary
+        hash: sha256:725e152a3d48d3c2ffb043edd847346bbd9ad6a59fdd0e1ef7d38f3d377946ce
+        struct_hash: sha256:bad1b796db698a07fac19573a25790ac1a85824bd85ca3fef6fd1d568c169c71
+        doc_struct_hash: sha256:5b267ad85477643da82566574bcfee20bd9ac7a070faeee6eccbe67cd2a4c111
+        lines: [249, 269]
+      status: fresh
+      since: 2027-01-01T03:46:44.911255Z
+      lineage:
+        - sched/sched.go#Scheduler.dispatchAutomationAction
+        - sched/sched.go#Scheduler.deliverKnowledgeRefreshSummary
+    - id: sched/maintenance.go#Scheduler.prepareMaintenanceSummary
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: Scheduler.prepareMaintenanceSummary
+        hash: sha256:334df5dad3ed4b961ba94c536e940c145b9a51ff6b73dc0570f6183475886ec8
+        struct_hash: sha256:9c348daa5fd8c6d77c2c12c3257efc7da56eb7344f8999516f782e9ca556e0e1
+        doc_struct_hash: sha256:9c348daa5fd8c6d77c2c12c3257efc7da56eb7344f8999516f782e9ca556e0e1
+        lines: [271, 298]
+      status: fresh
+      since: 2027-01-01T03:46:44.913881Z
+      lineage:
+        - sched/profile_refresh.go#Scheduler.deliverProfileRefreshSummary
+    - id: sched/maintenance.go#maintenanceReport.finalize
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: maintenanceReport.finalize
+        hash: sha256:0b4ef8bc13b452f62e3605cc2cad1c554ada470b9f48cb366e4dd1818fe6510a
+        struct_hash: sha256:88518d88d9f4b902de4b9f7a1580b09ed788cae77781ffa301633d04bd6edc09
+        doc_struct_hash: sha256:b2be6a3e416511c3034f921388136d578b4712a375b96c081c4206fbd79b962b
+        lines: [300, 324]
+      status: fresh
+      since: 2027-01-01T03:46:44.915433Z
+      lineage:
+        - sched/profile_refresh.go#profileSummary.add
+        - sched/profile_refresh.go#profileSummary.report
+    - id: sched/maintenance.go#maintenanceScope
+      level: function
+      anchor:
+        file: sched/maintenance.go
+        symbol: maintenanceScope
+        hash: sha256:3fd0e735cd3f5448dab476de551a97bdb1337bca6291bff7eff35c3a2c8050b8
+        struct_hash: sha256:14ad8449e142832254676fac0e231c162ec147383d7c98707f248f1b5c04783d
+        doc_struct_hash: sha256:14ad8449e142832254676fac0e231c162ec147383d7c98707f248f1b5c04783d
+        lines: [326, 337]
+      status: fresh
+      since: 2027-01-01T03:46:44.91707Z
+      lineage:
+        - sched/profile_refresh.go#profileScope

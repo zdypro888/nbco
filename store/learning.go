@@ -277,6 +277,18 @@ func (s *Store) LearningCandidatesByIDs(ctx context.Context, ids []int64) ([]*Le
 	return out, rows.Err()
 }
 
+// LearningReviewCounts aggregates the final state of a fixed review set.
+// Its report needs neither candidate bodies nor their evidence.
+func (s *Store) LearningReviewCounts(ctx context.Context, ids []int64) (published, rejected, pending int, err error) {
+	if len(ids) == 0 {
+		return 0, 0, 0, nil
+	}
+	err = s.pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE status=$2),count(*) FILTER (WHERE status=$3),
+		count(*) FILTER (WHERE status=$4) FROM learning_candidates WHERE id=ANY($1::bigint[])`,
+		ids, LearningStatusPublished, LearningStatusRejected, LearningStatusPending).Scan(&published, &rejected, &pending)
+	return
+}
+
 // LearningCandidateIDsForGovernance returns the complete oldest-first input
 // boundary for one governance cycle. The scheduler persists this list before
 // scoring or reviewing it, so later candidates cannot enter an open cycle and

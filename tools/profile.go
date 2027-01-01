@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"slices"
 	"sort"
 	"strings"
 
@@ -12,14 +11,6 @@ import (
 	"github.com/zdypro888/nbco/perm"
 	"github.com/zdypro888/nbco/store"
 )
-
-type profileTargetsKey struct{}
-
-// WithProfileTargets further restricts an automated replacement to the
-// members whose facts were loaded. It does not grant write permissions.
-func WithProfileTargets(ctx context.Context, ids []int64) context.Context {
-	return context.WithValue(ctx, profileTargetsKey{}, slices.Clone(ids))
-}
 
 // profileTools 自己的信息与画像。
 func profileTools(d Deps, u *store.User) []ai.Tool {
@@ -165,7 +156,7 @@ func profileTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil {
 					return invalidToolArgumentsResult(err), nil
 				}
-				if ids, limited := ctx.Value(profileTargetsKey{}).([]int64); limited && !slices.Contains(ids, args.UserID) {
+				if !maintenanceTargetAllowed(ctx, args.UserID) {
 					return rejectedToolResult("out_of_scope", "目标成员不在本次画像盘点范围内。"), nil
 				}
 				if _, err := mustUser(ctx, d.Store, args.UserID); err != nil {

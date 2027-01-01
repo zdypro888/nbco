@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: profileTools
-        hash: sha256:210f2048b7e930a7e5899f0a7a71a041700cce6577682250c6d44d12cbee9bfc
-        struct_hash: sha256:75d5abcd3b2c32c5be9f4e480e644899cb247faefb55d53f2e4a0654d635288c
-        doc_struct_hash: sha256:cc0c5fadb747afc177daa3ad0c52c4cd765ce99e1668e3e76c8cec374d87e444
-        lines: [24, 197]
+        hash: sha256:a42960c29d66036bec6e99955fbe8dad6d309130fa45cf361cacaf08ccec2a53
+        struct_hash: sha256:8981fa8b624389484549d7dced312a599efdb6205768a9d78ea0495204ea3434
+        doc_struct_hash: sha256:8d6ce607f58a96ba7b2134105b68347d2341b28968e4869ce29816f014bca231
+        lines: [15, 188]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#renderUser
@@ -184,14 +184,3 @@ nodes:
         lines: [421, 430]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
-    - id: tools/profile.go#WithProfileTargets
-      level: function
-      anchor:
-        file: tools/profile.go
-        symbol: WithProfileTargets
-        hash: sha256:ac55f5daaaf72a0d01838205dfe0392f173831152d4d58199fcdc2ce0188c902
-        struct_hash: sha256:d01c478b9df2b8a211a5fb183f23dcd74f1fdf2fcad065dbe9982ebadf974aec
-        doc_struct_hash: sha256:17f510a7de3d0daaf38a8f8f3bc33efbf0533c0fbc00494a6d2c0da5bf8d337f
-        lines: [18, 22]
-      status: fresh
-      since: 2027-01-01T03:03:41.998971Z

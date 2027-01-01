@@ -74,3 +74,41 @@ nodes:
         lines: [26, 62]
       status: fresh
       since: 2027-01-01T03:03:41.999773Z
+    - id: store/profiles.go#Store.ProfileReviewSubjects
+      level: function
+      anchor:
+        file: store/profiles.go
+        symbol: Store.ProfileReviewSubjects
+        hash: sha256:032f791c284187329fb6edb6752ef6934e0eeb74256fe49e096506107d2bee32
+        struct_hash: sha256:30a057d75f5a51ed2f3b756b4dffbd932e0b6585576eba535fdbd7568fe58802
+        doc_struct_hash: sha256:9da206cc3277038a2ac8c90054c0f08390e409d4498ae6da2824d260863bbfd4
+        lines: [31, 60]
+      status: fresh
+      since: 2027-01-01T03:46:57.740024Z
+      entries:
+        - id: e_e271cdca
+          kind: contract
+          text: 人员盘点版本来自与业务查询共用的任务和验收统计，包含随时间变化的逾期状态。画像本身不参与计算。只在成功或核实无需变化时随 PrepareAutomationResult 一起记入 0124 新表，历史文本、租约丢失或不确定结果不能推进版本。
+          confidence: verified
+          at: 2027-01-01T03:47:36.945415Z
+          confirmed_at: 2027-01-01T03:48:01.94767Z
+          author: codex
+      keywords:
+        - profilereviewids
+        - 工作画像
+        - 增量盘点
+        - 输入版本
+        - automation_item_reviews
+        - 跨月重复
+        - 工作画像 增量变更
+    - id: store/profiles.go#ProfileReviewSubject
+      level: decl
+      anchor:
+        file: store/profiles.go
+        symbol: ProfileReviewSubject
+        hash: sha256:6d83f4ee978381c7b1eb9ec0edcfdb487ec236a2a74010ed4001e2a08022b5c8
+        struct_hash: sha256:d8b5ab06513d64c657894cefe2fb8cd526c09a63fdd384a3b5b2dc6d14f20a06
+        doc_struct_hash: sha256:ce723ce0ec882a973124e467d216298fea5e3053e6e01a674a28bc1347d7b7ba
+        lines: [20, 29]
+      status: fresh
+      since: 2027-01-01T03:46:57.743407Z

@@ -188,6 +188,12 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
    VALUES (1,'材料','补充用途',true,'active',1,now()),(1,'','核对名称',false,'draft',NULL,NULL);
    INSERT INTO day_reminders(user_id,kind,source_id,version,remind_at)
    VALUES (1,'task',2,7,now()+interval '1 hour')`)
+	advance("0123")
+	// A historical text report must stay closed. Its prose cannot establish
+	// which source facts were actually reviewed on an individual member.
+	exec(`INSERT INTO automation_runs(automation_key,occurrence_key,subject_id,status,outcome,result_text)
+		VALUES ('profile_refresh_last_month','2026-12:b01',1,'done','succeeded','legacy report'),
+		       ('profile_refresh_last_month','2026-12:summary',1,'done','no_change','legacy close')`)
 	// A second startup and queue refresh must leave the same result.
 	for range 2 {
 		if err := s.migrate(ctx); err != nil {
@@ -213,6 +219,9 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 		AND (SELECT count(*) FROM task_flow_spans p JOIN tasks t ON p.task_id=t.id
 		     WHERE NOT p.partial AND p.started_at=t.submitted_at AND p.status='done')=2
 		AND EXISTS (SELECT 1 FROM task_flow_spans WHERE task_id=3 AND partial)
+		AND NOT EXISTS (SELECT 1 FROM automation_item_reviews)
+		AND (SELECT count(*) FROM automation_runs WHERE automation_key='profile_refresh_last_month'
+		     AND status='done' AND result_text IN ('legacy report','legacy close'))=2
 		AND NOT EXISTS (SELECT 1 FROM day_entries)
   AND EXISTS (SELECT 1 FROM day_reminders WHERE user_id=1 AND kind='task' AND source_id=2 AND version=7)
   AND (SELECT count(*) FROM expense_policies WHERE settings IS NULL AND scope_key IS NULL)=2

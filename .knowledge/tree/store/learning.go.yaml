@@ -570,3 +570,14 @@ nodes:
         lines: [177, 183]
       status: fresh
       since: 2026-12-29T04:43:51.743849Z
+    - id: store/learning.go#Store.LearningReviewCounts
+      level: function
+      anchor:
+        file: store/learning.go
+        symbol: Store.LearningReviewCounts
+        hash: sha256:d0c376794c4a9bbf2badaa1d1a139fcabbb8711bdaea361f2ff43b07fd06b0e2
+        struct_hash: sha256:c4f60f956d4e9be42d1ca18dea66c454032715fa798f757336a1d7d85519dc27
+        doc_struct_hash: sha256:c618d1d1ac9f22acb834a142c9b55c6e3bbffd4c390af837f8c1722c985160e7
+        lines: [280, 290]
+      status: fresh
+      since: 2027-01-01T03:46:45.336384Z

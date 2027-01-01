@@ -61,10 +61,17 @@ func (s *Store) BeginAutomationAction(ctx context.Context, run *AutomationRun) e
 		run.AutomationKey, run.OccurrenceKey, run.SubjectID, *run.ClaimedAt)
 }
 
+// AutomationItem identifies an actual target of an assessed turn. Version
+// is optional. Set it only when identical source facts need no further review.
+type AutomationItem struct {
+	ID      int64
+	Version string
+}
+
 // PrepareAutomationResult stores the generated report before notification. A
 // reclaimed run reuses this text and resolves the stable transport occurrence;
 // it never reruns the AI action or blindly resends an uncertain delivery.
-func (s *Store) PrepareAutomationResult(ctx context.Context, run *AutomationRun, result, outcome, cause string) error {
+func (s *Store) PrepareAutomationResult(ctx context.Context, run *AutomationRun, result, outcome, cause string, items ...AutomationItem) error {
 	if run == nil || run.ClaimedAt == nil {
 		return ErrNotFound
 	}
@@ -73,12 +80,32 @@ func (s *Store) PrepareAutomationResult(ctx context.Context, run *AutomationRun,
 	default:
 		return fmt.Errorf("invalid automation outcome %q", outcome)
 	}
-	return s.execOne(ctx,
-		`UPDATE automation_runs SET result_text=$5, outcome=$6, last_error=$7, updated_at=now()
+	const update = `UPDATE automation_runs SET result_text=$5, outcome=$6, last_error=$7, updated_at=now()
 		 WHERE automation_key=$1 AND occurrence_key=$2 AND subject_id=$3
-		   AND status='processing' AND claimed_at=$4`,
-		run.AutomationKey, run.OccurrenceKey, run.SubjectID, *run.ClaimedAt,
-		truncateRunes(result, 12000), outcome, truncateRunes(cause, 500))
+		   AND status='processing' AND claimed_at=$4`
+	args := []any{run.AutomationKey, run.OccurrenceKey, run.SubjectID, *run.ClaimedAt,
+		truncateRunes(result, 12000), outcome, truncateRunes(cause, 500)}
+	var ids []int64
+	var versions []string
+	if outcome == AutomationOutcomeSucceeded || outcome == AutomationOutcomeNoChange {
+		for _, item := range items {
+			if item.Version != "" {
+				ids = append(ids, item.ID)
+				versions = append(versions, item.Version)
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return s.execOne(ctx, update, args...)
+	}
+	// Commit input versions with the result, independent of later delivery.
+	// No row returned from the lease-guarded UPDATE means no reviews written.
+	return s.execOne(ctx, `WITH prepared AS (`+update+` RETURNING automation_key,subject_id,occurrence_key)
+		INSERT INTO automation_item_reviews (automation_key,subject_id,occurrence_key,item_id,input_version)
+		SELECT p.automation_key,p.subject_id,p.occurrence_key,i.id,i.version
+		FROM prepared p CROSS JOIN unnest($8::bigint[],$9::text[]) i(id,version)
+		ON CONFLICT (automation_key,subject_id,item_id) DO UPDATE SET
+		  input_version=EXCLUDED.input_version, occurrence_key=EXCLUDED.occurrence_key`, append(args, ids, versions)...)
 }
 
 // ClaimAutomationRun 创建并认领一个“自动化+周期+对象”执行单元。完成状态永久去重，
@@ -87,16 +114,17 @@ func (s *Store) ClaimAutomationRun(ctx context.Context, key, occurrence string, 
 	return s.ClaimAutomationRunUntil(ctx, key, occurrence, subjectID, now, time.Time{})
 }
 
+const activeAutomationSQL = `SELECT EXISTS (
+	SELECT 1 FROM automation_runs
+	WHERE automation_key=$1 AND status='processing' AND claimed_at > $2
+)`
+
 // HasActiveAutomationRun reports whether a key currently owns a live lease.
 // Stale processing rows are deliberately ignored so ClaimAutomationRunUntil
 // can recover them after a crashed process.
 func (s *Store) HasActiveAutomationRun(ctx context.Context, key string, now time.Time) (bool, error) {
 	var active bool
-	err := s.pool.QueryRow(ctx,
-		`SELECT EXISTS (
-			SELECT 1 FROM automation_runs
-			 WHERE automation_key=$1 AND status='processing' AND claimed_at > $2
-		)`, key, now.Add(-automationRunLease)).Scan(&active)
+	err := s.pool.QueryRow(ctx, activeAutomationSQL, key, now.Add(-automationRunLease)).Scan(&active)
 	return active, wrapErr(err)
 }
 
@@ -105,6 +133,20 @@ func (s *Store) AutomationRunByKey(ctx context.Context, key, occurrence string, 
 		`SELECT `+automationRunCols+` FROM automation_runs
 		  WHERE automation_key=$1 AND occurrence_key=$2 AND subject_id=$3`,
 		key, occurrence, subjectID))
+}
+
+// AutomationCycleSummary looks up the report by the owner of the input
+// snapshot. A company-wide cycle has scope 0. Older versions keyed its
+// report by the chosen administrator, so honor an existing report even if
+// the administrator changes. A private cycle never looks at other owners.
+func (s *Store) AutomationCycleSummary(ctx context.Context, key, occurrence string, scope int64) (*AutomationRun, error) {
+	if scope != 0 {
+		return s.AutomationRunByKey(ctx, key, occurrence, scope)
+	}
+	return scanAutomationRun(s.pool.QueryRow(ctx, `SELECT `+automationRunCols+` FROM automation_runs
+		WHERE automation_key=$1 AND occurrence_key=$2
+		ORDER BY (status='done' OR (status='failed' AND outcome<>'')) DESC, subject_id LIMIT 1`,
+		key, occurrence))
 }
 
 // Terminal distinguishes finished occurrences from pending deliveries with a
@@ -143,11 +185,37 @@ func (s *Store) ClaimAutomationRunUntil(
 	subjectID int64,
 	now, expiresAt time.Time,
 ) (*AutomationRun, error) {
+	return s.claimAutomationRun(ctx, key, occurrence, subjectID, now, expiresAt, false)
+}
+
+// ClaimMaintenanceRun admits at most one live step of a maintenance job.
+// The transaction lock covers only the lease check and claim, never AI or
+// delivery. Independent automation keys and ordinary reports stay concurrent.
+func (s *Store) ClaimMaintenanceRun(ctx context.Context, key, occurrence string, subjectID int64, now, expiresAt time.Time) (*AutomationRun, error) {
+	return s.claimAutomationRun(ctx, key, occurrence, subjectID, now, expiresAt, true)
+}
+
+func (s *Store) claimAutomationRun(ctx context.Context, key, occurrence string, subjectID int64, now, expiresAt time.Time, serial bool) (*AutomationRun, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	if serial {
+		var locked, active bool
+		if err := tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(hashtextextended($1,0))`, "maintenance:"+key).Scan(&locked); err != nil {
+			return nil, err
+		}
+		if !locked {
+			return nil, ErrNotFound
+		}
+		if err := tx.QueryRow(ctx, activeAutomationSQL, key, now.Add(-automationRunLease)).Scan(&active); err != nil {
+			return nil, err
+		}
+		if active {
+			return nil, ErrNotFound
+		}
+	}
 	var expiry any
 	if !expiresAt.IsZero() {
 		expiry = expiresAt

@@ -19,3 +19,14 @@ nodes:
         lines: [12, 35]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
+    - id: tools/learning_test.go#TestMaintenanceLimitsLearningWritesToLoadedTargets
+      level: function
+      anchor:
+        file: tools/learning_test.go
+        symbol: TestMaintenanceLimitsLearningWritesToLoadedTargets
+        hash: sha256:4c599c74ecb5e3f02e4340a0c11876e4890d31dda1ad815cc92a97245e5a6447
+        struct_hash: sha256:82ecd0a420aa7f6c67ecfc01612eabaf48eb9b60485f9c0557808bea71ba2d58
+        doc_struct_hash: sha256:82ecd0a420aa7f6c67ecfc01612eabaf48eb9b60485f9c0557808bea71ba2d58
+        lines: [86, 113]
+      status: fresh
+      since: 2027-01-01T03:46:45.363536Z

@@ -96,11 +96,11 @@ func TestSaveInfosOnUserReturnsCommittedEvidence(t *testing.T) {
 			continue
 		}
 		for _, scope := range [][]int64{nil, {author.ID}} {
-			if out, err := tool.Handler(WithProfileTargets(ctx, scope), args); err != nil || !ToolResultRejected(out) {
+			if out, err := tool.Handler(WithMaintenanceTargets(ctx, scope), args); err != nil || !ToolResultRejected(out) {
 				t.Fatalf("out-of-scope write accepted: %q err=%v", out, err)
 			}
 		}
-		ctx = WithProfileTargets(ctx, []int64{member.ID})
+		ctx = WithMaintenanceTargets(ctx, []int64{member.ID})
 		var first int64
 		for _, changed := range []bool{true, false} {
 			out, err := tool.Handler(ctx, args)

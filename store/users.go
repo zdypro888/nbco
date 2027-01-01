@@ -239,7 +239,18 @@ func (s *Store) IdentityOfUser(ctx context.Context, userID int64, provider strin
 
 // ListUsers 列出全部用户（含停用，调用方自行过滤展示）。
 func (s *Store) ListUsers(ctx context.Context) ([]*User, error) {
-	rows, err := s.pool.Query(ctx, `SELECT `+userCols+` FROM users ORDER BY id`)
+	return s.queryUsers(ctx, `SELECT `+userCols+` FROM users ORDER BY id`)
+}
+
+// ActiveHumanAdmins returns only potential maintenance recipients. Periodic
+// checks must not reload every employee's profile on each scheduler tick.
+func (s *Store) ActiveHumanAdmins(ctx context.Context) ([]*User, error) {
+	return s.queryUsers(ctx, `SELECT `+userCols+` FROM users
+		WHERE is_superadmin AND NOT is_worker AND status='active' ORDER BY id`)
+}
+
+func (s *Store) queryUsers(ctx context.Context, query string, args ...any) ([]*User, error) {
+	rows, err := s.pool.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}

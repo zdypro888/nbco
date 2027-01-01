@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/learning.go
         symbol: learningTools
-        hash: sha256:9f7aa52705a3441bdd9535509bc7f2ed4e13c5b911e4b77b95139b3c796bf823
-        struct_hash: sha256:a59e7dcf32b87abad8de960392e96141f7b7ed2542c6c54b9535de5497409a28
-        doc_struct_hash: sha256:a59e7dcf32b87abad8de960392e96141f7b7ed2542c6c54b9535de5497409a28
-        lines: [15, 185]
+        hash: sha256:9b4fd87b92791fdc69a061152321827b33de30c0a7b7d16085511667ca6190b4
+        struct_hash: sha256:85b67b815cb7a47d716acc734058d4178f5558d3010d25df266fcd9cc323adb4
+        doc_struct_hash: sha256:85b67b815cb7a47d716acc734058d4178f5558d3010d25df266fcd9cc323adb4
+        lines: [15, 191]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/learning.go#validLearningKind

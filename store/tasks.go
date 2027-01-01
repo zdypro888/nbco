@@ -1113,19 +1113,23 @@ type AssigneeStats struct {
 	MissingSubmission    int64 // 有截止时间但未记录提交时刻
 }
 
+// Keep the scheduler's input version and the metrics seen by the agent on
+// the same projection, including deadlines that pass without an UPDATE.
+const assigneeStatsSQL = `SELECT
+	count(*) FILTER (WHERE status IN ('pending','in_progress','awaiting_input')) AS open_tasks,
+	count(*) FILTER (WHERE status IN ('pending','in_progress','awaiting_input') AND deadline < now()) AS overdue,
+	count(*) FILTER (WHERE status = 'done') AS awaiting,
+	count(*) FILTER (WHERE status = 'accepted') AS accepted,
+	count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND submitted_at IS NOT NULL) AS with_deadline,
+	count(*) FILTER (WHERE status = 'accepted' AND submitted_at <= deadline) AS on_time,
+	count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND submitted_at IS NULL) AS missing_submission
+	FROM tasks WHERE assignee_id = `
+
 // StatsOfAssignee 按最终提交时间判断按时率，避免把等待验收的时间算给提交者。
 func (s *Store) StatsOfAssignee(ctx context.Context, userID int64) (*AssigneeStats, error) {
 	var st AssigneeStats
 	err := s.pool.QueryRow(ctx,
-		`SELECT
-		   count(*) FILTER (WHERE status IN ('pending','in_progress','awaiting_input')),
-		   count(*) FILTER (WHERE status IN ('pending','in_progress','awaiting_input') AND deadline IS NOT NULL AND deadline < now()),
-		   count(*) FILTER (WHERE status = 'done'),
-		   count(*) FILTER (WHERE status = 'accepted'),
-		   count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND submitted_at IS NOT NULL),
-		   count(*) FILTER (WHERE status = 'accepted' AND submitted_at <= deadline),
-		   count(*) FILTER (WHERE status = 'accepted' AND deadline IS NOT NULL AND submitted_at IS NULL)
-		 FROM tasks WHERE assignee_id = $1`, userID).
+		assigneeStatsSQL+`$1`, userID).
 		Scan(&st.Open, &st.OverdueNow, &st.Awaiting, &st.Accepted, &st.AcceptedWithDeadline, &st.AcceptedOnTime, &st.MissingSubmission)
 	return &st, err
 }

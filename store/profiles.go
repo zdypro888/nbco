@@ -17,6 +17,48 @@ type Profile struct {
 	UpdatedAt time.Time
 }
 
+// ProfileReviewSubject ties the exact statistics given to the model to their
+// version. Names and old profile text are context, not new work evidence.
+type ProfileReviewSubject struct {
+	UserID   int64         `json:"user_id"`
+	Name     string        `json:"name"`
+	Stats    AssigneeStats `json:"task_stats"`
+	Accepted int64         `json:"review_accepted"`
+	Rejected int64         `json:"review_rejected"`
+	Version  string        `json:"-"`
+}
+
+// ProfileReviewSubjects discovers changed subjects (nil ids), or rechecks
+// one frozen batch. One statement reads both the evidence and its version.
+func (s *Store) ProfileReviewSubjects(ctx context.Context, key string, owner int64, ids []int64) ([]ProfileReviewSubject, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT u.id, u.name, t.*, o.*, v.version
+		FROM users u
+		CROSS JOIN LATERAL (`+assigneeStatsSQL+`u.id) t
+		CROSS JOIN LATERAL (`+taskOutcomeStatsSQL+`u.id) o
+		CROSS JOIN LATERAL (SELECT jsonb_build_array(t,o)::text AS version) v
+		LEFT JOIN automation_item_reviews r
+		  ON r.automation_key=$1 AND r.subject_id=$2 AND r.item_id=u.id
+		WHERE u.status='active' AND ($3::bigint[] IS NULL OR u.id=ANY($3))
+		  AND t.open_tasks+t.awaiting+t.accepted+o.review_accepted+o.review_rejected > 0
+		  AND r.input_version IS DISTINCT FROM v.version
+		ORDER BY u.id`, key, owner, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []ProfileReviewSubject
+	for rows.Next() {
+		var f ProfileReviewSubject
+		st := &f.Stats
+		if err := rows.Scan(&f.UserID, &f.Name, &st.Open, &st.OverdueNow, &st.Awaiting, &st.Accepted, &st.AcceptedWithDeadline, &st.AcceptedOnTime, &st.MissingSubmission, &f.Accepted, &f.Rejected, &f.Version); err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, rows.Err()
+}
+
 // ReplaceProfiles 整体替换 author 写在 subject 身上的画像列表（一个事务）。
 func (s *Store) ReplaceProfiles(ctx context.Context, subjectID, authorID int64, contents []string) error {
 	_, err := s.ReplaceProfilesIfChanged(ctx, subjectID, authorID, contents)

@@ -46,9 +46,9 @@ nodes:
       anchor:
         file: store/notifications.go
         symbol: Store.StartedNotificationKeys
-        hash: sha256:257726d8d035a3bdfd5867322aa1d2be18d200c627012a8e9043554e468001ca
-        struct_hash: sha256:910f8dce1e4534d2f043ee2cdef0eab996a1c17c66b29b7ede091fb9176dea3c
-        doc_struct_hash: sha256:6d1adaa2f05873190f03c245f0f9bfe07f175c0273b396327ea25b13ef618fc6
-        lines: [42, 60]
+        hash: sha256:d00ff195c9b8b0825d2d6cc51f7cf2f2c4b1168467c1610d6860d40153dfe2ee
+        struct_hash: sha256:f7ab6161d088582972b202bfbf49503d1edc208eea0f3214972472c1ca88bd96
+        doc_struct_hash: sha256:52c15c000ffff48cb4173c9d7caa258b21312188c6bfc7a6cf8e9153b7ff1cd2
+        lines: [42, 64]
       status: fresh
       since: 2027-01-01T03:03:59.12131Z

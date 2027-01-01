@@ -86,6 +86,11 @@ func insertTaskOutcome(ctx context.Context, db interface {
 	return wrapErr(err)
 }
 
+const taskOutcomeStatsSQL = `SELECT
+	count(*) FILTER (WHERE outcome = 'accepted') AS review_accepted,
+	count(*) FILTER (WHERE outcome = 'rejected') AS review_rejected
+	FROM task_outcomes WHERE assignee_id = `
+
 // TaskOutcomeStatsFor returns review outcomes for an assignee. When taskKind is
 // empty it returns all task kinds; otherwise it returns that kind only.
 func (s *Store) TaskOutcomeStatsFor(ctx context.Context, assigneeID int64, taskKind string) (*TaskOutcomeStats, error) {
@@ -94,17 +99,11 @@ func (s *Store) TaskOutcomeStatsFor(ctx context.Context, assigneeID int64, taskK
 	var err error
 	if kind == "" {
 		err = s.pool.QueryRow(ctx,
-			`SELECT
-			   count(*) FILTER (WHERE outcome = 'accepted'),
-			   count(*) FILTER (WHERE outcome = 'rejected')
-			 FROM task_outcomes WHERE assignee_id = $1`, assigneeID).
+			taskOutcomeStatsSQL+`$1`, assigneeID).
 			Scan(&st.Accepted, &st.Rejected)
 	} else {
 		err = s.pool.QueryRow(ctx,
-			`SELECT
-			   count(*) FILTER (WHERE outcome = 'accepted'),
-			   count(*) FILTER (WHERE outcome = 'rejected')
-			 FROM task_outcomes WHERE assignee_id = $1 AND task_kind = $2`, assigneeID, kind).
+			taskOutcomeStatsSQL+`$1 AND task_kind = $2`, assigneeID, kind).
 			Scan(&st.Accepted, &st.Rejected)
 	}
 	return &st, err

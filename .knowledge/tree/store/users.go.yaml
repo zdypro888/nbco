@@ -189,10 +189,10 @@ nodes:
       anchor:
         file: store/users.go
         symbol: Store.ListUsers
-        hash: sha256:b277e4a99dc32184cc48c265ce2d77a43ce50bc50e0af412a36d8ac5648c7d27
-        struct_hash: sha256:15db9706f53e092e202c3cef01eaecf1ef70db63ba5082769e2d71d4a2b19eaa
-        doc_struct_hash: sha256:a88a97df6bc540bc27037095ddd1013414e0782a30d2589a76ebc393bf0a144f
-        lines: [200, 216]
+        hash: sha256:7707d511c524ff6c88c14d91621f88a3153053da47c196fb3f4b0279c88798e9
+        struct_hash: sha256:d93fd392efd08e4ff419bcbd038196058a5abd95672a28fd5e44c8cdb7d4c3c0
+        doc_struct_hash: sha256:cedcc1c97fef98aec91253a39aaef15580535da847355345583d75810dc988d5
+        lines: [240, 243]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/users.go#Store.UpdateUserName
@@ -305,3 +305,25 @@ nodes:
         lines: [397, 417]
       status: fresh
       since: 2026-12-28T14:28:14.75933Z
+    - id: store/users.go#Store.ActiveHumanAdmins
+      level: function
+      anchor:
+        file: store/users.go
+        symbol: Store.ActiveHumanAdmins
+        hash: sha256:767abbd7a63b54ed9fa0fc58af72abe063eb984c42ebfc57907aead571f7bbf4
+        struct_hash: sha256:0eeeb0f05f570dec8198b7330ee1c75122b8c63d32373ddf2d64c4ff28813457
+        doc_struct_hash: sha256:4cfa48f1e4346624704d9e69407d20d82fd311e41e2615a390056e9b0821dc10
+        lines: [245, 250]
+      status: fresh
+      since: 2027-01-01T03:46:45.348525Z
+    - id: store/users.go#Store.queryUsers
+      level: function
+      anchor:
+        file: store/users.go
+        symbol: Store.queryUsers
+        hash: sha256:e843ecda273dd5a688871d8a94780be1c0ec7e96ae83193c1257a94bfabdc164
+        struct_hash: sha256:98e8025c497e5cba2190b8a4d6e0594a2822dfa15dafd2fa787815ab5fe4b6f1
+        doc_struct_hash: sha256:98e8025c497e5cba2190b8a4d6e0594a2822dfa15dafd2fa787815ab5fe4b6f1
+        lines: [252, 267]
+      status: fresh
+      since: 2027-01-01T03:46:45.35127Z

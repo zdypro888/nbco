@@ -41,9 +41,13 @@ func scanNotificationDelivery(row interface{ Scan(...any) error }) (*Notificatio
 
 // StartedNotificationKeys includes failed and interrupted attempts. All have
 // crossed the delivery boundary, so a replacement report must exclude them.
-func (s *Store) StartedNotificationKeys(ctx context.Context, userID int64, keys []string) (map[string]bool, error) {
+// A company-wide scope (0) follows the exact keys across recipient changes.
+func (s *Store) StartedNotificationKeys(ctx context.Context, scope int64, keys []string) (map[string]bool, error) {
+	if len(keys) == 0 {
+		return nil, nil
+	}
 	rows, err := s.pool.Query(ctx, `SELECT delivery_key FROM notification_deliveries
-		WHERE user_id=$1 AND delivery_key=ANY($2::text[])`, userID, keys)
+		WHERE ($1::bigint=0 OR user_id=$1) AND delivery_key=ANY($2::text[])`, scope, keys)
 	if err != nil {
 		return nil, err
 	}

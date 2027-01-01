@@ -118,3 +118,38 @@ nodes:
         lines: [59, 68]
       status: fresh
       since: 2026-12-28T17:07:33.407312Z
+    - id: tools/results.go#maintenanceTargetsKey
+      level: decl
+      anchor:
+        file: tools/results.go
+        symbol: maintenanceTargetsKey
+        hash: sha256:21663c4b394b30d30ddfa73149cbb87151c4fb5fdd39dc7a2b40995fdb7b449b
+        struct_hash: sha256:bd4fa3de7e9578e1402f1ae4f50299f2beb1ae5c81569f7aeb92226d99e00240
+        doc_struct_hash: sha256:bd4fa3de7e9578e1402f1ae4f50299f2beb1ae5c81569f7aeb92226d99e00240
+        lines: [23, 23]
+      status: fresh
+      since: 2027-01-01T03:46:45.352316Z
+    - id: tools/results.go#WithMaintenanceTargets
+      level: function
+      anchor:
+        file: tools/results.go
+        symbol: WithMaintenanceTargets
+        hash: sha256:fb345c284c0dcb59f9d5b698841f112823cf4c5d3e8c97c87919a5a2d1a5caed
+        struct_hash: sha256:2f7f14f1b571e51a10dc073688a1eb71f388790eb989a775e73c7724c33724a7
+        doc_struct_hash: sha256:97615e34f81e8bdfe49ff09f2c19ebb477803a49a0a74d0a85b239ff42d843b0
+        lines: [25, 29]
+      status: fresh
+      since: 2027-01-01T03:46:45.353214Z
+      lineage:
+        - tools/profile.go#WithProfileTargets
+    - id: tools/results.go#maintenanceTargetAllowed
+      level: function
+      anchor:
+        file: tools/results.go
+        symbol: maintenanceTargetAllowed
+        hash: sha256:21b5a37adda597ae209e56324b98c09f435848b700718c76514ebfb293ad1cdd
+        struct_hash: sha256:63b8c0b9cbd3f9dce6a1cac277b90e542a8e5e875459de0a66c4b220ac4afeff
+        doc_struct_hash: sha256:63b8c0b9cbd3f9dce6a1cac277b90e542a8e5e875459de0a66c4b220ac4afeff
+        lines: [31, 34]
+      status: fresh
+      since: 2027-01-01T03:46:45.354422Z

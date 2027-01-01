@@ -166,7 +166,6 @@ type AutomationTurnOptions struct {
 	ReadOnly             bool
 	TrustedInputEvidence bool
 	ClosedContext        bool
-	SuppressNotification bool
 	AllowedTools         []string
 	Mode                 ai.TurnMode
 	Reasoning            ai.ReasoningMode

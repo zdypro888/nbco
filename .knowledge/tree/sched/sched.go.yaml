@@ -338,54 +338,15 @@ nodes:
         lines: [152, 192]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
-    - id: sched/sched.go#Scheduler.dispatchAutomationAction
-      level: function
-      anchor:
-        file: sched/sched.go
-        symbol: Scheduler.dispatchAutomationAction
-        hash: sha256:cf70d03dabd824a6798b61e727e235e9c5e3cb060eafe9353edc62a41ebda3bc
-        struct_hash: sha256:a41537e9420db9a9feda07f6153c1b05a370b09063bdaea0026d67e168453c32
-        doc_struct_hash: sha256:a8f584f1749c1d3b150b716caa34d8429bbbf80ad0281b9e978bfb39a64bb1d0
-        lines: [202, 278]
-      status: fresh
-      since: 2026-07-19T18:32:51.345695Z
-      entries:
-        - id: e_3700cd14
-          kind: contract
-          text: 当前 dispatchAutomationAction 的 done 只证明末端文本已生成并发送，不证明 directive 的业务动作完成：任意非空 terminal text 都会被存为 result 并 MarkAutomationRunDone。2026-08 线上人员刷新以无关 JSON 完成且零写入，知识刷新以失败告警完成；调用方/UI 不可把 done 当作业务成功。
-          confidence: inferred
-          at: 2026-08-05T07:51:15.933187Z
-          author: codex-mcp-client
-          superseded_by: e_97ad2fed
-        - id: e_97ad2fed
-          kind: contract
-          text: 可写定时维护以 automation_runs 的 action_started 作为不可重放边界；完整 Eino 轮次的真实工具轨迹经 tool-free 评估并受确定性副作用守卫约束后，才把业务 outcome 记为 succeeded/no_change。无成功副作用且轮次完整时可清边界重试；已有写入或中断只做只读核对并记 uncertain/failed。结果先持久化再投递，通知失败只重发同一报告且不得覆盖业务 outcome。
-          confidence: verified
-          at: 2026-08-05T08:30:54.672359Z
-          confirmed_at: 2026-08-05T09:35:14.515273Z
-          author: codex-mcp-client
-          superseded_by: e_c712f26e
-        - id: e_c712f26e
-          kind: contract
-          text: 可写定时维护以 automation_runs.action_started 作为不可重放业务边界；真实工具轨迹经评估后分别持久化业务 outcome 与结果报告。报告投递使用稳定 notification delivery key：尚未跨边界可重试，渠道失败或状态未知一旦结算就记录 delivery failure 且不盲目重发，不能覆盖已确定的业务 outcome。
-          confidence: verified
-          at: 2026-08-20T12:58:49.554053Z
-          confirmed_at: 2026-08-20T12:58:55.597565Z
-          author: codex-mcp-client
-      keywords:
-        - automation business outcome
-        - done semantics
-        - 工具证据
-        - 月度维护
     - id: sched/sched.go#Scheduler.handleCompletedAutomationAction
       level: function
       anchor:
         file: sched/sched.go
         symbol: Scheduler.handleCompletedAutomationAction
-        hash: sha256:088c5088865d8e1d502f9115fda302198acfade6597b00863efb57837bf4bf7b
-        struct_hash: sha256:1c22e2ffbd882e2218600b85d9a6f2d85a19c1e197eedf88aa4fcfa4a4a3c091
-        doc_struct_hash: sha256:1c22e2ffbd882e2218600b85d9a6f2d85a19c1e197eedf88aa4fcfa4a4a3c091
-        lines: [292, 346]
+        hash: sha256:7fa9242a72618e0b422494af68b662f5a5ebea4b1083c80b5fb69d3618a5b879
+        struct_hash: sha256:0ab3bb0c8b3cfd55ba8eec0c404bdd3f1d04588c62eb26e7110102bdd27c2181
+        doc_struct_hash: sha256:0ab3bb0c8b3cfd55ba8eec0c404bdd3f1d04588c62eb26e7110102bdd27c2181
+        lines: [214, 251]
       status: fresh
       since: 2026-08-05T08:18:56.690541Z
     - id: sched/sched.go#Scheduler.prepareAutomationResult
@@ -393,10 +354,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.prepareAutomationResult
-        hash: sha256:f42e3a736ec723b5e0062f6ebf261a88f8fea1f4f9fc907e14b90629aac61f76
-        struct_hash: sha256:78d2c78d9d86fba936901773af8f989e71ea849903f8adb1141e21665d88951c
-        doc_struct_hash: sha256:78d2c78d9d86fba936901773af8f989e71ea849903f8adb1141e21665d88951c
-        lines: [333, 345]
+        hash: sha256:90a10242a64839077bcd9d10151950053a112b5f07cf87d04a7bcfb83e3ad383
+        struct_hash: sha256:cf6406b4a79b9fadc97d9d7dd7be45f9e3e14f087d486441808156d1fc111f54
+        doc_struct_hash: sha256:cf6406b4a79b9fadc97d9d7dd7be45f9e3e14f087d486441808156d1fc111f54
+        lines: [253, 265]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: sched/sched.go#automationRecoveryDirective
@@ -866,10 +827,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.maybeProfileRefresh
-        hash: sha256:60863ae358c3f79f6e90c266ae1effcb01b3f831ec4165f939907d77979b7641
-        struct_hash: sha256:8657f66430c8c2158911a748e6876c24083bf0edcc3d8641d116afaf0b5b72aa
-        doc_struct_hash: sha256:10ae3fc889ef1c3324f19bd37c49214381256294854891ef17e759cf54b646ae
-        lines: [1119, 1232]
+        hash: sha256:90c91aa75e264ae406ede7e578cffdd4644c5900d97fa4c280ea33ece408cfd8
+        struct_hash: sha256:09bfef631c99e29677424096f2c666002a84d2c7d43aa65c9900d406afefce01
+        doc_struct_hash: sha256:09bfef631c99e29677424096f2c666002a84d2c7d43aa65c9900d406afefce01
+        lines: [1024, 1026]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -879,6 +840,14 @@ nodes:
           confidence: verified
           at: 2027-01-01T02:56:28.391854Z
           confirmed_at: 2027-01-01T03:04:09.89042Z
+          author: codex
+          superseded_by: e_4a12ee24
+        - id: e_4a12ee24
+          kind: pitfall
+          text: 旧版的每个 :bNN 批次各有一个独立投递键。同文批次不属于 SendOnce 的重复尝试。升级时只排除已经尝试投递的确切批次，保留其他管理员和未投递范围的变化。当前批次只保存业务结果。
+          confidence: verified
+          at: 2027-01-01T03:47:32.661658Z
+          confirmed_at: 2027-01-01T03:47:55.868742Z
           author: codex
       keywords:
         - 盘点
@@ -892,10 +861,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.profileRefreshDirective
-        hash: sha256:90349e1328c068dfea8003e969c3e2c9f3a12f838c994b5151ec9d40d303c22c
-        struct_hash: sha256:6df1c174830f01d003b6a15b9f50d08f7fde9e5758ac3e36327422f41d200629
-        doc_struct_hash: sha256:6df1c174830f01d003b6a15b9f50d08f7fde9e5758ac3e36327422f41d200629
-        lines: [1234, 1285]
+        hash: sha256:dec840bd21ec4f659540e7cabdce02be4944180be653fce4937dad76369ba9d2
+        struct_hash: sha256:5dcdcf842f8c1329a12a42c622cc2e7fdca021d4c607419d42ea4b657d8d3634
+        doc_struct_hash: sha256:5dcdcf842f8c1329a12a42c622cc2e7fdca021d4c607419d42ea4b657d8d3634
+        lines: [1048, 1085]
       status: fresh
       since: 2026-08-05T08:18:56.712368Z
     - id: sched/sched.go#Scheduler.maybeKnowledgeRefresh
@@ -903,10 +872,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: Scheduler.maybeKnowledgeRefresh
-        hash: sha256:04c9f08d35648c14e00ecfd9f359c7ef43060d96b1639e6db778012cbbd06c2d
-        struct_hash: sha256:020a391f4042139b8c9c6152880c73ef52785484be48f704eb10e825ae5aef44
-        doc_struct_hash: sha256:7d2fbef1add8605727c4973dcf4bc05304fe057e4b89eb8b6e73a3fa1c91bf06
-        lines: [1240, 1348]
+        hash: sha256:4b2bf29846e0ed8ba8a4355c75beed3974dc872282351033db5986ce445334db
+        struct_hash: sha256:2110071adda7a552ccb7c667bc7108106557ea1e15e676e599b57f14536a55b1
+        doc_struct_hash: sha256:2110071adda7a552ccb7c667bc7108106557ea1e15e676e599b57f14536a55b1
+        lines: [1087, 1089]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: sched/sched.go#actionableLearningCandidates
@@ -920,37 +889,15 @@ nodes:
         lines: [1350, 1363]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
-    - id: sched/sched.go#countActionableLearningCandidates
-      level: function
-      anchor:
-        file: sched/sched.go
-        symbol: countActionableLearningCandidates
-        hash: sha256:07c299b03271e3729aac1057b654da392500a444f4828dc1a4fda14f3b8f2166
-        struct_hash: sha256:8f1fbcb5ab1235a79b46f3a44c91a8e77fb9018c81422eb1aedb6053442dd143
-        doc_struct_hash: sha256:8f1fbcb5ab1235a79b46f3a44c91a8e77fb9018c81422eb1aedb6053442dd143
-        lines: [1365, 1367]
-      status: undigested
-      since: 2026-08-19T15:38:18.043251Z
-    - id: sched/sched.go#Scheduler.deliverKnowledgeRefreshSummary
-      level: function
-      anchor:
-        file: sched/sched.go
-        symbol: Scheduler.deliverKnowledgeRefreshSummary
-        hash: sha256:fa570270e04ad7aef9c04a835277757ad9bc2a2c7a3b777606b8b0967c090d79
-        struct_hash: sha256:5c7f222d2ddcacfa9b39a77b7385bdf46967d792d0d0a3c2d8ab2b7c99a88a8e
-        doc_struct_hash: sha256:5c7f222d2ddcacfa9b39a77b7385bdf46967d792d0d0a3c2d8ab2b7c99a88a8e
-        lines: [1369, 1413]
-      status: fresh
-      since: 2026-08-06T07:51:55.300708Z
     - id: sched/sched.go#knowledgeBatchOccurrence
       level: function
       anchor:
         file: sched/sched.go
         symbol: knowledgeBatchOccurrence
-        hash: sha256:52b4981614e3f37f9b6f7223f3e9a918f3266d7d8021501cb24e2b6e0c7d703f
-        struct_hash: sha256:4e393f7f3c80a477135500c82e85993e11d579d3739d641a8aa18c0bdd78ae63
-        doc_struct_hash: sha256:4e393f7f3c80a477135500c82e85993e11d579d3739d641a8aa18c0bdd78ae63
-        lines: [1415, 1421]
+        hash: sha256:e7b88e089323871b311b67905834fe4deaa91a3580fe0b3792fc1bf14587224a
+        struct_hash: sha256:92284745f7e8fb4b6aa9f8a3bbd7a19b3d2872c2aa4fe0b40d693a613c90d045
+        doc_struct_hash: sha256:92284745f7e8fb4b6aa9f8a3bbd7a19b3d2872c2aa4fe0b40d693a613c90d045
+        lines: [1160, 1166]
       status: fresh
       since: 2026-08-05T08:30:45.952083Z
     - id: sched/sched.go#knowledgeRefreshDirective
@@ -958,10 +905,10 @@ nodes:
       anchor:
         file: sched/sched.go
         symbol: knowledgeRefreshDirective
-        hash: sha256:414875868e84874d138080f92c55c538443a76d7b037eadc84c9be5fcc2bdc4e
-        struct_hash: sha256:e8cdb208891310e7098a77d905a643f5e24e1370ed934ff83776391c207a2a2e
-        doc_struct_hash: sha256:e8cdb208891310e7098a77d905a643f5e24e1370ed934ff83776391c207a2a2e
-        lines: [1379, 1415]
+        hash: sha256:321c0e6018d3bdfe2ba9e872ae35a7814a650516a3ba021860c0b8de9bae70d4
+        struct_hash: sha256:4b1ef858ce497a2193b91a092c8df29eb63a53a96c203c004a163c5c1dc5c3d1
+        doc_struct_hash: sha256:4b1ef858ce497a2193b91a092c8df29eb63a53a96c203c004a163c5c1dc5c3d1
+        lines: [1168, 1204]
       status: fresh
       since: 2026-08-05T08:18:56.725633Z
     - id: sched/sched.go#Scheduler.maybeWeeklyReport
@@ -1187,3 +1134,51 @@ nodes:
         lines: [280, 290]
       status: fresh
       since: 2027-01-01T03:03:59.114724Z
+    - id: sched/sched.go#Scheduler.profileJob
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.profileJob
+        hash: sha256:0f10850a04e718eed640bdb8262c75f277fe5401a4e59fa3ebde57fdc5ef1a65
+        struct_hash: sha256:309f3eabaaa2ca6f51b673fbef156ace9c7e71cf50e2d7a34e30dcb18b96afd8
+        doc_struct_hash: sha256:309f3eabaaa2ca6f51b673fbef156ace9c7e71cf50e2d7a34e30dcb18b96afd8
+        lines: [1028, 1046]
+      status: fresh
+      since: 2027-01-01T03:46:45.011298Z
+    - id: sched/sched.go#Scheduler.knowledgeJob
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.knowledgeJob
+        hash: sha256:190588ed7ec99329a63b08a6dfdd3194e034c49a154679b2249c9cb6af966568
+        struct_hash: sha256:438f538e8d70854397b1a14ab004fdb810c70f582339e7d9379619ac73c69852
+        doc_struct_hash: sha256:438f538e8d70854397b1a14ab004fdb810c70f582339e7d9379619ac73c69852
+        lines: [1091, 1100]
+      status: fresh
+      since: 2027-01-01T03:46:45.069159Z
+    - id: sched/sched.go#Scheduler.prepareKnowledgeBatch
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.prepareKnowledgeBatch
+        hash: sha256:072bef89bb6037f6d28e00cc47ba83266015ad4fd96d97d0d384562b71bb8bda
+        struct_hash: sha256:aa77a2f30bf48f8edf16198b40dfad00fad8ffed0d47cd637d177fb941373ccb
+        doc_struct_hash: sha256:363f7e9afc5555633cc7d347dad2669f2ecf81a54f5160e894cf9bd931772c50
+        lines: [1102, 1130]
+      status: fresh
+      since: 2027-01-01T03:46:45.146958Z
+      lineage:
+        - sched/sched.go#countActionableLearningCandidates
+    - id: sched/sched.go#Scheduler.knowledgeRefreshReport
+      level: function
+      anchor:
+        file: sched/sched.go
+        symbol: Scheduler.knowledgeRefreshReport
+        hash: sha256:0b1e95bdc439684952d28219b2ba26df6ef9280002560c4885d46edc96a32abb
+        struct_hash: sha256:e4886d9f1778238d8e99792c92807b72b0d901df99b87043c4fad2b3ed603ff2
+        doc_struct_hash: sha256:e4886d9f1778238d8e99792c92807b72b0d901df99b87043c4fad2b3ed603ff2
+        lines: [1147, 1158]
+      status: fresh
+      since: 2027-01-01T03:46:45.160722Z
+      lineage:
+        - sched/sched.go#Scheduler.deliverKnowledgeRefreshSummary

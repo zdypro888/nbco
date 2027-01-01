@@ -131,6 +131,9 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil || args.ID <= 0 {
 					return rejectedToolResult("invalid_arguments", "请选择有效的学习候选。"), nil
 				}
+				if !maintenanceTargetAllowed(ctx, args.ID) {
+					return rejectedToolResult("out_of_scope", "该候选不在本次审核范围内。"), nil
+				}
 				return publishLearningCandidate(ctx, d, u, args.ID)
 			}),
 
@@ -172,6 +175,9 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 				}
 				if err := decode(raw, &args); err != nil || args.ID <= 0 {
 					return rejectedToolResult("invalid_arguments", "请选择有效的学习候选。"), nil
+				}
+				if !maintenanceTargetAllowed(ctx, args.ID) {
+					return rejectedToolResult("out_of_scope", "该候选不在本次审核范围内。"), nil
 				}
 				if err := d.Store.RejectLearningCandidate(ctx, args.ID, u.ID); err != nil {
 					if errors.Is(err, store.ErrNotFound) {

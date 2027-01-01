@@ -674,10 +674,10 @@ nodes:
       anchor:
         file: store/tasks.go
         symbol: Store.StatsOfAssignee
-        hash: sha256:f86c8f9cdc13d8ac5ab33388bf47f49fe95dedf1847ec5dd5af0ebe991d35801
-        struct_hash: sha256:11fb4755724ef37c1a40eda10c1181993bc2022dafb09f52758a9ac51788a471
-        doc_struct_hash: sha256:4ae4397a1bc05365f7a99b54fd2b673ca473e1f27aa34944b55598b963cd0168
-        lines: [1116, 1131]
+        hash: sha256:ff2d785f4ca37017db7b1e5e9782b350a4546535ff06d9ee1907be111862b4fd
+        struct_hash: sha256:21b524607fc215e72afa66fc2375eae9df532c7b02d7128f0c7f8330712befc3
+        doc_struct_hash: sha256:556b85d08f6f0cc6cdc899350b120c981fec02335c9433a8c0d8fa8e4f03a798
+        lines: [1128, 1135]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/tasks.go#ProjectCounts
@@ -1046,3 +1046,14 @@ nodes:
         lines: [1284, 1483]
       status: fresh
       since: 2026-12-28T16:05:52.211125Z
+    - id: store/tasks.go#assigneeStatsSQL
+      level: decl
+      anchor:
+        file: store/tasks.go
+        symbol: assigneeStatsSQL
+        hash: sha256:22d8e9de924af99fb89026e704209abb992ca8dc90b8d2f6b718425f1cdab07e
+        struct_hash: sha256:0aa2b22d927e4e0e304a475691cd163b6a16dcb5785095f1692e9816368b4478
+        doc_struct_hash: sha256:d46bd410ef4ea231fc996e4dc42c513257e15eb207a1388403540aa21b7109e4
+        lines: [1116, 1126]
+      status: fresh
+      since: 2027-01-01T03:46:57.768701Z

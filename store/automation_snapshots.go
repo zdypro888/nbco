@@ -32,6 +32,13 @@ func scanAutomationSnapshot(row interface{ Scan(...any) error }) (*AutomationSna
 	return &snapshot, nil
 }
 
+// AutomationSnapshotByKey lets a retry use the original membership without
+// discovering or re-scoring new work (including for an empty snapshot).
+func (s *Store) AutomationSnapshotByKey(ctx context.Context, key, period string, scope int64) (*AutomationSnapshot, error) {
+	return scanAutomationSnapshot(s.pool.QueryRow(ctx, `SELECT `+automationSnapshotCols+` FROM automation_snapshots
+		WHERE automation_key=$1 AND occurrence_key=$2 AND subject_id=$3`, key, period, scope))
+}
+
 // GetOrCreateAutomationSnapshot atomically opens a cycle. Once inserted, its
 // item kind and IDs never change, even when a later retry supplies newer rows.
 func (s *Store) GetOrCreateAutomationSnapshot(

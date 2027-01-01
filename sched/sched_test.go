@@ -184,9 +184,9 @@ func TestAutomationWindowsRemainOpenForRetries(t *testing.T) {
 }
 
 func TestKnowledgeBatchOccurrenceTracksExactCandidateSet(t *testing.T) {
-	first := knowledgeBatchOccurrence("2026-08", []*store.LearningCandidate{{ID: 9}, {ID: 8}, {ID: 7}})
-	same := knowledgeBatchOccurrence("2026-08", []*store.LearningCandidate{{ID: 9}, {ID: 8}, {ID: 7}})
-	changed := knowledgeBatchOccurrence("2026-08", []*store.LearningCandidate{{ID: 9}, {ID: 7}})
+	first := knowledgeBatchOccurrence("2026-08", 1, []int64{9, 8, 7})
+	same := knowledgeBatchOccurrence("2026-08", 1, []int64{9, 8, 7})
+	changed := knowledgeBatchOccurrence("2026-08", 1, []int64{9, 7})
 	if first != same || first == changed {
 		t.Fatalf("occurrence keys first=%q same=%q changed=%q", first, same, changed)
 	}

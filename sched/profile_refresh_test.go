@@ -64,6 +64,22 @@ func openSchedulerTestStore(t testing.TB) *store.Store {
 	return db
 }
 
+type maintenanceRecoveryEngine struct {
+	calls    int
+	writable bool
+}
+
+func (*maintenanceRecoveryEngine) Name() string { return "recovery-fixture" }
+func (e *maintenanceRecoveryEngine) RunTurn(_ context.Context, req *ai.TurnRequest) (*ai.TurnResult, error) {
+	e.calls++
+	for _, tool := range req.Tools {
+		if tool.Effect == ai.ToolEffectWrite || tool.Effect == ai.ToolEffectExecute {
+			e.writable = true
+		}
+	}
+	return &ai.TurnResult{Text: "read-only recovery"}, nil
+}
+
 func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
 	ctx := t.Context()
 	db := openSchedulerTestStore(t)
@@ -74,6 +90,7 @@ func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	freezeProfileRoster(t, db, admin.ID)
 	for _, tc := range []struct {
 		name          string
 		actionStarted bool
@@ -122,25 +139,40 @@ func TestProfileRefreshReclaimedRunPreservesActionState(t *testing.T) {
 					}
 				})
 			}
-			s := New(db, nil, &chat.Orchestrator{}, nil, "test", time.UTC, 0, 1)
-			// Keep the dispatch synchronous and avoid invoking an AI backend.
+			engine := &maintenanceRecoveryEngine{}
+			orch := chat.New(db, engine, tools.Deps{Store: db}, time.UTC, false, time.Minute)
+			s := New(db, nil, orch, nil, "test", time.UTC, 0, 1)
+			// No capacity: the old lease, cached proof and attempt number must
+			// remain untouched until a worker is actually available.
 			s.aiPool.sem <- struct{}{}
 			s.maybeProfileRefresh(ctx)
+			s.aiPool.wait()
+			s.sendPool.wait()
+			waiting, err := db.AutomationRunByKey(ctx, kvProfileRefresh, occurrence, admin.ID)
+			if err != nil || waiting.Status != "processing" || waiting.Attempts != run.Attempts || waiting.ActionStarted != tc.actionStarted || waiting.ResultText != tc.result || waiting.Outcome != tc.outcome {
+				t.Fatalf("busy pool consumed a claim or changed recovery state: %+v %v", waiting, err)
+			}
+			<-s.aiPool.sem
+			s.maybeProfileRefresh(ctx)
+			s.aiPool.wait()
+			s.sendPool.wait()
 			got, err := db.AutomationRunByKey(ctx, kvProfileRefresh, occurrence, admin.ID)
-			if err != nil {
-				t.Fatal(err)
+			if err != nil || got.Attempts != run.Attempts+1 || got.ClaimedAt != nil || got.ActionStarted != tc.actionStarted {
+				t.Fatalf("reclaimed action %+v err=%v", got, err)
 			}
-			if got.Status != "pending" || got.ClaimedAt != nil || got.Attempts != run.Attempts+1 {
-				t.Fatalf("expected reclaimed run to be retried, got %+v", got)
-			}
-			if got.ActionStarted != tc.actionStarted || got.ResultText != tc.result || got.Outcome != tc.outcome {
-				t.Fatalf("retry changed durable action state: %+v", got)
-			}
-			if tc.failFacts && !strings.HasPrefix(got.LastError, "构建画像盘点事实失败:") {
-				t.Fatalf("expected facts read failure, got %q", got.LastError)
-			}
-			if !tc.failFacts && got.LastError != "AI 执行池满载" {
-				t.Fatalf("expected recovery dispatch, got %q", got.LastError)
+			switch {
+			case tc.result != "":
+				if got.Status != "done" || got.ResultText != tc.result || got.Outcome != tc.outcome || engine.calls != 0 {
+					t.Fatalf("cached result was recomputed: %+v calls=%d", got, engine.calls)
+				}
+			case tc.actionStarted:
+				if got.Status != "failed" || got.Outcome != store.AutomationOutcomeUncertain || engine.calls != 1 || engine.writable {
+					t.Fatalf("write was not isolated during recovery: %+v engine=%+v", got, engine)
+				}
+			default:
+				if got.Status != "pending" || got.ResultText != "" || got.Outcome != "" || !strings.HasPrefix(got.LastError, "构建画像盘点事实失败:") || engine.calls != 0 {
+					t.Fatalf("fresh read failure was not retried: %+v", got)
+				}
 			}
 		})
 	}
@@ -181,11 +213,12 @@ func TestProfileRefreshEmptyBatchesStaySilent(t *testing.T) {
 	admin := profileRoster(t, db, 31)
 	tickProfiles(t, db, 9)
 	assertProfileMessages(t, db, admin.ID, 0)
-	var batches, receipts int
-	if err := db.Pool().QueryRow(ctx, `SELECT count(*), (SELECT count(*) FROM notification_deliveries)
-		FROM automation_runs WHERE automation_key=$1 AND occurrence_key LIKE '%:b%'
-		AND status='done' AND outcome='no_change' AND attempts=1 AND NOT action_started`, kvProfileRefresh).Scan(&batches, &receipts); err != nil || batches != 6 || receipts != 0 {
-		t.Fatalf("batches=%d receipts=%d err=%v", batches, receipts, err)
+	var batches, receipts, summaries int
+	if err := db.Pool().QueryRow(ctx, `SELECT count(*) FILTER(WHERE occurrence_key LIKE '%:b%'),
+		(SELECT count(*) FROM notification_deliveries),
+		count(*) FILTER(WHERE occurrence_key LIKE '%:summary' AND status='done' AND outcome='no_change' AND attempts=1 AND NOT action_started)
+		FROM automation_runs WHERE automation_key=$1`, kvProfileRefresh).Scan(&batches, &receipts, &summaries); err != nil || batches != 0 || receipts != 0 || summaries != 1 {
+		t.Fatalf("batches=%d receipts=%d summaries=%d err=%v", batches, receipts, summaries, err)
 	}
 }
 
@@ -244,10 +277,12 @@ func TestProfileRefreshSendsOneVerifiedSummary(t *testing.T) {
 	engine := &profileEngine{target: memberID}
 	orch := chat.New(db, engine, tools.Deps{Store: db}, time.UTC, false, time.Minute)
 	s := New(db, notify.NewHubWithInbox(db, "telegram"), orch, nil, "web", time.UTC, 0, 1)
-	for range 6 {
-		s.maybeProfileRefresh(ctx)
-		s.aiPool.wait()
-		s.sendPool.wait()
+	s.maybeProfileRefresh(ctx)
+	s.aiPool.wait()
+	s.sendPool.wait()
+	snapshot, err := db.AutomationSnapshotByKey(ctx, kvProfileRefresh, time.Now().UTC().Format("2006-01"), admin.ID)
+	if err != nil || len(snapshot.ItemIDs) != 1 || snapshot.ItemIDs[0] != memberID {
+		t.Fatalf("snapshot should include only the active member with work, got %+v %v", snapshot, err)
 	}
 	if count, err := db.InboxUnread(ctx, admin.ID); err != nil || count != 0 || engine.calls != 2 {
 		t.Fatalf("before summary unread=%d model calls=%d err=%v", count, engine.calls, err)
@@ -282,10 +317,30 @@ func assertProfileMessages(t *testing.T, db *store.Store, adminID int64, want in
 	}
 }
 
+func freezeProfileRoster(t *testing.T, db *store.Store, admin int64) {
+	t.Helper()
+	ctx := t.Context()
+	now := time.Now().UTC()
+	_, expires := monthlyAutomationWindow(now, 0, 1)
+	users, err := db.ListUsers(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []int64
+	for _, u := range users {
+		ids = append(ids, u.ID)
+	}
+	if _, err := db.GetOrCreateAutomationSnapshot(ctx, kvProfileRefresh, now.Format("2006-01"), admin, "user", ids, expires); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func profileRunFixture(t *testing.T, db *store.Store, admin int64, suffix, outcome, text string, pending bool) *store.AutomationRun {
 	t.Helper()
 	ctx := t.Context()
 	now := time.Now().UTC()
+	// Older versions froze all active accounts, including those with no tasks.
+	freezeProfileRoster(t, db, admin)
 	run, err := db.ClaimAutomationRun(ctx, kvProfileRefresh, now.Format("2006-01")+":"+suffix, admin, now)
 	if err != nil {
 		t.Fatal(err)
@@ -422,4 +477,71 @@ func TestProfileRefreshConcurrentSummary(t *testing.T) {
 	}
 	wg.Wait()
 	assertProfileMessages(t, db, admin.ID, 1, "已更新 3 人")
+}
+
+func TestProfileRefreshTracksReviewedFacts(t *testing.T) {
+	ctx, db := t.Context(), openSchedulerTestStore(t)
+	admin := profileRoster(t, db, 1)
+	member, err := db.CreateUser(ctx, "target", false, store.Identity{Provider: "test", ExternalID: "target"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	project, err := db.CreateProject(ctx, "project", "", admin.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	task, err := db.CreateTask(ctx, &store.Task{ProjectID: project.ID, AssignerID: admin.ID, AssigneeID: member.ID, Title: "work"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	engine := &profileEngine{target: member.ID}
+	orch := chat.New(db, engine, tools.Deps{Store: db}, time.UTC, false, time.Minute)
+	start := maintenanceMonth()
+	checkMonth := func(offset, wantCalls int, hasWork bool) {
+		t.Helper()
+		local := start.AddDate(0, offset, 0)
+		for range 3 {
+			s := New(db, notify.NewHubWithInbox(db, "telegram"), orch, nil, "web", time.UTC, 0, 1)
+			s.monthlyMaintenance(ctx, local, s.profileJob())
+			s.aiPool.wait()
+			s.sendPool.wait()
+		}
+		snapshot, err := db.AutomationSnapshotByKey(ctx, kvProfileRefresh, local.Format("2006-01"), admin.ID)
+		if err != nil || (len(snapshot.ItemIDs) > 0) != hasWork || engine.calls != wantCalls {
+			t.Fatalf("month %d snapshot=%+v calls=%d expected %d err=%v", offset, snapshot, engine.calls, wantCalls, err)
+		}
+		assertProfileMessages(t, db, admin.ID, 1, "已更新 1 人")
+	}
+	checkMonth(0, 2, true)
+	profiles, err := db.ProfilesBy(ctx, member.ID, admin.ID)
+	if err != nil || len(profiles) != 1 {
+		t.Fatal("expected first profile write")
+	}
+	// Month changes, routine edits and the generated profile are not work evidence.
+	if _, err := db.Pool().Exec(ctx, "UPDATE tasks SET updated_at=now(), title='edited' WHERE id=$1", task.ID); err != nil {
+		t.Fatal(err)
+	}
+	checkMonth(1, 2, false)
+	if other, err := db.ProfileReviewSubjects(ctx, kvProfileRefresh, member.ID, nil); err != nil || len(other) != 1 {
+		t.Fatal("another owner's evidence must remain independent")
+	}
+	// Crossing the deadline changes the metrics even with no updated_at change.
+	if _, err := db.Pool().Exec(ctx, "UPDATE tasks SET deadline=now()-interval '1 day' WHERE id=$1", task.ID); err != nil {
+		t.Fatal(err)
+	}
+	facts, err := db.ProfileReviewSubjects(ctx, kvProfileRefresh, admin.ID, nil)
+	if err != nil || len(facts) != 1 || facts[0].Stats.OverdueNow != 1 {
+		t.Fatalf("overdue input %+v err=%v", facts, err)
+	}
+	checkMonth(2, 4, true)
+	checkMonth(3, 4, false) // identical replacement was assessed and acknowledged
+	if err := db.RecordTaskOutcome(ctx, store.TaskOutcomeInput{TaskID: task.ID, AssigneeID: member.ID, ReviewerID: admin.ID, Outcome: store.TaskOutcomeRejected}); err != nil {
+		t.Fatal(err)
+	}
+	checkMonth(4, 6, true)
+	checkMonth(5, 6, false)
+	after, err := db.ProfilesBy(ctx, member.ID, admin.ID)
+	if err != nil || len(after) != 1 || after[0].ID != profiles[0].ID || !after[0].UpdatedAt.Equal(profiles[0].UpdatedAt) {
+		t.Fatal("identical output was written again")
+	}
 }

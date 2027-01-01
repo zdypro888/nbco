@@ -145,9 +145,9 @@ nodes:
       anchor:
         file: sched/sched_test.go
         symbol: TestKnowledgeBatchOccurrenceTracksExactCandidateSet
-        hash: sha256:ce524951ee79a4fc6d0ccf967f0b349a29a550286e1859418013cc459d0c718a
-        struct_hash: sha256:5d6f600f25e41a03108371ac7b4846949198bc6e1eac5c1598f375f46a5e6d68
-        doc_struct_hash: sha256:5d6f600f25e41a03108371ac7b4846949198bc6e1eac5c1598f375f46a5e6d68
+        hash: sha256:981ad23316eeb5c2125d67cc12c47bb67bcc0b8e3ef637fabb8a66e2c2accbb6
+        struct_hash: sha256:e6b21d4b1afca98ca5f11ab1e21f58812c98f200e285b7bcee1ab1d315b1fc43
+        doc_struct_hash: sha256:e6b21d4b1afca98ca5f11ab1e21f58812c98f200e285b7bcee1ab1d315b1fc43
         lines: [186, 193]
       status: fresh
       since: 2026-08-05T08:30:45.982315Z

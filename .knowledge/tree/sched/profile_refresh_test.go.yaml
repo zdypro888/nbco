@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: sched/profile_refresh_test.go
         symbol: TestProfileRefreshReclaimedRunPreservesActionState
-        hash: sha256:ef7be53a2ea1c64feb0d66168087ad32c301a971c3a68b7df120e036bfcd256a
-        struct_hash: sha256:f9ce3b83e2be03524eeb08352f88f323d4691a9e433f39128bbca8c5b7123081
-        doc_struct_hash: sha256:f9ce3b83e2be03524eeb08352f88f323d4691a9e433f39128bbca8c5b7123081
-        lines: [61, 141]
+        hash: sha256:6aa9ebece54374572e8a2b4cb4e10e62e3a88066f5aefbabc30614cd2fd2304b
+        struct_hash: sha256:236f19bff82b06996052dda2bdc3a29a602a842bc374e53f621669c010b3fc86
+        doc_struct_hash: sha256:236f19bff82b06996052dda2bdc3a29a602a842bc374e53f621669c010b3fc86
+        lines: [83, 179]
       status: fresh
       since: 2026-10-08T18:10:22.724814Z
     - id: sched/profile_refresh_test.go#openSchedulerTestStore
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: sched/profile_refresh_test.go
         symbol: TestProfileRefreshSendsOneVerifiedSummary
-        hash: sha256:cda90a665bbb477da0ebc6ef054aacd26c629cc3e5d9afa2ccd3eb126834b97f
-        struct_hash: sha256:b79b08d27ac12a9d9c05b874adc49a2547ecaa7c1a95e9d03ee6f7d4146a8efc
-        doc_struct_hash: sha256:b79b08d27ac12a9d9c05b874adc49a2547ecaa7c1a95e9d03ee6f7d4146a8efc
-        lines: [229, 260]
+        hash: sha256:970e8ff60a362bcb7cd19dbe53684ff86bc155ce8b7b11c7bcde93f228012dc4
+        struct_hash: sha256:b46666ae024e2e613ae25b1c87d664cd2608c9862e76f19fa402c2fecf9f912f
+        doc_struct_hash: sha256:b46666ae024e2e613ae25b1c87d664cd2608c9862e76f19fa402c2fecf9f912f
+        lines: [262, 295]
       status: fresh
       since: 2027-01-01T03:03:42.017594Z
     - id: sched/profile_refresh_test.go#TestProfileRefreshEmptyBatchesStaySilent
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: sched/profile_refresh_test.go
         symbol: TestProfileRefreshEmptyBatchesStaySilent
-        hash: sha256:00b5070a648e7c446aac2edc212b327537ac5685ff56d08d9ae2a1c0a8d29975
-        struct_hash: sha256:418719ac32e6026f11392f8a7683d969a97a87784772e4e1250f0146f5ad3bb9
-        doc_struct_hash: sha256:418719ac32e6026f11392f8a7683d969a97a87784772e4e1250f0146f5ad3bb9
-        lines: [179, 190]
+        hash: sha256:a33a46470cbbca0e18ee3e6b80c3f853e26b76cedda1f055e82259461bbe5769
+        struct_hash: sha256:8e1e879a24d2a4fd657e083fd5737241cbc8922ec390c2a5c8f7a30b59ef515e
+        doc_struct_hash: sha256:8e1e879a24d2a4fd657e083fd5737241cbc8922ec390c2a5c8f7a30b59ef515e
+        lines: [211, 223]
       status: fresh
       since: 2027-01-01T03:03:59.124014Z
     - id: sched/profile_refresh_test.go#TestProfileRefreshWaitsForAllBatches
@@ -107,3 +107,69 @@ nodes:
         lines: [410, 425]
       status: fresh
       since: 2027-01-01T03:03:59.12936Z
+    - id: sched/profile_refresh_test.go#maintenanceRecoveryEngine
+      level: decl
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: maintenanceRecoveryEngine
+        hash: sha256:16801521d7e3222bbe074d027aaf30a4779d7eb93a123e252035d1f9fb9e9e31
+        struct_hash: sha256:93d0f4426bddc8f32e4543456bdc46c781f0edf9bcb0897c9c0081828ab868c2
+        doc_struct_hash: sha256:93d0f4426bddc8f32e4543456bdc46c781f0edf9bcb0897c9c0081828ab868c2
+        lines: [67, 70]
+      status: fresh
+      since: 2027-01-01T03:46:45.36908Z
+    - id: sched/profile_refresh_test.go#maintenanceRecoveryEngine.Name
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: maintenanceRecoveryEngine.Name
+        hash: sha256:e23c86d7b4b0cdc262182b4b1e19ba4d2744118712b00c43699f9385f7cdc759
+        struct_hash: sha256:5efee4ad82405a79df310602b4e690660517ab14f0e8662940c20a300495da07
+        doc_struct_hash: sha256:5efee4ad82405a79df310602b4e690660517ab14f0e8662940c20a300495da07
+        lines: [72, 72]
+      status: fresh
+      since: 2027-01-01T03:46:45.373434Z
+    - id: sched/profile_refresh_test.go#maintenanceRecoveryEngine.RunTurn
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: maintenanceRecoveryEngine.RunTurn
+        hash: sha256:1dfe1581a49b0874b8488fc2e0d002157db16ef5da0d807d21df8cde417a893f
+        struct_hash: sha256:17d880c27a7803b79431e0184007bf0620db2b02861c68803031bd2e420774ca
+        doc_struct_hash: sha256:17d880c27a7803b79431e0184007bf0620db2b02861c68803031bd2e420774ca
+        lines: [73, 81]
+      status: fresh
+      since: 2027-01-01T03:46:45.377713Z
+    - id: sched/profile_refresh_test.go#freezeProfileRoster
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: freezeProfileRoster
+        hash: sha256:f99f4d05517a16eeded352a32b30b2615e64b5aee3a7b2d2a91661fb63b25994
+        struct_hash: sha256:202cd5dfe3177ff3939d38e1ac52a072b9e13ccd3b41a279f2cedf1e45a7dda7
+        doc_struct_hash: sha256:202cd5dfe3177ff3939d38e1ac52a072b9e13ccd3b41a279f2cedf1e45a7dda7
+        lines: [320, 336]
+      status: fresh
+      since: 2027-01-01T03:46:45.432858Z
+    - id: sched/profile_refresh_test.go#profileRunFixture
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: profileRunFixture
+        hash: sha256:fc21ca64014d26b77aea5fc62b724bde7578974cb000a5358712728356d3c5ef
+        struct_hash: sha256:108c479a02a2ef34be0c390dd5d34418dc1fb77fd8dddcd5285d4b42c1f5fac7
+        doc_struct_hash: sha256:108c479a02a2ef34be0c390dd5d34418dc1fb77fd8dddcd5285d4b42c1f5fac7
+        lines: [338, 360]
+      status: fresh
+      since: 2027-01-01T03:46:45.437066Z
+    - id: sched/profile_refresh_test.go#TestProfileRefreshTracksReviewedFacts
+      level: function
+      anchor:
+        file: sched/profile_refresh_test.go
+        symbol: TestProfileRefreshTracksReviewedFacts
+        hash: sha256:4d7927be2cb378f3740e4314391278beee4524b139a8fcb5ff35c3137899aecb
+        struct_hash: sha256:e2e23e0d39f3b8a900226a10ef97af6f40275ab16b869b0c4908f2272100f5b2
+        doc_struct_hash: sha256:e2e23e0d39f3b8a900226a10ef97af6f40275ab16b869b0c4908f2272100f5b2
+        lines: [482, 547]
+      status: fresh
+      since: 2027-01-01T03:46:58.115567Z

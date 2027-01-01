@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: store/automation_runs.go
         symbol: Store.PrepareAutomationResult
-        hash: sha256:e601c5fbf513425168f2df16567419e2ead960fb5e7857417ad9aad1d0b5211c
-        struct_hash: sha256:bc42b474f0f6a8dc6e1c6c2b9ceb8276bb4d14fbd8236b418fc2e0a1d7f5ab63
-        doc_struct_hash: sha256:4d615b9cb05450e9331f58de296d6a3605645d725cd3a99984ef874bd625b74c
-        lines: [63, 80]
+        hash: sha256:96db5dc7fb2150dd64b807d70557c4c810e9419e74a9f68f6612ec685be8751e
+        struct_hash: sha256:08c2d0c68b6aadb7ba09e431f573107aa474eefeb0153cfe2e3ce96921bc63d5
+        doc_struct_hash: sha256:bfcb46cf5056ba373cd220979df95b9dac9b8f6f5be95cea491a2935dc119976
+        lines: [71, 109]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/automation_runs.go#Store.ClaimAutomationRun
@@ -145,10 +145,10 @@ nodes:
       anchor:
         file: store/automation_runs.go
         symbol: Store.HasActiveAutomationRun
-        hash: sha256:dded8d0034f971689b6d68a507b717665d5554a52dc29bd5553d4d459534812e
-        struct_hash: sha256:96c8170bece3522755fc8eab0c6955a47ebbcbd0822492637a01a275a47a2d09
-        doc_struct_hash: sha256:6615ba8bc9fc3c2a03ac42d6c7a4cd5fb8579c89a3d05db35907ff42092c9add
-        lines: [88, 99]
+        hash: sha256:508e6b9cf7c0efe1e259dc1e145359ee85ef9b68a097f2268f1d8562fd41aa20
+        struct_hash: sha256:5d5c7442eca918eb7efdd4d5e476f7131a2f80389198d080b2bee0f820ee10f3
+        doc_struct_hash: sha256:d1f96ebe20bb13df64e08fb8a6601845a0f5c98d79c66e4c5488e840eb9c71c5
+        lines: [122, 129]
       status: fresh
       since: 2026-08-05T09:39:47.247815Z
     - id: store/automation_runs.go#Store.AutomationRunByKey
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: store/automation_runs.go
         symbol: Store.ClaimAutomationRunUntil
-        hash: sha256:19870c50269d5f89b0cfc37eb6354bf3174509c8d0a1f4f4336e9365740307bf
-        struct_hash: sha256:d89456dfe53d0f7d4ec2c821917c7bbcfaf6f970b9b374898f312543fa81c6e2
-        doc_struct_hash: sha256:10ad085fee2ab0a2eff9f2c3f51ae3c7a851d3c8138d7f12cb83442550778aa1
-        lines: [108, 180]
+        hash: sha256:0e8c2d00ff71a78a28ddbf633c62a4096dd0396ea8d223aba8b2d95741a4c53b
+        struct_hash: sha256:ede41a74f705a6383f49c0c3278b085c7398f56f3a2f630a7ed3228e010278f6
+        doc_struct_hash: sha256:314a621b8e70daef965c25380a9f0f635d15c57302056edc7cae05050883723c
+        lines: [179, 189]
       status: fresh
       since: 2026-08-05T08:18:56.677155Z
     - id: store/automation_runs.go#Store.CompleteAutomationRun
@@ -307,3 +307,71 @@ nodes:
         lines: [116, 135]
       status: fresh
       since: 2027-01-01T03:03:59.120622Z
+    - id: store/automation_runs.go#activeAutomationSQL
+      level: decl
+      anchor:
+        file: store/automation_runs.go
+        symbol: activeAutomationSQL
+        hash: sha256:08061db544e28993012ebd698756ca3175a62d7f9c931816ff8efe9fa59cbb90
+        struct_hash: sha256:6c9663e05b46e10db0b55ac15619d9b4322a68a4bf17f14f8728e84445b44b32
+        doc_struct_hash: sha256:6c9663e05b46e10db0b55ac15619d9b4322a68a4bf17f14f8728e84445b44b32
+        lines: [117, 120]
+      status: fresh
+      since: 2027-01-01T03:46:45.191346Z
+    - id: store/automation_runs.go#Store.AutomationCycleSummary
+      level: function
+      anchor:
+        file: store/automation_runs.go
+        symbol: Store.AutomationCycleSummary
+        hash: sha256:e6cff762d2b7b51429d9108b39f0fe891399e88c21fd4983b5a4e92700ed78b0
+        struct_hash: sha256:e7b69314d495baf238834485b590478a891c88a6929d8fbf40ad9239fef2a8a5
+        doc_struct_hash: sha256:81b06cd7cb8ebe95906c4b3ef771aa044fa97892d623af951134a524d594eeac
+        lines: [138, 150]
+      status: fresh
+      since: 2027-01-01T03:46:45.231997Z
+    - id: store/automation_runs.go#Store.ClaimMaintenanceRun
+      level: function
+      anchor:
+        file: store/automation_runs.go
+        symbol: Store.ClaimMaintenanceRun
+        hash: sha256:afb2ff115785b5870816fe5f10f17d9b72609612d5bccec4c24d9a2ac31b7c50
+        struct_hash: sha256:2285dde6513b1db0fdabe7078f82f1c2692748ed6d0a41fe0091176029daa501
+        doc_struct_hash: sha256:2c9d0dace54df55d67c44679e4b26c03b98c1de3a1b240e42a7bd9c177b61d6a
+        lines: [191, 196]
+      status: fresh
+      since: 2027-01-01T03:46:45.255656Z
+    - id: store/automation_runs.go#Store.claimAutomationRun
+      level: function
+      anchor:
+        file: store/automation_runs.go
+        symbol: Store.claimAutomationRun
+        hash: sha256:e27f75ec6f74f0dcd0358b8cda1de1a3eeaec56a2a76adbd8ea4fd5e51f4fccf
+        struct_hash: sha256:95f54d3d78d4ddd78485019e276567d11ae81189204e88478b646ee02c038eba
+        doc_struct_hash: sha256:95f54d3d78d4ddd78485019e276567d11ae81189204e88478b646ee02c038eba
+        lines: [198, 277]
+      status: fresh
+      since: 2027-01-01T03:46:45.277108Z
+      entries:
+        - id: e_49cdecec
+          kind: contract
+          text: HasActiveAutomationRun 只用于提前返回。维护任务跨批次、跨所有者的并发约束由事务内同一 automation_key 的事务锁、活动租约复查和认领共同保证，不能只依赖单条 occurrence 的唯一键。模型和渠道调用均在事务外。
+          confidence: verified
+          at: 2027-01-01T03:47:35.461401Z
+          confirmed_at: 2027-01-01T03:47:59.995879Z
+          author: codex
+      keywords:
+        - 并发认领
+        - 事务锁
+        - 维护租约
+        - claimmaintenancerun
+    - id: store/automation_runs.go#AutomationItem
+      level: decl
+      anchor:
+        file: store/automation_runs.go
+        symbol: AutomationItem
+        hash: sha256:d1c1eadd615d0751ee2c5a4f2ce390c72c068d01fe13029ca13dbf449512a8ea
+        struct_hash: sha256:952cf9c36bbd0b4fb3b1d55ad9acab93977169e4670125a365ccf73c1709b95f
+        doc_struct_hash: sha256:463c14b65b79903a3300c4ca26c1e5b361744330614f58d7b93ca87efc66e168
+        lines: [64, 69]
+      status: fresh
+      since: 2027-01-01T03:46:57.748679Z

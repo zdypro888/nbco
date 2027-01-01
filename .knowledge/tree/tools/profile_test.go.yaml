@@ -35,9 +35,9 @@ nodes:
       anchor:
         file: tools/profile_test.go
         symbol: TestSaveInfosOnUserReturnsCommittedEvidence
-        hash: sha256:338a1a17557b72c7932178ce97fed161f0a96b84ca8994ca89dd06a51973a642
-        struct_hash: sha256:979ef10f9f3d55b0956243a66acf5811b447220ce64a68767e52001e2b117733
-        doc_struct_hash: sha256:979ef10f9f3d55b0956243a66acf5811b447220ce64a68767e52001e2b117733
+        hash: sha256:97107df96e4d41b7050e6b2406a3ad0844b1a06027c86d66763f0b21c98a38a9
+        struct_hash: sha256:751c501a8b527d85054c8cc2c9b4227a92d6642f79ce8db4f1c24953fcfd721b
+        doc_struct_hash: sha256:751c501a8b527d85054c8cc2c9b4227a92d6642f79ce8db4f1c24953fcfd721b
         lines: [86, 130]
       status: fresh
       since: 2027-01-01T03:03:42.000415Z

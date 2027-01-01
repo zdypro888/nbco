@@ -82,3 +82,32 @@ func TestLearningCandidateDeduplicationUsesScopeAndContent(t *testing.T) {
 		t.Fatalf("learning candidate scopes = %+v, want %+v", gotScopes, wantScopes)
 	}
 }
+
+func TestMaintenanceLimitsLearningWritesToLoadedTargets(t *testing.T) {
+	db := openToolsTestStore(t)
+	admin := mkToolsUser(t, db, "review-admin", true)
+	ctx := t.Context()
+	item, err := db.CreateLearningCandidate(ctx, store.LearningCandidateInput{
+		Kind: store.LearningKindKnowledge, MemoryClass: store.LearningMemoryDurable, Title: "private", Content: "out of scope", CreatedBy: &admin.ID,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	restricted := WithMaintenanceTargets(ctx, []int64{item.ID + 1})
+	checked := 0
+	for _, tool := range learningTools(Deps{Store: db, TZ: time.UTC}, admin) {
+		if tool.Name != "reject_learning_candidate" && tool.Name != "approve_learning_candidate" {
+			continue
+		}
+		result, err := tool.Handler(restricted, []byte(fmt.Sprintf(`{"id":%d}`, item.ID)))
+		envelope, ok := ParseToolResult(result)
+		if err != nil || !ok || envelope.ErrorType != "out_of_scope" || !ToolResultRejected(result) {
+			t.Fatalf("%s: %q %v", tool.Name, result, err)
+		}
+		checked++
+	}
+	current, err := db.LearningCandidateByID(ctx, item.ID)
+	if err != nil || current.Status != store.LearningStatusPending || checked != 2 {
+		t.Fatalf("candidate mutated outside batch %+v %d %v", current, checked, err)
+	}
+}

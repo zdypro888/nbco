@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/zdypro888/nbco/ai"
@@ -17,6 +18,19 @@ type ToolResultEnvelope struct {
 	Completion ai.ToolCompletion `json:"completion,omitempty"`
 	Message    string            `json:"message"`
 	Data       json.RawMessage   `json:"data,omitempty"`
+}
+
+type maintenanceTargetsKey struct{}
+
+// WithMaintenanceTargets bounds writes to the objects actually loaded into
+// this closed tool set. It narrows existing permissions, never grants them.
+func WithMaintenanceTargets(ctx context.Context, ids []int64) context.Context {
+	return context.WithValue(ctx, maintenanceTargetsKey{}, slices.Clone(ids))
+}
+
+func maintenanceTargetAllowed(ctx context.Context, id int64) bool {
+	ids, limited := ctx.Value(maintenanceTargetsKey{}).([]int64)
+	return !limited || slices.Contains(ids, id)
 }
 
 type resultDataKey struct{}
