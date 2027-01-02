@@ -387,6 +387,11 @@ func (s *Server) authenticate(r *http.Request) *store.User {
 
 // requireUser 认证失败时写 401 并返回 nil。
 func (s *Server) requireUser(w http.ResponseWriter, r *http.Request) *store.User {
+	// Private lists and denied reads can both go stale when the user,
+	// permissions or queue changes. Keep explicit endpoint directives.
+	if w.Header().Get("Cache-Control") == "" {
+		w.Header().Set("Cache-Control", "private, no-store")
+	}
 	u := s.authenticate(r)
 	if u == nil {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "未认证"})

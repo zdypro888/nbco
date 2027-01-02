@@ -3,6 +3,8 @@ package httpapi
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -126,4 +128,29 @@ func TestQueryValidationAcrossAPIAndGeneratedPages(t *testing.T) {
 	if err := v.validate(true); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestPrivateListResponsesAreNeverCached(t *testing.T) {
+	check := func(t *testing.T, handler http.Handler, token string, code int) {
+		t.Helper()
+		for _, path := range []string{"/api/files", "/api/admin/worker-runs", "/api/admin/approvals", "/api/admin/action-turns", "/api/admin/decisions", "/api/data/material_cases"} {
+			r := httptest.NewRequest(http.MethodGet, path, nil)
+			if token != "" {
+				r.Header.Set("Authorization", "Bearer "+token)
+			}
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			if w.Code != code || !strings.Contains(w.Result().Header.Get("Cache-Control"), "no-store") {
+				t.Errorf("%s: status %d, cache policy %q", path, w.Code, w.Result().Header.Get("Cache-Control"))
+			}
+		}
+	}
+	t.Run("anonymous", func(t *testing.T) {
+		check(t, (&Server{}).Handler(), "", http.StatusUnauthorized)
+	})
+	t.Run("authorized", func(t *testing.T) {
+		db, admin, _ := openAdminAPIFixture(t)
+		c := newTeamClient(t, db, admin)
+		check(t, c.h, c.token, http.StatusOK)
+	})
 }
