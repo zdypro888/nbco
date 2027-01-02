@@ -1,0 +1,10 @@
+schema: 1
+nodes:
+    - id: deploy/test_codex_service.py
+      level: file
+      anchor:
+        file: deploy/test_codex_service.py
+        hash: sha256:aafb34fb44fb6d7117a3d633aeee4dabdab73879349e162cff46e241bd5cef04
+        lines: [0, 0]
+      status: fresh
+      since: 2027-01-02T08:03:44.705404Z

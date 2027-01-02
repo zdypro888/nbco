@@ -1,0 +1,56 @@
+schema: 1
+nodes:
+    - id: deploy/codex/render.py
+      level: file
+      anchor:
+        file: deploy/codex/render.py
+        hash: sha256:d050ff4f176199c45b3d2282615ad285f9fc3701e84841863782a7e9f6c34589
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T08:03:44.432121Z
+    - id: deploy/codex/render.py#render
+      level: function
+      anchor:
+        file: deploy/codex/render.py
+        symbol: render
+        hash: sha256:39884e5e118708ce400aa9c49b24647dbbbbc0b5f4690481c238cb3b17c663ae
+        struct_hash: sha256:a2ab35968114ff9bc2c7fa76c3df1d3a0cfd6fb8a48f4b7c11deb42d79a51569
+        doc_struct_hash: sha256:a2ab35968114ff9bc2c7fa76c3df1d3a0cfd6fb8a48f4b7c11deb42d79a51569
+        lines: [22, 38]
+      status: fresh
+      since: 2027-01-02T08:03:44.432006Z
+      entries:
+        - id: e_57795b40
+          kind: contract
+          text: 服务账号决定私有临时目录中的 UID 和挂载的登录目录。两个模板必须用部署主机同一份账号记录渲染。discover 仅在专用挂载下寻找同一 UID 的受限套接字，主机的 CLI 配置和认证文件不由渲染器读取或写入。
+          confidence: verified
+          at: 2027-01-02T08:04:01.636534Z
+          confirmed_at: 2027-01-02T08:04:02.268645Z
+          author: codex
+      keywords:
+        - discover.sh
+        - nbco-codex.service
+        - codex-daemon
+        - 服务账号
+    - id: deploy/codex/render.py#unit_path
+      level: function
+      anchor:
+        file: deploy/codex/render.py
+        symbol: unit_path
+        hash: sha256:30d5272c1fb006a1746d137fdc5ca06329babebe4db49e8f746da7cd01ac72d1
+        struct_hash: sha256:ed4463a546059a06957f6db96b321916e0bbcf770223e1d5ad442540480aebc9
+        doc_struct_hash: sha256:ed4463a546059a06957f6db96b321916e0bbcf770223e1d5ad442540480aebc9
+        lines: [12, 19]
+      status: fresh
+      since: 2027-01-02T08:03:44.519744Z
+    - id: deploy/codex/render.py#main
+      level: function
+      anchor:
+        file: deploy/codex/render.py
+        symbol: main
+        hash: sha256:3b18d7f24045f9a2c49548be3f7c53d1c4f7366108582df2d5e531d62822a13f
+        struct_hash: sha256:8d7fed2ef48e3b84b1c74e3dcdb00736a2fbdacd4e2cd51bccd164a05529d5b5
+        doc_struct_hash: sha256:8d7fed2ef48e3b84b1c74e3dcdb00736a2fbdacd4e2cd51bccd164a05529d5b5
+        lines: [41, 60]
+      status: fresh
+      since: 2027-01-02T08:03:44.608558Z

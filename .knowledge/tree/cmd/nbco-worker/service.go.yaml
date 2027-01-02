@@ -114,10 +114,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/service.go
         symbol: platformServiceStatus
-        hash: sha256:f3b5f26e9534352241d54b73712fd0d0d537f402022f5663ee6123989a901419
-        struct_hash: sha256:669e64228cf2974b4778228f84bb15b6b1b302500363f21f5fe47fe04c4b5045
-        doc_struct_hash: sha256:669e64228cf2974b4778228f84bb15b6b1b302500363f21f5fe47fe04c4b5045
-        lines: [178, 192]
+        hash: sha256:73fc39fd23ce3fe05abb853755132244968d1b188a49c278ec740979025c73b1
+        struct_hash: sha256:cd60bfa6a07769b636387122c7409e2628b42e025cc8c1ca7d71f986617399c2
+        doc_struct_hash: sha256:cd60bfa6a07769b636387122c7409e2628b42e025cc8c1ca7d71f986617399c2
+        lines: [181, 199]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/service.go#installLaunchAgent
@@ -125,10 +125,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/service.go
         symbol: installLaunchAgent
-        hash: sha256:9f1a03d5e68ab4d9ca3d91852c9ee5bc65e8a36d20927a088b0b9885f2e9adcc
-        struct_hash: sha256:a48a0fb5ad7742ae14d765e9e33cd89cafca44cc5acd1882bb5694654a72dd59
-        doc_struct_hash: sha256:a48a0fb5ad7742ae14d765e9e33cd89cafca44cc5acd1882bb5694654a72dd59
-        lines: [194, 254]
+        hash: sha256:836af7a2b8580b1b3fecf93464ff1da206c50f0b74167116095a3616c2b19d76
+        struct_hash: sha256:08fe977c307f525233f13d281b0426469c7a99a77da86ffb0050d59acf179653
+        doc_struct_hash: sha256:08fe977c307f525233f13d281b0426469c7a99a77da86ffb0050d59acf179653
+        lines: [201, 262]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/service.go#uninstallLaunchAgent
@@ -136,10 +136,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/service.go
         symbol: uninstallLaunchAgent
-        hash: sha256:9ce290fc73d347ed7d98696ff3be25f88904784680b5cfc6e37d6dddf2a53bb5
-        struct_hash: sha256:2dfa8bfa0f3ba1023a5a54c0b934b6a1a0ba009eadfefc56412865bee2c6ec66
-        doc_struct_hash: sha256:2dfa8bfa0f3ba1023a5a54c0b934b6a1a0ba009eadfefc56412865bee2c6ec66
-        lines: [256, 264]
+        hash: sha256:42f952cc3c1bfedd8c84e3e18d30fa9913ac04c6ea5f7e6ab446b4c86cce3849
+        struct_hash: sha256:9a86eebe3d6a86ff5037243e79302f005792b5eddbbf851ce014c8a0cfcc1131
+        doc_struct_hash: sha256:9a86eebe3d6a86ff5037243e79302f005792b5eddbbf851ce014c8a0cfcc1131
+        lines: [264, 274]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/service.go#launchLabel
@@ -307,3 +307,27 @@ nodes:
         lines: [58, 70]
       status: fresh
       since: 2026-12-29T17:36:35.448579Z
+    - id: cmd/nbco-worker/service.go#launchAgent
+      level: function
+      anchor:
+        file: cmd/nbco-worker/service.go
+        symbol: launchAgent
+        hash: sha256:22b0342317a1c2ea0ffc6d012b0a3816ea814cbc3b7a5a56f3235fda4a33e3a9
+        struct_hash: sha256:5b7d825a4183d08ae075dc6214fe2459fb0765092176295aa3c9b571ba1a42fd
+        doc_struct_hash: sha256:9385b02276d62a85e17011a676467fcde3026d91426c66ca69a5cdb5d4c1022d
+        lines: [276, 308]
+      status: fresh
+      since: 2027-01-02T08:03:44.33486Z
+      entries:
+        - id: e_f2c8a3ed
+          kind: contract
+          text: launchd 标识属于已安装实例。安装、查询、卸载共用现存 plist 检测，旧标识仅用于识别已安装的同名服务。两个身份并存时不替用户猜测，不能创建第二份启动项或递归删除目录。
+          confidence: verified
+          at: 2027-01-02T08:04:00.320314Z
+          confirmed_at: 2027-01-02T08:04:00.8147Z
+          author: codex
+      keywords:
+        - macos服务标识
+        - launchlabel
+        - 旧版服务
+        - deploy-local.sh

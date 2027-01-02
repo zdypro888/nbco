@@ -103,3 +103,47 @@ func TestServiceStatusKeepsSystemdStateCodes(t *testing.T) {
 		t.Fatal("a real query failure must keep its cause")
 	}
 }
+
+func TestLaunchAgentPreservesOnlyMatchingInstallation(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	dir := filepath.Join(home, "Library", "LaunchAgents")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	const name = "Reviewer #1"
+	current, legacy := "app.nbco.worker.reviewer-1", "com.zdypro.reviewer-1"
+	path := func(label string) string { return filepath.Join(dir, label+".plist") }
+	check := func(want string) {
+		t.Helper()
+		label, plist, err := launchAgent(name)
+		if err != nil || label != want || plist != path(want) {
+			t.Fatalf("label=%q plist=%q err=%v", label, plist, err)
+		}
+	}
+	put := func(label string) {
+		t.Helper()
+		if err := os.WriteFile(path(label), nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("com.zdypro.other")
+	check(current)
+	put(legacy)
+	check(legacy)
+	put(current)
+	if _, _, err := launchAgent(name); err == nil {
+		t.Fatal("two active labels silently accepted")
+	}
+	if err := os.Remove(path(legacy)); err != nil {
+		t.Fatal(err)
+	}
+	check(current)
+	if err := os.Mkdir(path(legacy), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := launchAgent(name); err == nil {
+		t.Fatal("non-file accepted")
+	}
+}

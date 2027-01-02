@@ -5,29 +5,29 @@ Before=nbco.service
 
 [Service]
 Type=simple
-Environment=HOME=/root CODEX_HOME=/root/.codex TMPDIR=/run/nbco-codex
-Environment=PATH=/usr/local/libexec/nbco-codex:/usr/local/bin:/usr/bin:/bin
+@SERVICE_USER@Environment=HOME=@HOME@ CODEX_HOME=@HOME@/.codex TMPDIR=/run/nbco-codex
+Environment=PATH=@LIBEXEC@:/usr/local/bin:/usr/bin:/bin
 UnsetEnvironment=OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL CODEX_AUTH_TOKEN
 RuntimeDirectory=nbco-codex
 RuntimeDirectoryMode=0700
 WorkingDirectory=/run/nbco-codex
 UMask=0077
 ProtectHome=tmpfs
-BindPaths=/root/.codex
-BindReadOnlyPaths=/etc/nbco-codex.toml:/root/.codex/config.toml
+BindPaths=@HOME@/.codex
+BindReadOnlyPaths=/etc/nbco-codex.toml:@HOME@/.codex/config.toml
 ProtectSystem=strict
-ReadWritePaths=/root/.codex
+ReadWritePaths=@HOME@/.codex
 PrivateTmp=yes
 # Linux Codex may implement its requested socket as a symlink to this
 # private directory. Only the dedicated runtime directory crosses the mount.
-BindPaths=/run/nbco-codex:/tmp/codex-daemon-0
+BindPaths=/run/nbco-codex:/tmp/codex-daemon-@UID@
 PrivateDevices=yes
 NoNewPrivileges=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictSUIDSGID=yes
-ExecStart=/usr/local/libexec/nbco-codex/codex app-server --listen unix:///run/nbco-codex/server.sock --forced-login-method chatgpt --log-dir /run/nbco-codex
+ExecStart=@LIBEXEC@/codex app-server --listen unix:///run/nbco-codex/server.sock --forced-login-method chatgpt --log-dir /run/nbco-codex
 Restart=on-failure
 RestartSec=3s
 KillSignal=SIGINT

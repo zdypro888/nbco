@@ -181,7 +181,11 @@ func uninstallPlatformService(name string) error {
 func platformServiceStatus(name string) (string, error) {
 	switch runtime.GOOS {
 	case "darwin":
-		return runOutput("launchctl", "print", "gui/"+strconv.Itoa(os.Getuid())+"/"+launchLabel(name))
+		label, _, err := launchAgent(name)
+		if err != nil {
+			return "", err
+		}
+		return runOutput("launchctl", "print", "gui/"+strconv.Itoa(os.Getuid())+"/"+label)
 	case "linux":
 		if os.Geteuid() == 0 {
 			return runOutput("systemctl", "status", "--no-pager", systemdUnit(name))
@@ -199,12 +203,13 @@ func installLaunchAgent(name, exe, cfgPath string) error {
 	if err != nil {
 		return err
 	}
-	label := launchLabel(name)
-	dir := filepath.Join(home, "Library", "LaunchAgents")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	label, plist, err := launchAgent(name)
+	if err != nil {
 		return err
 	}
-	plist := filepath.Join(dir, label+".plist")
+	if err := os.MkdirAll(filepath.Dir(plist), 0o755); err != nil {
+		return err
+	}
 	pathEnv := home + "/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Codex.app/Contents/Resources"
 	body := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
@@ -257,16 +262,50 @@ func installLaunchAgent(name, exe, cfgPath string) error {
 }
 
 func uninstallLaunchAgent(name string) error {
-	home, err := os.UserHomeDir()
+	_, plist, err := launchAgent(name)
 	if err != nil {
 		return err
 	}
-	plist := filepath.Join(home, "Library", "LaunchAgents", launchLabel(name)+".plist")
 	_ = exec.Command("launchctl", "bootout", "gui/"+strconv.Itoa(os.Getuid()), plist).Run()
-	return os.RemoveAll(plist)
+	if err := os.Remove(plist); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return nil
 }
 
-func launchLabel(name string) string { return "com.zdypro." + cleanServiceName(name) }
+// Install, status and uninstall must resolve the same identity. Preserve the
+// previous label only if that exact service already has an installed plist.
+func launchAgent(name string) (label, plist string, err error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", "", err
+	}
+	dir := filepath.Join(home, "Library", "LaunchAgents")
+	name = cleanServiceName(name)
+	current := "app.nbco.worker." + name
+	legacy := "com.zdypro." + name
+	for _, candidate := range []string{current, legacy} {
+		path := filepath.Join(dir, candidate+".plist")
+		fi, err := os.Lstat(path)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return "", "", err
+		}
+		if !fi.Mode().IsRegular() {
+			return "", "", fmt.Errorf("工作机服务配置不是普通文件 %s", path)
+		}
+		if label != "" {
+			return "", "", fmt.Errorf("检测到同名工作机的新旧两份启动配置，请先核对 %s 和 %s", plist, path)
+		}
+		label, plist = candidate, path
+	}
+	if label == "" {
+		return current, filepath.Join(dir, current+".plist"), nil
+	}
+	return label, plist, nil
+}
 
 func installSystemdUser(name, exe, cfgPath string) error {
 	home, err := os.UserHomeDir()

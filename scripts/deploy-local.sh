@@ -5,8 +5,24 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN_DIR="${HOME}/.local/bin"
 APP_DIR="${HOME}/Library/Application Support/nbco"
 LOG_DIR="${HOME}/Library/Logs/nbco"
-AGENT="${HOME}/Library/LaunchAgents/com.zdypro.nbco.plist"
-LABEL="com.zdypro.nbco"
+AGENT_DIR="${HOME}/Library/LaunchAgents"
+LABEL="app.nbco.hub"
+LEGACY_LABEL="com.zdypro.nbco"
+for candidate in "${LABEL}" "${LEGACY_LABEL}"; do
+	path="${AGENT_DIR}/${candidate}.plist"
+	if [[ -L "$path" || ( -e "$path" && ! -f "$path" ) ]]; then
+		echo "Invalid launch agent file $path" >&2
+		exit 1
+	fi
+done
+if [[ -f "${AGENT_DIR}/${LEGACY_LABEL}.plist" ]]; then
+	if [[ -f "${AGENT_DIR}/${LABEL}.plist" ]]; then
+		echo "Both NBCO launch agents exist in ${AGENT_DIR}. Resolve the duplicate before deploying." >&2
+		exit 1
+	fi
+	LABEL="${LEGACY_LABEL}"
+fi
+AGENT="${AGENT_DIR}/${LABEL}.plist"
 GUI_DOMAIN="gui/$(id -u)"
 LISTEN="${NBCO_LISTEN:-127.0.0.1:8900}"
 VERSION="$(git -C "${ROOT}" rev-parse --short=12 HEAD 2>/dev/null || echo dev)"

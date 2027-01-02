@@ -63,3 +63,14 @@ nodes:
         lines: [83, 105]
       status: fresh
       since: 2026-12-29T17:36:35.448993Z
+    - id: cmd/nbco-worker/config_test.go#TestLaunchAgentPreservesOnlyMatchingInstallation
+      level: function
+      anchor:
+        file: cmd/nbco-worker/config_test.go
+        symbol: TestLaunchAgentPreservesOnlyMatchingInstallation
+        hash: sha256:d3917e13f39a4b609392619c3fdf00db341f29ed5cfccf3a014d4b4b1b142203
+        struct_hash: sha256:388ce95c11c2a9f0f5a21524348e19e818bc56ab13d034d1e1e5cc8423ad9435
+        doc_struct_hash: sha256:388ce95c11c2a9f0f5a21524348e19e818bc56ab13d034d1e1e5cc8423ad9435
+        lines: [107, 149]
+      status: fresh
+      since: 2027-01-02T08:03:44.339985Z
