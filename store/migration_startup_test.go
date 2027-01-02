@@ -203,6 +203,22 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Reopen with the previous migration set and issue its unmodified
+	// INSERT. A rollback of the executable must not need a schema downgrade.
+	advance("0124")
+	exec(`INSERT INTO ai_usage(user_id,session_id,kind,model,input_tokens,output_tokens,goal_id,conversation_turn_id)
+		VALUES (2,1,'web','same-model',3,4,NULL,1)`)
+	tag, err := s.Pool().Exec(ctx, `INSERT INTO ai_usage(user_id,session_id,kind,conversation_turn_id,route,phase,turn_attempt)
+		VALUES (2,1,'web',1,'unknown','legacy',0),
+			   (2,1,'web',1,'codex','main',1),
+			   (2,1,'web',1,'api','repair',1),
+			   (2,1,'web',1,'api','repair',1),
+			   (2,1,'web',1,'codex','resume',2),
+			   (2,1,'web',1,'codex','resume',3)
+		ON CONFLICT DO NOTHING`)
+	if err != nil || tag.RowsAffected() != 4 {
+		t.Fatalf("usage uniqueness must distinguish phases and attempts: %v, %v", tag, err)
+	}
 	script, err := s.ScriptToolByName(ctx, "legacy_script")
 	if err != nil || script.Personal || script.Version != 1 || !script.Enabled || !script.LastTestOK ||
 		script.Source != source || script.TestedSourceHash != ScriptToolSourceHash(source) ||
@@ -239,7 +255,8 @@ func TestUpgradeFrom0100PreservesWork(t *testing.T) {
 	var decisions string
 	var retained bool
 	if err := s.Pool().QueryRow(ctx, `SELECT
-		EXISTS (SELECT 1 FROM ai_usage WHERE user_id=2 AND input_tokens=15 AND worker_attempt_id IS NULL)
+		EXISTS (SELECT 1 FROM ai_usage WHERE user_id=2 AND input_tokens=15 AND output_tokens=6
+			AND worker_attempt_id IS NULL AND route='unknown' AND phase='legacy' AND reason='' AND turn_attempt=0)
 		AND EXISTS (SELECT 1 FROM task_progress WHERE task_id=3 AND review_outcome='accepted')
 		AND NOT EXISTS (SELECT 1 FROM worker_practices)
 		AND NOT EXISTS (SELECT 1 FROM worker_practice_trials)`).Scan(&retained); err != nil || !retained {
