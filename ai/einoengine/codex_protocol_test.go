@@ -21,8 +21,10 @@ import (
 	"github.com/coder/websocket/wsjson"
 
 	"github.com/zdypro888/nbco/ai"
+	"github.com/zdypro888/nbco/chat"
 	"github.com/zdypro888/nbco/config"
 	"github.com/zdypro888/nbco/store"
+	"github.com/zdypro888/nbco/tools"
 )
 
 // Exercise both real SDK adapters using a Unix App Server and an HTTP
@@ -31,6 +33,7 @@ type codexFixture struct {
 	cfg                                             config.AIConfig
 	full, expireOnTurn, requestWrite, wrongProvider atomic.Bool
 	turns, paid, probes                             atomic.Int32
+	outputTokens                                    atomic.Int64
 }
 
 func newCodexFixture(t *testing.T) *codexFixture {
@@ -122,7 +125,12 @@ func (f *codexFixture) serve(w http.ResponseWriter, r *http.Request) {
 				f.full.Store(true)
 				status = "failed"
 			} else {
-				write(obj{"method": "item/completed", "params": obj{"threadId": "thread", "turnId": "turn", "item": obj{"id": "out", "type": "agentMessage", "text": "from Codex"}}})
+				text := "from Codex"
+				if n := f.outputTokens.Load(); n > 0 {
+					text = "42"
+					write(obj{"method": "thread/tokenUsage/updated", "params": obj{"threadId": "thread", "turnId": "turn", "tokenUsage": obj{"total": obj{"inputTokens": 101, "outputTokens": n}}}})
+				}
+				write(obj{"method": "item/completed", "params": obj{"threadId": "thread", "turnId": "turn", "item": obj{"id": "out", "type": "agentMessage", "text": text}}})
 			}
 			write(obj{"method": "turn/completed", "params": obj{"threadId": "thread", "turn": obj{"id": "turn", "status": status}}})
 		default:
@@ -215,5 +223,63 @@ func TestCodexApprovalPostgresRestart(t *testing.T) {
 	}
 	if _, err = makeEngine().RunTurn(t.Context(), r); err == nil || writes.Load() != 1 {
 		t.Fatal("replayed a completed approval")
+	}
+}
+
+func TestCodexCompletedShortReplyDoesNotCallAPI(t *testing.T) {
+	dsn := os.Getenv("NBCO_TEST_PG_DSN")
+	if dsn == "" {
+		t.Skip("set NBCO_TEST_PG_DSN")
+	}
+	ctx := t.Context()
+	st, err := store.Open(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	lock, err := st.Pool().Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lock.Release()
+	if _, err := lock.Exec(ctx, "SELECT pg_advisory_lock($1)", 7767002); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _, _ = lock.Exec(context.Background(), "SELECT pg_advisory_unlock($1)", 7767002) }()
+	u, err := st.CreateUser(ctx, "codex-fixture", false, store.Identity{Provider: "test", ExternalID: fmt.Sprintf("short-reply-%d", time.Now().UnixNano())})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		for _, sql := range []string{
+			"DELETE FROM work_evidence w USING chat_messages m, chat_sessions c WHERE w.source_message_id=m.id AND m.session_id=c.id AND c.user_id=$1",
+			"DELETE FROM ai_usage WHERE user_id=$1",
+			"DELETE FROM users WHERE id=$1",
+		} {
+			if _, err := st.Pool().Exec(context.Background(), sql, u.ID); err != nil {
+				t.Error(err)
+			}
+		}
+	}()
+	f := newCodexFixture(t)
+	f.cfg.CodexFirst.UserID = u.ID
+	e, err := New(ctx, f.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := chat.NewWithDefaultModel(st, e, tools.Deps{Store: st, TZ: time.UTC}, time.UTC, f.cfg.Model, false, 10*time.Second)
+	for i, n := range []int64{3999, 4000, 4001, 8192} {
+		f.outputTokens.Store(n)
+		reply, err := o.HandleMessageResult(ctx, u, tools.WebChatChannel, "answer briefly")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if reply.Text != "42" || f.turns.Load() != int32(i+1) || f.paid.Load() != 0 {
+			t.Fatalf("output tokens=%d reply=%q Codex=%d API=%d", n, reply.Text, f.turns.Load(), f.paid.Load())
+		}
+		var measured int64
+		if err := st.Pool().QueryRow(ctx, "SELECT output_tokens FROM ai_usage WHERE conversation_turn_id=$1", reply.TurnID).Scan(&measured); err != nil || measured != n {
+			t.Fatalf("reported tokens=%d want=%d err=%v", measured, n, err)
+		}
 	}
 }

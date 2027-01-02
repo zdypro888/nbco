@@ -8,3 +8,36 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2027-01-01T13:56:22.64128Z
+    - id: ai/einoengine/codex_protocol_test.go#codexFixture
+      level: decl
+      anchor:
+        file: ai/einoengine/codex_protocol_test.go
+        symbol: codexFixture
+        hash: sha256:f6e4eb1937a90377bf013c2cd68d56bae12e6eae72a059f23d169c52c8bffb41
+        struct_hash: sha256:480cff25ef0487a220e1e6fb5b08b53b1a6bbb13a011e77d6fbac2db00cef093
+        doc_struct_hash: sha256:93410c2a06276118a299acd6cc604aa8c72d75b26ed98980762fcd5b7a97b66c
+        lines: [30, 37]
+      status: fresh
+      since: 2027-01-02T07:27:28.214157Z
+    - id: ai/einoengine/codex_protocol_test.go#codexFixture.serve
+      level: function
+      anchor:
+        file: ai/einoengine/codex_protocol_test.go
+        symbol: codexFixture.serve
+        hash: sha256:e0e15cd2e2d52085fa4b8dd412c8d922f7506413b8758c1bf241f291c4f73a6d
+        struct_hash: sha256:9487423460d477372adbd49896ada47159c114fc25b03b2fd1b15bb1e2323ad1
+        doc_struct_hash: sha256:9487423460d477372adbd49896ada47159c114fc25b03b2fd1b15bb1e2323ad1
+        lines: [74, 140]
+      status: fresh
+      since: 2027-01-02T07:27:28.215975Z
+    - id: ai/einoengine/codex_protocol_test.go#TestCodexCompletedShortReplyDoesNotCallAPI
+      level: function
+      anchor:
+        file: ai/einoengine/codex_protocol_test.go
+        symbol: TestCodexCompletedShortReplyDoesNotCallAPI
+        hash: sha256:9776514d139b3021de8995b09cb92eac95c56f069bd5c54d068ca94d1a65af6b
+        struct_hash: sha256:6b34d09c18ce2460affb7df5b53363a82ab2f06c5c2e5311484f767f03d9bc53
+        doc_struct_hash: sha256:6b34d09c18ce2460affb7df5b53363a82ab2f06c5c2e5311484f767f03d9bc53
+        lines: [229, 285]
+      status: fresh
+      since: 2027-01-02T07:27:28.235276Z

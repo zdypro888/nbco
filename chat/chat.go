@@ -833,12 +833,12 @@ func (o *Orchestrator) runTurn(
 		"peak_tool_names", diag.ModelPeakTools)
 	engineOK := invokeEngine
 	if invokeEngine && shouldRepairTurnOutput(res, automationOptions.JSONOutput) {
-		slog.Warn("模型可见答复疑似截断，准备兜底",
+		slog.Warn("模型未生成完整的可见答复，准备无工具整理", "reason", visibleReplyRepairReason(res),
 			"session", sess.ID, "reply_len", len(res.Text), "out_tokens", res.Usage.OutputTokens,
 			"finish_reason", res.FinishReason, "tool_calls", countToolCalls(res.Steps))
 		repaired, rerr := o.repairDegenerateTurn(ctx, req, res, onDelta)
 		if rerr != nil {
-			slog.Warn("模型截断兜底失败，改用系统兜底答复", "session", sess.ID, "err", rerr)
+			slog.Warn("可见答复整理失败，使用系统说明", "session", sess.ID, "err", rerr)
 			o.noteEngineResult(req.Model, false, rerr)
 			engineOK = false
 			if internal {
@@ -1108,17 +1108,22 @@ func (o *Orchestrator) repairDegenerateTurn(ctx context.Context, req *ai.TurnReq
 	defer cancel()
 	res, err := o.engine.RunTurn(repairCtx, &retry)
 	if err != nil {
-		return nil, err
+		return res, err
+	}
+	if res == nil {
+		return nil, errors.New("答复整理没有返回结果")
 	}
 	res.Text = textfmt.StripReasoning(res.Text)
+	// Only this invocation can tell us whether its answer is usable. Usage
+	// from execution (including previous approvals) is independent.
+	if res.PendingApproval != nil || strings.TrimSpace(res.Text) == "" || needsVisibleReplyRepair(res) {
+		return res, errors.New("答复整理未能生成完整的正文")
+	}
 	res.Steps = append(append(make([]ai.Step, 0, len(first.Steps)+len(res.Steps)), first.Steps...), res.Steps...)
 	res.Usage.InputTokens += first.Usage.InputTokens
 	res.Usage.OutputTokens += first.Usage.OutputTokens
 	if first.FinishReason != "agent_error" {
 		res.EngineSession = first.EngineSession
-	}
-	if needsVisibleReplyRepair(res) {
-		return nil, errors.New("模型重试后仍疑似截断")
 	}
 	return res, nil
 }
@@ -1146,43 +1151,37 @@ func visibleReplyRepairContext(ctx context.Context) (context.Context, context.Ca
 }
 
 func needsVisibleReplyRepair(res *ai.TurnResult) bool {
-	if res == nil {
-		return false
-	}
-	text := strings.TrimSpace(res.Text)
-	if text == "" {
-		return res.OutputLikelyTruncated
-	}
-	if finishReasonIsTruncated(res.FinishReason) {
-		return true
-	}
-	// 兼容网关有时不返回 finish_reason，且本地配置可能高于后端真实输出上限。
-	// 极短可见正文 + 4000+ output tokens 基本就是思考型模型把预算耗尽。
-	if !res.OutputLikelyTruncated && res.Usage.OutputTokens < 4000 {
-		return false
-	}
-	runes := []rune(text)
-	if len(runes) <= 12 {
-		return true
-	}
-	// 单个短英文/符号 token 很可能是思考型模型被 max_tokens 截断后剩下的残片。
-	if len(strings.Fields(text)) <= 2 && len(runes) <= 24 && asciiMostly(text) {
-		return true
-	}
-	return false
+	return visibleReplyRepairReason(res) != ""
 }
 
-func finishReasonIsTruncated(reason string) bool {
-	reason = strings.ToLower(strings.TrimSpace(reason))
-	return strings.Contains(reason, "length") || strings.Contains(reason, "token_limit") ||
-		(strings.Contains(reason, "max") && strings.Contains(reason, "token"))
+// Token usage can include reasoning, intermediate steps and earlier approvals.
+// A budget estimate alone says nothing about the completeness of visible text.
+// Never retry a refusal, an approval interrupt or a filtered response.
+func visibleReplyRepairReason(res *ai.TurnResult) string {
+	if res == nil || res.PendingApproval != nil {
+		return ""
+	}
+	switch strings.ToLower(strings.TrimSpace(res.FinishReason)) {
+	case "length", "token_limit", "max_token", "max_tokens", "max_output", "max_output_tokens", "max_completion_tokens":
+		return "output_limit"
+	case "agent_error":
+		return "agent_error"
+	case "", "stop", "completed", "end_turn", "tool_calls":
+		if strings.TrimSpace(res.Text) == "" {
+			return "empty_reply"
+		}
+	}
+	return ""
 }
 
 func visibleReplyFallback(res *ai.TurnResult) string {
 	if countToolCalls(res.Steps) > 0 {
 		return "本轮执行轨迹已经保存，但模型没有生成可用的最终说明。为避免泄露内部工具数据或误报结果，我没有拼接原始工具输出；继续询问当前结果即可，系统会按现状核对，不会重复原操作。"
 	}
-	return "这轮模型输出被上限截断，只剩不可用的答复碎片，系统已经拦截。请继续当前对话，我会根据现有上下文处理。"
+	if visibleReplyRepairReason(res) == "output_limit" {
+		return "这轮答复被输出上限截断，未能恢复完整内容。请在当前对话中继续。"
+	}
+	return "这轮没有生成完整答复。请在当前对话中继续。"
 }
 
 func countToolCalls(steps []ai.Step) int {
@@ -1193,20 +1192,6 @@ func countToolCalls(steps []ai.Step) int {
 		}
 	}
 	return n
-}
-
-func asciiMostly(s string) bool {
-	total, ascii := 0, 0
-	for _, r := range s {
-		if r == ' ' || r == '\n' || r == '\t' {
-			continue
-		}
-		total++
-		if r >= 0x20 && r <= 0x7e {
-			ascii++
-		}
-	}
-	return total > 0 && ascii*100/total >= 80
 }
 
 func normalizeAssistantReply(channel, text string) string {

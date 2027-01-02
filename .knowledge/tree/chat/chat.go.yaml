@@ -551,9 +551,9 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.runTurn
-        hash: sha256:ba85547cf1e23439ac45c5bbcdfe7cb31db2ca6dcd262f4508ff52b9efeaa31a
-        struct_hash: sha256:61b054847d141de89d7507c8cf284039a0a7caefab45c5f1c679d6731c8c8893
-        doc_struct_hash: sha256:5c6fd854995012e8d349b726497c15e8e3bb2c4af21a3c0e6f42b8db2669d9f0
+        hash: sha256:93c460f1a6db1a201315408c88aab57e322c94930199f96d22378c616119fd51
+        struct_hash: sha256:b2bc5cb4f9eced2a7cbc8769f02e927e151da3c4a47ea27a46a17f4118b628d3
+        doc_struct_hash: sha256:5f2dea6df4acc6af8705142894bd3daaa16a0289c6b43aeb520bce449a338e86
         lines: [494, 906]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
@@ -580,6 +580,7 @@ nodes:
           at: 2026-07-21T10:55:42.540554Z
           confirmed_at: 2026-07-21T10:55:49.698102Z
           author: codex-mcp-client
+          superseded_by: e_37d5de57
         - id: e_5268c796
           kind: contract
           text: 交互对话的跨轮事实只来自 chat_messages 滚动摘要/近期原文与同事务 action_turns 执行投影；每个 conversation_turn 使用独立 Eino managed session，Eino 事件只负责该轮 DeepAgent 工具循环、checkpoint 和恢复，绝不能再次把 chat_sessions.engine_ref 当私聊跨轮上下文。
@@ -601,6 +602,13 @@ nodes:
           at: 2026-12-28T16:43:31.052928Z
           confirmed_at: 2026-12-30T11:30:22.066298Z
           author: nbco-local
+        - id: e_37d5de57
+          kind: contract
+          text: 普通有效答复无需二次合成。仅在明确截断、agent_error 或缺失正文时可无工具整理一次。JSON 由专用调用方验证，审批沿原引擎恢复，不能让整理重放动作。
+          confidence: verified
+          at: 2027-01-02T07:27:42.543053Z
+          confirmed_at: 2027-01-02T07:27:43.344309Z
+          author: codex
       keywords:
         - 模型健康
         - 成功观测
@@ -679,10 +687,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.repairDegenerateTurn
-        hash: sha256:e6e13b0dfd8ce024229152fe15058279dec1f2f48e44253e26caabe16f9b5566
-        struct_hash: sha256:60f7b4eef4e340eafeeb5a303dce39f6536ed6cea34d60e38191a33e6d15dd10
-        doc_struct_hash: sha256:60f7b4eef4e340eafeeb5a303dce39f6536ed6cea34d60e38191a33e6d15dd10
-        lines: [1077, 1124]
+        hash: sha256:cc1b03050af2b8531274920aedf1d476886935999d0827e722ba479e45a5e0b6
+        struct_hash: sha256:fd3adc48221f9f8e903878ff4313b83b2ac9a01fc2902441578e3e58185ac4d1
+        doc_struct_hash: sha256:fd3adc48221f9f8e903878ff4313b83b2ac9a01fc2902441578e3e58185ac4d1
+        lines: [1077, 1129]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -692,6 +700,14 @@ nodes:
           confidence: verified
           at: 2027-01-01T14:37:56.14202Z
           confirmed_at: 2027-01-01T14:37:56.508192Z
+          author: codex
+          superseded_by: e_5919074c
+        - id: e_5919074c
+          kind: contract
+          text: 整理以无工具、无会话且没有个人身份的 OneShot 执行，只传请求与工具证据。必须先验证独立结果，不能把原执行的用量当成本次截断依据。
+          confidence: verified
+          at: 2027-01-02T07:27:41.368588Z
+          confirmed_at: 2027-01-02T07:27:41.77611Z
           author: codex
       keywords:
         - 整理答复
@@ -750,10 +766,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: needsVisibleReplyRepair
-        hash: sha256:909ea65639d3220ea2231685d15b541785bef88368ec64c2241879d2306925d8
-        struct_hash: sha256:d3db846c180b6e80286ed25e495a022d4a8d8b6e914862cf7c97a7a7243a0443
-        doc_struct_hash: sha256:d3db846c180b6e80286ed25e495a022d4a8d8b6e914862cf7c97a7a7243a0443
-        lines: [1148, 1173]
+        hash: sha256:8923d735664ab0005d2d014a855aefce201017f6d017ba1474d4157116f7a09b
+        struct_hash: sha256:426834bf41a9b6c511a3acd7769dbc9ca4779414884dbc7826aeaad69164e197
+        doc_struct_hash: sha256:426834bf41a9b6c511a3acd7769dbc9ca4779414884dbc7826aeaad69164e197
+        lines: [1153, 1155]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -763,6 +779,14 @@ nodes:
           confidence: verified
           at: 2027-01-01T14:37:55.157165Z
           confirmed_at: 2027-01-01T14:37:55.525532Z
+          author: codex
+          superseded_by: e_802f5dbb
+        - id: e_802f5dbb
+          kind: contract
+          text: 只看结构化终止信号和可用正文。引擎预算估计可能包含推理和多次工具循环，不能按用量、字数或语言触发 API。审批、过滤和拒绝不应重试。
+          confidence: verified
+          at: 2027-01-02T07:27:40.35329Z
+          confirmed_at: 2027-01-02T07:27:40.768471Z
           author: codex
       keywords:
         - 短答
@@ -788,10 +812,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: visibleReplyFallback
-        hash: sha256:bdf6f24b0bc39596a4396d2ae46320666ce18b681592502cc9b0ece5fd4675ed
-        struct_hash: sha256:a573745f6c091aaf88b4df5fab916dd6abd607d3d65a910c292739d7e9cbe893
-        doc_struct_hash: sha256:a573745f6c091aaf88b4df5fab916dd6abd607d3d65a910c292739d7e9cbe893
-        lines: [1019, 1024]
+        hash: sha256:052b5e70223a662730dae9e20b26b0571ec0ecef8c9a4ca10693a9f653fe6301
+        struct_hash: sha256:65252bba37df585f34f3877dcbcc013816de4e7fa53221669d6dc7d7f150c613
+        doc_struct_hash: sha256:65252bba37df585f34f3877dcbcc013816de4e7fa53221669d6dc7d7f150c613
+        lines: [1177, 1185]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat.go#countToolCalls
@@ -1971,3 +1995,14 @@ nodes:
         lines: [2531, 2551]
       status: fresh
       since: 2026-12-29T05:10:51.868873Z
+    - id: chat/chat.go#visibleReplyRepairReason
+      level: function
+      anchor:
+        file: chat/chat.go
+        symbol: visibleReplyRepairReason
+        hash: sha256:40ee627f914739b529e89c3938a1acff33421aa9aaa09e39223025c29fe5c523
+        struct_hash: sha256:418c2b1b1326e1988dab277ca8f5e859ab3977e819c9f33eb2d6bae4fa430cbc
+        doc_struct_hash: sha256:4f46ed3ff8683f54815aad36c1d01370e5494ca0886fe22fb4cc88283e413dbc
+        lines: [1157, 1175]
+      status: fresh
+      since: 2027-01-02T07:27:28.227081Z

@@ -650,38 +650,34 @@ func TestEngineHealthAccounting(t *testing.T) {
 }
 
 func TestNeedsVisibleReplyRepair(t *testing.T) {
-	bad := &ai.TurnResult{
-		Text:                  "of",
-		OutputLikelyTruncated: true,
-		Usage:                 ai.Usage{OutputTokens: 4096},
+	for _, text := range []string{"42", "OK", "of", "已核对，无需修改。", "提交于 12:00"} {
+		for _, reason := range []string{"stop", "completed", "end_turn", "", "content_filter"} {
+			for _, tokens := range []int64{3999, 4000, 4001, 8192, 32000} {
+				r := &ai.TurnResult{Text: text, FinishReason: reason, OutputLikelyTruncated: true, Usage: ai.Usage{OutputTokens: tokens}}
+				if needsVisibleReplyRepair(r) {
+					t.Fatalf("unexpected rewrite for %q finish=%q usage=%d", text, reason, tokens)
+				}
+			}
+		}
 	}
-	if !needsVisibleReplyRepair(bad) {
-		t.Fatal("short visible fragment at output limit should be repaired")
+	for _, r := range []*ai.TurnResult{
+		{Text: "long but incomplete output", FinishReason: "max_output_tokens"},
+		{Text: "yes", FinishReason: "length"},
+		{Text: "partial", FinishReason: "agent_error"},
+		{Text: "", FinishReason: "token_limit"},
+		{Text: "  ", FinishReason: "stop"},
+		{Text: "", OutputLikelyTruncated: true},
+	} {
+		if !needsVisibleReplyRepair(r) {
+			t.Fatalf("incomplete result not repaired: %+v", r)
+		}
 	}
-	ok := &ai.TurnResult{
-		Text:                  "已更新 worker 名称。",
-		OutputLikelyTruncated: true,
-		Usage:                 ai.Usage{OutputTokens: 4096},
+	for _, r := range []*ai.TurnResult{nil, {PendingApproval: &ai.PendingApproval{}}, {FinishReason: "content_filter"}, {FinishReason: "refusal"}} {
+		if needsVisibleReplyRepair(r) {
+			t.Fatalf("no repair allowed for %+v", r)
+		}
 	}
-	if needsVisibleReplyRepair(ok) {
-		t.Fatal("complete non-trivial visible reply should not be repaired")
-	}
-	explicit := &ai.TurnResult{
-		Text:                  "这是一段很长、看起来基本完整但服务端明确标记达到输出上限的答复。",
-		OutputLikelyTruncated: true, FinishReason: "max_tokens",
-	}
-	if !needsVisibleReplyRepair(explicit) {
-		t.Fatal("explicit max_tokens finish must be repaired regardless of visible length")
-	}
-	normal := &ai.TurnResult{Text: "of", OutputLikelyTruncated: false}
-	if needsVisibleReplyRepair(normal) {
-		t.Fatal("short reply below output limit should not be repaired")
-	}
-	compatCap := &ai.TurnResult{Text: "现在", Usage: ai.Usage{OutputTokens: 4096}}
-	if !needsVisibleReplyRepair(compatCap) {
-		t.Fatal("short reply with 4000+ output tokens should be repaired even without finish_reason")
-	}
-	if !strings.Contains(visibleReplyFallback(&ai.TurnResult{}), "截断") {
+	if !strings.Contains(visibleReplyFallback(&ai.TurnResult{FinishReason: "length"}), "截断") {
 		t.Fatal("fallback should explain truncation")
 	}
 	toolFallback := visibleReplyFallback(&ai.TurnResult{Steps: []ai.Step{{
@@ -823,7 +819,7 @@ func TestStructuredTurnOutputPreservesJSONEscapes(t *testing.T) {
 	if visible != "第一行\n第二行\n第三行" {
 		t.Fatalf("visible output did not retain presentation repair: %q", visible)
 	}
-	truncated := &ai.TurnResult{Text: "of", OutputLikelyTruncated: true, Usage: ai.Usage{OutputTokens: 4000}}
+	truncated := &ai.TurnResult{Text: "of", FinishReason: "max_tokens", OutputLikelyTruncated: true}
 	if shouldRepairTurnOutput(truncated, true) || !shouldRepairTurnOutput(truncated, false) {
 		t.Fatal("structured output must keep schema-specific recovery at its caller boundary")
 	}
@@ -952,9 +948,10 @@ func TestActionAuditRecordsRecoveredToolCallAsSuccess(t *testing.T) {
 }
 
 func TestDegenerateReplyRepairUsesOneShotWithoutCapabilities(t *testing.T) {
-	engine := &fakeEngine{}
+	engine := &fakeEngine{reply: "42"}
 	orchestrator := &Orchestrator{engine: engine}
 	first := &ai.TurnResult{
+		Usage:                 ai.Usage{OutputTokens: 4096},
 		EngineSession:         "eino:chat:1:scope:initial",
 		OutputLikelyTruncated: true,
 		Steps:                 []ai.Step{{Kind: ai.StepToolCall, ToolName: "write", Result: `{"ok":true}`}},

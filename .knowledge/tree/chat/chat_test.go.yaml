@@ -266,10 +266,10 @@ nodes:
       anchor:
         file: chat/chat_test.go
         symbol: TestNeedsVisibleReplyRepair
-        hash: sha256:9f951e5884607dac0cf5323a1732c5811c0a358b7196059add4a60ee19298124
-        struct_hash: sha256:c3b9c15ccf7ca8c38766ec14e0eff02b10831ee541de36a584396ee62e55db05
-        doc_struct_hash: sha256:c3b9c15ccf7ca8c38766ec14e0eff02b10831ee541de36a584396ee62e55db05
-        lines: [397, 438]
+        hash: sha256:873d194c3943cb2cf160dc0c2cb9fde4da3dc288f3259f450001301368628530
+        struct_hash: sha256:868d1ee4aecce5a2128aff2f27bc7c025ca9f26aa8498d5e311b0afb2030ac46
+        doc_struct_hash: sha256:868d1ee4aecce5a2128aff2f27bc7c025ca9f26aa8498d5e311b0afb2030ac46
+        lines: [652, 689]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat_test.go#TestVisibleReplyRepairGetsFreshBudgetAfterDeadline
@@ -442,10 +442,10 @@ nodes:
       anchor:
         file: chat/chat_test.go
         symbol: TestDegenerateReplyRepairUsesOneShotWithoutCapabilities
-        hash: sha256:f76a931b6dafe9f261a483ab3b0c22c6b7fd93dc1517d541e95595ee7c914861
-        struct_hash: sha256:dd3242cbdc5bde149257e76e4f2a4a7de22e95503378c1707f2e435cf788406c
-        doc_struct_hash: sha256:dd3242cbdc5bde149257e76e4f2a4a7de22e95503378c1707f2e435cf788406c
-        lines: [954, 997]
+        hash: sha256:0240002a79ab1c2d50a25220846ea3043a0e29907d5e379828ed1aeaf176a83a
+        struct_hash: sha256:021126374765333dc077c594cab43d78e07e107bb205e88061042489bb4e331f
+        doc_struct_hash: sha256:021126374765333dc077c594cab43d78e07e107bb205e88061042489bb4e331f
+        lines: [950, 994]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat_test.go#containsString
@@ -734,3 +734,14 @@ nodes:
         lines: [1765, 1805]
       status: fresh
       since: 2027-01-01T13:56:22.631442Z
+    - id: chat/chat_test.go#TestStructuredTurnOutputPreservesJSONEscapes
+      level: function
+      anchor:
+        file: chat/chat_test.go
+        symbol: TestStructuredTurnOutputPreservesJSONEscapes
+        hash: sha256:d881cd865f3129946cbc943c498d78b0ca970d75ebc0a5f79c3a3456a334c226
+        struct_hash: sha256:5c072650b03e7aa5021e441e5d8ad8796f65939fb1b85938414dd02946568fb2
+        doc_struct_hash: sha256:5c072650b03e7aa5021e441e5d8ad8796f65939fb1b85938414dd02946568fb2
+        lines: [808, 826]
+      status: fresh
+      since: 2027-01-02T07:27:28.233709Z
