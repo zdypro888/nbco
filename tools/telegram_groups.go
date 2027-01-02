@@ -81,9 +81,9 @@ func telegramGroupTools(d Deps, u *store.User) []ai.Tool {
 			obj(map[string]any{
 				"group":       p("string", "群名、群名片段或 group_ref，可选；只有一个群时可省略"),
 				"date":        p("string", "按公司时区查询的日期 YYYY-MM-DD；默认今天"),
-				"since_hours": p("integer", "可选：改为查询最近 N 小时，优先于 date；最大 8760"),
-				"limit":       p("integer", "最多返回最新多少条，默认 80，最大 120"),
-				"cursor":      p("integer", "可选：上页返回的 next_cursor，用于继续读取更早消息"),
+				"since_hours": boundedIntParam("查询最近 N 小时，不能同时指定 date，最大 8760", 1, 24*365),
+				"limit":       boundedIntParam("最多返回最新多少条，默认 80，最大 120", 1, telegramGroupMessageToolLimit),
+				"cursor":      map[string]any{"type": "integer", "minimum": 0, "description": "上页返回的 next_cursor，用于继续读取更早消息"},
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -102,14 +102,14 @@ func telegramGroupTools(d Deps, u *store.User) []ai.Tool {
 				}
 				from, to, msg := telegramGroupMessageRange(args.Date, args.SinceHours, d.TZ)
 				if msg != "" {
-					return msg, nil
+					return rejectedToolResult("invalid_query", msg), nil
 				}
 				limit := args.Limit
-				if limit <= 0 {
+				if limit == 0 {
 					limit = 80
 				}
-				if limit > telegramGroupMessageToolLimit {
-					limit = telegramGroupMessageToolLimit
+				if limit < 1 || limit > telegramGroupMessageToolLimit || args.Cursor < 0 {
+					return rejectedToolResult("invalid_query", "limit 需为 1 到 120，cursor 不能为负数。"), nil
 				}
 				page, err := d.Store.ListChannelMessagesPage(ctx, telegramGroupChannel(g.ChatID), from, to, args.Cursor, limit)
 				if err != nil {
@@ -829,6 +829,9 @@ func telegramGroupMessageRange(date string, sinceHours int, tz *time.Location) (
 		tz = time.Local
 	}
 	now := time.Now()
+	if sinceHours < 0 || sinceHours > 0 && strings.TrimSpace(date) != "" {
+		return time.Time{}, time.Time{}, "since_hours 需为正数，不能与 date 同时使用。"
+	}
 	if sinceHours > 0 {
 		if sinceHours > 24*365 {
 			return time.Time{}, time.Time{}, "since_hours 不能超过 8760。"

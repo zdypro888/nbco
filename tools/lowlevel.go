@@ -40,7 +40,7 @@ func lowLevelTools(d Deps, u *store.User) []ai.Tool {
 			obj(map[string]any{
 				"sql":   p("string", "只读 SQL；允许 SELECT/WITH/SHOW/EXPLAIN；可使用 $1 参数占位"),
 				"args":  arr("string", "SQL 参数，按 $1/$2 顺序传入；需要数字时建议 SQL 里写 $1::bigint"),
-				"limit": p("integer", "最多返回行数，默认 50，最大 200"),
+				"limit": boundedIntParam("最多返回行数，默认 50，最大 200", 1, 200),
 			}, "sql"),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				if msg := checkLowLevelToolReady(d, u); msg != "" {

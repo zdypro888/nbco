@@ -39,8 +39,8 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 			}),
 
 		tool("list_action_turns", "查看最近 AI 动作轮次的意图、路由、可见工具和执行轨迹，用于诊断为什么没调用工具或某轮如何决策；它不是业务状态来源。普通用户只看自己，超管可 scope=all。", obj(map[string]any{
-			"scope": p("string", "self 或 all；all 仅超级管理员有效，默认 self"),
-			"limit": p("integer", "返回条数，默认20，最多80"),
+			"scope": enumP("all 仅超级管理员可用，默认 self", "self", "all"),
+			"limit": boundedIntParam("返回条数，默认20，最多80", 1, 80),
 		}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				if d.Store == nil {
@@ -54,21 +54,28 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 					return err.Error(), nil
 				}
 				limit := args.Limit
-				if limit <= 0 {
+				if limit == 0 {
 					limit = 20
 				}
-				if limit > 80 {
-					limit = 80
+				scope := strings.TrimSpace(args.Scope)
+				if scope == "" {
+					scope = "self"
+				}
+				if scope != "self" && scope != "all" || limit < 1 || limit > 80 {
+					return rejectedToolResult("invalid_query", "scope 支持 self 或 all，limit 为 1 到 80。"), nil
 				}
 				userID := u.ID
-				if u != nil && u.IsSuperadmin && strings.EqualFold(strings.TrimSpace(args.Scope), "all") {
+				if scope == "all" {
+					if !u.IsSuperadmin {
+						return rejectedToolResult("forbidden", "当前账号只能查询本人的动作记录。"), nil
+					}
 					userID = 0
 				}
 				items, err := d.Store.ListActionTurns(ctx, userID, limit)
 				if err != nil {
 					return "", err
 				}
-				return renderActionTurns(ctx, d.Store, d.TZ, items), nil
+				return fmt.Sprintf("动作记录 scope=%s，最近 %d 条以内。完整查询用 query_data 的 action_turns。\n%s", scope, limit, renderActionTurns(ctx, d.Store, d.TZ, items)), nil
 			}),
 
 		tool("list_system_activity", "查询系统真实工具调用流水，用来核实谁在什么时间做过什么、某项变更是否发生、最近是否有人执行或更新。它直接读取通用审计账本，不依赖任务、计划或专项活动是否创建；领域状态为空时不能代替本工具证明事情没发生。不确定工具名时留空筛选并查看最近记录。仅超级管理员可用。", obj(map[string]any{
@@ -76,8 +83,8 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 			"session_id":  p("integer", "可选：按会话内部 ID 精确筛选"),
 			"tool":        p("string", "可选：按工具名精确筛选，例如 update_my_profile"),
 			"query":       p("string", "可选：在工具名、参数、结果和员工名中进行文字检索"),
-			"since_hours": p("integer", "向前查询小时数，默认 24，最大 8760"),
-			"limit":       p("integer", "返回条数，默认 50，最大 200"),
+			"since_hours": boundedIntParam("向前查询小时数，默认 24，最大 8760", 1, 24*365),
+			"limit":       boundedIntParam("返回条数，默认 50，最大 200", 1, 200),
 		}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				if d.Store == nil {
@@ -94,19 +101,15 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
 				}
-				hours := args.SinceHours
-				if hours <= 0 {
+				hours, limit := args.SinceHours, args.Limit
+				if hours == 0 {
 					hours = 24
 				}
-				if hours > 24*365 {
-					hours = 24 * 365
-				}
-				limit := args.Limit
-				if limit <= 0 {
+				if limit == 0 {
 					limit = 50
 				}
-				if limit > 200 {
-					limit = 200
+				if hours < 1 || hours > 24*365 || limit < 1 || limit > 200 || args.UserID < 0 || args.SessionID < 0 {
+					return rejectedToolResult("invalid_query", "编号不能为负数，since_hours 为 1 到 8760，limit 为 1 到 200。"), nil
 				}
 				since := time.Now().Add(-time.Duration(hours) * time.Hour)
 				items, err := d.Store.ListAuditActivity(ctx, store.AuditActivityFilter{
@@ -116,7 +119,7 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				return renderSystemActivity(d.TZ, items), nil
+				return fmt.Sprintf("系统活动最近 %d 小时（自 %s），最多 %d 条。\n%s", hours, fmtTime(since, d.TZ), limit, renderSystemActivity(d.TZ, items)), nil
 			}),
 
 		tool("score_learning_candidates", "对待审核学习候选做一次确定性预评分：识别精确重复并标出文本相关候选；语义重复或冲突仍由 Agent 结合检索结果审核。", obj(map[string]any{
@@ -138,7 +141,7 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 
 		tool("list_knowledge_versions", "查看知识/规则/skill 的历史版本。用于确认某条记忆如何变化，以及回滚前核对。", obj(map[string]any{
 			"knowledge_id": p("integer", "知识/规则/skill ID"),
-			"limit":        p("integer", "返回条数，默认20"),
+			"limit":        boundedIntParam("返回条数，默认20，最多100", 1, 100),
 		}, "knowledge_id"),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -194,9 +197,9 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 				return fmt.Sprintf("已回滚 %s 到 v%d：%s", internalRef("知识", k.ID), args.Version, k.Title), nil
 			}),
 
-		tool("list_material_entities", "查看从公司资料里提取出的结构化实体/事实（客户、项目、合同、制度、联系人等）。", obj(map[string]any{
+		tool("list_material_entities", "查看从公司资料里提取出的结构化实体/事实。待处理的材料清单用 query_data 查 material_cases。", obj(map[string]any{
 			"entity_type": p("string", "实体类型，可选，如 customer/project/contract/policy/contact"),
-			"limit":       p("integer", "默认50"),
+			"limit":       boundedIntParam("默认50，最多200", 1, 200),
 		}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -254,7 +257,7 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 			}),
 
 		tool("list_org_groups", "列出组织组/项目组/部门。", obj(map[string]any{
-			"limit": p("integer", "默认100"),
+			"limit": boundedIntParam("默认100，最多200", 1, 200),
 		}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -334,7 +337,7 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 
 		tool("list_eval_cases", "列出对话回归测试用例。用于检查 Telegram 格式、工具调用纪律、隐私输出等质量红线。", obj(map[string]any{
 			"enabled_only": p("boolean", "只看启用用例，默认 true"),
-			"limit":        p("integer", "默认50"),
+			"limit":        boundedIntParam("默认50，最多200", 1, 200),
 		}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -405,9 +408,10 @@ func governanceTools(d Deps, u *store.User) []ai.Tool {
 
 func renderDecisionItems(items []*store.DecisionItem) string {
 	if len(items) == 0 {
-		return "（当前没有待决策事项）"
+		return "本人当前没有待决策事项。其他可见范围用 query_data 的 decisions 和 status=open 核实。"
 	}
 	var b strings.Builder
+	b.WriteString("本人待决策事项，最多 30 条。完整清单用 query_data 的 decisions 和 status=open，mine=true 限本人。\n")
 	for _, it := range items {
 		ref := ""
 		if it.RefID != nil && it.RefType != "" {

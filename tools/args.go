@@ -17,6 +17,10 @@ import (
 	"github.com/zdypro888/nbco/ai"
 )
 
+func boundedIntParam(desc string, lo, hi int) map[string]any {
+	return map[string]any{"type": "integer", "minimum": lo, "maximum": hi, "description": desc}
+}
+
 // withArgumentNormalization makes tool invocation tolerant of harmless model
 // serialization drift and rejects structurally invalid calls before approval,
 // audit, or business handlers run. The tool's JSON Schema remains the source of truth:

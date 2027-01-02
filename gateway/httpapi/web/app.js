@@ -1,7 +1,7 @@
 import { scheduleFilter, schedulePath, scheduleSection, scheduleResults, watchSchedules, frequency, scheduleActions, editSchedule } from "./schedules.js";
 import { newTaskBoard, taskScope, loadBoardPage, renderTaskBoard, renderTaskRows, watchTaskBoard, dispatchHTML, sendDispatch } from "./task-board.js";
 import { requestJSON, sessionTokenStore, newRequestID } from "./http-client.js";
-import { onShellEvent, restoreAppearance, setAppearance, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance } from "./shell.js";
+import { onShellEvent, restoreAppearance, setAppearance, pagesFor, renderShell, morePages, greeting, shortcuts, agenda, labelTables, statusAppearance, materialAppearance } from "./shell.js";
 import { bindWorkspaceTheme, shelf, choosePage, refreshPages, rememberPage, pageList, normalizeWorkspacePage, goalRequest, bindComposer, assistantScope, startPageDraft } from "./workspace.js";
 import { mountLogin } from "./login.js";
 import { composeTask } from "./task-compose.js";
@@ -21,7 +21,7 @@ import { inviteMember, openForm, showWorkerBinding, workerDownloads } from "./te
 
 import {
   newDirectory, moveDirectory, readDirectory, directorySearch, directoryPager,
-  memberRows, resourceRows, fileRows, ownMaterial, visibleMaterials, materialRows,
+  memberRows, resourceRows, fileRows, ownMaterial, visibleMaterials, materialRows, readMaterials, materialSummary, materialPager,
   findFile, setFileSelection, selectionList,
 } from "./library.js";
 
@@ -61,7 +61,7 @@ function createState() {
     notice: "",
     files: [],
     fileIntakes: [],
-    materials: [],
+    materialPage: null,
     selectedFiles: new Map(),
     directory: { files: newDirectory(), people: newDirectory() },
     materialDraft: { instruction: "", title: "整理公司资料", worker: "" },
@@ -451,36 +451,32 @@ function boardSummary() {
 // Let the goal, private inbox and pages open before heavier operational reads.
 // Never rebuild the text area (including an active IME composition) on completion.
 function renderHomeDetails(el) {
-	const materialCases = state.me?.is_superadmin ? (state.ops?.materials?.active || state.materials) : state.materials;
-	const pendingMaterials = materialCases.length;
+  const pendingMaterials = state.materialPage?.total;
   const workerRuns = state.me?.is_superadmin ? state.workerRuns : [];
   const activeSchedules = (state.schedules || []).filter(s => s.status === "active");
   const approvals = state.approvals || [];
-  const riskCount = state.me?.is_superadmin ? approvals.length : 0;
+  const riskCount = state.me?.is_superadmin && approvals.length ? approvals.length + (state.moreApprovals ? "+" : "") : 0;
   const decisions = state.decisions;
   const exceptions = productExceptionRows();
   const exceptionCount = exceptions.length;
-  const materialActions = canStartWorkflow() && visibleMaterials(state).some(item => ownMaterial(item, state.me.id))
-    ? `<button class="btn" data-action="batch-select-files">${icon("checks")}选中本页我的材料</button>${analysisActions()}`
-    : `<button class="btn" data-route="files">文件中心 ${icon("arrow-right")}</button>`;
   const evidence = state.ops?.recent_evidence || [];
   const summary = [
-    ["folder-up", "待处理材料", pendingMaterials, "files"],
+    ["folder-up", state.me.is_superadmin ? "全公司待处理材料" : "我的待处理材料", pendingMaterials == null ? "—" : `${pendingMaterials} 组`, "files"],
     ["bell", "未读通知", state.me.unread_notifications ?? 0, ""],
   ];
   if (state.me?.is_superadmin) {
     summary.push(["activity", "异常类别", state.ops ? exceptionCount : "—", "ops"]);
-    summary.push(["robot", "执行队列", workerRuns.length, "tasks"]);
+    summary.push(["robot", "执行队列", workerRuns.length + (state.moreWorkerRuns ? "+" : ""), "tasks"]);
   }
   el.querySelector("[data-home-main]").innerHTML = `
         ${riskCount ? queueSection("待确认高风险操作", riskCount, renderRiskRows(approvals)) : ""}
-        ${pendingMaterials ? queueSection("待处理材料", pendingMaterials, materialRows(state, canStartWorkflow(), directoryUI()), materialActions) : ""}
+        ${pendingMaterials ? materialQueue(true) : ""}
         <details class="home-fold" ${state.me.is_worker || state.boardMessage || !state.board.page ? "open" : ""}>
           <summary>任务看板 <span data-home-totals>${boardSummary()}</span>${icon("chevron-down")}</summary>
           ${boardSection()}
         </details>
         ${decisions.length ? `<details class="surface section decision-list">
-          <summary>待决策<span class="spacer"></span><span>${decisions.length === 50 ? "最近 50" : decisions.length} 项</span>${icon("chevron-down")}</summary>
+          <summary>我的待决策<span class="spacer"></span><span>${decisions.length}${state.moreDecisions ? "+" : ""} 项</span>${icon("chevron-down")}</summary>
           ${decisions.map(item => item.RefType === "task" && item.RefID ?
             `<button class="task-line" data-select-kind="task" data-id="${item.RefID}" aria-controls="inspector">
               <span class="task-main"><span class="task-title">${esc(item.Title)}</span>
@@ -490,7 +486,7 @@ function renderHomeDetails(el) {
         </details>` : ""}
         ${exceptionCount ? queueSection("运营异常", exceptionCount, renderProductExceptions(exceptions),
           `<button class="btn" data-route="ops">${icon("activity")}查看运维</button>`) : ""}
-        ${workerRuns.length ? queueSection("执行队列", workerRuns.length, renderWorkerRunRows(workerRuns.slice(0, 12))) : ""}
+        ${workerRuns.length ? queueSection("执行队列", workerRuns.length + (state.moreWorkerRuns ? "+" : ""), renderWorkerRunRows(workerRuns.slice(0, 12)), workerRuns.length > 12 ? '<button class="btn" data-route="tasks">查看更多</button>' : "") : ""}
         ${evidence.length ? `<details class="home-fold"><summary>近期工作记录 <span>${evidence.length} 条</span>${icon("chevron-down")}</summary>
           <div class="surface">${renderWorkEvidenceRows()}</div></details>` : ""}`;
   el.querySelector("[data-home-side]").innerHTML = `
@@ -499,7 +495,7 @@ function renderHomeDetails(el) {
         <section class="home-overview"><h2>工作概览</h2>
           ${summary.map(([ico, label, value, route]) =>
             `<button ${route ? `data-route="${route}"` : 'data-action="open-inbox"'}>${icon(ico)}${label}
-              <b ${route ? "" : "data-unread"}>${esc(value)}</b>${icon("chevron-right")}</button>`).join("")}
+              <b ${route === "files" ? "data-material-count" : route ? "" : "data-unread"}>${esc(value)}</b>${icon("chevron-right")}</button>`).join("")}
           ${state.me.can_review_programs || state.me.has_connections ?
             `<button data-extensions>${icon("tools")}工具与连接<b></b>${icon("chevron-right")}</button>` : ""}
         </section>`;
@@ -595,13 +591,7 @@ function renderWorkEvidenceRows() {
 }
 
 function materialStatusPill(status) {
-  const labels = {
-    received: ["amber", "待指令"], queued: ["blue", "已排队"], processing: ["blue", "处理中"],
-    needs_input: ["red", "需补充"], completed: ["green", "已完成"], ignored: ["", "已忽略"],
-		observed: ["blue", "已观察"], active: ["amber", "需跟进"], resolved: ["green", "已闭合"],
-		superseded: ["", "已替代"],
-  };
-  const [tone, label] = labels[status] || ["", status || "未知"];
+  const [tone, label] = materialAppearance(status);
   return `<span class="pill ${tone}">${esc(label)}</span>`;
 }
 
@@ -652,11 +642,61 @@ function renderRiskRows(approvals) {
   </div>`).join("");
 }
 
+function materialQueue(open) {
+  const page = state.materialPage;
+  if (!page) return "";
+  const { title, summary } = materialSummary(page);
+  const files = state.route === "files";
+  const allow = canStartWorkflow();
+  const selectable = allow && page.rows.some(item => ownMaterial(item, state.me.id));
+  const toggle = files && page.visibility === "company";
+  return `<details data-material-queue class="home-fold material-queue${files ? " surface" : ""}" ${open ? "open" : ""}>
+    <summary>${title}<span>${esc(summary)}</span>${icon("chevron-down")}</summary>
+    <div class="toolbar">
+      ${toggle ? `<button type="button" class="btn" data-action="material-scope">${page.mine ? "查看全公司" : "只看我的"}</button>` : ""}
+      ${selectable ? `<button type="button" class="btn" data-action="batch-select-files">${icon("checks")}选中本页我的材料</button>` : ""}
+      ${allow && (selectable || state.selectedFiles.size) ? analysisActions() : ""}
+      ${files ? "" : `<button class="btn" data-route="files">文件中心 ${icon("arrow-right")}</button>`}
+    </div>
+    ${page.total ? materialRows(state, allow, directoryUI()) : '<div role="status" class="empty">当前范围没有待处理材料。</div>'}
+    ${materialPager(page)}
+  </details>`;
+}
+
+// Only replace the queue. Do not discard an in-progress upload, IME input,
+// assistant draft or board selection when the user moves to another page.
+async function changeMaterialPage(button) {
+  const el = button.closest("[data-material-queue]");
+  const { controller, materialPage } = state;
+  if (!el || el.inert || !materialPage || state.workflowPending || state.uploads?.pending) return;
+  const toggle = button.dataset.action === "material-scope";
+  el.inert = true;
+  el.setAttribute("aria-busy", "true");
+  try {
+    const page = await readMaterials(api, Number(button.dataset.offset || 0), toggle ? !materialPage.mine : materialPage.mine);
+    if (controller.signal.aborted || !el.isConnected) return;
+    state.materialPage = page;
+    el.outerHTML = materialQueue(true);
+    const summary = root.querySelector("[data-material-queue] summary");
+    summary?.focus({ preventScroll: true });
+    if (summary?.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: "start" });
+    const count = root.querySelector("[data-material-count]");
+    if (count) count.textContent = `${page.total} 组`;
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    el.querySelector("[role=alert]")?.remove();
+    el.insertAdjacentHTML("beforeend", `<div class="result bad" role="alert">${esc(err.message)}</div>`);
+  } finally {
+    el.inert = false;
+    el.removeAttribute("aria-busy");
+  }
+}
+
 function renderFilesRoute() {
   const page = state.directory.files;
   const resume = state.uploads?.items.some(item => item.id);
   const batch = state.uploads?.items.length;
-  return `<section class="surface section file-library">
+  return `${materialQueue(false)}<section class="surface section file-library">
     <div class="section-head"><h2>我的文件</h2></div>
     <div class="upload-box">
       <label class="file-picker drop-zone">
@@ -803,9 +843,9 @@ function renderTasksRoute() {
   const admin = state.me?.is_superadmin;
   if (state.board.scope || state.board.exact) return boardSection();
   return `${boardSection()}
-    ${admin && state.workerRuns.length ? queueSection("Worker 执行队列", state.workerRuns.length, renderWorkerRunRows(state.workerRuns)) : ""}
+    ${admin && state.workerRuns.length ? queueSection("Worker 执行队列", state.workerRuns.length + (state.moreWorkerRuns ? "+" : ""), renderWorkerRunRows(state.workerRuns)) : ""}
     ${state.schedules.length ? scheduleOverview(state.schedules) : ""}
-    ${admin && state.workerRunHistory.length ? `<details class="worker-history"><summary>Worker 执行历史（${state.workerRunHistory.length}）</summary>
+    ${admin && state.workerRunHistory.length ? `<details class="worker-history"><summary>Worker 执行历史（${state.workerRunHistory.length}${state.moreWorkerRunHistory ? "+" : ""}）</summary>
       <div class="surface">${renderWorkerRunRows(state.workerRunHistory)}</div></details>` : ""}`;
 }
 
@@ -1727,6 +1767,7 @@ function renderLogsOnly() {
     return;
   }
   el.innerHTML = `
+    ${state.moreActionTurns ? `<p class="task-caption">仅展示最近 ${actionRows.length} 条动作记录</p>` : ""}
     <table class="log-table">
       <thead><tr><th>时间</th><th>来源</th><th>级别</th><th>消息</th><th>状态</th><th>工具/耗时</th></tr></thead>
       <tbody>${rows.map(l => `<tr><td>${l.time}</td><td>${esc(l.source)}</td><td>${logPill(l.level)}</td><td>${esc(l.message)}</td><td>${esc(l.status)}</td><td>${esc(l.duration)}</td></tr>`).join("")}</tbody>
@@ -1922,7 +1963,7 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
   renderApp();
   if (route === "command" || route === "tasks") watchTaskBoard(state, api, renderLiveBoard);
   try {
-    if (route === "files") await settleLoads("文件中心", [loadDirectory(route), loadAdminData(["workers", "capabilities"])]);
+    if (route === "files") await settleLoads("文件中心", [loadDirectory(route), loadMaterials(), loadAdminData(["workers", "capabilities"])]);
     else if (route === "tasks") await settleLoads("工作中心", [
       loadBoardPage(state.board, false, api), loadSchedules("active"),
       loadAdminData(state.me.is_superadmin ? ["workerRuns", "workerRunHistory"] : ["capabilities"]),
@@ -1974,7 +2015,7 @@ async function loadRoute(route, { taskID, scope, message = "", followups = false
 async function loadCommandData() {
   const parts = ["workerRuns", "workers", "decisions", "approvals", "ops"];
   if (!state.me?.is_superadmin) parts.push("capabilities");
-  await settleLoads("控制中心", [loadFiles(), loadBoardPage(state.board, true, api), loadSchedules("active"), loadAdminData(parts)]);
+  await settleLoads("控制中心", [loadMaterials(), loadBoardPage(state.board, true, api), loadSchedules("active"), loadAdminData(parts)]);
 }
 
 async function settleLoads(label, jobs) {
@@ -1986,11 +2027,10 @@ async function settleLoads(label, jobs) {
   throw new Error(`${label}部分数据加载失败：${first}${suffix}`);
 }
 
-async function loadFiles() {
-  const data = await api("/api/files?limit=40&since_hours=720");
-  state.files = data.files || [];
-  state.fileIntakes = data.intakes || [];
-  state.materials = data.materials || [];
+async function loadMaterials() {
+  const owner = state;
+  owner.materialPage = null;
+  owner.materialPage = await readMaterials(api);
 }
 
 async function loadSchedules(status = "active") {
@@ -2080,6 +2120,7 @@ async function loadActionLogs() {
     const data = await api(`/api/admin/action-turns${owner.me?.is_superadmin ? "?scope=all" : ""}`);
     if (owner !== state || version !== owner.logVersion || !owner.logsOpen) return;
     owner.actionTurns = data.turns || [];
+    owner.moreActionTurns = !!data.has_more;
     renderLogsOnly();
   } catch (err) {
     if (owner === state && version === owner.logVersion && err.name !== "AbortError") addLog("action", "WARN", err.message);
@@ -2156,15 +2197,15 @@ function watchWorkerPage(signal) {
 async function loadAdminData(parts) {
   const jobs = [];
   if (state.me?.is_superadmin && parts.includes("workerRuns")) {
-    jobs.push(api("/api/admin/worker-runs?scope=queue").then(d => { state.workerRuns = d.runs || []; }));
+    jobs.push(api("/api/admin/worker-runs?scope=queue").then(d => { state.workerRuns = d.runs || []; state.moreWorkerRuns = !!d.has_more; }));
   }
   if (state.me?.is_superadmin && parts.includes("workerRunHistory")) {
-    jobs.push(api("/api/admin/worker-runs?scope=history").then(d => { state.workerRunHistory = d.runs || []; }));
+    jobs.push(api("/api/admin/worker-runs?scope=history").then(d => { state.workerRunHistory = d.runs || []; state.moreWorkerRunHistory = !!d.has_more; }));
   }
   if (parts.includes("workers")) jobs.push(api(state.route === "workers" ? workerPageURL : "/api/admin/workers").then(setWorkerData));
   if (parts.includes("capabilities")) jobs.push(api("/api/admin/capabilities").then(d => { state.capabilities = d.capabilities || []; }));
-  if (parts.includes("decisions")) jobs.push(api("/api/admin/decisions").then(d => { state.decisions = d.decisions || []; }));
-  if (state.me?.is_superadmin && parts.includes("approvals")) jobs.push(api("/api/admin/approvals").then(d => { state.approvals = d.approvals || []; }));
+  if (parts.includes("decisions")) jobs.push(api("/api/admin/decisions").then(d => { state.decisions = d.decisions || []; state.moreDecisions = !!d.has_more; }));
+  if (state.me?.is_superadmin && parts.includes("approvals")) jobs.push(api("/api/admin/approvals").then(d => { state.approvals = d.approvals || []; state.moreApprovals = !!d.has_more; }));
   if (state.me?.is_superadmin && parts.includes("ops")) jobs.push(api("/api/admin/ops").then(d => { state.ops = d; state.currentModel = d.current_model || ""; state.modelObservation = d.model_observation; }));
   if (state.me?.is_superadmin && parts.includes("ai")) jobs.push(api("/api/admin/ai-settings").then(d => { state.ai = d; state.currentModel = d.current_model || ""; state.modelObservation = d.model_observation; }));
   if (state.me?.is_superadmin && parts.includes("learning")) {
@@ -2436,7 +2477,7 @@ async function uploadFiles() {
     const message = `已上传 ${ids.length} 个文件。`;
     try {
       if (owner.route !== "files") return;
-      await loadDirectory("files", newDirectory());
+      await Promise.all([loadDirectory("files", newDirectory()), loadMaterials()]);
       const added = ids.map((id, index) => owner.files.find(f => f.id === id) || {
         id, original_name: batch.items[index].file.name, size_bytes: batch.items[index].file.size,
       });
@@ -3131,6 +3172,8 @@ onShellEvent("click", async event => {
   } else if (action === "remove-analysis-file" || action === "clear-analysis") {
     const selected = [...state.selectedFiles.values()].filter(f => !btn.dataset.id || f.id === Number(btn.dataset.id));
     changeSelection(selected, false);
+  } else if (action === "material-page" || action === "material-scope") {
+    await changeMaterialPage(btn);
   } else if (action === "batch-select-files") {
     const mine = visibleMaterials(state).filter(item => ownMaterial(item, state.me.id));
     changeSelection(mine.flatMap(item => item.files), true);

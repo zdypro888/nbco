@@ -79,7 +79,10 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	params := r.URL.Query()
+	params, ok := listQuery(w, r, "scope", "limit", "before", "q", "since_hours")
+	if !ok {
+		return
+	}
 	scope := params.Get("scope")
 	search := strings.TrimSpace(params.Get("q"))
 	if (scope != "" && scope != "library") || utf8.RuneCountInString(search) > 200 || !utf8.ValidString(search) || strings.ContainsRune(search, 0) {
@@ -95,29 +98,15 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 		}
 		before = id
 	}
-	limit := 20
-	if raw := strings.TrimSpace(params.Get("limit")); raw != "" {
-		n, err := strconv.Atoi(raw)
-		if err != nil || n <= 0 {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "limit 必须是正整数"})
-			return
-		}
-		if n > 200 {
-			n = 200
-		}
-		limit = n
+	limit, err := boundedQueryInt(params.Get("limit"), 20, 1, 200, "limit")
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
 	}
-	sinceHours := 24 * 7
-	if raw := strings.TrimSpace(params.Get("since_hours")); raw != "" {
-		n, err := strconv.Atoi(raw)
-		if err != nil || n <= 0 {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "since_hours 必须是正整数"})
-			return
-		}
-		if n > 24*90 {
-			n = 24 * 90
-		}
-		sinceHours = n
+	sinceHours, err := boundedQueryInt(params.Get("since_hours"), 24*7, 1, 24*365, "since_hours")
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
 	}
 	recent := time.Now().Add(-time.Duration(sinceHours) * time.Hour)
 	since := recent
@@ -135,7 +124,7 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 	}
 	var intakes []store.FileIntake
 	if scope != "library" || (search == "" && before == 0) {
-		intakes, err = s.store.RecentFileIntakesByUser(r.Context(), u.ID, min(limit, 50), recent)
+		intakes, err = s.store.RecentUnsavedIntakes(r.Context(), u.ID, "", min(limit, 50), recent)
 		if err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取文件接收记录失败"})
 			return
@@ -143,9 +132,6 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 	}
 	intakeOut := make([]fileIntakeJSON, 0, len(intakes))
 	for _, in := range intakes {
-		if in.Status == store.FileIntakeSaved {
-			continue
-		}
 		intakeOut = append(intakeOut, fileIntakeJSON{
 			ID: in.ID, OriginalName: in.OriginalName, MIMEType: in.MIMEType,
 			SizeBytes: in.SizeBytes, Status: in.Status, ErrorCode: in.ErrorCode,
@@ -160,7 +146,11 @@ func (s *Server) handleListFiles(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"files": out, "next_before": next, "intakes": intakeOut, "materials": materials})
+	view := map[string]any{"files": out, "next_before": next, "intakes": intakeOut, "materials": materials, "visibility": "personal", "limit": limit, "intake_since": recent}
+	if !since.IsZero() {
+		view["files_since"] = since
+	}
+	writeJSON(w, http.StatusOK, view)
 }
 
 func (s *Server) handleUploadFile(w http.ResponseWriter, r *http.Request) {

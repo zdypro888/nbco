@@ -134,7 +134,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 		tool("list_users", "分页列出系统内用户目录，返回结构化 JSON。员工ID/user_id 是稳定业务编号，优先用于后续工具；姓名只是展示名，可能变化或重名。完整盘点时按 next_offset 继续，直到 has_more=false。",
 			obj(map[string]any{
 				"query":  p("string", "可选，按员工ID、姓名、human/worker 或状态筛选"),
-				"limit":  p("integer", "每页数量，默认 50，最大 100"),
+				"limit":  boundedIntParam("每页数量，默认 50，最大 100", 1, 100),
 				"offset": p("integer", "分页偏移，默认 0"),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
@@ -957,6 +957,19 @@ func renderUserDirectory(users []*store.User, currentID int64, stats map[int64]u
 			IsCurrent: other.ID == currentID, IsSuperadmin: other.IsSuperadmin, VisibleProfileCount: st.SelfIntro,
 			VisibleReviewCount: st.PeerReview,
 		})
+	}
+	if n := toolRowsWithinBudget(result.Users, 256); n < len(result.Users) {
+		if n == 0 {
+			return rejectedToolResult("oversize_row", "该目录条目超过输出上限，请改用 query_data 查看 users。")
+		}
+		for _, entry := range result.Users[n:] {
+			if entry.Kind == "worker" {
+				result.WorkerCount--
+			} else {
+				result.HumanCount--
+			}
+		}
+		result.Users = result.Users[:n]
 	}
 	result.HasMore = offset+len(result.Users) < total
 	if result.HasMore {

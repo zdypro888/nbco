@@ -16,7 +16,7 @@ func TestLexicalRowsAcrossSourcesDoesNotTurnDatabaseFailureIntoEmptyResult(t *te
 	s := openToolsTestStore(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err := lexicalRowsAcrossSources(ctx, Deps{Store: s}, &store.User{ID: 1, IsSuperadmin: true},
+	_, _, err := lexicalRowsAcrossSources(ctx, Deps{Store: s}, &store.User{ID: 1, IsSuperadmin: true},
 		[]string{"任务"}, []string{"tasks", "projects"}, 10, false)
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("err = %v", err)
@@ -25,10 +25,13 @@ func TestLexicalRowsAcrossSourcesDoesNotTurnDatabaseFailureIntoEmptyResult(t *te
 
 func TestLexicalRowsAcrossSourcesPreservesPartialSuccess(t *testing.T) {
 	s := openToolsTestStore(t)
-	rows, err := lexicalRowsAcrossSources(context.Background(), Deps{Store: s}, &store.User{ID: 1, IsSuperadmin: true},
+	rows, missing, err := lexicalRowsAcrossSources(context.Background(), Deps{Store: s}, &store.User{ID: 1, IsSuperadmin: true},
 		[]string{"不存在的检索词"}, []string{"tasks", "not_a_source"}, 10, false)
 	if err != nil {
 		t.Fatalf("one unavailable source must not discard successful sources: %v", err)
+	}
+	if len(missing) != 1 || missing[0] != "not_a_source" {
+		t.Fatalf("missing = %v", missing)
 	}
 	if rows == nil {
 		t.Fatal("successful empty result should remain distinguishable from total query failure")

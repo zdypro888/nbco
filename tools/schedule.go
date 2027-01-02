@@ -344,7 +344,7 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 		tool("list_schedules", "查看可见的定时提醒、计划推送和持久自动化；这些属于日程，不是普通工作任务。超级管理员查看全局队列。status 默认 active，也可查 done、cancelled 或 all。结果同时标明 optional/mandatory 接收策略；强制接收日程不能由收件人退订。返回稳定日程 ID、状态和触发时间；修改已有日程使用 update_schedule，停止才使用 cancel_schedule；逐次投递结果可用 query_data(source=deliveries) 深挖。",
 			obj(map[string]any{
 				"status": enumP("状态筛选，可省略", store.ScheduleActive, store.ScheduleDone, store.ScheduleCancelled, "all"),
-				"limit":  p("integer", "最多返回条数，默认100，最大500"),
+				"limit":  boundedIntParam("最多返回条数，默认100，最大500", 1, 500),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -358,22 +358,31 @@ func scheduleTools(d Deps, u *store.User) []ai.Tool {
 				switch status {
 				case "", store.ScheduleActive, store.ScheduleDone, store.ScheduleCancelled, "all":
 				default:
-					return "status 只能是 active、done、cancelled 或 all。", nil
+					return rejectedToolResult("invalid_filter", "status 只能是 active、done、cancelled 或 all。"), nil
+				}
+				if status == "" {
+					status = store.ScheduleActive
 				}
 				limit := args.Limit
-				if limit <= 0 {
+				if limit == 0 {
 					limit = 100
-				} else if limit > 500 {
-					limit = 500
+				}
+				if limit < 1 || limit > 500 {
+					return rejectedToolResult("invalid_query", "limit 为 1 到 500。"), nil
 				}
 				scs, err := d.Store.SchedulesVisible(ctx, u.ID, u.IsSuperadmin, status, limit)
 				if err != nil {
 					return "", err
 				}
-				if len(scs) == 0 {
-					return "（无定时提醒或自动化）", nil
+				scope := "本人可见"
+				if u.IsSuperadmin {
+					scope = "全公司"
 				}
 				var b strings.Builder
+				fmt.Fprintf(&b, "%s日程 status=%s，最多 %d 条。完整查询用 query_data 的 schedules，投递情况查 deliveries。\n", scope, status, limit)
+				if len(scs) == 0 {
+					return b.String() + "当前范围没有匹配的定时提醒或自动化。", nil
+				}
 				for i := range scs {
 					sc := &scs[i]
 					refLabel := "提醒"

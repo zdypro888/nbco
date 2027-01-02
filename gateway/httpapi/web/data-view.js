@@ -1,4 +1,5 @@
-import { statusAppearance } from "./shell.js";
+import { statusAppearance, materialAppearance } from "./shell.js";
+import { materialSummary } from "./library.js";
 
 // The page stores column choices, never rows. Reads belong to the current
 // ihtml mount (including its auth renewal and cancellation on destroy).
@@ -52,8 +53,12 @@ export function recordLink(field, id) {
 }
 
 export function cellValue(source, field, value, format) {
-  if (source === "tasks" && field === "status" && typeof value === "string" && value) {
-    return statusAppearance(value)[1];
+  if (field === "status" && typeof value === "string" && value) {
+    if (source === "tasks") return statusAppearance(value)[1];
+    if (source === "material_cases" || source === "work_evidence") return materialAppearance(value)[1];
+  }
+  if (source === "material_cases" && field === "files" && Array.isArray(value)) {
+    return value.map(file => file.original_name).join("、") || "—";
   }
   return viewValue(value, format);
 }
@@ -63,6 +68,13 @@ export function cellValue(source, field, value, format) {
 export function viewScope(spec, response, search) {
   const filters = spec.filters || [];
   const parts = ["数据范围"];
+  const scope = { company: "全公司", personal: "仅本人", authorized: "我可查看的记录" };
+  const mine = response.filters?.mine === "true";
+  if (mine) parts.push(scope.personal);
+  else if (Object.hasOwn(scope, response.visibility)) parts.push(scope[response.visibility]);
+  if (response.source === "material_cases" && Number.isSafeInteger(response.file_links)) {
+    parts.push(materialSummary({ ...response, mine }).summary);
+  }
   const lines = [response.source_description || response.source];
   if (filters.length) parts.push(`${filters.length} 项固定筛选`);
   for (const { field, value } of filters) {
@@ -165,18 +177,22 @@ function showView(node, client, spec) {
       explanation.replaceChildren(...info.lines.map(line => element("div", line)));
       scope.hidden = false;
       const rows = data.rows.slice(0, pageSize);
-      const more = data.rows.length > pageSize;
+      const total = Number.isSafeInteger(data.total) ? data.total : null;
+      const more = total == null ? data.rows.length > pageSize : start + rows.length < total;
       const capped = more && start + pageSize > 10000;
       next.disabled = !more || capped;
-      status.textContent = rows.length ? `第 ${start + 1}–${start + rows.length} 条${capped ? " · 请缩小搜索范围" : ""}` : "本页无记录";
-      content.replaceChildren(rows.length ? table(spec, rows) : element("p", query ? "没有匹配的记录，试试其他关键词。" : "当前范围内暂无记录。"));
+      const range = rows.length ? `第 ${start + 1}–${start + rows.length} 条` : "本页无记录";
+      status.textContent = range + (total == null ? "" : ` · 共 ${total} 条`) + (capped ? " · 请缩小搜索范围" : "");
+      const empty = total > 0 ? "本页已无记录，请返回上一页。" : query ? "没有匹配的记录，试试其他关键词。" : "当前范围内暂无记录。";
+      content.replaceChildren(rows.length ? table(spec, rows) : element("p", empty));
       content.scrollLeft = 0;
     } catch (err) {
       if (signal.aborted) return;
       scope.hidden = true;
       explanation.replaceChildren();
       const denied = [401, 403, 404].includes(err.status);
-      content.replaceChildren(element("p", denied ? "数据源已不可用或当前账号无权查看。" : "暂时无法读取数据，请重试。"));
+      const reason = err.status === 400 ? "查询条件无效，请核对数据源的字段和可选值。" : "暂时无法读取数据，请重试。";
+      content.replaceChildren(element("p", denied ? "数据源已不可用或当前账号无权查看。" : reason));
       status.textContent = "读取失败";
       refresh.textContent = "重试";
       next.disabled = true;

@@ -155,19 +155,57 @@ export function fileRows(state, allowSelect, ui) {
   }).join("");
 }
 
+const materialLimit = 8;
+
+export async function readMaterials(api, offset = 0, mine = false) {
+  const params = new URLSearchParams({ "filter.active": "true", limit: materialLimit, offset });
+  if (mine) params.set("filter.mine", "true");
+  const page = await api(`/api/data/material_cases?${params}`);
+  if (!Array.isArray(page.rows) || page.offset !== offset || !Number.isSafeInteger(page.total) ||
+      !Number.isSafeInteger(page.mine_total) || !Number.isSafeInteger(page.file_links)) {
+    throw Error("未能核对材料数量，请刷新页面。");
+  }
+  // Another user may have processed the last entries while we paged.
+  if (offset && !page.rows.length) return readMaterials(api, 0, mine);
+  const rows = page.rows.map(row => ({
+    ...row, id: row.case_id,
+    files: row.files.map(file => ({ ...file, id: file.file_id })),
+  }));
+  return { ...page, rows, mine };
+}
+
 export function ownMaterial(item, userID) {
-  return item.source !== "workflow" && !item.task_id && item.owner_id === userID && item.files?.length > 0;
+  return item.owner_action !== false && item.source !== "workflow" && !item.task_id && !item.worker_run_id &&
+    item.owner_id === userID && item.files?.length > 0;
 }
 
 export function visibleMaterials(state) {
-  const rows = state.me.is_superadmin ? state.ops?.materials?.active : null;
-  return (rows || state.materials).slice(0, 12);
+  return state.materialPage?.rows || [];
+}
+
+export function materialSummary(page) {
+  const company = page.visibility === "company" && !page.mine;
+  const title = company ? "全公司待处理材料" : "我的待处理材料";
+  const summary = `${page.total} 组 · ${page.file_links} 个文件` + (company ? ` · 我的 ${page.mine_total} 组` : "");
+  return { title, summary };
+}
+
+export function materialPager(page) {
+  if (!page.offset && !page.has_more) return "";
+  const end = page.offset + page.rows.length;
+  const capped = end > 10000 && page.has_more;
+  return `<footer class="board-pager" aria-label="待处理材料翻页">
+    <span role="status">第 ${page.offset + 1}–${end} 组，共 ${page.total} 组${capped ? " · 已达翻页上限" : ""}</span>
+    <button type="button" class="btn" data-action="material-page" data-offset="${Math.max(0, page.offset - materialLimit)}" ${page.offset ? "" : "disabled"}>上一页</button>
+    <button type="button" class="btn" data-action="material-page" data-offset="${end}" ${page.has_more && !capped ? "" : "disabled"}>下一页</button>
+  </footer>`;
 }
 
 export function materialRows(state, allowSelect, { esc, fmtTime, materialStatusPill }) {
   return visibleMaterials(state).map(item => {
     const files = item.files || [];
-    const title = item.title || files.map(f => f.original_name).join("、") || "未命名材料";
+    const names = files.map(f => f.original_name).join("、");
+    const title = item.title || names || "未命名材料";
     const own = ownMaterial(item, state.me.id);
     const selected = own && files.every(f => state.selectedFiles.has(f.id));
     const tag = own ? "button" : "div";
@@ -176,7 +214,7 @@ export function materialRows(state, allowSelect, { esc, fmtTime, materialStatusP
       ${allowSelect && own ? `<input type="checkbox" aria-label="选择 ${esc(title)}" data-action="toggle-material" data-id="${item.id}" ${selected ? "checked" : ""}>` : ""}
       <${tag} class="directory-main" ${own ? `data-select-kind="file" data-id="${files[0].id}" aria-pressed="${active}" aria-controls="inspector"` : ""}>
         <strong>${esc(title)}</strong>
-        ${item.instruction ? `<span class="task-caption">${esc(item.instruction)}</span>` : ""}
+        ${names && names !== title ? `<span class="task-caption">${esc(names)}</span>` : ""}
         <span class="task-caption">#${item.id} · ${esc(item.owner_name || state.me.name)} · ${files.length} 个文件 · ${fmtTime(item.created_at)}</span>
       </${tag}>
       <div class="directory-side">${materialStatusPill(item.status)}

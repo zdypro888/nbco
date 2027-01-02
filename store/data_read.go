@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // ErrInvalidDataQuery marks caller-correctable query validation failures.
@@ -18,11 +20,16 @@ var ErrInvalidDataQuery = errors.New("数据查询参数无效")
 // It is intentionally not a database table catalog: credentials, raw storage
 // paths, model secrets, and migration state never enter this surface.
 type DataSource struct {
-	Name           string   `json:"name"`
-	Description    string   `json:"description"`
-	Fields         []string `json:"fields"`
-	SuperadminOnly bool     `json:"superadmin_only,omitempty"`
+	Name           string              `json:"name"`
+	Description    string              `json:"description"`
+	Fields         []string            `json:"fields"`
+	SuperadminOnly bool                `json:"superadmin_only,omitempty"`
+	Visibility     string              `json:"visibility"`
+	FilterValues   map[string][]string `json:"filter_values,omitempty"`
 }
+
+// MaxDataOffset bounds deep scans consistently across the agent and HTTP API.
+const MaxDataOffset = 10000
 
 type DataReadQuery struct {
 	Source  string
@@ -37,6 +44,7 @@ type DataReadQuery struct {
 
 type dataSourceDef struct {
 	DataSource
+	personalOnly      bool // non-admin scope is restricted to the current user
 	query             string
 	order             string
 	semanticID        string
@@ -46,11 +54,11 @@ type dataSourceDef struct {
 }
 
 var dataSourceOrder = []string{
-	"users", "identities", "profiles", "permissions", "workers", "worker_sessions", "worker_capabilities",
+	"users", "identities", "profiles", "permissions", "workers", "worker_runs", "worker_sessions", "worker_capabilities",
 	"roles", "org_groups", "projects", "tasks", "task_updates", "work_evidence",
-	"files", "file_intakes", "file_chunks", "schedules", "deliveries", "notification_deliveries", "external_action_receipts",
+	"material_cases", "files", "file_intakes", "file_chunks", "schedules", "deliveries", "notification_deliveries", "external_action_receipts",
 	"domain_outbox_events", "telegram_inbound_updates", "telegram_delivery_parts", "worker_llm_calls", "knowledge", "learning_candidates",
-	"goals", "milestones", "campaigns", "decisions", "events", "conversation_turns", "action_turns", "chat_messages",
+	"goals", "milestones", "campaigns", "decisions", "pending_approvals", "events", "conversation_turns", "action_turns", "chat_messages",
 	"telegram_groups", "material_entities", "script_tools", "eval_cases", "audit_activity",
 }
 
@@ -59,6 +67,11 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "users", Description: "成员目录；所有人可见稳定用户ID和名称，动态 info 仅本人、超管或持有 view_self_intro 授权者可见。",
 			Fields: []string{"user_id", "name", "status", "is_superadmin", "is_worker", "owner_id", "worker_last_seen", "info", "created_at"},
+			FilterValues: map[string][]string{
+				"is_worker":     {"true", "false"},
+				"is_superadmin": {"true", "false"},
+				"status":        {UserActive, UserDisabled},
+			},
 		},
 		query: `WITH RECURSIVE ` + effectiveActiveGrantsCTE + `
 		SELECT jsonb_build_object(
@@ -82,10 +95,11 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "identities", Description: "IM身份与稳定用户ID绑定；普通用户只能看自己的绑定，超管可看全部。",
 			Fields: []string{"provider", "external_id", "user_id", "chat_ref"},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
 			'provider', i.provider, 'external_id', i.external_id,
 			'user_id', i.user_id, 'chat_ref', i.chat_ref
-		) AS item, NULL::timestamptz AS sort_at, i.user_id AS sort_id
+		) AS item, NULL::timestamptz AS sort_at, ROW(i.user_id, i.provider, i.external_id) AS sort_id
 		FROM identities i WHERE $2 OR i.user_id = $1`,
 	},
 	"profiles": {
@@ -132,6 +146,10 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "workers", Description: "AI Worker状态；普通用户只看自己的worker，超管可看全部。",
 			Fields: []string{"worker_id", "name", "status", "owner_id", "is_superadmin", "last_seen", "created_at"},
+			FilterValues: map[string][]string{
+				"is_superadmin": {"true", "false"},
+				"status":        {UserActive, UserDisabled},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'worker_id', u.id, 'name', u.name, 'status', u.status,
@@ -140,6 +158,22 @@ var dataSourceDefs = map[string]dataSourceDef{
 		) AS item, u.updated_at AS sort_at, u.id AS sort_id
 		FROM users u WHERE u.is_worker AND ($2 OR u.owner_id = $1 OR u.id = $1)`,
 		semanticID: "worker_id", semanticFields: []string{"name", "status"},
+	},
+	"worker_runs": {
+		DataSource: DataSource{
+			Name: "worker_runs", Description: "工作机执行记录。active=true 查执行队列，completed 仅代表执行结束，outcome 记录结果，验收查 tasks。成员仅本人发起，超管可看全部。",
+			Fields: []string{"run_id", "task_id", "worker_id", "requested_by", "mine", "executor", "active", "status", "outcome", "attempts", "created_at", "updated_at", "completed_at"},
+			FilterValues: map[string][]string{
+				"status": {WorkerRunQueued, WorkerRunClaimed, WorkerRunRetryWait, WorkerRunAwaitingInput, WorkerRunCompleted, WorkerRunCancelled},
+				"mine":   {"true", "false"}, "active": {"true", "false"},
+			},
+		},
+		personalOnly: true,
+		query: `SELECT jsonb_build_object(
+            'run_id',id,'task_id',task_id,'worker_id',worker_id,'requested_by',requested_by,
+            'mine',requested_by=$1,'executor',executor,'active',` + workerQueueSQL + `,'status',status,
+            'outcome',outcome,'attempts',attempts,'created_at',created_at,'updated_at',updated_at,'completed_at',completed_at
+        ) AS item,updated_at AS sort_at,id AS sort_id FROM worker_runs WHERE $2 OR requested_by=$1`,
 	},
 	"worker_sessions": {
 		DataSource: DataSource{
@@ -204,7 +238,8 @@ var dataSourceDefs = map[string]dataSourceDef{
 	"projects": {
 		DataSource: DataSource{
 			Name: "projects", Description: "项目；普通用户只看自己创建或参与任务的项目，超管可看全部。",
-			Fields: []string{"project_id", "name", "description", "creator_id", "status", "created_at", "updated_at"},
+			Fields:       []string{"project_id", "name", "description", "creator_id", "status", "created_at", "updated_at"},
+			FilterValues: map[string][]string{"status": {ProjectActive, ProjectArchived}},
 		},
 		query: `SELECT jsonb_build_object(
 			'project_id', p.id, 'name', p.name, 'description', p.description,
@@ -222,14 +257,19 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"tasks": {
 		DataSource: DataSource{
-			Name: "tasks", Description: "任务清单。成员可以查看自己分配、负责或参与的任务。超级管理员可以查看全部任务。",
-			Fields: []string{"task_id", "project_id", "parent_id", "assigner_id", "assignee_id", "title", "goal", "description", "acceptance", "kind", "priority", "deadline", "status", "depends_on", "milestone_id", "created_at", "updated_at"},
+			Name: "tasks", Description: "任务清单。done 是已提交待验收，accepted 才是验收通过。awaiting_my_review=true 限本人需要验收，含受托验收。my_open_work=true 限本人负责或协作的在办任务。成员可看自己分配、负责或参与的任务，超管可看全部。",
+			Fields: []string{"task_id", "project_id", "parent_id", "assigner_id", "assignee_id", "title", "goal", "description", "acceptance", "kind", "priority", "deadline", "status", "my_open_work", "awaiting_my_review", "depends_on", "milestone_id", "created_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"status":       {TaskPending, TaskInProgress, TaskAwaitingInput, TaskDone, TaskAccepted, TaskSplit, TaskCancelled},
+				"my_open_work": {"true", "false"}, "awaiting_my_review": {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'task_id', t.id, 'project_id', t.project_id, 'parent_id', t.parent_id,
 			'assigner_id', t.assigner_id, 'assignee_id', t.assignee_id,
 			'title', t.title, 'goal', t.goal, 'description', t.description,
 			'acceptance', t.acceptance, 'kind', t.kind, 'priority', t.priority, 'deadline', t.deadline,
+			'my_open_work', (` + taskMineSQL + `), 'awaiting_my_review', (` + taskAwaitingReviewSQL + `),
 			'status', t.status, 'depends_on', t.depends_on, 'milestone_id', t.milestone_id,
 			'created_at', t.created_at, 'updated_at', t.updated_at
 		) AS item, t.updated_at AS sort_at, t.id AS sort_id
@@ -242,6 +282,9 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "task_updates", Description: "任务清单、过程汇报、附件说明、产物说明和验收结果的统一事实流。",
 			Fields: []string{"update_id", "task_id", "kind", "author_id", "content", "done", "outcome", "task_kind", "reason", "file_id", "created_at"},
+			FilterValues: map[string][]string{
+				"done": {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'update_id', 'progress:' || p.id::text, 'task_id', p.task_id,
@@ -298,6 +341,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 				"worker_run_id", "source_message_id", "confidence", "event_at", "created_by",
 				"created_at", "updated_at",
 			},
+			FilterValues: map[string][]string{"status": {WorkEvidenceObserved, WorkEvidenceActive, WorkEvidenceResolved, WorkEvidenceSuperseded, WorkEvidenceIgnored}},
 		},
 		query: `SELECT jsonb_build_object(
 			'evidence_id', e.id, 'source_type', e.source_type,
@@ -347,19 +391,51 @@ var dataSourceDefs = map[string]dataSourceDef{
 			return "chat_messages\x00" + messageID, true
 		},
 	},
+	"material_cases": {
+		DataSource: DataSource{
+			Name: "material_cases", Description: "待处理材料/文件的业务清单。active=true 对应控制中心全部未结组，owner_action=true 表示等待所有者处理的未派发材料，mine=true 限本人。按组计数，file_links 为关联文件数，非去重内容数。成员仅本人，超管可看全公司。",
+			Fields: []string{"case_id", "owner_id", "owner_name", "mine", "source", "title", "status", "active", "owner_action", "task_id", "file_count", "files", "created_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"status": {MaterialReceived, MaterialQueued, MaterialProcessing, MaterialNeedsInput, MaterialCompleted, MaterialIgnored},
+				"mine":   {"true", "false"}, "active": {"true", "false"}, "owner_action": {"true", "false"},
+			},
+		},
+		personalOnly: true,
+		query: `SELECT jsonb_build_object(
+            'case_id',m.id,'owner_id',m.owner_id,'owner_name',u.name,'mine',m.owner_id=$1,
+            'source',split_part(m.source,':',1),'title',m.title,'status',m.status,
+            'active',` + materialActiveSQL + `,'owner_action',` + materialOwnerActionSQL + `,
+            'task_id',m.task_id,'file_count',a.n,'files',coalesce(a.files,'[]'::jsonb),
+            'created_at',m.created_at,'updated_at',m.updated_at
+        ) AS item, m.id AS sort_id, m.updated_at AS sort_at
+        FROM material_cases m JOIN users u ON u.id=m.owner_id
+        CROSS JOIN LATERAL (
+            SELECT count(*) AS n,jsonb_agg(jsonb_build_object('file_id',f.id,'original_name',f.original_name,
+                   'mime_type',f.mime_type,'size_bytes',f.size_bytes) ORDER BY f.id) AS files
+            FROM material_case_files cf JOIN files f ON f.id=cf.file_id WHERE cf.case_id=m.id
+        ) a
+        WHERE $2 OR m.owner_id=$1`,
+		semanticID: "case_id", semanticFields: []string{"title", "status"},
+	},
 	"files": {
 		DataSource: DataSource{
-			Name: "files", Description: "文件信息。成员可以查看自己上传或可见任务引用的文件。结果不含存储路径和哈希。",
-			Fields: []string{"file_id", "source", "original_name", "mime_type", "size_bytes", "created_by", "content_index_status", "content_chunk_count", "content_index_truncated", "vector_index_status", "created_at"},
+			Name: "files", Description: "文件库和技术索引。mine=true 限本人上传。成员可见本人或任务引用文件，超管可看全部。无索引任务为 not_indexed。业务待处理查 material_cases 的 active=true。",
+			Fields: []string{"file_id", "source", "original_name", "mime_type", "size_bytes", "created_by", "mine", "content_index_status", "content_chunk_count", "content_index_truncated", "vector_index_status", "created_at"},
+			FilterValues: map[string][]string{
+				"content_index_truncated": {"true", "false"},
+				"content_index_status":    {"pending", "processing", "indexed", "empty", "unsupported", "failed", "not_indexed"},
+				"vector_index_status":     {"pending", "processing", "indexed", "unavailable", "failed", "not_indexed"},
+				"mine":                    {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'file_id', f.id, 'source', f.source, 'original_name', f.original_name,
 			'mime_type', f.mime_type, 'size_bytes', f.size_bytes,
-			'created_by', f.created_by,
-			'content_index_status', COALESCE(fi.status, 'pending'),
+			'created_by', f.created_by, 'mine', COALESCE(f.created_by=$1, false),
+			'content_index_status', COALESCE(fi.status, 'not_indexed'),
 			'content_chunk_count', COALESCE(fi.chunk_count, 0),
 			'content_index_truncated', COALESCE(fi.truncated, FALSE),
-			'vector_index_status', COALESCE(fi.vector_status, 'pending'),
+			'vector_index_status', COALESCE(fi.vector_status, 'not_indexed'),
 			'created_at', f.created_at
 		) AS item, f.created_at AS sort_at, f.id AS sort_id
 			FROM files f LEFT JOIN file_content_indexes fi ON fi.file_id = f.id
@@ -380,11 +456,16 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"file_intakes": {
 		DataSource: DataSource{
-			Name: "file_intakes", Description: "每次文件接收尝试及真实结果；普通用户只看自己的接收记录。",
-			Fields: []string{"intake_id", "user_id", "source", "original_name", "mime_type", "size_bytes", "status", "error_code", "error_message", "file_id", "created_at", "updated_at"},
+			Name: "file_intakes", Description: "文件接收尝试。saved 只代表接收成功。成员仅本人，超管可看全部。业务待处理查 material_cases 的 active=true。",
+			Fields: []string{"intake_id", "user_id", "mine", "source", "original_name", "mime_type", "size_bytes", "status", "error_code", "error_message", "file_id", "created_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"status": {FileIntakePending, FileIntakeSaved, FileIntakeFailed},
+				"mine":   {"true", "false"},
+			},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
-			'intake_id', i.id, 'user_id', i.user_id, 'source', i.source,
+			'intake_id', i.id, 'user_id', i.user_id, 'mine', i.user_id=$1, 'source', i.source,
 			'original_name', i.original_name, 'mime_type', i.mime_type,
 			'size_bytes', i.size_bytes, 'status', i.status,
 			'error_code', i.error_code, 'error_message', i.error_message,
@@ -426,6 +507,11 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "schedules", Description: "定时任务和自动化。成员可以查看自己创建或发给自己的提醒，也能查看生效中的全员提醒及自己有投递记录的全员提醒。",
 			Fields: []string{"schedule_id", "title", "kind", "message", "fire_at", "interval_s", "status", "last_fired", "target", "targets_viewer", "delivery_enabled", "recipient_policy", "mode", "daily_at", "weekdays", "created_by", "source_kind", "source_key", "created_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"targets_viewer":   {"true", "false"},
+				"delivery_enabled": {"true", "false"},
+				"status":           {ScheduleActive, ScheduleDone, ScheduleCancelled},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 				'schedule_id', s.id, 'title', s.title, 'kind', s.kind, 'message', s.message,
@@ -456,7 +542,8 @@ var dataSourceDefs = map[string]dataSourceDef{
 	"deliveries": {
 		DataSource: DataSource{
 			Name: "deliveries", Description: "定时消息的逐人投递结果；普通用户看发给自己或自己创建的投递。",
-			Fields: []string{"delivery_id", "schedule_id", "user_id", "mode", "title", "message", "result_text", "status", "attempts", "last_error", "occurrence_at", "delivered_at", "created_at", "updated_at"},
+			Fields:       []string{"delivery_id", "schedule_id", "user_id", "mode", "title", "message", "result_text", "status", "attempts", "last_error", "occurrence_at", "delivered_at", "created_at", "updated_at"},
+			FilterValues: map[string][]string{"status": {"pending", "processing", "delivered", "suppressed", "failed", "cancelled"}},
 		},
 		query: `SELECT jsonb_build_object(
 			'delivery_id', d.id, 'schedule_id', d.schedule_id, 'user_id', d.user_id,
@@ -474,6 +561,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "notification_deliveries", Description: "外部通知的逐次幂等投递边界；仅超级管理员可读，用于核对已确认、失败和结果不确定的消息。",
 			Fields:         []string{"delivery_key", "user_id", "status", "attempts", "started_at", "delivered_at", "last_error", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {NotificationDeliveryStarted, NotificationDeliveryDelivered, NotificationDeliveryFailed}},
 		},
 		query: `SELECT jsonb_build_object(
 			'delivery_key', d.delivery_key, 'user_id', d.user_id,
@@ -489,6 +577,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "external_action_receipts", Description: "外部渠道直达动作的幂等执行凭据；仅超级管理员可读，用于核对命令是否已领取、完成或中断。",
 			Fields:         []string{"action_key", "kind", "status", "last_error", "started_at", "completed_at", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {ExternalActionStarted, ExternalActionCompleted, ExternalActionFailed}},
 		},
 		query: `SELECT jsonb_build_object(
 			'action_key', r.action_key, 'kind', r.kind, 'status', r.status,
@@ -503,6 +592,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "domain_outbox_events", Description: "领域状态转换产生的可靠副作用队列；仅超级管理员可读，用于核对事实是否已进入外部投递链路。",
 			Fields:         []string{"event_id", "occurrence_key", "topic", "status", "attempts", "available_at", "claimed_at", "claim_owner", "completed_at", "last_error", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {DomainOutboxPending, DomainOutboxProcessing, DomainOutboxDone, DomainOutboxFailed}},
 		},
 		query: `SELECT jsonb_build_object(
 			'event_id', e.id, 'occurrence_key', e.occurrence_key, 'topic', e.topic,
@@ -518,6 +608,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "telegram_inbound_updates", Description: "Telegram 入站持久队列的处理状态；仅超级管理员可读，不暴露消息正文。",
 			Fields:         []string{"update_id", "status", "attempts", "available_at", "claimed_at", "claim_owner", "processed_at", "last_error", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {TelegramInboundPending, TelegramInboundProcessing, TelegramInboundDone, TelegramInboundFailed}},
 		},
 		query: `SELECT jsonb_build_object(
 			'update_id', u.update_id, 'status', u.status, 'attempts', u.attempts,
@@ -532,6 +623,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "telegram_delivery_parts", Description: "Telegram 长消息逐分片投递回执；仅超级管理员可读，用于定位部分送达和不确定结果。",
 			Fields:         []string{"delivery_key", "part_index", "part_count", "chat_id", "status", "telegram_message_id", "delivered_at", "last_error", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {TelegramDeliveryStarted, TelegramDeliveryDelivered, TelegramDeliveryFailed}},
 		},
 		query: `SELECT jsonb_build_object(
 			'delivery_key', p.delivery_key, 'part_index', p.part_index,
@@ -547,6 +639,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "worker_llm_calls", Description: "Worker 内置智能体的模型请求回执；仅超级管理员可读，不暴露请求或响应正文。",
 			Fields:         []string{"worker_id", "request_id", "status", "http_status", "last_error", "started_at", "completed_at", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {WorkerLLMCallStarted, WorkerLLMCallCompleted, WorkerLLMCallFailed}},
 		},
 		query: `SELECT jsonb_build_object(
 			'worker_id', c.worker_id, 'request_id', c.request_id, 'status', c.status,
@@ -561,6 +654,10 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "knowledge", Description: "共享事实和skill；策略规则仅超管可全量读取。",
 			Fields: []string{"knowledge_id", "title", "content", "tags", "author_id", "kind", "pinned", "active", "created_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"pinned": {"true", "false"},
+				"active": {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'knowledge_id', k.id, 'title', k.title, 'content', k.content,
@@ -575,6 +672,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "learning_candidates", Description: "待治理或已发布的学习候选；仅超级管理员可读。",
 			Fields:         []string{"candidate_id", "kind", "scope", "title", "content", "tags", "evidence", "confidence", "status", "source_type", "source_ref", "value_score", "review_note", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues:   map[string][]string{"status": {LearningStatusPending, LearningStatusPublished, LearningStatusRejected}},
 		},
 		query: `SELECT jsonb_build_object(
 			'candidate_id', c.id, 'kind', c.kind, 'scope', c.scope,
@@ -590,7 +688,8 @@ var dataSourceDefs = map[string]dataSourceDef{
 	"goals": {
 		DataSource: DataSource{
 			Name: "goals", Description: "战略目标；普通用户只看自己负责或有参与任务归因的目标。",
-			Fields: []string{"goal_id", "title", "description", "owner_id", "deadline", "status", "created_at", "updated_at"},
+			Fields:       []string{"goal_id", "title", "description", "owner_id", "deadline", "status", "created_at", "updated_at"},
+			FilterValues: map[string][]string{"status": {GoalActive, GoalAchieved, GoalArchived}},
 		},
 		query: `SELECT jsonb_build_object(
 			'goal_id', g.id, 'title', g.title, 'description', g.description,
@@ -606,7 +705,8 @@ var dataSourceDefs = map[string]dataSourceDef{
 	"milestones": {
 		DataSource: DataSource{
 			Name: "milestones", Description: "战略里程碑；继承所属目标的可见范围。",
-			Fields: []string{"milestone_id", "goal_id", "title", "description", "deadline", "status", "created_at", "updated_at"},
+			Fields:       []string{"milestone_id", "goal_id", "title", "description", "deadline", "status", "created_at", "updated_at"},
+			FilterValues: map[string][]string{"status": {GoalActive, GoalAchieved, GoalArchived}},
 		},
 		query: `SELECT jsonb_build_object(
 			'milestone_id', m.id, 'goal_id', m.goal_id, 'title', m.title,
@@ -623,7 +723,8 @@ var dataSourceDefs = map[string]dataSourceDef{
 	"campaigns": {
 		DataSource: DataSource{
 			Name: "campaigns", Description: "资料收集活动及完成统计；普通用户只看自己创建或自己作为目标的活动。",
-			Fields: []string{"campaign_id", "title", "instruction", "required_fields", "status", "created_by", "total", "completed", "pending", "created_at", "updated_at"},
+			Fields:       []string{"campaign_id", "title", "instruction", "required_fields", "status", "created_by", "total", "completed", "pending", "created_at", "updated_at"},
+			FilterValues: map[string][]string{"status": {DataCampaignActive, DataCampaignClosed, DataCampaignCancelled}},
 		},
 		query: `SELECT jsonb_build_object(
 			'campaign_id', c.id, 'title', c.title, 'instruction', c.instruction,
@@ -641,23 +742,43 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"decisions": {
 		DataSource: DataSource{
-			Name: "decisions", Description: "决策队列；普通用户只看自己的队列，超管可看全部。",
-			Fields: []string{"decision_id", "owner_id", "kind", "title", "detail", "ref_type", "ref_id", "priority", "status", "created_at", "updated_at"},
+			Name: "decisions", Description: "已登记的决策队列。待决策用 status=open，按关联任务当前状态核实。待验收任务直接查 tasks。mine=true 限本人。成员仅本人，超管可看全部。",
+			Fields: []string{"decision_id", "owner_id", "mine", "kind", "title", "detail", "ref_type", "ref_id", "priority", "status", "created_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"status": {"open", "closed"},
+				"mine":   {"true", "false"},
+			},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
-			'decision_id', d.id, 'owner_id', d.owner_id, 'kind', d.kind,
+			'decision_id', d.id, 'owner_id', d.owner_id, 'mine', d.owner_id=$1, 'kind', d.kind,
 			'title', d.title, 'detail', d.detail, 'ref_type', d.ref_type,
 			'ref_id', d.ref_id, 'priority', d.priority, 'status', d.status,
 			'created_at', d.created_at, 'updated_at', d.updated_at
 		) AS item, d.updated_at AS sort_at, d.id AS sort_id
-		FROM decision_items d WHERE $2 OR d.owner_id = $1`,
+		FROM decision_items d WHERE ($2 OR d.owner_id = $1) AND ` + liveDecisionSQL,
 		semanticID: "decision_id", semanticFields: []string{"kind", "title", "detail", "ref_type", "status"},
+	},
+	"pending_approvals": {
+		DataSource: DataSource{
+			Name: "pending_approvals", Description: "仍在有效期内、待用户确认的高风险操作。仅超管可查看，不含操作参数。任务待验收查 tasks，待决策查 decisions。",
+			Fields:         []string{"approval_id", "user_id", "mine", "tool", "expires_at"},
+			FilterValues:   map[string][]string{"mine": {"true", "false"}},
+			SuperadminOnly: true,
+		},
+		order: "ASC",
+		query: `SELECT jsonb_build_object(
+            'approval_id',p.id,'user_id',p.user_id,'mine',p.user_id=$1,'tool',p.tool,'expires_at',p.expires_at
+        ) AS item,p.expires_at AS sort_at,p.id AS sort_id FROM pending_approvals p
+        JOIN users u ON u.id=p.user_id WHERE $2 AND p.expires_at>now()`,
 	},
 	"events": {
 		DataSource: DataSource{
 			Name: "events", Description: "领域事件及 AI 处理结果；普通用户只看由自己决策的事件。",
-			Fields: []string{"event_id", "source_key", "kind", "decider_id", "detail", "notification_required", "status", "outcome", "reply", "delivery_mode", "attempts", "last_error", "created_at", "handled_at"},
+			Fields:       []string{"event_id", "source_key", "kind", "decider_id", "detail", "notification_required", "status", "outcome", "reply", "delivery_mode", "attempts", "last_error", "created_at", "handled_at"},
+			FilterValues: map[string][]string{"status": {"pending", "processing", "done", "failed"}},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
 			'event_id', e.id, 'source_key', e.source_key, 'kind', e.kind, 'decider_id', e.decider_id,
 			'detail', e.detail, 'notification_required', e.notification_required,
@@ -673,7 +794,12 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "conversation_turns", Description: "交互 Agent 轮次的执行与渠道交付生命周期；普通用户只看自己的轮次，超管可看全部。",
 			Fields: []string{"conversation_turn_id", "user_id", "session_id", "channel", "user_message_id", "assistant_message_id", "status", "delivery_status", "result", "attempts", "delivery_attempts", "last_error", "started_at", "completed_at", "delivered_at", "updated_at"},
+			FilterValues: map[string][]string{
+				"status":          {"running", "awaiting_approval", "completed", "failed"},
+				"delivery_status": {"pending", "delivered", "failed"},
+			},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
 			'conversation_turn_id', t.id, 'user_id', t.user_id, 'session_id', t.session_id,
 			'channel', t.channel, 'user_message_id', t.user_message_id,
@@ -690,7 +816,11 @@ var dataSourceDefs = map[string]dataSourceDef{
 		DataSource: DataSource{
 			Name: "action_turns", Description: "AI动作轮次与工具证据；普通用户只看自己的轮次，超管可看全部。",
 			Fields: []string{"turn_id", "conversation_turn_id", "user_id", "session_id", "channel", "user_text", "reply", "requires_action", "intent", "expected_tools", "evidence", "outcome", "tool_count", "success_tool_count", "created_at"},
+			FilterValues: map[string][]string{
+				"requires_action": {"true", "false"},
+			},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
 			'turn_id', a.id, 'conversation_turn_id', a.conversation_turn_id,
 			'user_id', a.user_id, 'session_id', a.session_id,
@@ -713,6 +843,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 				"context_eligible", "previous_role", "previous_content", "created_at",
 			},
 		},
+		personalOnly: true,
 		query: `SELECT jsonb_build_object(
 			'chat_message_id', m.id, 'session_id', m.session_id,
 			'session_user_id', cs.user_id, 'channel', cs.channel,
@@ -743,6 +874,9 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "telegram_groups", Description: "Telegram群接入状态；仅超管可读。",
 			Fields:         []string{"chat_id", "title", "type", "status", "listen", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues: map[string][]string{
+				"listen": {"true", "false"},
+			},
 		},
 		query: `SELECT k.value::jsonb AS item,
 			COALESCE((k.value::jsonb ->> 'updated_at')::timestamptz, 'epoch'::timestamptz) AS sort_at,
@@ -752,7 +886,7 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 	"material_entities": {
 		DataSource: DataSource{
-			Name: "material_entities", Description: "从资料中提取的结构化实体和证据；仅超管可读。",
+			Name: "material_entities", Description: "资料中提取的结构化实体和证据，仅超管可读。业务待处理查 material_cases 的 active=true。",
 			Fields:         []string{"entity_id", "file_id", "entity_type", "name", "content", "evidence", "confidence", "created_by", "created_at", "updated_at"},
 			SuperadminOnly: true,
 		},
@@ -770,6 +904,9 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "script_tools", Description: "动态脚本工具的定义与测试状态；仅超级管理员可读，源码和测试哈希不进入向量。",
 			Fields:         []string{"script_tool_id", "name", "description", "runtime", "input_schema", "enabled", "required_action", "last_test_result", "last_test_ok", "created_by", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues: map[string][]string{
+				"enabled": {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'script_tool_id', s.id, 'name', s.name, 'description', s.description,
@@ -786,6 +923,9 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "eval_cases", Description: "对话回归用例与最近运行；仅超级管理员可读。",
 			Fields:         []string{"eval_case_id", "name", "channel", "user_input", "assertions", "enabled", "created_by", "created_at", "updated_at"},
 			SuperadminOnly: true,
+			FilterValues: map[string][]string{
+				"enabled": {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'eval_case_id', c.id, 'name', c.name, 'channel', c.channel,
@@ -801,6 +941,9 @@ var dataSourceDefs = map[string]dataSourceDef{
 			Name: "audit_activity", Description: "全局工具调用事实流水；仅超管可读，凭据已在写入时脱敏。",
 			Fields:         []string{"audit_id", "user_id", "session_id", "tool", "args", "result", "ok", "created_at"},
 			SuperadminOnly: true,
+			FilterValues: map[string][]string{
+				"ok": {"true", "false"},
+			},
 		},
 		query: `SELECT jsonb_build_object(
 			'audit_id', a.id, 'user_id', a.user_id, 'session_id', a.session_id,
@@ -812,6 +955,44 @@ var dataSourceDefs = map[string]dataSourceDef{
 	},
 }
 
+func (def dataSourceDef) describe(isSuperadmin bool) DataSource {
+	source := def.DataSource
+	switch {
+	case isSuperadmin:
+		source.Visibility = "company"
+	case def.personalOnly:
+		source.Visibility = "personal"
+	default:
+		source.Visibility = "authorized"
+	}
+	return source
+}
+
+// VisibleDataSource returns exactly the same metadata that is enforced when
+// reading, including for generated pages and empty results.
+func VisibleDataSource(name string, isSuperadmin bool) (DataSource, bool) {
+	def, ok := dataSourceDefs[name]
+	if !ok || (def.SuperadminOnly && !isSuperadmin) {
+		return DataSource{}, false
+	}
+	return def.describe(isSuperadmin), true
+}
+
+// ValidateFilter rejects an invalid choice before it can look like a verified
+// zero. Only closed sets have enumerations. Free text remains exact.
+func (source DataSource) ValidateFilter(field, value string) error {
+	if !slices.Contains(source.Fields, field) {
+		return fmt.Errorf("%w: 数据源 %s 不支持字段 %s，可用字段 %s", ErrInvalidDataQuery, source.Name, field, strings.Join(source.Fields, ", "))
+	}
+	if allowed := source.FilterValues[field]; len(allowed) > 0 && !slices.Contains(allowed, value) {
+		return fmt.Errorf("%w: %s.%s 仅支持 %s", ErrInvalidDataQuery, source.Name, field, strings.Join(allowed, ", "))
+	}
+	if utf8.RuneCountInString(value) > 1000 || strings.ContainsRune(value, 0) || !utf8.ValidString(value) {
+		return fmt.Errorf("%w: %s.%s 需为不含空字符的有效文本，最多 1000 字", ErrInvalidDataQuery, source.Name, field)
+	}
+	return nil
+}
+
 func DataSources(isSuperadmin bool) []DataSource {
 	out := make([]DataSource, 0, len(dataSourceOrder))
 	for _, name := range dataSourceOrder {
@@ -819,7 +1000,7 @@ func DataSources(isSuperadmin bool) []DataSource {
 		if def.SuperadminOnly && !isSuperadmin {
 			continue
 		}
-		out = append(out, def.DataSource)
+		out = append(out, def.describe(isSuperadmin))
 	}
 	return out
 }
@@ -1003,10 +1184,53 @@ func semanticJSONScalar(raw json.RawMessage) (string, bool) {
 	return text, true
 }
 
+// DataPage describes one exact selection. Counts cover the filtered, visible
+// result, even if the page is empty or the last page is exactly full.
+type DataPage struct {
+	Source         string            `json:"source"`
+	Description    string            `json:"source_description"`
+	Visibility     string            `json:"visibility"`
+	Filters        map[string]string `json:"filters,omitempty"`
+	Total          int               `json:"total"`
+	MineTotal      *int              `json:"mine_total,omitempty"`
+	FileLinks      *int              `json:"file_links,omitempty"`
+	Offset         int               `json:"offset"`
+	Limit          int               `json:"limit"`
+	Rows           []json.RawMessage `json:"rows"`
+	Count          int               `json:"count"`
+	NextOffset     int               `json:"next_offset"`
+	HasMore        bool              `json:"has_more"`
+	PageFull       bool              `json:"page_full"`
+	RefineRequired bool              `json:"refine_required,omitempty"`
+}
+
+// Trim adjusts the cursor to what was actually returned, including when an
+// agent's output budget is smaller than the SQL page.
+func (p *DataPage) Trim(count int) {
+	p.Rows = p.Rows[:count]
+	p.Count = count
+	p.NextOffset = p.Offset + count
+	p.HasMore = p.NextOffset < p.Total
+	p.PageFull = count == p.Limit
+	p.RefineRequired = p.HasMore && p.NextOffset > MaxDataOffset
+}
+
+func (s *Store) ReadDataPage(ctx context.Context, userID int64, isSuperadmin bool, q DataReadQuery) (*DataPage, error) {
+	return s.readData(ctx, userID, isSuperadmin, q, true)
+}
+
 // ReadData executes a structured query over one curated read model. Visibility
 // is embedded in each source query before search and filters are applied, so a
 // filter cannot turn into a side channel for hidden rows or fields.
 func (s *Store) ReadData(ctx context.Context, userID int64, isSuperadmin bool, q DataReadQuery) ([]json.RawMessage, error) {
+	page, err := s.readData(ctx, userID, isSuperadmin, q, false)
+	if err != nil {
+		return nil, err
+	}
+	return page.Rows, nil
+}
+
+func (s *Store) readData(ctx context.Context, userID int64, isSuperadmin bool, q DataReadQuery, counts bool) (*DataPage, error) {
 	name := strings.TrimSpace(q.Source)
 	def, ok := dataSourceDefs[name]
 	if !ok || (def.SuperadminOnly && !isSuperadmin) {
@@ -1015,34 +1239,25 @@ func (s *Store) ReadData(ctx context.Context, userID int64, isSuperadmin bool, q
 	q.Terms = cleanWorkspaceFilterValues(q.Terms, nil, 8)
 	q.EntityIDs = cleanWorkspaceFilterValues(q.EntityIDs, nil, 500)
 	if len(q.EntityIDs) > 0 && def.semanticID == "" {
-		return nil, fmt.Errorf("数据源 %s 不支持稳定ID候选回读", name)
+		return nil, fmt.Errorf("%w: 数据源 %s 不支持稳定ID候选回读", ErrInvalidDataQuery, name)
 	}
 	maxLimit := 100
-	if len(q.EntityIDs) > 0 {
+	if !counts || len(q.EntityIDs) > 0 { // internal ranking and ID rechecks use a bounded candidate pool
 		maxLimit = 500
 	}
-	if q.Limit <= 0 {
+	if q.Limit == 0 {
 		q.Limit = 30
-	} else if q.Limit > maxLimit {
-		q.Limit = maxLimit
 	}
-	if q.Offset < 0 {
-		q.Offset = 0
-	}
-	if q.Offset > 10_000 {
-		q.Offset = 10_000
-	}
-	fieldSet := make(map[string]bool, len(def.Fields))
-	for _, field := range def.Fields {
-		fieldSet[field] = true
+	if q.Limit < 1 || q.Limit > maxLimit || q.Offset < 0 || q.Offset > MaxDataOffset {
+		return nil, fmt.Errorf("%w: limit 需在 1 到 %d 之间，offset 需在 0 到 10000 之间", ErrInvalidDataQuery, maxLimit)
 	}
 	if len(q.Filters) > 20 {
 		return nil, fmt.Errorf("%w: 单次最多使用 20 个精确过滤字段", ErrInvalidDataQuery)
 	}
 	filterKeys := make([]string, 0, len(q.Filters))
-	for key := range q.Filters {
-		if !fieldSet[key] {
-			return nil, fmt.Errorf("%w: 数据源 %s 不支持字段 %s；可用字段：%s", ErrInvalidDataQuery, name, key, strings.Join(def.Fields, ", "))
+	for key, value := range q.Filters {
+		if err := def.ValidateFilter(key, value); err != nil {
+			return nil, err
 		}
 		filterKeys = append(filterKeys, key)
 	}
@@ -1050,7 +1265,7 @@ func (s *Store) ReadData(ctx context.Context, userID int64, isSuperadmin bool, q
 
 	args := []any{userID, isSuperadmin, q.Terms}
 	var sql strings.Builder
-	fmt.Fprintf(&sql, "WITH caller AS (SELECT $1::bigint AS user_id, $2::boolean AS is_superadmin), visible AS (%s) SELECT item FROM visible WHERE ", def.query)
+	fmt.Fprintf(&sql, "WITH caller AS (SELECT $1::bigint AS user_id, $2::boolean AS is_superadmin), visible AS (%s), matched AS NOT MATERIALIZED (SELECT * FROM visible WHERE ", def.query)
 	sql.WriteString(`(cardinality($3::text[]) = 0 OR EXISTS (
 		 SELECT 1 FROM unnest($3::text[]) AS q(term)
 		 WHERE strpos(lower(visible.item::text), lower(q.term)) > 0
@@ -1060,11 +1275,7 @@ func (s *Store) ReadData(ctx context.Context, userID int64, isSuperadmin bool, q
 		fmt.Fprintf(&sql, " AND visible.item ->> '%s' = ANY($%d::text[])", def.semanticID, len(args))
 	}
 	for _, key := range filterKeys {
-		value := q.Filters[key]
-		if runes := []rune(value); len(runes) > 1000 {
-			value = string(runes[:1000])
-		}
-		args = append(args, value)
+		args = append(args, q.Filters[key])
 		fmt.Fprintf(&sql, " AND visible.item ->> '%s' = $%d", key, len(args))
 	}
 	order := strings.ToUpper(strings.TrimSpace(def.order))
@@ -1072,20 +1283,50 @@ func (s *Store) ReadData(ctx context.Context, userID int64, isSuperadmin bool, q
 		order = "DESC"
 	}
 	args = append(args, q.Limit, q.Offset)
-	fmt.Fprintf(&sql, " ORDER BY sort_at %s NULLS LAST, sort_id DESC LIMIT $%d OFFSET $%d", order, len(args)-1, len(args))
-
+	ordering := " ORDER BY sort_at " + order + " NULLS LAST, sort_id DESC"
+	fmt.Fprintf(&sql, "), page AS (SELECT * FROM matched%s LIMIT $%d OFFSET $%d) ", ordering, len(args)-1, len(args))
+	if counts {
+		// A single statement keeps counts and rows on one snapshot. The
+		// planner can count without projecting large text/JSON for every
+		// row. Candidate retrieval takes the cheap page-only branch below.
+		mine, links := "NULL::bigint", "NULL::bigint"
+		if slices.Contains(def.Fields, "mine") {
+			mine = `count(*) FILTER (WHERE item->>'mine'='true')`
+		}
+		if slices.Contains(def.Fields, "file_count") {
+			links = `coalesce(sum((item->>'file_count')::int),0)`
+		}
+		fmt.Fprintf(&sql, `SELECT totals.*,page.item FROM
+           (SELECT count(*),%s,%s FROM matched) totals LEFT JOIN page ON TRUE`, mine, links)
+	} else {
+		sql.WriteString("SELECT item FROM page")
+	}
+	sql.WriteString(ordering)
 	rows, err := s.pool.Query(ctx, sql.String(), args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	out := make([]json.RawMessage, 0, q.Limit)
+	desc := def.describe(isSuperadmin)
+	page := &DataPage{Source: name, Description: desc.Description, Visibility: desc.Visibility, Filters: q.Filters,
+		Limit: q.Limit, Offset: q.Offset, Rows: make([]json.RawMessage, 0, q.Limit)}
 	for rows.Next() {
 		var raw []byte
-		if err := rows.Scan(&raw); err != nil {
+		if counts {
+			err = rows.Scan(&page.Total, &page.MineTotal, &page.FileLinks, &raw)
+		} else {
+			err = rows.Scan(&raw)
+		}
+		if err != nil {
 			return nil, err
 		}
-		out = append(out, append(json.RawMessage(nil), raw...))
+		if raw != nil {
+			page.Rows = append(page.Rows, json.RawMessage(raw))
+		}
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	page.Trim(len(page.Rows))
+	return page, nil
 }

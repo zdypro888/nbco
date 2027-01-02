@@ -5,9 +5,24 @@ import (
 	"encoding/json"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/zdypro888/nbco/ai"
 )
+
+// Paginated JSON reads must advance by complete rows that fit inside the
+// tool result, not by the original database limit. Include JSON escaping.
+func toolRowsWithinBudget[T any](rows []T, overhead int) int {
+	remaining := toolOutputLimit - overhead
+	for i, row := range rows {
+		encoded, err := json.Marshal(row)
+		remaining -= utf8.RuneCount(encoded) + 1
+		if err != nil || remaining < 0 {
+			return i
+		}
+	}
+	return len(rows)
+}
 
 // ToolResultEnvelope is the machine-readable lifecycle returned by generic
 // tool boundaries. The message remains suitable for model and UI display; the

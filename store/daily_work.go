@@ -30,6 +30,7 @@ type DailyWork struct {
 	FollowupHints int             `json:"followup_hints,omitempty"`
 	Followups     int             `json:"followups,omitempty"`
 	Sources       []string        `json:"sources,omitempty"`
+	SourceFilter  string          `json:"source_filter,omitempty"`
 	Total         int             `json:"total"`
 	Overdue       int             `json:"overdue"`
 	Input         int             `json:"input"`
@@ -128,7 +129,7 @@ func (s *Store) TodayForSource(ctx context.Context, userID int64, limit, offset 
 		return nil, err
 	}
 	defer rows.Close()
-	work := DailyWork{Items: []DailyWorkItem{}}
+	work := DailyWork{Items: []DailyWorkItem{}, SourceFilter: source}
 	for rows.Next() {
 		var item DailyWorkItem
 		var id *int64

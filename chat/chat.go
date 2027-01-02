@@ -3325,12 +3325,13 @@ func (o *Orchestrator) recentFileContext(ctx context.Context, u *store.User) str
 	if o == nil || o.store == nil || u == nil {
 		return ""
 	}
-	fs, err := o.store.RecentFilesForConversation(ctx, u.ID, "private", 8, time.Now().Add(-24*time.Hour))
+	since := time.Now().Add(-24 * time.Hour)
+	fs, err := o.store.RecentFilesForConversation(ctx, u.ID, "private", 8, since)
 	if err != nil {
 		slog.Warn("最近上传文件加载失败，本轮跳过", "user", u.ID, "err", err)
 		return ""
 	}
-	intakes, err := o.store.RecentFileIntakesForConversation(ctx, u.ID, "private", 8, time.Now().Add(-24*time.Hour))
+	intakes, err := o.store.RecentUnsavedIntakes(ctx, u.ID, "private", 8, since)
 	if err != nil {
 		slog.Warn("最近文件接收流水加载失败，本轮跳过", "user", u.ID, "err", err)
 		return ""
@@ -3340,19 +3341,16 @@ func (o *Orchestrator) recentFileContext(ctx context.Context, u *store.User) str
 	}
 	var b strings.Builder
 	if len(fs) > 0 {
-		b.WriteString("\n[最近上传文件·待用户指令]\n")
-		b.WriteString("这些文件已进入系统文件队列，构成当前用户的近期文件上下文。不要凭文件名臆测内容；仅在当前目标确实指向这些文件时，根据工具定义自行规划读取、派工、处理或发送。\n")
+		b.WriteString("\n[本人非群聊文件·近24小时最多8条]\n")
+		b.WriteString("仅用于解析近期文件指代。入库和索引情况不能说明业务处理进度。不要凭文件名臆测内容；仅在当前目标确实指向这些文件时，根据工具定义自行规划读取、派工、处理或发送。\n")
 		for _, f := range fs {
 			fmt.Fprintf(&b, "- #%d %s（%s，%s，%s）\n", f.ID, f.OriginalName, textfmt.FormatBytes(f.SizeBytes), f.MIMEType, f.CreatedAt.In(o.tz).Format("01-02 15:04"))
 		}
 	}
 	failures := 0
 	for _, in := range intakes {
-		if in.Status == store.FileIntakeSaved {
-			continue
-		}
 		if failures == 0 {
-			b.WriteString("\n[最近文件接收失败·没有文件内容]\n")
+			b.WriteString("\n[本人非群聊文件接收中或失败·近24小时最多8条]\n")
 			b.WriteString("以下记录没有系统 file_id，不能读取、分析或声称已经收到。只能使用当前入口实际提供的恢复动作，或请用户重新上传；不得编造命令、链接或文件内容。\n")
 		}
 		fmt.Fprintf(&b, "- %s（%s）status=%s；原因=%s；时间=%s\n",
@@ -3411,6 +3409,7 @@ func (o *Orchestrator) systemPrompt(ctx context.Context, u *store.User, channel 
 	b.WriteString("- 让工具定义和返回值约束事实、范围、时间与状态；空结果、计划、排队、处理中和完成互不等价。\n")
 	b.WriteString("- 工具返回中的事实边界是本轮最高优先级证据；不得用模型常识补写其明确排除的结论或因果解释，也不得跨对象、层级或生命周期推导未被证据证明的状态。\n")
 	b.WriteString("- 做汇总、盘点和统计时，明确区分已观察事实、查询覆盖范围、缺失数据与推断；部分样本不能表述成全量，未记录不能推断为未发生、无人发言、休假或已经完成。\n")
+	b.WriteString("- 核对清单、数量或空结果时，先找直接记录该业务状态的数据源，按实际筛选条件和总量核实。个人视图和更大范围都有可能时，在授权内分别核对并注明范围。检索候选、空页和技术处理记录不能代替业务清单。\n")
 	b.WriteString("- 观察事实、正式任务和外部动作是不同对象：用户明确提供的工作进展、决策、风险或产物即使尚未关联任务，也仍是有效事实；需要留存时记录为未关联事实，不能因为任务表没有同名对象而否定或丢弃。\n")
 	b.WriteString("- 需要恢复前文或对象说法可能变化时，先用统一上下文检索覆盖可见事实与历史，再用领域工具核实当前主数据。对象缺失或歧义只阻止依赖该对象的关联或变更，不阻止记录已明确观察到的事实，也不阻止完成其他独立步骤。\n")
 	b.WriteString("- 自主完成所有可行步骤；最后自然说明实际结果、仍在进行的工作和确实需要用户补充的内容，不要用文字承诺代替执行。\n")

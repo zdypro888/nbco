@@ -137,3 +137,49 @@ test("work results follow the visible member ID and selected window", async () =
   assert.match(empty, /暂无交付记录/);
   assert.doesNotMatch(empty, /<details|undefined/);
 });
+
+test("material counts are independent of row limits and selection stays owner-only", async () => {
+  const { readMaterials, materialPager, materialSummary, ownMaterial, visibleMaterials, materialRows } = await import("./library.js");
+  const response = {
+    offset: 8, total: 77, mine_total: 2, file_links: 89, has_more: true, visibility: "company",
+    rows: [{ case_id: 22, title: "合同", owner_action: true, owner_id: 2, owner_name: "成员",
+      files: [{file_id: 7, original_name: "附件A"}, {file_id: 8, original_name: "<附件B>"}] }],
+  };
+  const page = await readMaterials(path => {
+    const url = new URL(path, "https://nbco.test");
+    assert.equal(url.pathname, "/api/data/material_cases");
+    assert.equal(url.searchParams.get("filter.active"), "true");
+    assert.equal(url.searchParams.get("offset"), "8");
+    assert.equal(url.searchParams.has("filter.mine"), false);
+    return response;
+  }, 8);
+  assert.deepEqual(materialSummary(page), {title:"全公司待处理材料",summary:"77 组 · 89 个文件 · 我的 2 组"});
+  assert.match(materialPager(page), /第 9–9 组，共 77 组/);
+  const state = {me:{id:1}, materialPage:page, selectedFiles:new Map()};
+  const [row] = visibleMaterials(state);
+  assert.equal(row.id, 22);
+  assert.deepEqual(row.files.map(f=>f.id), [7,8]);
+  assert.ok(ownMaterial(row,2));
+  assert.ok(!ownMaterial(row,1));
+  assert.ok(!ownMaterial({...row,owner_action:false},2));
+  const html = materialRows(state,true,{ esc:s=>String(s).replaceAll("<","&lt;"), fmtTime:String, materialStatusPill:String });
+  assert.match(html,/附件A、&lt;附件B/);
+  assert.doesNotMatch(html,/toggle-material|<附件B/);
+  assert.deepEqual(visibleMaterials({me:state.me,materials:[row]}),[]);
+});
+
+test("when a material page disappears, retry the first page without changing scope", async () => {
+  const { readMaterials, materialSummary, materialPager } = await import("./library.js");
+  const offsets=[];
+  const page = await readMaterials(path => {
+    const params = new URL(path,"https://nbco.test").searchParams;
+    assert.equal(params.get("filter.mine"),"true");
+    const offset = Number(params.get("offset"));
+    offsets.push(offset);
+    return {offset, total:0, file_links:0, mine_total:0, rows:[], visibility:"company"};
+  },8,true);
+  assert.deepEqual(offsets,[8,0]);
+  assert.equal(materialSummary(page).title,"我的待处理材料");
+  assert.equal(materialPager(page),"");
+  await assert.rejects(readMaterials(()=>({rows:[],offset:0})),/核对材料数量/);
+});

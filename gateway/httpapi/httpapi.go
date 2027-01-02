@@ -847,10 +847,27 @@ func (s *Server) handleAdminWorkerRuns(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	runs, err := s.store.ListWorkerRuns(r.Context(), u.ID, true, strings.TrimSpace(r.URL.Query().Get("scope")), 200)
+	const limit = 200
+	params, ok := listQuery(w, r, "scope")
+	if !ok {
+		return
+	}
+	scope := strings.TrimSpace(params.Get("scope"))
+	if scope == "" {
+		scope = "queue"
+	}
+	runs, err := s.store.ListWorkerRuns(r.Context(), u.ID, true, scope, limit+1)
+	if errors.Is(err, store.ErrInvalidDataQuery) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "无效的执行记录范围"})
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取 Worker 执行队列失败"})
 		return
+	}
+	more := len(runs) > limit
+	if more {
+		runs = runs[:limit]
 	}
 	out := make([]workerRunJSON, 0, len(runs))
 	ids := make([]int64, 0, 2*len(runs))
@@ -868,7 +885,7 @@ func (s *Server) handleAdminWorkerRuns(w http.ResponseWriter, r *http.Request) {
 		item.RequestedByName = names[run.RequestedBy]
 		out = append(out, item)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"runs": out})
+	writeJSON(w, http.StatusOK, map[string]any{"runs": out, "has_more": more, "scope": scope, "visibility": "company"})
 }
 
 func (s *Server) handleAdminLearning(w http.ResponseWriter, r *http.Request) {
@@ -1031,12 +1048,13 @@ func (s *Server) handleAdminDecisions(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "刷新决策队列失败"})
 		return
 	}
-	items, err := s.store.ListDecisionItems(r.Context(), u.ID, "open", 50)
+	const limit = 50
+	items, err := s.store.ListDecisionItems(r.Context(), u.ID, "open", limit+1)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取决策队列失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"decisions": items})
+	writeJSON(w, http.StatusOK, map[string]any{"decisions": items[:min(len(items), limit)], "has_more": len(items) > limit, "visibility": "personal"})
 }
 
 func (s *Server) handleAdminApprovals(w http.ResponseWriter, r *http.Request) {
@@ -1044,12 +1062,13 @@ func (s *Server) handleAdminApprovals(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		return
 	}
-	items, err := s.store.ListPendingApprovals(r.Context(), 50)
+	const limit = 50
+	items, err := s.store.ListPendingApprovals(r.Context(), limit+1)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取待确认操作失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"approvals": items})
+	writeJSON(w, http.StatusOK, map[string]any{"approvals": items[:min(len(items), limit)], "has_more": len(items) > limit, "visibility": "company"})
 }
 
 func (s *Server) handleAdminActionTurns(w http.ResponseWriter, r *http.Request) {
@@ -1057,17 +1076,32 @@ func (s *Server) handleAdminActionTurns(w http.ResponseWriter, r *http.Request) 
 	if u == nil {
 		return
 	}
-	scope := strings.TrimSpace(r.URL.Query().Get("scope"))
+	params, ok := listQuery(w, r, "scope")
+	if !ok {
+		return
+	}
+	scope := strings.TrimSpace(params.Get("scope"))
+	if scope == "" {
+		scope = "self"
+	}
+	if scope != "self" && scope != "all" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "scope 仅支持 self 或 all"})
+		return
+	}
 	userID := u.ID
-	if u.IsSuperadmin && scope == "all" {
+	if scope == "all" {
+		if !u.IsSuperadmin {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "无权查看全公司动作日志"})
+			return
+		}
 		userID = 0
 	}
-	items, err := s.store.ListActionTurns(r.Context(), userID, 80)
+	items, err := s.store.ListActionTurns(r.Context(), userID, 81)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取动作日志失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"turns": items})
+	writeJSON(w, http.StatusOK, map[string]any{"turns": items[:min(len(items), 80)], "scope": scope, "has_more": len(items) > 80})
 }
 
 func (s *Server) handleAdminOps(w http.ResponseWriter, r *http.Request) {

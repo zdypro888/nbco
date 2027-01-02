@@ -57,9 +57,24 @@ test("read scope reports applied search and filters even for fields omitted from
   const spec = { source: "tasks", columns: [{ field: "status", label: "进度" }] };
   const response = { source: "tasks", source_description: "当前可见任务" };
   assert.deepEqual(viewScope(spec, response, ""), { summary: "数据范围", lines: ["当前可见任务"] });
+  assert.equal(viewScope(spec,{ ...response,visibility:"company" },"").summary,"数据范围 · 全公司");
+  assert.equal(viewScope(spec,{ ...response,visibility:"personal" },"").summary,"数据范围 · 仅本人");
   spec.filters = [{ field: "status", value: "done" }, { field: "assignee_id", value: "7" }];
   assert.deepEqual(viewScope(spec, response, "<img>"), {
     summary: "数据范围 · 2 项固定筛选 · 已搜索",
     lines: ["当前可见任务", "进度 (status) = 待验收 (done)", "assignee_id = 7", "关键词「<img>」"],
   });
+});
+
+test("material views label effective ownership and grouped files consistently with the file center", async () => {
+  const { cellValue, viewScope } = await import("./data-view.js");
+  const spec = { source: "material_cases", columns: [], filters: [{ field: "mine", value: "true" }] };
+  const page = { source: spec.source, visibility: "company", filters: { mine: "true" }, total: 1, mine_total: 1, file_links: 2 };
+  assert.equal(viewScope(spec, page, "").summary, "数据范围 · 仅本人 · 1 组 · 2 个文件 · 1 项固定筛选");
+  assert.equal(viewScope({ ...spec, filters: [] }, { ...page, filters: {}, total: 7 }, "").summary, "数据范围 · 全公司 · 7 组 · 2 个文件 · 我的 1 组");
+  assert.equal(cellValue(spec.source, "files", [{ file_id: 7, original_name: "a.pdf" }, { file_id: 9, original_name: "<b>.txt" }]), "a.pdf、<b>.txt");
+  assert.equal(cellValue(spec.source, "files", []), "—");
+  assert.equal(cellValue(spec.source, "status", "received"), "待指令");
+  assert.equal(cellValue(spec.source, "status", "constructor"), "constructor");
+  assert.equal(cellValue("file_intakes", "status", "received"), "received");
 });

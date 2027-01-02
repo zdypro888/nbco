@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	ihtml "github.com/zdypro888/ihtml"
+	"github.com/zdypro888/nbco/store"
 )
 
 // One host contract for the private-channel agent, web assistant and reviewer.
@@ -19,7 +20,7 @@ const workspaceGuide = ihtml.PageAuthoringGuide + `
 默认组合 ui-section、ui-toolbar、ui-table-wrap 和 ui-table。需要自定义样式时，卡片用 var(--ui-surface)，表头用 var(--ui-surface-muted)，分隔线用 var(--ui-border)，文字用 var(--ui-text) 和 var(--ui-text-muted)。可滚动的表格容器加 tabindex="0" 并提供可辨识的名称。吸顶表头用 var(--ui-surface-sticky, var(--ui-surface)) 遮住下方内容。手机视图保留字段名和单位。
 检查玻璃和减少透明度两种模式的可读性。保留图表、状态的语义色和用户指定的样式。仅打印预览、原样单据等确需白纸底的内容在局部容器标记 data-nbco-paper。
 普通询问直接回答。用户明确要求保存或调整界面时，先检查 ui_list_state，保留未要求改动的内容。新建页面应使用未占用的名称。
-只读清单优先考虑 ui_publish_page 的 views（与 items 二选一）。query_data 留空 source 查看有权使用的数据源和字段。每个视图只声明标题、source、columns 和可选的精确 filters。宿主组件 nbco-data-view 内的 template 存放 JSON 配置，宿主负责按当前身份读取、搜索、翻页、刷新、加载/空/错状态和响应式布局，无需为组件补写脚本或样式。不可在配置中存入密钥、原始业务行或无权限的数据。视图是分页明细，不能把本页数量当总量。需要汇总、图表或定制交互时用 items。
+只读清单优先考虑 ui_publish_page 的 views（与 items 二选一）。query_data 留空 source 查看有权使用的数据源、范围、字段和筛选值。用直接记录业务状态的数据源，明确区分本人和更广的可见范围。每个视图只声明标题、source、columns 和可选的精确 filters。宿主组件 nbco-data-view 内的 template 存放 JSON 配置，宿主负责按当前身份读取、搜索、翻页、刷新、加载/空/错状态和响应式布局，无需为组件补写脚本或样式。不可在配置中存入密钥、原始业务行或无权限的数据。视图是分页明细，不能把本页数量当总量。需要汇总、图表或定制交互时用 items。
 `
 
 type dataView struct {
@@ -56,7 +57,7 @@ func dataViewsSchema() map[string]any {
 }
 
 func (v dataView) validate(admin bool) error {
-	source, ok := visibleDataSource(v.Source, admin)
+	source, ok := store.VisibleDataSource(v.Source, admin)
 	if !ok {
 		return errors.New("数据源不存在或当前身份无权读取，请先用 query_data 查看目录")
 	}
@@ -80,7 +81,10 @@ func (v dataView) validate(admin bool) error {
 	}
 	clear(seen)
 	for _, f := range v.Filters {
-		if !slices.Contains(source.Fields, f.Field) || seen[f.Field] || strings.TrimSpace(f.Value) == "" || strings.TrimSpace(f.Value) != f.Value || len(f.Value) > 256 {
+		if err := source.ValidateFilter(f.Field, f.Value); err != nil {
+			return err
+		}
+		if seen[f.Field] || strings.TrimSpace(f.Value) == "" || strings.TrimSpace(f.Value) != f.Value || len(f.Value) > 256 {
 			return fmt.Errorf("请核对筛选字段 %q 与匹配值，同一字段只允许一个不超过 256 字节的非空值", f.Field)
 		}
 		seen[f.Field] = true

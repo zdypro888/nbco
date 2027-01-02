@@ -19,7 +19,7 @@ func fileTools(d Deps, u *store.User) []ai.Tool {
 		tool("search_workspace", "由 AI 规划查询词，跨任务、文件和项目检索当前用户可访问的候选对象，不要求先猜类型或内部ID。适合名称片段、错别字、上下文指代和修改/删除前消歧；工具只返回候选，最终对象仍由主 Agent 判断。",
 			obj(map[string]any{
 				"query": p("string", "名称或名称片段"),
-				"limit": p("integer", "最多返回条数，默认 12，最多 30"),
+				"limit": boundedIntParam("最多返回条数，默认 12，最多 30", 1, 30),
 			}, "query"),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -55,32 +55,41 @@ func fileTools(d Deps, u *store.User) []ai.Tool {
 				return renderWorkspaceResources(items, d.TZ, plan, fallback), nil
 			}),
 
-		tool("list_recent_files", "查看当前用户最近的文件接收队列，并解析对近期文件的上下文指代。返回成功保存的系统 file_id 和未入库文件的失败原因；只有 status=saved 的文件才能派 worker 分析。",
+		tool("list_recent_files", "核对最近上传或接收失败，范围限本人或当前群。可用 file_id 解析近期文件指代。接收结果不代表业务处理状态，私聊核对待处理材料用 query_data 的 material_cases。",
 			obj(map[string]any{
-				"limit":       p("integer", "返回条数，默认 10，最多 50"),
-				"since_hours": p("integer", "只看最近多少小时，默认 24"),
+				"limit":       boundedIntParam("文件、未保存接收记录各自的上限，默认 10，最多 50", 1, 50),
+				"since_hours": boundedIntParam("只看最近多少小时，默认 24，最多 8760", 1, 24*365),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
 					Limit      int `json:"limit"`
 					SinceHours int `json:"since_hours"`
 				}
+				args.Limit, args.SinceHours = 10, 24
 				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+					return invalidToolArgumentsResult(err), nil
 				}
-				if args.SinceHours <= 0 || args.SinceHours > 24*30 {
-					args.SinceHours = 24
+				if args.SinceHours < 1 || args.SinceHours > 24*365 || args.Limit < 1 || args.Limit > 50 {
+					return rejectedToolResult("invalid_query", "since_hours 为 1 到 8760，limit 为 1 到 50。"), nil
 				}
 				channel := interactionChannel(ctx)
-				fs, err := d.Store.RecentFilesForConversation(ctx, u.ID, channel, args.Limit, time.Now().Add(-time.Duration(args.SinceHours)*time.Hour))
+				since := time.Now().Add(-time.Duration(args.SinceHours) * time.Hour)
+				fs, err := d.Store.RecentFilesForConversation(ctx, u.ID, channel, args.Limit, since)
 				if err != nil {
 					return "", err
 				}
-				intakes, err := d.Store.RecentFileIntakesForConversation(ctx, u.ID, channel, args.Limit, time.Now().Add(-time.Duration(args.SinceHours)*time.Hour))
+				intakes, err := d.Store.RecentUnsavedIntakes(ctx, u.ID, channel, args.Limit, since)
 				if err != nil {
 					return "", err
 				}
-				return renderFileQueue(fs, intakes, d.TZ), nil
+				scope := "本人非群聊"
+				hint := "业务待处理请用 query_data 查 material_cases 的 active=true。"
+				if store.IsGroupChannel(channel) {
+					scope, hint = "当前群", ""
+				} else if channel == "" {
+					scope = "本人"
+				}
+				return fmt.Sprintf("%s最近 %d 小时（自 %s），仅为接收记录。已保存 %d 条、未保存 %d 条，各取最新 %d 条，达到上限时可能还有更早记录。%s\n%s", scope, args.SinceHours, fmtTime(since, d.TZ), len(fs), len(intakes), args.Limit, hint, renderFileQueue(fs, intakes, d.TZ)), nil
 			}),
 
 		tool("send_file", "把系统文件库里的文件发送给用户。适合把 worker 产物、整理好的表格/文档发回 Telegram；发送前先确认 file_id 是系统文件 ID。发给别人需要 send_msg 权限。",

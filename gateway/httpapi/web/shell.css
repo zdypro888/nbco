@@ -737,6 +737,18 @@ h1.mobile-title { flex: none; font-size: 22px; font-weight: 600; color: var(--sk
 .home-overview b { margin-left: auto; color: var(--text); font-weight: 600; }
 .home-overview b + .ti:last-child { margin-left: 0; }
 .home-fold, .home-feed .decision-list { margin: 0; }
+.material-queue.surface { padding-inline: 18px; margin-bottom: 14px; }
+.material-queue > .toolbar { flex-wrap: wrap; justify-content: flex-start; margin: 0 0 10px; }
+.material-queue > .toolbar:empty { display: none; }
+.material-queue > summary::-webkit-details-marker { display: none; }
+.material-queue > summary span { text-align: right; }
+.material-queue .directory-main > .task-caption { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .home-fold.material-queue > summary { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+  .home-fold.material-queue > summary span { grid-row: 2; margin: 0; text-align: left; }
+  .material-queue > summary .ti { grid-area: 1 / 2 / 3; }
+  .material-queue .board-pager { flex-wrap: wrap; }
+}
 [data-home-main] > :is(.home-fold, .decision-list):not(:first-child) { border-top: 1px solid var(--line); }
 [data-home-main] > .home-fold:first-child > summary { padding-top: 4px; }
 [data-home-main] > .home-fold:last-child:not([open]) > summary { padding-bottom: 4px; }

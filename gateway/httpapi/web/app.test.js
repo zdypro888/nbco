@@ -232,16 +232,19 @@ test('task actions retain validation context, reject invalid merges and deduplic
 test('admin overview makes eight requests and loads action history only on demand', async () => {
   const {newTaskBoard, loadBoardPage} = await import('./task-board.js');
   const {watchSchedules} = await import('./schedules.js');
+  const {readMaterials} = await import('./library.js');
   const state = {me:{is_superadmin:true}, route:'command', controller:new AbortController(),
     board:newTaskBoard(), logsOpen:false, logVersion:0};
   const requests = [];
-  const ctx = vm.createContext({state, loadBoardPage, watchSchedules, renderLogsOnly() {}, api: async path => {
+  const ctx = vm.createContext({state, loadBoardPage, readMaterials, watchSchedules, renderLogsOnly() {}, api: async path => {
     requests.push(path);
+    if (path.startsWith('/api/data/material_cases?')) return {offset:0, total:0, mine_total:0, file_links:0, rows:[]};
     return {tasks:[], current_model:'demo', turns:[{id:1}]};
   }});
   vm.runInContext(source.slice(source.indexOf('async function loadCommandData('),source.indexOf('async function runEvals(')),ctx);
   await ctx.loadCommandData();
   assert.equal(requests.length,8);
+  assert.equal(requests.filter(path => path.startsWith('/api/data/material_cases?')).length,1);
   assert.equal(requests.filter(path => path.startsWith('/api/schedules?')).length,1);
   assert.equal(state.currentModel,'demo');
   assert.equal(requests.filter(x => x.includes('task-board')).length,1);

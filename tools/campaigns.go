@@ -45,7 +45,7 @@ func campaignTools(d Deps, u *store.User) []ai.Tool {
 		tool("list_data_collection_campaigns", "查看资料收集活动列表、完成率和通知覆盖。它只代表专项活动账本：没有活动不等于没人自行更新资料，pending 只表示字段仍缺失，不表示正在处理。",
 			obj(map[string]any{
 				"status": enumP("状态筛选，可选", store.DataCampaignActive, store.DataCampaignClosed, store.DataCampaignCancelled, "all"),
-				"limit":  p("integer", "返回数量，默认 20，最多 100"),
+				"limit":  boundedIntParam("返回数量，默认 20，最多 100", 1, 100),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -54,6 +54,9 @@ func campaignTools(d Deps, u *store.User) []ai.Tool {
 				}
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
+				}
+				if args.Limit == 0 {
+					args.Limit = 20
 				}
 				items, err := d.Store.ListDataCollectionCampaigns(ctx, u.ID, u.IsSuperadmin, args.Status, args.Limit)
 				if err != nil {

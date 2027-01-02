@@ -52,6 +52,17 @@ export function statusAppearance(status) {
   return Object.hasOwn(states, status) ? states[status] : ["blue", status || "未知"];
 }
 
+const materialStates = {
+  received: ["amber", "待指令"], queued: ["blue", "已排队"], processing: ["blue", "处理中"],
+  needs_input: ["red", "需补充"], completed: ["green", "已完成"], ignored: ["", "已忽略"],
+  observed: ["blue", "已观察"], active: ["amber", "需跟进"], resolved: ["green", "已闭合"],
+  superseded: ["", "已替代"],
+};
+
+export function materialAppearance(status) {
+  return Object.hasOwn(materialStates, status) ? materialStates[status] : ["", status || "未知"];
+}
+
 // Shared navigation and home views. Access comes from the caller's live capabilities.
 export function pagesFor(admin, workflows, worker = false) {
   const pages = [

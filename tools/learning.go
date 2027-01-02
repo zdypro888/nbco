@@ -98,7 +98,7 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 			obj(map[string]any{
 				"status": enumP("状态筛选，可选", store.LearningStatusPending, store.LearningStatusPublished, store.LearningStatusRejected),
 				"kind":   p("string", "knowledge/rule/skill/script/profile/summary，可选"),
-				"limit":  p("integer", "返回条数，默认 20，最多 100"),
+				"limit":  boundedIntParam("返回条数，默认 20，最多 100", 1, 100),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -112,6 +112,9 @@ func learningTools(d Deps, u *store.User) []ai.Tool {
 				status := strings.TrimSpace(args.Status)
 				if status == "" {
 					status = store.LearningStatusPending
+				}
+				if args.Limit == 0 {
+					args.Limit = 20
 				}
 				items, err := d.Store.ListLearningCandidates(ctx, status, strings.TrimSpace(args.Kind), args.Limit)
 				if err != nil {

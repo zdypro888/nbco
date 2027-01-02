@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/zdypro888/nbco/store"
 )
@@ -37,26 +39,11 @@ func (s *Server) handleReadData(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
-	source, visible := visibleDataSource(query.Source, u.IsSuperadmin)
-	if !visible {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "数据源不存在或当前身份无权读取"})
+	page, err := s.store.ReadDataPage(r.Context(), u.ID, u.IsSuperadmin, query)
+	if errors.Is(err, store.ErrInvalidDataQuery) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
-	for field := range query.Filters {
-		if !slices.Contains(source.Fields, field) {
-			writeJSON(w, http.StatusBadRequest, map[string]string{
-				"error": fmt.Sprintf("数据源 %s 不支持字段 %s；可用字段：%s", source.Name, field, strings.Join(source.Fields, ", ")),
-			})
-			return
-		}
-	}
-	if len(query.EntityIDs) > 0 {
-		if _, supported := store.DataSourceIDField(query.Source); !supported {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "该数据源不支持稳定实体 ID 回读"})
-			return
-		}
-	}
-	rows, err := s.store.ReadData(r.Context(), u.ID, u.IsSuperadmin, query)
 	if errors.Is(err, store.ErrNotFound) {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "数据源不存在或当前身份无权读取"})
 		return
@@ -66,11 +53,7 @@ func (s *Server) handleReadData(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "读取数据失败"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"source": query.Source, "source_description": source.Description,
-		"rows": rows, "count": len(rows), "limit": query.Limit,
-		"offset": query.Offset, "next_offset": query.Offset + len(rows), "page_full": len(rows) == query.Limit,
-	})
+	writeJSON(w, http.StatusOK, page)
 }
 
 func visibleDataSourceViews(isSuperadmin bool) []dataSourceView {
@@ -83,15 +66,6 @@ func visibleDataSourceViews(isSuperadmin bool) []dataSourceView {
 	return views
 }
 
-func visibleDataSource(name string, isSuperadmin bool) (store.DataSource, bool) {
-	for _, source := range store.DataSources(isSuperadmin) {
-		if source.Name == name {
-			return source, true
-		}
-	}
-	return store.DataSource{}, false
-}
-
 func dataReadQueryFromRequest(r *http.Request) (store.DataReadQuery, error) {
 	if r == nil {
 		return store.DataReadQuery{}, errors.New("请求不能为空")
@@ -100,7 +74,22 @@ func dataReadQueryFromRequest(r *http.Request) (store.DataReadQuery, error) {
 	if source == "" {
 		return store.DataReadQuery{}, errors.New("source 不能为空")
 	}
-	values := r.URL.Query()
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return store.DataReadQuery{}, errors.New("查询参数编码无效")
+	}
+	for _, name := range []string{"limit", "offset"} {
+		if len(values[name]) > 1 {
+			return store.DataReadQuery{}, fmt.Errorf("%s 只能提供一个值", name)
+		}
+	}
+	for _, name := range []string{"q", "id"} {
+		for _, value := range values[name] {
+			if strings.TrimSpace(value) == "" || !utf8.ValidString(value) || utf8.RuneCountInString(value) > 200 || strings.ContainsRune(value, 0) {
+				return store.DataReadQuery{}, fmt.Errorf("%s 需为 1 到 200 字的有效文本", name)
+			}
+		}
+	}
 	for key := range values {
 		if key == "q" || key == "id" || key == "limit" || key == "offset" || strings.HasPrefix(key, "filter.") {
 			continue
@@ -117,7 +106,7 @@ func dataReadQueryFromRequest(r *http.Request) (store.DataReadQuery, error) {
 	if err != nil {
 		return store.DataReadQuery{}, err
 	}
-	offset, err := boundedQueryInt(values.Get("offset"), 0, 0, 10_000, "offset")
+	offset, err := boundedQueryInt(values.Get("offset"), 0, 0, store.MaxDataOffset, "offset")
 	if err != nil {
 		return store.DataReadQuery{}, err
 	}
@@ -131,10 +120,10 @@ func dataReadQueryFromRequest(r *http.Request) (store.DataReadQuery, error) {
 		if field == "" {
 			return store.DataReadQuery{}, errors.New("filter. 后必须提供字段名")
 		}
-		if len(entries) != 1 {
+		if _, dup := filters[field]; dup || len(entries) != 1 {
 			return store.DataReadQuery{}, fmt.Errorf("filter.%s 只能提供一个值", field)
 		}
-		filters[field] = strings.TrimSpace(entries[0])
+		filters[field] = entries[0]
 	}
 	if len(filters) > 20 {
 		return store.DataReadQuery{}, errors.New("单次最多使用 20 个精确过滤字段")
@@ -143,6 +132,23 @@ func dataReadQueryFromRequest(r *http.Request) (store.DataReadQuery, error) {
 		Source: source, Terms: values["q"], EntityIDs: values["id"], Filters: filters,
 		Limit: limit, Offset: offset,
 	}, nil
+}
+
+// Endpoints with a single scope or time window reject ambiguous inputs.
+// URL.Query otherwise silently drops malformed fields and picks the first value.
+func listQuery(w http.ResponseWriter, r *http.Request, allowed ...string) (url.Values, bool) {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "查询参数编码无效"})
+		return nil, false
+	}
+	for k, v := range values {
+		if len(v) != 1 || !slices.Contains(allowed, k) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "查询参数重复或不支持，请核对筛选条件"})
+			return nil, false
+		}
+	}
+	return values, true
 }
 
 func boundedQueryInt(raw string, fallback, minValue, maxValue int, name string) (int, error) {

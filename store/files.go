@@ -801,26 +801,34 @@ func (s *Store) RecentFileIntakesByUser(ctx context.Context, userID int64, limit
 
 func (s *Store) RecentFileIntakesForConversation(ctx context.Context, userID int64, channel string, limit int, since time.Time) ([]FileIntake, error) {
 	channel = strings.TrimSpace(channel)
-	return s.recentFileIntakes(ctx, userID, channel, IsGroupChannel(channel), limit, since)
+	return s.recentFileIntakes(ctx, userID, channel, false, limit, since)
 }
 
-func (s *Store) recentFileIntakes(ctx context.Context, userID int64, channel string, group bool, limit int, since time.Time) ([]FileIntake, error) {
+// RecentUnsavedIntakes filters before LIMIT. Later successful uploads must
+// not crowd a pending or failed handoff out of a separate error list.
+func (s *Store) RecentUnsavedIntakes(ctx context.Context, userID int64, channel string, limit int, since time.Time) ([]FileIntake, error) {
+	return s.recentFileIntakes(ctx, userID, strings.TrimSpace(channel), true, limit, since)
+}
+
+func (s *Store) recentFileIntakes(ctx context.Context, userID int64, channel string, unsaved bool, limit int, since time.Time) ([]FileIntake, error) {
 	if limit <= 0 || limit > 50 {
 		limit = 10
 	}
-	query := `SELECT ` + fileIntakeCols + ` FROM file_intakes
-		 WHERE user_id = $1 AND canonical AND created_at >= $2
-		   AND NOT (split_part(source, ':', 2) = 'group' AND split_part(source, ':', 3) <> '')
-		 ORDER BY id DESC LIMIT $3`
+	query := `SELECT ` + fileIntakeCols + ` FROM file_intakes WHERE canonical AND created_at >= $2`
 	args := []any{userID, since, limit}
-	if group {
-		query = `SELECT ` + fileIntakeCols + ` FROM file_intakes
-		 WHERE source = $1 AND canonical AND created_at >= $2 ORDER BY id DESC LIMIT $3`
-		args = []any{channel, since, limit}
-	} else if channel == "" {
-		query = `SELECT ` + fileIntakeCols + ` FROM file_intakes
-		 WHERE user_id = $1 AND canonical AND created_at >= $2 ORDER BY id DESC LIMIT $3`
+	if IsGroupChannel(channel) {
+		query += ` AND source=$1`
+		args[0] = channel
+	} else {
+		query += ` AND user_id=$1`
+		if channel != "" {
+			query += ` AND NOT (split_part(source, ':', 2) = 'group' AND split_part(source, ':', 3) <> '')`
+		}
 	}
+	if unsaved {
+		query += ` AND status <> 'saved'`
+	}
+	query += ` ORDER BY id DESC LIMIT $3`
 	rows, err := s.pool.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err

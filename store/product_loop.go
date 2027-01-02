@@ -300,6 +300,11 @@ const (
 	MaterialIgnored    = "ignored"
 )
 
+// These predicates use the alias m. The dashboard counts every active
+// case, while the personal inbox only asks owners about unassigned uploads.
+const materialActiveSQL = `m.status NOT IN ('completed','ignored')`
+const materialOwnerActionSQL = `m.status IN ('received','needs_input') AND m.task_id IS NULL AND m.worker_run_id IS NULL AND m.source<>'workflow'`
+
 type MaterialCaseFile struct {
 	ID           int64  `json:"id"`
 	OriginalName string `json:"original_name"`
@@ -480,11 +485,11 @@ func (s *Store) materialCases(ctx context.Context, ownerID int64, includeClosed 
 		limit = 50
 	}
 	query := `WITH selected AS (
-		 SELECT c.id FROM material_cases c WHERE ($1 = 0 OR c.owner_id = $1) AND ($3::bigint = 0 OR c.id = $3)`
+		 SELECT m.id FROM material_cases m WHERE ($1 = 0 OR m.owner_id = $1) AND ($3::bigint = 0 OR m.id = $3)`
 	if !includeClosed {
-		query += ` AND c.status NOT IN ('completed','ignored')`
+		query += " AND " + materialActiveSQL
 	}
-	query += ` ORDER BY c.id DESC LIMIT $2
+	query += ` ORDER BY m.id DESC LIMIT $2
 	) SELECT c.id, c.owner_id, u.name, c.source, c.source_ref, c.title, c.instruction,
 	         c.status, c.task_id, c.worker_run_id, c.last_error, c.created_at, c.updated_at,
 	         c.completed_at, f.id, COALESCE(f.original_name,''), COALESCE(f.mime_type,''), COALESCE(f.size_bytes,0)

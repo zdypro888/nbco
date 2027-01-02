@@ -45,7 +45,7 @@ func contextTools(d Deps, u *store.User) []ai.Tool {
 		immediateTool(tool("search_context", "在当前权限和当前会话范围内检索相关事实与历史。私聊/API 会跨结构化业务数据、工作事实和当前用户历史做语义+词法检索；群聊只检索当前这个群的共享记录，绝不带出私聊。适合对象说法变化、跨来源调查和继续之前讨论；只读。",
 			obj(map[string]any{
 				"query": p("string", "要查找的主题、事实或上下文（自然语言）"),
-				"limit": p("integer", "最多返回条数，默认12，最大30"),
+				"limit": boundedIntParam("最多返回条数，默认12，最大30", 1, 30),
 			}, "query"),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				if d.Store == nil {
@@ -102,10 +102,7 @@ func contextTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				if len(rows) == 0 {
-					return "当前权限可见的事实与历史里没有找到相关内容。", nil
-				}
-				return renderCrossSourceRows(plan, rows), nil
+				return renderCrossSourceRows(plan, rows, 0), nil
 			})),
 	}
 }

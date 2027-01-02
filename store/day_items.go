@@ -44,7 +44,7 @@ const dayScopeSQL = followupScopeSQL + `,
  UNION ALL
  SELECT 'material',m.id,(extract(epoch FROM m.updated_at)*1000000)::bigint,left(m.title,120),m.status,
  NULL,false,false,0,'',false,CASE WHEN m.status='needs_input' THEN 1 ELSE 4 END,m.updated_at,2,false
- FROM material_cases m WHERE m.owner_id=$1 AND m.status IN ('received','needs_input') AND m.task_id IS NULL AND m.worker_run_id IS NULL AND m.source<>'workflow'
+ FROM material_cases m WHERE m.owner_id=$1 AND ` + materialOwnerActionSQL + `
  UNION ALL
  SELECT 'followup',id,(extract(epoch FROM event_at)*1000000)::bigint,
  left(group_title || ' · ' || coalesce(nullif(title,''),'群聊约定'),120),kind,

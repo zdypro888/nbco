@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/zdypro888/nbco/ai"
 	"github.com/zdypro888/nbco/semantic"
@@ -20,24 +21,20 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-// dataReadTools exposes one broad read surface instead of requiring the model
-// to memorize a growing set of narrow list tools. The store owns row/field
-// visibility; the model owns source selection and query planning.
+// Keep one catalog and let the agent choose a read model. No search term or
+// user role changes the meaning of an exact selection.
 func dataReadTools(d Deps, u *store.User) []ai.Tool {
 	return []ai.Tool{
-		immediateTool(tool("query_data", "通用权限感知数据读取。source 为空时列可用数据源；source='*' 对全部可见数据源做统一语义检索；指定 source 时融合Qdrant语义召回、AI规划的词法候选和精确filters。所有语义命中都按稳定ID回PostgreSQL执行当前用户的行级与字段级权限复核。适合跨对象调查、历史事实和领域工具未覆盖的查询；只读。",
+		immediateTool(tool("query_data", "只读业务数据。核对清单、状态和数量时指定 source 和精确 filters，留空 search，返回当前权限范围、筛选后总数及分页。例如控制中心待处理材料用 material_cases 和 active=true，每组含文件，mine=true 限本人。接收记录、索引、决策、任务各有独立状态。空 source 查看目录及合法值。search 只找候选。",
 			obj(map[string]any{
-				"source": p("string", "数据源名；空值返回目录；'*' 跨全部可见数据源语义检索"),
-				"search": p("string", "自然语言名称/内容查询；语义向量处理同义表达，AI子调用同时规划词法候选"),
-				"filters": map[string]any{
-					"type": "object", "description": "字段精确匹配，可选；字段必须来自数据目录",
-				},
-				"limit":  p("integer", "最多返回条数，默认30，最大100"),
-				"offset": p("integer", "分页偏移，默认0，最大10000"),
-			}),
-			func(ctx context.Context, raw json.RawMessage) (string, error) {
+				"source":  p("string", "目录中的数据源，留空查目录，'*' 跨源找候选"),
+				"search":  p("string", "语义和词法检索，仅返回排名候选。精确清单和统计请省略"),
+				"filters": map[string]any{"type": "object", "maxProperties": 20, "description": "目录字段精确匹配。单值，使用源声明的字段和取值"},
+				"limit":   boundedIntParam("默认 30，每页 1 到 100 条", 1, 100),
+				"offset":  boundedIntParam("默认 0，精确查询最大 10000，搜索候选最大 499", 0, store.MaxDataOffset),
+			}), func(ctx context.Context, raw json.RawMessage) (string, error) {
 				if d.Store == nil {
-					return "当前入口没有数据库连接，无法读取数据。", nil
+					return rejectedToolResult("unavailable", "当前入口没有数据库连接，无法读取数据。"), nil
 				}
 				var args struct {
 					Source  string         `json:"source"`
@@ -46,63 +43,114 @@ func dataReadTools(d Deps, u *store.User) []ai.Tool {
 					Limit   int            `json:"limit"`
 					Offset  int            `json:"offset"`
 				}
+				args.Limit = 30
 				if err := decode(raw, &args); err != nil {
-					return err.Error(), nil
+					return invalidToolArgumentsResult(err), nil
 				}
-				if strings.TrimSpace(args.Source) == "" {
+				source, search := strings.TrimSpace(args.Source), strings.TrimSpace(args.Search)
+				if source == "" {
+					if search != "" || len(args.Filters) > 0 || args.Offset != 0 {
+						return rejectedToolResult("invalid_query", "请指定 source 后查询，空 source 只列目录。"), nil
+					}
 					return renderDataSources(store.DataSources(u.IsSuperadmin)), nil
 				}
-				args.Source = strings.TrimSpace(args.Source)
 				filters, msg := normalizeDataReadFilters(args.Filters)
 				if msg != "" {
-					return msg, nil
+					return rejectedToolResult("invalid_filter", msg), nil
 				}
-				if args.Source == "*" && len(filters) > 0 {
-					return "跨数据源检索不能使用 filters；请指定 source 后按该数据源字段精确过滤。", nil
+				if args.Limit < 1 || args.Limit > 100 || args.Offset < 0 || args.Offset > store.MaxDataOffset || search != "" && args.Offset >= 500 {
+					return rejectedToolResult("invalid_query", "limit 为 1 到 100，offset 为 0 到 10000。搜索仅覆盖前 500 个候选，更深分页请指定数据源、留空 search 并用 filters。"), nil
 				}
-				if args.Source == "*" && strings.TrimSpace(args.Search) == "" {
-					return "source='*' 时 search 必填，避免无条件读取全部数据。", nil
-				}
-				plan := semanticSearchPlan{}
-				if strings.TrimSpace(args.Search) != "" {
-					var allowedSources []string
-					if args.Source == "*" {
-						allowedSources = semanticSourcesForUser(u.IsSuperadmin)
+				if source == "*" {
+					if len(filters) > 0 || search == "" {
+						return rejectedToolResult("invalid_query", "跨源检索需要 search 且不能使用 filters。精确读取请指定单一数据源。"), nil
 					}
-					plan = planSemanticSearch(ctx, d, u, args.Search, allowedSources)
-				}
-				limit := args.Limit
-				if limit <= 0 || limit > 100 {
-					limit = 30
-				}
-				offset := min(max(0, args.Offset), 10_000)
-				if args.Source == "*" {
-					rows, err := queryAllVisibleData(ctx, d, u, strings.TrimSpace(args.Search), plan, limit, offset)
+					plan := planSemanticSearch(ctx, d, u, search, semanticSourcesForUser(u.IsSuperadmin))
+					rows, err := queryAllVisibleData(ctx, d, u, search, plan, args.Limit, args.Offset)
 					if err != nil {
 						return "", err
 					}
-					return renderCrossSourceRows(plan, rows), nil
+					return renderCrossSourceRows(plan, rows, args.Offset), nil
 				}
-				readCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-				defer cancel()
-				lexical, err := d.Store.ReadData(readCtx, u.ID, u.IsSuperadmin, store.DataReadQuery{
-					Source: args.Source, Terms: plan.Terms, Filters: filters,
-					Limit: limit, Offset: offset,
-				})
-				if err != nil {
-					if errors.Is(err, store.ErrNotFound) {
-						return "数据源不存在或当前身份无权读取。请先把 source 留空查看可用目录。", nil
-					}
-					if errors.Is(err, store.ErrInvalidDataQuery) {
-						return err.Error(), nil
-					}
-					return "", err
+				desc, ok := store.VisibleDataSource(source, u.IsSuperadmin)
+				if !ok {
+					return rejectedToolResult("unavailable", "数据源不存在或当前身份无权读取，请先把 source 留空查看可用目录。"), nil
 				}
-				semanticRows := semanticRowsForSource(ctx, d, u, args.Source, strings.TrimSpace(args.Search), filters, limit, offset)
-				rows := mergeRankedDataRows(args.Source, semanticRows, lexical, limit)
-				return renderDataRows(args.Source, plan, filters, offset, rows), nil
+				for k, v := range filters {
+					if err := desc.ValidateFilter(k, v); err != nil {
+						return invalidToolArgumentsResult(err), nil
+					}
+				}
+				q := store.DataReadQuery{Source: source, Filters: filters, Limit: args.Limit, Offset: args.Offset}
+				if search == "" {
+					readCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+					defer cancel()
+					page, err := d.Store.ReadDataPage(readCtx, u.ID, u.IsSuperadmin, q)
+					if err != nil {
+						return dataReadError(err)
+					}
+					return renderExactPage(page)
+				}
+				return searchDataSource(ctx, d, u, desc, q, search)
 			})),
 	}
+}
+
+func dataReadError(err error) (string, error) {
+	if errors.Is(err, store.ErrInvalidDataQuery) {
+		return invalidToolArgumentsResult(err), nil
+	}
+	return "", err
+}
+
+// Do not let the outer tool budget discard whole records while still
+// advancing next_offset past them. Only preview truly oversized single rows.
+func renderExactPage(page *store.DataPage) (string, error) {
+	rows := page.Rows
+	page.Trim(0)
+	meta, err := json.Marshal(page)
+	if err != nil {
+		return "", err
+	}
+	overhead := utf8.RuneCount(meta) + 32
+	if overhead > toolOutputLimit-256 {
+		return rejectedToolResult("invalid_query", "筛选条件过长，请减少条件后查询。"), nil
+	}
+	count := toolRowsWithinBudget(rows, overhead)
+	if count == 0 && len(rows) > 0 {
+		id, _ := store.DataRowEntityID(page.Source, rows[0])
+		preview := []rune(string(rows[0]))
+		// JSON escaping may take six bytes per rune.
+		prefix := min(len(preview), (toolOutputLimit-overhead-128)/6)
+		rows[0], err = json.Marshal(map[string]any{"row_truncated": true, "entity_id": id, "preview": string(preview[:prefix])})
+		if err != nil {
+			return "", err
+		}
+		count = 1
+	}
+	page.Trim(count)
+	raw, err := json.Marshal(page)
+	return string(raw), err
+}
+
+func searchDataSource(ctx context.Context, d Deps, u *store.User, desc store.DataSource, q store.DataReadQuery, search string) (string, error) {
+	plan := planSemanticSearch(ctx, d, u, search, nil)
+	readCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	// Merge both rankings before slicing. Slicing the two independently can
+	// repeat a hit on different pages or drop the other retriever's results.
+	limit, offset := q.Limit, q.Offset
+	wanted := min(limit+offset, 500)
+	q.Terms = plan.Terms
+	q.Offset, q.Limit = 0, wanted
+	lexical, err := d.Store.ReadData(readCtx, u.ID, u.IsSuperadmin, q)
+	if err != nil {
+		return dataReadError(err)
+	}
+	semanticRows, method := semanticRowsForSource(ctx, d, u, q.Source, search, q.Filters, wanted)
+	rows := mergeRankedDataRows(q.Source, semanticRows, lexical, wanted)
+	rows = rows[min(offset, len(rows)):]
+	return "visibility=" + desc.Visibility + " · " + desc.Description + " · " + method + "\n" + renderDataRows(q.Source, plan, q.Filters, offset, rows), nil
 }
 
 type rankedDataRow struct {
@@ -110,24 +158,17 @@ type rankedDataRow struct {
 	Row    json.RawMessage
 }
 
-func semanticRowsForSource(ctx context.Context, d Deps, u *store.User, source, query string, filters map[string]string, limit, offset int) []json.RawMessage {
-	if d.Semantic == nil || !d.Semantic.Enabled() || query == "" {
-		return nil
-	}
-	if offset > 400 {
-		return nil
-	}
-	if _, ok := store.DataSourceIDField(source); !ok {
-		return nil
+func semanticRowsForSource(ctx context.Context, d Deps, u *store.User, source, query string, filters map[string]string, wanted int) ([]json.RawMessage, string) {
+	if _, ok := store.DataSourceIDField(source); !ok || d.Semantic == nil || !d.Semantic.Enabled() {
+		return nil, "仅词法检索"
 	}
 	searchCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	wanted := min(limit+offset, 500)
 	overfetch := min(max(wanted*10, 100), 500)
 	hits, err := d.Semantic.Search(searchCtx, query, dataSemanticFilter(source, u), overfetch, 0)
 	if err != nil {
 		slog.Warn("Qdrant 数据检索失败，保留 PostgreSQL 词法结果", "source", source, "err", err)
-		return nil
+		return nil, "语义检索或复核未完成，仅保留词法候选"
 	}
 	ids := make([]string, 0, len(hits))
 	for _, hit := range hits {
@@ -136,14 +177,14 @@ func semanticRowsForSource(ctx context.Context, d Deps, u *store.User, source, q
 		}
 	}
 	if len(ids) == 0 {
-		return nil
+		return nil, "词法与语义检索"
 	}
 	rows, err := d.Store.ReadData(searchCtx, u.ID, u.IsSuperadmin, store.DataReadQuery{
 		Source: source, EntityIDs: ids, Filters: filters, Limit: min(len(ids), 500),
 	})
 	if err != nil {
 		slog.Warn("语义候选 PostgreSQL 权限复核失败", "source", source, "err", err)
-		return nil
+		return nil, "语义检索或复核未完成，仅保留词法候选"
 	}
 	byID := make(map[string]json.RawMessage, len(rows))
 	for _, row := range rows {
@@ -161,24 +202,28 @@ func semanticRowsForSource(ctx context.Context, d Deps, u *store.User, source, q
 			}
 		}
 	}
-	if offset >= len(ranked) {
-		return nil
-	}
-	return ranked[offset:]
+	return ranked, "词法与语义检索"
 }
 
-func queryAllVisibleData(ctx context.Context, d Deps, u *store.User, query string, plan semanticSearchPlan, limit, offset int) ([]rankedDataRow, error) {
+type crossSourceCandidates struct {
+	rows          []rankedDataRow
+	sources       []string
+	unavailable   []string
+	vector        bool
+	partialVector bool
+}
+
+func queryAllVisibleData(ctx context.Context, d Deps, u *store.User, query string, plan semanticSearchPlan, limit, offset int) (crossSourceCandidates, error) {
 	sources := semanticSourcesForUser(u.IsSuperadmin)
 	if len(plan.Kinds) > 0 {
 		sources = slices.DeleteFunc(sources, func(source string) bool { return !slices.Contains(plan.Kinds, source) })
 	}
+	result := crossSourceCandidates{sources: sources}
 	if len(sources) == 0 {
-		return nil, nil
+		return result, nil
 	}
-	// Cross-source ranking is intentionally bounded to the top 500 candidates;
-	// reject deeper pages before arithmetic or database work.
-	if offset >= 500 {
-		return nil, nil
+	if offset < 0 || offset >= 500 {
+		return result, store.ErrInvalidDataQuery
 	}
 	wanted := min(limit+offset, 500)
 	var semanticCandidates []rankedDataRow
@@ -187,23 +232,27 @@ func queryAllVisibleData(ctx context.Context, d Deps, u *store.User, query strin
 		defer cancel()
 		overfetch := min(max(wanted*12, 120), 500)
 		hits, err := searchVisibleSemanticSources(searchCtx, d, u, query, sources, overfetch)
-		if err == nil {
-			semanticCandidates = visibleRowsForHits(searchCtx, d, u, hits, min(overfetch, 500))
-		} else {
-			slog.Warn("Qdrant 跨数据源检索失败，回退词法", "err", err)
+		result.vector = true
+		if err != nil {
+			result.partialVector = true
+			slog.Warn("部分语义检索未完成，保留其余授权候选", "err", err)
+		}
+		if len(hits) > 0 {
+			var partial bool
+			semanticCandidates, partial = visibleRowsForHits(searchCtx, d, u, hits, overfetch)
+			result.partialVector = result.partialVector || partial
 		}
 	}
 	// Lexical RRF remains useful for exact wording and must cover every source
 	// selected by the planner. Qdrant hits cannot safely prune lexical recall.
-	lexicalCandidates, lexicalErr := lexicalRowsAcrossSources(ctx, d, u, plan.Terms, sources, wanted, plan.Recent)
+	lexicalCandidates, missing, lexicalErr := lexicalRowsAcrossSources(ctx, d, u, plan.Terms, sources, wanted, plan.Recent)
 	if lexicalErr != nil {
-		return nil, lexicalErr
+		return result, lexicalErr
 	}
+	result.unavailable = missing
 	combined := mergeCrossRankedDataRows(semanticCandidates, lexicalCandidates, wanted)
-	if offset >= len(combined) {
-		return nil, nil
-	}
-	return combined[offset:min(offset+limit, len(combined))], nil
+	result.rows = combined[min(offset, len(combined)):]
+	return result, nil
 }
 
 func searchVisibleSemanticSources(ctx context.Context, d Deps, u *store.User, query string, sources []string, limit int) ([]vectorstore.Hit, error) {
@@ -220,7 +269,6 @@ func searchVisibleSemanticSources(ctx context.Context, d Deps, u *store.User, qu
 	}
 	var hits []vectorstore.Hit
 	var searchErrors []error
-	var successful int
 	var mu sync.Mutex
 	group, groupCtx := errgroup.WithContext(ctx)
 	group.SetLimit(6)
@@ -235,21 +283,22 @@ func searchVisibleSemanticSources(ctx context.Context, d Deps, u *store.User, qu
 				return nil
 			}
 			mu.Lock()
-			successful++
 			hits = append(hits, items...)
 			mu.Unlock()
 			return nil
 		})
 	}
 	_ = group.Wait()
-	if successful == 0 && len(searchErrors) > 0 {
-		return nil, errors.Join(searchErrors...)
-	}
-	if len(searchErrors) > 0 {
-		slog.Warn("部分语义数据源查询失败，保留其余授权结果", "failed", len(searchErrors), "total", len(sources), "err", errors.Join(searchErrors...))
-	}
-	sort.SliceStable(hits, func(i, j int) bool { return hits[i].Score > hits[j].Score })
-	return hits, nil
+	sort.Slice(hits, func(i, j int) bool {
+		if hits[i].Score != hits[j].Score {
+			return hits[i].Score > hits[j].Score
+		}
+		if hits[i].Source != hits[j].Source {
+			return hits[i].Source < hits[j].Source
+		}
+		return hits[i].EntityID < hits[j].EntityID
+	})
+	return hits, errors.Join(searchErrors...)
 }
 
 func dataSemanticFilter(source string, user *store.User) vectorstore.Filter {
@@ -267,14 +316,14 @@ func dataSemanticFilter(source string, user *store.User) vectorstore.Filter {
 	return filter
 }
 
-func lexicalRowsAcrossSources(ctx context.Context, d Deps, u *store.User, terms, sources []string, wanted int, recent bool) ([]rankedDataRow, error) {
+func lexicalRowsAcrossSources(ctx context.Context, d Deps, u *store.User, terms, sources []string, wanted int, recent bool) ([]rankedDataRow, []string, error) {
 	if (len(terms) == 0 && !recent) || len(sources) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	perSource := min(max(wanted, 12), 60)
 	rowsBySource := make(map[string][]json.RawMessage, len(sources))
 	var readErrors []error
-	var successful int
+	var missing []string
 	var mu sync.Mutex
 	group, groupCtx := errgroup.WithContext(ctx)
 	group.SetLimit(6)
@@ -288,22 +337,23 @@ func lexicalRowsAcrossSources(ctx context.Context, d Deps, u *store.User, terms,
 			defer mu.Unlock()
 			if err != nil {
 				readErrors = append(readErrors, fmt.Errorf("%s: %w", source, err))
+				missing = append(missing, source)
 			} else {
-				successful++
 				rowsBySource[source] = rows
 			}
 			return nil
 		})
 	}
 	_ = group.Wait()
-	if successful == 0 && len(readErrors) > 0 {
-		return nil, errors.Join(readErrors...)
+	sort.Strings(missing)
+	if len(rowsBySource) == 0 && len(readErrors) > 0 {
+		return nil, missing, errors.Join(readErrors...)
 	}
 	if len(readErrors) > 0 {
 		slog.Warn("部分词法数据源查询失败，保留其余授权结果", "failed", len(readErrors), "total", len(sources), "err", errors.Join(readErrors...))
 	}
 	capRows := min(max(wanted*6, 60), 500)
-	return interleaveLexicalRows(sources, rowsBySource, capRows), nil
+	return interleaveLexicalRows(sources, rowsBySource, capRows), missing, nil
 }
 
 func interleaveLexicalRows(sources []string, rowsBySource map[string][]json.RawMessage, limit int) []rankedDataRow {
@@ -340,7 +390,7 @@ func semanticSourcesForUser(isSuperadmin bool) []string {
 	return out
 }
 
-func visibleRowsForHits(ctx context.Context, d Deps, u *store.User, hits []vectorstore.Hit, limit int) []rankedDataRow {
+func visibleRowsForHits(ctx context.Context, d Deps, u *store.User, hits []vectorstore.Hit, limit int) ([]rankedDataRow, bool) {
 	bySource := make(map[string][]string)
 	for _, hit := range hits {
 		bySource[hit.Source] = append(bySource[hit.Source], hit.EntityID)
@@ -390,7 +440,7 @@ func visibleRowsForHits(ctx context.Context, d Deps, u *store.User, hits []vecto
 			}
 		}
 	}
-	return out
+	return out, len(readErrors) > 0
 }
 
 func mergeRankedDataRows(source string, primary, secondary []json.RawMessage, limit int) []json.RawMessage {
@@ -526,6 +576,9 @@ func normalizeDataReadFilters(in map[string]any) (map[string]string, string) {
 		if key == "" {
 			return nil, "filters 不能包含空字段名。"
 		}
+		if _, exists := out[key]; exists {
+			return nil, "filters 字段名不能重复。"
+		}
 		switch value := value.(type) {
 		case string:
 			out[key] = value
@@ -539,10 +592,8 @@ func normalizeDataReadFilters(in map[string]any) (map[string]string, string) {
 			out[key] = strconv.FormatFloat(value, 'f', -1, 64)
 		case bool:
 			out[key] = strconv.FormatBool(value)
-		case nil:
-			out[key] = ""
 		default:
-			return nil, fmt.Sprintf("filters.%s 只能是字符串、数字、布尔值或 null。", key)
+			return nil, fmt.Sprintf("filters.%s 只能是字符串、数字或布尔值。", key)
 		}
 	}
 	return out, ""
@@ -555,18 +606,23 @@ func renderDataSources(sources []store.DataSource) string {
 	var b strings.Builder
 	b.WriteString("当前身份可用的数据源（查询时 source 使用英文名）：\n")
 	for _, source := range sources {
-		fmt.Fprintf(&b, "- %s：%s\n  fields=%s\n", source.Name, source.Description, strings.Join(source.Fields, ","))
+		fmt.Fprintf(&b, "- %s [%s] %s\n  fields=%s\n", source.Name, source.Visibility, source.Description, strings.Join(source.Fields, ","))
+		for _, field := range source.Fields {
+			if values := source.FilterValues[field]; len(values) > 0 {
+				fmt.Fprintf(&b, "  %s=%s\n", field, strings.Join(values, "|"))
+			}
+		}
 	}
-	b.WriteString("filters 是字段精确匹配；search 会融合 Qdrant 语义召回与 AI 规划的词法候选；source='*' 可跨源搜索。结果中的内部ID可继续传给领域写工具，但最终回复不要无故暴露外部渠道标识。")
+	b.WriteString("company 表示公司范围，personal 仅本人，authorized 按来源逐行授权。清单统计用单一 source 和 filters，省略 search。total 为筛选后总量，mine_total 为其中本人所有的数量，count 仅为本页行数。has_more=true 时按 next_offset 继续，refine_required=true 时需缩小筛选范围。search 和跨源检索仅找候选。")
 	return strings.TrimSpace(b.String())
 }
 
 func renderDataRows(source string, plan semanticSearchPlan, filters map[string]string, offset int, rows []json.RawMessage) string {
 	if len(rows) == 0 {
-		return fmt.Sprintf("数据源 %s 没有符合当前查询的可见记录。AI查询计划 terms=%q filters=%v。", source, plan.Terms, filters)
+		return fmt.Sprintf("数据源 %s 本页未召回候选，不能据此判断总数为零。核对状态和数量请省略 search。offset=%d terms=%q filters=%v。", source, offset, plan.Terms, filters)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "数据源=%s；AI查询计划 terms=%q recent=%t；filters=%v；offset=%d。\n", source, plan.Terms, plan.Recent, filters, max(0, offset))
+	fmt.Fprintf(&b, "数据源=%s，仅为检索候选，统计请省略 search。AI查询计划 terms=%q recent=%t；filters=%v；offset=%d。\n", source, plan.Terms, plan.Recent, filters, max(0, offset))
 	for _, row := range rows {
 		b.Write(row)
 		b.WriteByte('\n')
@@ -575,13 +631,21 @@ func renderDataRows(source string, plan semanticSearchPlan, filters map[string]s
 	return strings.TrimSpace(b.String())
 }
 
-func renderCrossSourceRows(plan semanticSearchPlan, rows []rankedDataRow) string {
-	if len(rows) == 0 {
-		return fmt.Sprintf("全部可见数据源中没有找到相关记录。词法候选 terms=%q；语义索引不可用时已自动降级。", plan.Terms)
-	}
+func renderCrossSourceRows(plan semanticSearchPlan, result crossSourceCandidates, offset int) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "跨数据源权限感知检索结果；词法候选 terms=%q。每条语义候选均已按稳定ID回 PostgreSQL 复核：\n", plan.Terms)
-	for _, item := range rows {
+	fmt.Fprintf(&b, "跨源检索仅为授权候选，不代表总量。状态和数量请按具体 source 和 filters 核实。offset=%d terms=%q sources=%s。\n", offset, plan.Terms, strings.Join(result.sources, ","))
+	if len(result.unavailable) > 0 {
+		fmt.Fprintf(&b, "以下来源词法查询未完成，请单独复核 %s。\n", strings.Join(result.unavailable, ","))
+	}
+	if result.partialVector {
+		b.WriteString("部分或全部语义检索未完成，仅保留已核实候选。\n")
+	} else if !result.vector {
+		b.WriteString("仅词法检索。\n")
+	}
+	if len(result.rows) == 0 {
+		return b.String() + "本页没有召回候选，不能据此判断业务记录为零。"
+	}
+	for _, item := range result.rows {
 		fmt.Fprintf(&b, "source=%s %s\n", item.Source, item.Row)
 	}
 	b.WriteString("以上只包含当前调用者可见的行和字段；请根据 source 与稳定ID调用领域工具继续核实或执行。")

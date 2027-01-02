@@ -38,24 +38,24 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				return renderProjects(ps), nil
 			}),
 
-		tool("get_my_tasks", "查看当前用户作为执行人的普通工作任务（待处理+进行中），不包含定时提醒、计划推送或持久自动化；后者使用 list_schedules。只代表个人执行范围，不能据此判断全公司、系统或项目是否空闲。",
+		tool("get_my_tasks", "查看本人负责或协作的普通工作任务（待处理、进行中、待补充），不包含定时提醒、计划推送或持久自动化；后者使用 list_schedules。只代表个人执行范围，不能据此判断全公司、系统或项目是否空闲。",
 			obj(nil),
 			func(ctx context.Context, _ json.RawMessage) (string, error) {
 				ts, err := d.Store.TasksOfAssignee(ctx, u.ID, true)
 				if err != nil {
 					return "", err
 				}
-				return renderTasks(ts, d.TZ), nil
+				return renderScopedTasks("本人负责或协作的在办任务", ts, d.TZ), nil
 			}),
 
-		tool("get_my_all_tasks", "查看当前用户相关的所有普通工作任务，覆盖负责、协作、验收、关注以及已完成或已拆分任务；不包含定时提醒、计划推送或持久自动化。",
+		tool("get_my_all_tasks", "查看本人负责或作为参与者加入的普通工作任务，含已完成和已拆分的任务。仅由本人分配给他人的任务请查 get_assigned_tasks；不包含定时提醒、计划推送或持久自动化。",
 			obj(nil),
 			func(ctx context.Context, _ json.RawMessage) (string, error) {
 				ts, err := d.Store.TasksOfAssignee(ctx, u.ID, false)
 				if err != nil {
 					return "", err
 				}
-				return renderTasks(ts, d.TZ), nil
+				return renderScopedTasks("本人负责或参与的全部任务", ts, d.TZ), nil
 			}),
 
 		tool("get_task_detail", "查看任务详情（含责任人、参与者、描述、验收标准、清单、进度日志、附件）。需要是任务相关人。",
@@ -133,17 +133,14 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				return contributeTask(ctx, d, u, args.TaskID, args.Revision, args.Status, args.Note, args.FileIDs...)
 			}),
 
-		tool("get_review_queue", "查看我分配出去、已提交待我验收的任务。只代表“需要我验收”的范围。",
+		tool("get_review_queue", "查看当前已提交待我验收的任务，包含我分配给他人的和明确由我验收的。",
 			obj(nil),
 			func(ctx context.Context, _ json.RawMessage) (string, error) {
 				ts, err := d.Store.TasksAwaitingReview(ctx, u.ID)
 				if err != nil {
 					return "", err
 				}
-				if len(ts) == 0 {
-					return "（没有待验收的任务）", nil
-				}
-				return renderTasks(ts, d.TZ), nil
+				return renderScopedTasks("待本人验收的任务（含受托验收）", ts, d.TZ), nil
 			}),
 
 		tool("accept_task", "通过待我验收的任务。父任务按完成策略流转。",
@@ -470,7 +467,7 @@ func taskTools(d Deps, u *store.User) []ai.Tool {
 				if err != nil {
 					return "", err
 				}
-				return renderTasks(ts, d.TZ), nil
+				return renderScopedTasks("本人分配给他人的任务", ts, d.TZ), nil
 			}),
 
 		tool("update_assigned_task", "修改我分配出去的任务的目标、描述、验收标准、任务类型或截止时间。若 AI 员工正在等待补充信息，本操作会让任务恢复排队。只有分配者能改。",
@@ -1388,6 +1385,10 @@ func renderProjects(ps []store.Project) string {
 		fmt.Fprintf(&b, "- %s：%s（%s）%s\n", internalRef("项目", pj.ID), pj.Name, pj.Status, pj.Description)
 	}
 	return b.String()
+}
+
+func renderScopedTasks(scope string, ts []*store.Task, tz *time.Location) string {
+	return fmt.Sprintf("%s共 %d 项。其他可见范围或分页请用 query_data 查 tasks。\n%s", scope, len(ts), renderTasks(ts, tz))
 }
 
 func renderTasks(ts []*store.Task, tz *time.Location) string {

@@ -385,14 +385,25 @@ func workerTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
 				}
+				if args.Scope == "" {
+					args.Scope = "queue"
+				}
 				runs, err := d.Store.ListWorkerRuns(ctx, u.ID, u.IsSuperadmin, args.Scope, 100)
+				if errors.Is(err, store.ErrInvalidDataQuery) {
+					return rejectedToolResult("invalid_query", "scope 仅支持 queue、history 或 all。"), nil
+				}
 				if err != nil {
 					return "", err
 				}
-				if len(runs) == 0 {
-					return "（没有匹配的 Worker 执行记录。）", nil
+				scope := "本人发起"
+				if u.IsSuperadmin {
+					scope = "全公司"
 				}
 				var b strings.Builder
+				fmt.Fprintf(&b, "%s执行记录 scope=%s，最多 100 条。统计请用 query_data 的 worker_runs，active=true 查队列。\n", scope, args.Scope)
+				if len(runs) == 0 {
+					return b.String() + "当前范围没有匹配的 Worker 执行记录。", nil
+				}
 				for _, run := range runs {
 					linked := ""
 					if run.TaskID != nil {

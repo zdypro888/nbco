@@ -1303,11 +1303,13 @@ func restartTaskWorkerRunTx(ctx context.Context, tx pgx.Tx, task *Task, reason s
 	return run, cancelled, nil
 }
 
+const workerQueueSQL = `status IN ('queued','claimed','retry_wait','awaiting_input')`
+
 func (s *Store) ListWorkerRuns(ctx context.Context, requesterID int64, all bool, scope string, limit int) ([]*WorkerRun, error) {
 	if limit <= 0 || limit > 500 {
 		limit = 200
 	}
-	where := "status IN ('queued','claimed','retry_wait','awaiting_input')"
+	where := workerQueueSQL
 	switch strings.TrimSpace(scope) {
 	case "", "queue", "open":
 	case "history":
@@ -1318,6 +1320,8 @@ func (s *Store) ListWorkerRuns(ctx context.Context, requesterID int64, all bool,
 		where = "true"
 	case WorkerRunQueued, WorkerRunClaimed, WorkerRunRetryWait, WorkerRunAwaitingInput, WorkerRunCancelled:
 		where = "status = '" + strings.TrimSpace(scope) + "'"
+	default:
+		return nil, ErrInvalidDataQuery
 	}
 	args := []any{limit}
 	if !all {

@@ -95,7 +95,7 @@ func expenseTools(d Deps, u *store.User) []ai.Tool {
 			"statement": p("string", "用户明确要求对账时，传入本月最多 100 条 CSV。表头日期,金额,币种,商家,方向。日期 YYYY-MM-DD，金额为正，方向为支出或退款。仅预览，不记账。"),
 			"month":     month, "scope": scope, "status": enumP("筛选状态", "pending", "posted", "void"),
 			"id": p("integer", "指定费用编号"), "query": p("string", "品名、票号、经办人等"),
-			"limit": p("integer", "默认 10，最多 25"), "offset": p("integer", "明细起点，从 0 开始"),
+			"limit": boundedIntParam("默认 10，最多 25", 1, 25), "offset": p("integer", "明细起点，从 0 开始"),
 		}), func(ctx context.Context, raw json.RawMessage) (string, error) {
 			return expenseReport(ctx, d, u, raw, false)
 		}),

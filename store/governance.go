@@ -341,6 +341,16 @@ func (s *Store) UpsertDecisionItem(ctx context.Context, d DecisionItem) (*Decisi
 		d.OwnerID, d.Kind, d.Title, d.Detail, d.RefType, d.RefID, d.Priority, d.Status))
 }
 
+// Evaluate task decisions against the queue owner's current role, including
+// when an administrator reads multiple owners in a single query.
+var liveDecisionSQL = `(d.status <> 'open' OR d.ref_type <> 'task' OR EXISTS (
+  SELECT 1 FROM tasks t JOIN users u ON u.id=t.assignee_id
+  WHERE t.id=d.ref_id AND CASE d.kind
+    WHEN 'review' THEN ` + strings.ReplaceAll(taskAwaitingReviewSQL, "$1", "d.owner_id") + `
+    WHEN 'overdue_task' THEN t.assigner_id=d.owner_id AND t.status IN ('pending','in_progress','awaiting_input') AND t.deadline < now()
+    WHEN 'orphaned_task' THEN t.assigner_id=d.owner_id AND t.status IN ('pending','in_progress','awaiting_input') AND u.status <> 'active'
+    ELSE TRUE END))`
+
 func (s *Store) ListDecisionItems(ctx context.Context, ownerID int64, status string, limit int) ([]*DecisionItem, error) {
 	if limit <= 0 || limit > 100 {
 		limit = 30
@@ -349,16 +359,8 @@ func (s *Store) ListDecisionItems(ctx context.Context, ownerID int64, status str
 		status = "open"
 	}
 	rows, err := s.pool.Query(ctx,
-		`SELECT `+decisionItemCols+` FROM decision_items
-		  WHERE owner_id = $1 AND status = $2
-		    AND ($2 <> 'open' OR ref_type <> 'task'
-		      OR EXISTS (
-		        SELECT 1 FROM tasks t JOIN users u ON u.id=t.assignee_id
-		        WHERE t.id = decision_items.ref_id AND CASE decision_items.kind
-		          WHEN 'review' THEN `+taskAwaitingReviewSQL+`
-		          WHEN 'overdue_task' THEN t.assigner_id=$1 AND t.status IN ('pending','in_progress','awaiting_input') AND t.deadline < now()
-		          WHEN 'orphaned_task' THEN t.assigner_id=$1 AND t.status IN ('pending','in_progress','awaiting_input') AND u.status <> 'active'
-		          ELSE TRUE END))
+		`SELECT `+decisionItemCols+` FROM decision_items d
+          WHERE d.owner_id = $1 AND d.status = $2 AND `+liveDecisionSQL+`
 		  ORDER BY (priority = 'high') DESC, id DESC LIMIT $3`, ownerID, status, limit)
 	if err != nil {
 		return nil, err
