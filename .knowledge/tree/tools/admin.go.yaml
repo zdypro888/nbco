@@ -56,10 +56,10 @@ nodes:
       anchor:
         file: tools/admin.go
         symbol: adminTools
-        hash: sha256:c119fa3196897e8559d298adc20a24604bf3a1043b8e3b9bd5c84d08df2b6d23
-        struct_hash: sha256:9c72fab923c78c81526cb29a94a474a1d1a96252bdec9368bbe876e5af03a9ae
-        doc_struct_hash: sha256:93c24a31b77bc6d1f99a74a86b08201d78cffb4ebd59f447120708dc1c03ecdb
-        lines: [130, 844]
+        hash: sha256:532dac08ed9ba7c90cb575fafd0cc01b4a89d3dc37a765009a76b94f8421f557
+        struct_hash: sha256:ad8331fc77172104af446095e0ea0cce2ac9dc0a72df712344dd026fe6f05b4c
+        doc_struct_hash: sha256:258ebdd104483efd916b7c1e9d5fd7f59236dde03418a98d1c54ba1d0eb61fb1
+        lines: [130, 820]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/admin.go#userDirectoryStats

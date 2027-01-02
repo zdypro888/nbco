@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: store/campaigns.go
         symbol: Store.RefreshDataCollectionCampaign
-        hash: sha256:3b360341f4be191a4b0d8b615757c6b126913ee269a0810bf07e0ec2b7c4e46e
-        struct_hash: sha256:5a10061fc717495b3d98cacc9ebe178e031a271c6eb876d934a0509918756050
-        doc_struct_hash: sha256:5a10061fc717495b3d98cacc9ebe178e031a271c6eb876d934a0509918756050
-        lines: [163, 221]
+        hash: sha256:35d33f5dd8fdbbe124219ffe054ccde69692e6f32a41238fa50d5d3df1103dcd
+        struct_hash: sha256:5a341f9de85b7cccf688e3d6da160c328d7f3dcbe3c54dd077e2a66ca4a995c0
+        doc_struct_hash: sha256:5a341f9de85b7cccf688e3d6da160c328d7f3dcbe3c54dd077e2a66ca4a995c0
+        lines: [164, 169]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/campaigns.go#Store.RefreshDataCollectionCampaignsForUser
@@ -178,10 +178,10 @@ nodes:
       anchor:
         file: store/campaigns.go
         symbol: Store.RefreshDataCollectionCampaignsForUser
-        hash: sha256:e3c379de1c1bba699d020c4ee70cca65323ea3f2a29db5b29ba78374ff9a2e2f
-        struct_hash: sha256:a85847486fc2097a81c99105e68e5302e79f2d1c8e14d5a9aff4db00c1008b46
-        doc_struct_hash: sha256:a85847486fc2097a81c99105e68e5302e79f2d1c8e14d5a9aff4db00c1008b46
-        lines: [223, 252]
+        hash: sha256:f4e4bf71e0935071ec6374028e742e66e9322706f91f522fa249e247acfd7833
+        struct_hash: sha256:e75470ef097bdc1f49ae30eb1b98964e7f1ecf66c76c3168561d86e29095ef7f
+        doc_struct_hash: sha256:e75470ef097bdc1f49ae30eb1b98964e7f1ecf66c76c3168561d86e29095ef7f
+        lines: [171, 176]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/campaigns.go#Store.MarkDataCollectionCampaignTargetsNotified
@@ -239,3 +239,25 @@ nodes:
         lines: [296, 307]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/campaigns.go#Store.refreshTargets
+      level: function
+      anchor:
+        file: store/campaigns.go
+        symbol: Store.refreshTargets
+        hash: sha256:0ecdb7f2ae2247e7887b9881ff0d64bc8a301ba50165df517d54ce9bbf1fb50f
+        struct_hash: sha256:1e82717302e4e4033d82d87e93e2ea5908a1e7b33d6e6d453042d94a232f59bd
+        doc_struct_hash: sha256:1e82717302e4e4033d82d87e93e2ea5908a1e7b33d6e6d453042d94a232f59bd
+        lines: [178, 189]
+      status: fresh
+      since: 2027-01-02T07:23:55.734562Z
+    - id: store/campaigns.go#refreshCampaignTargets
+      level: function
+      anchor:
+        file: store/campaigns.go
+        symbol: refreshCampaignTargets
+        hash: sha256:9abb4ad4bbe2d4cf4e5688da511f2c7286fc08741aebaeed8a4c6b5fc13b86aa
+        struct_hash: sha256:851806e51f466611645a2909f336dfe7d97c3c83d726884130caf32f241cc590
+        doc_struct_hash: sha256:7a4f909f45d08ed61ccda37ca76fdba30319e45753bc184be1c47ad1869c26ea
+        lines: [191, 244]
+      status: fresh
+      since: 2027-01-02T07:23:55.735717Z

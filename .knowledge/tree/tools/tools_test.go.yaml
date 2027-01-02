@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: tools/tools_test.go
         symbol: TestMissingInfoFieldNamesUseCanonicalDefaults
-        hash: sha256:2c77f4149b888b530d2d2495736c159c6241dcc89ceec0ea330f7acf054d5877
-        struct_hash: sha256:54e377c38fd6ce6f551fe99aba35dd9aced9c821d53bf6ef94c1548024c0d732
-        doc_struct_hash: sha256:54e377c38fd6ce6f551fe99aba35dd9aced9c821d53bf6ef94c1548024c0d732
-        lines: [79, 93]
+        hash: sha256:10c7bf4d68dcd7e45d6bdd75b9da570bea3711e3d56bcb531fe9f5c751895dff
+        struct_hash: sha256:1676f66aa181f5f34688003e9b0ea07c62a4453884f06d1f3df489a0599919b3
+        doc_struct_hash: sha256:1676f66aa181f5f34688003e9b0ea07c62a4453884f06d1f3df489a0599919b3
+        lines: [80, 89]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools_test.go#TestDataCampaignTargetNameFallback
@@ -222,10 +222,10 @@ nodes:
       anchor:
         file: tools/tools_test.go
         symbol: TestNormalizeInfoFieldsAliasesAndNullish
-        hash: sha256:3620750904cc05d5288649b565e9fa2d0c3850e2580ed94aafef3f304cfed38b
-        struct_hash: sha256:c88e7dbd2f47c812fc16a78b077ced0c41bd0acc32091f9066ae849e79676eb9
-        doc_struct_hash: sha256:c88e7dbd2f47c812fc16a78b077ced0c41bd0acc32091f9066ae849e79676eb9
-        lines: [470, 496]
+        hash: sha256:b4e71c1ea293afc13225fa31ef357f59bf508589ba521e78b013992e02fcb147
+        struct_hash: sha256:5cf379792179ac6d6f3b6ab1a0a189f68cb5d69d253a34a14d37d70facfaf8bb
+        doc_struct_hash: sha256:5cf379792179ac6d6f3b6ab1a0a189f68cb5d69d253a34a14d37d70facfaf8bb
+        lines: [493, 519]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/tools_test.go#TestBuildSkillContent

@@ -275,36 +275,43 @@ func (s *Store) UpdateUserName(ctx context.Context, id int64, name string) error
 // 原子 JSONB 合并（info || sets - deletes）：单条 UPDATE 内读旧值并合并，
 // 避免旧的 read-modify-write 整列覆写——两个并发调用改同一用户不同字段时后者会静默丢失前者的改动。
 func (s *Store) UpdateUserInfo(ctx context.Context, id int64, kv map[string]string) error {
-	if len(kv) == 0 {
-		_, err := s.RefreshDataCollectionCampaignsForUser(ctx, id)
-		return err
-	}
+	return s.UpdateProfile(ctx, id, "", kv)
+}
+
+// UpdateProfile commits the validated per-person write and its collection
+// progress together. A clear never creates a field definition.
+func (s *Store) UpdateProfile(ctx context.Context, id int64, name string, kv map[string]string) error {
 	sets := map[string]string{}
-	var dels []string
-	for k, v := range kv {
+	keys, dels := make([]string, 0, len(kv)), []string{}
+	for key, v := range kv {
 		if v == "" {
-			dels = append(dels, k)
-		} else {
-			sets[k] = v
+			dels = append(dels, key)
+			continue
 		}
+		keys = append(keys, key)
+		sets[key] = v
 	}
-	setsJSON, err := json.Marshal(sets)
-	if err != nil {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := ensureInfoFields(ctx, tx, keys); err != nil {
+			return err
+		}
+		if name != "" || len(kv) > 0 {
+			tag, err := tx.Exec(ctx, `UPDATE users SET name=coalesce(nullif($2::text,''),name),
+				info=(coalesce(info,'{}'::jsonb) || $3::jsonb) - $4::text[], updated_at=now()
+				WHERE id=$1`, id, name, sets, dels)
+			if err != nil {
+				return wrapErr(err)
+			}
+			if tag.RowsAffected() == 0 {
+				return ErrNotFound
+			}
+		}
+		if len(kv) == 0 && name != "" {
+			return nil
+		}
+		_, err := refreshCampaignTargets(ctx, tx, 0, id)
 		return err
-	}
-	// 先 || 合并设置项，再 - 删除项（单语句原子：Postgres 行级锁串行化并发 UPDATE）。
-	query := `UPDATE users SET info = (coalesce(info,'{}'::jsonb) || $2::jsonb)`
-	args := []any{id, setsJSON}
-	if len(dels) > 0 {
-		query += ` - $3::text[]`
-		args = append(args, dels)
-	}
-	query += `, updated_at = now() WHERE id = $1`
-	if err := s.execOne(ctx, query, args...); err != nil {
-		return err
-	}
-	_, err = s.RefreshDataCollectionCampaignsForUser(ctx, id)
-	return err
+	})
 }
 
 // SetUserStatus suspends or resumes an identity. Serialize the state change
@@ -351,23 +358,17 @@ func (s *Store) EnsureInfoFields(ctx context.Context, names []string) error {
 	if len(names) == 0 {
 		return nil
 	}
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return err
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error { return ensureInfoFields(ctx, tx, names) })
+}
+
+func ensureInfoFields(ctx context.Context, tx pgx.Tx, names []string) error {
+	if len(names) == 0 {
+		return nil
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
-	seen := map[string]bool{}
-	for _, name := range names {
-		name = strings.TrimSpace(name)
-		if name == "" || seen[name] {
-			continue
-		}
-		seen[name] = true
-		if _, err := tx.Exec(ctx, `INSERT INTO info_fields (name) VALUES ($1) ON CONFLICT DO NOTHING`, name); err != nil {
-			return wrapErr(err)
-		}
-	}
-	return tx.Commit(ctx)
+	_, err := tx.Exec(ctx, `INSERT INTO info_fields (name)
+		SELECT DISTINCT btrim(n) FROM unnest($1::text[]) n WHERE btrim(n)<>'' ORDER BY 1
+		ON CONFLICT DO NOTHING`, names)
+	return wrapErr(err)
 }
 
 // RemoveInfoField 移除字段定义（不清除已有值，历史保留）。

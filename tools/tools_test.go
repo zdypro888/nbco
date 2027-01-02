@@ -78,16 +78,11 @@ func TestDecode(t *testing.T) {
 }
 
 func TestMissingInfoFieldNamesUseCanonicalDefaults(t *testing.T) {
-	got := missingInfoFieldNames(map[string]*string{
-		"手机号": nil,
-		"部门":  nil,
-		"爱好":  nil,
-	}, []string{"手机"})
-	joined := strings.Join(got, ",")
-	if joined != "爱好,组别" {
-		t.Fatalf("missing fields = %q", joined)
+	got := canonicalDataFields([]string{"部门", "team", "phone"}, []string{"部门", "手机"})
+	if strings.Join(got, ",") != "手机,组别,部门" {
+		t.Fatalf("instance fields = %q", got)
 	}
-	campaign := strings.Join(canonicalDataFields([]string{"手机号", "部门", "phone", "职位"}), ",")
+	campaign := strings.Join(canonicalDataFields([]string{"手机号", "部门", "phone", "职位"}, nil), ",")
 	if campaign != "手机,组别,职位" {
 		t.Fatalf("campaign fields = %q", campaign)
 	}
@@ -504,13 +499,13 @@ func TestNormalizeInfoFieldsAliasesAndNullish(t *testing.T) {
 	if msg != "" {
 		t.Fatalf("normalizeInfoFields msg=%q", msg)
 	}
-	if fields["昵称"] != "PRO" || fields["职位"] != "CEO" || fields["手机"] != "" {
+	if fields["昵称"] != "PRO" || fields["职位"] != "CEO" || fields["手机"] != "null" {
 		t.Fatalf("归一化结果不对: %#v", fields)
 	}
 
 	fields, msg = normalizeInfoFields(map[string]string{"昵称": "外号：null"}, []string{"昵称"})
-	if msg != "" || fields["昵称"] != "" {
-		t.Fatalf("字段前缀里的 null 应清空字段: fields=%#v msg=%q", fields, msg)
+	if msg != "" || fields["昵称"] != "null" {
+		t.Fatalf("字段前缀里的 null 是普通字符串: fields=%#v msg=%q", fields, msg)
 	}
 
 	value := "CEO"

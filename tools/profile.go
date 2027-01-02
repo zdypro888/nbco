@@ -24,7 +24,7 @@ func profileTools(d Deps, u *store.User) []ai.Tool {
 				return renderUser(me), nil
 			}),
 
-		tool("update_my_profile", "更新自己的基本信息。传字段名到值的映射；值为空串/null/无表示清除该字段；常见别名会自动归一。",
+		tool("update_my_profile", "更新自己的基本信息。传字段名到值的映射；仅用 JSON null 或空字符串清除字段，文字原样保留；常见别名会自动归一。",
 			obj(map[string]any{
 				"name":   p("string", "新名字（可选）"),
 				"fields": infoFieldsSchema("动态字段名→值"),
@@ -37,24 +37,7 @@ func profileTools(d Deps, u *store.User) []ai.Tool {
 				if err := decode(raw, &args); err != nil {
 					return err.Error(), nil
 				}
-				fields, msg, err := normalizeInfoFieldsPtrForWrite(ctx, d.Store, args.Fields)
-				if err != nil {
-					return "", err
-				}
-				if msg != "" {
-					return msg, nil
-				}
-				if args.Name != "" {
-					if err := d.Store.UpdateUserName(ctx, u.ID, args.Name); err != nil {
-						return "", err
-					}
-				}
-				if len(fields) > 0 {
-					if err := d.Store.UpdateUserInfo(ctx, u.ID, fields); err != nil {
-						return "", err
-					}
-				}
-				return "已更新。", nil
+				return updateProfile(ctx, d.Store, u.ID, args.Name, args.Fields)
 			}),
 
 		tool("get_my_infos", "查看自己的自我介绍列表。", obj(nil),
@@ -221,14 +204,12 @@ func renderUserStatus(status string) string {
 type infoFieldLookup struct {
 	exact map[string]string
 	lower map[string]string
-	alias map[string]string
 }
 
 func newInfoFieldLookup(defined []string) infoFieldLookup {
 	l := infoFieldLookup{
 		exact: map[string]string{},
 		lower: map[string]string{},
-		alias: map[string]string{},
 	}
 	for _, f := range defined {
 		name := strings.TrimSpace(f)
@@ -237,33 +218,6 @@ func newInfoFieldLookup(defined []string) infoFieldLookup {
 		}
 		l.exact[name] = name
 		l.lower[strings.ToLower(name)] = name
-	}
-	for alias, canonical := range map[string]string{
-		"外号":       "昵称",
-		"昵称":       "昵称",
-		"nick":     "昵称",
-		"nickname": "昵称",
-		"岗位":       "职位",
-		"职务":       "职位",
-		"职位":       "职位",
-		"position": "职位",
-		"title":    "职位",
-		"角色":       "role",
-		"role":     "role",
-		"邮箱":       "邮箱",
-		"email":    "邮箱",
-		"mail":     "邮箱",
-		"手机":       "手机",
-		"手机号":      "手机",
-		"电话":       "手机",
-		"phone":    "手机",
-		"真实姓名":     "真实姓名",
-		"真名":       "真实姓名",
-		"姓名":       "真实姓名",
-	} {
-		if canon, ok := l.exact[canonical]; ok {
-			l.alias[strings.ToLower(alias)] = canon
-		}
 	}
 	return l
 }
@@ -279,10 +233,12 @@ func (l infoFieldLookup) canonical(name string) (string, bool) {
 	if v, ok := l.lower[strings.ToLower(name)]; ok {
 		return v, true
 	}
-	if v, ok := l.alias[strings.ToLower(name)]; ok {
+	// Only suggest a default when the instance has no field of its own.
+	canonical := defaultInfoFieldCanonical(name)
+	if v, ok := l.lower[strings.ToLower(canonical)]; ok {
 		return v, true
 	}
-	return "", false
+	return canonical, false
 }
 
 func normalizeInfoFields(fields map[string]string, defined []string) (map[string]string, string) {
@@ -297,11 +253,17 @@ func normalizeInfoFields(fields map[string]string, defined []string) (map[string
 	sort.Strings(keys)
 	out := map[string]string{}
 	for _, rawKey := range keys {
-		field, ok := lookup.canonical(rawKey)
-		if !ok {
-			return nil, fmt.Sprintf("字段 %q 未定义。可用字段: %s", rawKey, strings.Join(defined, ", "))
+		field, _ := lookup.canonical(rawKey)
+		if field == "" || strings.ContainsRune(field, 0) {
+			return nil, "请提供有效的资料字段名。"
 		}
 		value := normalizeInfoValue(field, fields[rawKey], lookup)
+		if value == "" && fields[rawKey] != "" {
+			return nil, "字段内容不能只有空白。清除请传 JSON null 或空字符串。"
+		}
+		if prior, ok := out[field]; ok && prior != value {
+			return nil, fmt.Sprintf("字段 %q 的多个别名提供了不同的值，请核对后再提交。", field)
+		}
 		out[field] = value
 	}
 	return out, ""
@@ -311,7 +273,7 @@ func infoFieldsSchema(description string) map[string]any {
 	return map[string]any{
 		"type":                 "object",
 		"description":          description,
-		"additionalProperties": map[string]any{"type": "string", "description": "字段值；传空串、null、无、删除等表示清除"},
+		"additionalProperties": map[string]any{"type": []string{"string", "null"}, "description": "字段值。清除请传 JSON null 或空字符串。其他字符串作为内容保存。"},
 	}
 }
 
@@ -336,45 +298,18 @@ func normalizeInfoFieldsPtrForWrite(ctx context.Context, s *store.Store, fields 
 		return nil, "", err
 	}
 	out, msg := normalizeInfoFieldsPtr(fields, defined)
-	if msg == "" {
-		return out, "", nil
-	}
-	missing := missingInfoFieldNames(fields, defined)
-	if len(missing) == 0 {
-		return nil, msg, nil
-	}
-	if err := s.EnsureInfoFields(ctx, missing); err != nil {
-		return nil, "", err
-	}
-	defined, err = s.ListInfoFields(ctx)
-	if err != nil {
-		return nil, "", err
-	}
-	out, msg = normalizeInfoFieldsPtr(fields, defined)
 	return out, msg, nil
 }
 
-func missingInfoFieldNames(fields map[string]*string, defined []string) []string {
-	lookup := newInfoFieldLookup(defined)
-	seen := map[string]bool{}
-	var missing []string
-	for raw := range fields {
-		name := strings.TrimSpace(raw)
-		if name == "" {
-			continue
-		}
-		if _, ok := lookup.canonical(name); ok {
-			continue
-		}
-		name = defaultInfoFieldCanonical(name)
-		if name == "" || seen[name] {
-			continue
-		}
-		seen[name] = true
-		missing = append(missing, name)
+func updateProfile(ctx context.Context, s *store.Store, id int64, name string, raw map[string]*string) (string, error) {
+	fields, msg, err := normalizeInfoFieldsPtrForWrite(ctx, s, raw)
+	if err != nil || msg != "" {
+		return msg, err
 	}
-	sort.Strings(missing)
-	return missing
+	if err := s.UpdateProfile(ctx, id, strings.TrimSpace(name), fields); err != nil {
+		return "", err
+	}
+	return "已更新。", nil
 }
 
 func defaultInfoFieldCanonical(name string) string {
@@ -392,6 +327,8 @@ func defaultInfoFieldCanonical(name string) string {
 		return "昵称"
 	case "姓名", "真实姓名", "真名", "real_name":
 		return "真实姓名"
+	case "角色", "role":
+		return "role"
 	default:
 		return strings.TrimSpace(name)
 	}
@@ -400,12 +337,9 @@ func defaultInfoFieldCanonical(name string) string {
 func normalizeInfoValue(field, value string, lookup infoFieldLookup) string {
 	value = strings.TrimSpace(value)
 	if prefix, rest, ok := splitInfoFieldPrefix(value); ok {
-		if canonical, found := lookup.canonical(prefix); found && canonical == field {
+		if canonical, _ := lookup.canonical(prefix); canonical == field && rest != "" {
 			value = strings.TrimSpace(rest)
 		}
-	}
-	if isNullishInfoValue(value) {
-		return ""
 	}
 	return value
 }
@@ -417,16 +351,6 @@ func splitInfoFieldPrefix(value string) (string, string, bool) {
 		}
 	}
 	return "", "", false
-}
-
-func isNullishInfoValue(value string) bool {
-	v := strings.Trim(strings.ToLower(strings.TrimSpace(value)), `"'`)
-	switch v {
-	case "", "null", "nil", "none", "n/a", "na", "无", "没有", "清空", "删除", "-":
-		return true
-	default:
-		return false
-	}
 }
 
 func renderProfiles(ps []store.Profile) string {

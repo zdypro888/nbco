@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/campaigns.go
         symbol: createDataCampaign
-        hash: sha256:cf76e71bec7d11380420153aba19423c50897eb7fd6c9bdd5171b0fafb23636a
-        struct_hash: sha256:2d534cb33ddae1291f651b085a042f07298d838a65f23ec258d2731306922baf
-        doc_struct_hash: sha256:2d534cb33ddae1291f651b085a042f07298d838a65f23ec258d2731306922baf
-        lines: [110, 176]
+        hash: sha256:0a9562d9e406118f95ca5ec4144d78b36bddbb4a61996d17dbb05d5204be83b0
+        struct_hash: sha256:cd9bc67824ce92d6463ce0f9cab49a4a8aebe1b0072611437c6141bcc25ba1c4
+        doc_struct_hash: sha256:cd9bc67824ce92d6463ce0f9cab49a4a8aebe1b0072611437c6141bcc25ba1c4
+        lines: [111, 182]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/campaigns.go#getDataCampaign
@@ -123,10 +123,10 @@ nodes:
       anchor:
         file: tools/campaigns.go
         symbol: canonicalDataFields
-        hash: sha256:02a3c4f96824d82985922af24538f7b106a5936a8d5992ac6735ff4ab3eff229
-        struct_hash: sha256:cb1cdbe16aac9db1d1c7d21c2aed23cf0e8af256ceef71622c65579f248bfbf0
-        doc_struct_hash: sha256:cb1cdbe16aac9db1d1c7d21c2aed23cf0e8af256ceef71622c65579f248bfbf0
-        lines: [405, 418]
+        hash: sha256:e547cbd166f4b44b0b2ae7b8fcca91e91fecadadba2543edcf9bdf1a921dee5b
+        struct_hash: sha256:2795e6e1f8a8048e4dba7cf26cdc8febd28749627ad81e97affa785af479e529
+        doc_struct_hash: sha256:2795e6e1f8a8048e4dba7cf26cdc8febd28749627ad81e97affa785af479e529
+        lines: [417, 431]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/campaigns.go#canSeeDataCampaign

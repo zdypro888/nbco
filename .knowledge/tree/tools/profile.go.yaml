@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: profileTools
-        hash: sha256:a42960c29d66036bec6e99955fbe8dad6d309130fa45cf361cacaf08ccec2a53
-        struct_hash: sha256:8981fa8b624389484549d7dced312a599efdb6205768a9d78ea0495204ea3434
-        doc_struct_hash: sha256:8d6ce607f58a96ba7b2134105b68347d2341b28968e4869ce29816f014bca231
-        lines: [15, 188]
+        hash: sha256:b2b8ae0741040851175683c4c96b929af86279540d3edad92e536cd0ee386568
+        struct_hash: sha256:6d4039f58f0467f1cec579dee1d91c007f452d4a0355c5c8e7d329805be11f28
+        doc_struct_hash: sha256:dc7407909a4a649aeed854543e1703175a31f3dfee8c09f748d6e1ebcb4a08e3
+        lines: [15, 171]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#renderUser
@@ -46,10 +46,10 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: infoFieldLookup
-        hash: sha256:37e9b133beec09a4f4c9b4494d341f240e571d610ce81f393fb6f31c439e31af
-        struct_hash: sha256:5edbc81e0582b255998d1fccadb414400a42561a65e69ea10b1aa9fc52fddf35
-        doc_struct_hash: sha256:5edbc81e0582b255998d1fccadb414400a42561a65e69ea10b1aa9fc52fddf35
-        lines: [210, 214]
+        hash: sha256:b8cdaeff944dd0c84782259a873cb9b05eacd09f84abc0c960128138b758eaf4
+        struct_hash: sha256:69ecd80ca3d384c45176f78a6fc7abcf5723387bb9667a2dfb346ce0d4f0f717
+        doc_struct_hash: sha256:69ecd80ca3d384c45176f78a6fc7abcf5723387bb9667a2dfb346ce0d4f0f717
+        lines: [204, 207]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#newInfoFieldLookup
@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: newInfoFieldLookup
-        hash: sha256:7865a3ae7cc7806273f73f98ddd57022f239b239f0902c98efd500f6e18740c3
-        struct_hash: sha256:c682d34d8f43ca7979a517e7b21df3a819a39d434ee70bca460ba548d6f34550
-        doc_struct_hash: sha256:c682d34d8f43ca7979a517e7b21df3a819a39d434ee70bca460ba548d6f34550
-        lines: [216, 258]
+        hash: sha256:161187d19b16ec48ba74c61c8435a304d841c76a417ab93b61705639e0a9a485
+        struct_hash: sha256:86f87ad1a1d0f3c4c5a4ed84bc508b25cf563769a37f01fcec850ceb2fadc935
+        doc_struct_hash: sha256:86f87ad1a1d0f3c4c5a4ed84bc508b25cf563769a37f01fcec850ceb2fadc935
+        lines: [209, 223]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#infoFieldLookup.canonical
@@ -68,21 +68,23 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: infoFieldLookup.canonical
-        hash: sha256:8cdd7b5b38efa0c5392c574c82725844d662f78148637a975c34a236404bf201
-        struct_hash: sha256:834456bfb8d55e2cf8163ffbd25579b6cc4e7a2db84bec640580d1e76884ef0d
-        doc_struct_hash: sha256:834456bfb8d55e2cf8163ffbd25579b6cc4e7a2db84bec640580d1e76884ef0d
-        lines: [260, 275]
+        hash: sha256:97da1ad9e70ffdec06dc194f777a7f46c20a8c6741b5eeb8e1b5df4e180d22d6
+        struct_hash: sha256:b5dc488679f581304cec6710b14e15f8dc33c7573b87a584945ff09f6c62f8aa
+        doc_struct_hash: sha256:b5dc488679f581304cec6710b14e15f8dc33c7573b87a584945ff09f6c62f8aa
+        lines: [225, 242]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+      lineage:
+        - tools/profile.go#missingInfoFieldNames
     - id: tools/profile.go#normalizeInfoFields
       level: function
       anchor:
         file: tools/profile.go
         symbol: normalizeInfoFields
-        hash: sha256:2becfb18ed9c64a675b4f31d088bbdbd43418d32174ce7aa5a17eb1abe374622
-        struct_hash: sha256:16197278fbf492f491435b430952291b1d304a7daaf448036544cc3f1e73fe67
-        doc_struct_hash: sha256:16197278fbf492f491435b430952291b1d304a7daaf448036544cc3f1e73fe67
-        lines: [277, 297]
+        hash: sha256:4d282b6b810f92b608f04a2cc4fefc5b40c8d6f8336e4ecaa4a6aa168edd7df5
+        struct_hash: sha256:ad80e4dee1b7c3d8646dacb2b68547df0d672a7d5ea3538db08bc4ac61254f20
+        doc_struct_hash: sha256:ad80e4dee1b7c3d8646dacb2b68547df0d672a7d5ea3538db08bc4ac61254f20
+        lines: [244, 270]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#infoFieldsSchema
@@ -90,10 +92,10 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: infoFieldsSchema
-        hash: sha256:1b40b2d8adb74ef076e0666596bebf984c329b049c86346811c1f6acc8cd1a8c
-        struct_hash: sha256:5086f5248c56417497649c0762b9efcf9c5f19741993ffae2dfffe12b461d37f
-        doc_struct_hash: sha256:5086f5248c56417497649c0762b9efcf9c5f19741993ffae2dfffe12b461d37f
-        lines: [299, 305]
+        hash: sha256:62ea4a695635517cdb14d6ec82dd8c52db310091faf20493c61e6a1e55c82b1e
+        struct_hash: sha256:f7b996c654d46691fc60f35486130fe86c11203b0ed03bd24b7a6feffebb3464
+        doc_struct_hash: sha256:f7b996c654d46691fc60f35486130fe86c11203b0ed03bd24b7a6feffebb3464
+        lines: [272, 278]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#normalizeInfoFieldsPtr
@@ -104,7 +106,7 @@ nodes:
         hash: sha256:a410cfe4729359c518404f3fc0ede14e7ff19472fed010041305bb7ba93aa23c
         struct_hash: sha256:4dcc41b4fcf2037fe56c661085efdaf5fc137615c3c08422714f2a8b71e0e8b2
         doc_struct_hash: sha256:4dcc41b4fcf2037fe56c661085efdaf5fc137615c3c08422714f2a8b71e0e8b2
-        lines: [307, 317]
+        lines: [280, 290]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#normalizeInfoFieldsPtrForWrite
@@ -112,10 +114,10 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: normalizeInfoFieldsPtrForWrite
-        hash: sha256:e17329c4b206f435a6312fe99443bfc78c27afdc5b2b4576d0de269353a7d540
-        struct_hash: sha256:aadba12d6033d5351a3abfe252cf1c0fba0375fb4ada0ebb2d99a3b230d5d0c2
-        doc_struct_hash: sha256:aadba12d6033d5351a3abfe252cf1c0fba0375fb4ada0ebb2d99a3b230d5d0c2
-        lines: [319, 344]
+        hash: sha256:e4f800fe7607cfd938be3eeea0f7e9af2cad9b62799c5bc038ceff9debfe0a62
+        struct_hash: sha256:3ebcfc48119df050e3f0bc46e1fbfb37cc07cac47115081f15bf30dea14fdc93
+        doc_struct_hash: sha256:3ebcfc48119df050e3f0bc46e1fbfb37cc07cac47115081f15bf30dea14fdc93
+        lines: [292, 302]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -126,6 +128,14 @@ nodes:
           at: 2027-01-01T14:37:57.021555Z
           confirmed_at: 2027-01-01T14:37:57.372921Z
           author: codex
+          superseded_by: e_0fd02d22
+        - id: e_0fd02d22
+          kind: contract
+          text: 三个写入口先按实例字段和共同的默认别名解析，冲突在写库前报错。创建定义、改姓名和字段、更新当前成员的收集进度都属于 Store.UpdateProfile 的单人事务。
+          confidence: verified
+          at: 2027-01-02T07:24:14.864329Z
+          confirmed_at: 2027-01-02T07:24:15.2681Z
+          author: codex
       keywords:
         - 资料写入
         - 动态字段
@@ -133,26 +143,15 @@ nodes:
         - 部门
         - 组别
         - mobile
-    - id: tools/profile.go#missingInfoFieldNames
-      level: function
-      anchor:
-        file: tools/profile.go
-        symbol: missingInfoFieldNames
-        hash: sha256:36a103cc3925a340bbf7b4fb056db1d7d366f8466ce8c8944c157efaec6bc260
-        struct_hash: sha256:cf83459e5816cca73e2725e2412c0eedec87880111d21b8f0e61c65ed5f1c0aa
-        doc_struct_hash: sha256:cf83459e5816cca73e2725e2412c0eedec87880111d21b8f0e61c65ed5f1c0aa
-        lines: [346, 367]
-      status: undigested
-      since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#defaultInfoFieldCanonical
       level: function
       anchor:
         file: tools/profile.go
         symbol: defaultInfoFieldCanonical
-        hash: sha256:79979bf85959ab692bbfec07321268a9f23b27efe45ba147606be7ef78393ffe
-        struct_hash: sha256:b77f47ce2d5292b4029a1d26537da497903dada78844c06731ac2ae4e695db8c
-        doc_struct_hash: sha256:b77f47ce2d5292b4029a1d26537da497903dada78844c06731ac2ae4e695db8c
-        lines: [369, 387]
+        hash: sha256:5079fac6c55939f9d6ecde71b7cb9ab6c6213a2fee72a77b8e01a03ccf61755f
+        struct_hash: sha256:1a1d764784cec64ca104811a98fff27f4e1cb4e9b707074d2eb9ac0e9d8d22bb
+        doc_struct_hash: sha256:1a1d764784cec64ca104811a98fff27f4e1cb4e9b707074d2eb9ac0e9d8d22bb
+        lines: [315, 335]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: tools/profile.go#normalizeInfoValue
@@ -160,12 +159,30 @@ nodes:
       anchor:
         file: tools/profile.go
         symbol: normalizeInfoValue
-        hash: sha256:1dc24015597fbdfead7edc6c2aaba0974a7fedb99772551ce4d39603a265f987
-        struct_hash: sha256:3e9aac021835bbc3782f0d14972e53e765e6bb918247b6e7c702ed51d4355266
-        doc_struct_hash: sha256:3e9aac021835bbc3782f0d14972e53e765e6bb918247b6e7c702ed51d4355266
-        lines: [389, 400]
-      status: undigested
+        hash: sha256:5ae2a15caa7fdc37fdeb07b15b4ed2ed03779b7e0a1f64b0a1a55d44d20739e4
+        struct_hash: sha256:d3261cd78a83efb23a2394bd953eda22bd3eb2910718c0fcefabb9a93a1672a1
+        doc_struct_hash: sha256:d3261cd78a83efb23a2394bd953eda22bd3eb2910718c0fcefabb9a93a1672a1
+        lines: [337, 345]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_06189c11
+          kind: pitfall
+          text: 空值归一按英文字母大小写不敏感匹配所有动态字段。像地区代码 NA 这样的字符串也会被当作清空，变为空串后由 UpdateUserInfo 从 JSONB 删除，工具仍然报告更新成功。
+          confidence: inferred
+          at: 2027-01-01T14:37:57.884129Z
+          confirmed_at: 2027-01-01T14:37:58.248736Z
+          author: codex
+          superseded_by: e_cbaf6dc4
+        - id: e_cbaf6dc4
+          kind: contract
+          text: 资料字段只接受 JSON null 或空串作为清除操作。文字 NA、无、null、删除等都可以是值。纯空白拒绝，不能 trim 后落入底层以空串表示删除的约定。
+          confidence: verified
+          at: 2027-01-02T07:24:15.84907Z
+          confirmed_at: 2027-01-02T07:24:16.265898Z
+          author: codex
+      lineage:
+        - tools/profile.go#isNullishInfoValue
     - id: tools/profile.go#splitInfoFieldPrefix
       level: function
       anchor:
@@ -177,31 +194,6 @@ nodes:
         lines: [402, 409]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
-    - id: tools/profile.go#isNullishInfoValue
-      level: function
-      anchor:
-        file: tools/profile.go
-        symbol: isNullishInfoValue
-        hash: sha256:33ea8e648f17d3c1059e927312c1554bb1977391c501585cb82d956969399584
-        struct_hash: sha256:7f352a413f21fa3aee3fbf14f4a8279d492ec1e1aad58cd533be6cb5eec6b2f3
-        doc_struct_hash: sha256:7f352a413f21fa3aee3fbf14f4a8279d492ec1e1aad58cd533be6cb5eec6b2f3
-        lines: [411, 419]
-      status: fresh
-      since: 2026-07-19T18:32:51.345695Z
-      entries:
-        - id: e_06189c11
-          kind: pitfall
-          text: 空值归一按英文字母大小写不敏感匹配所有动态字段。像地区代码 NA 这样的字符串也会被当作清空，变为空串后由 UpdateUserInfo 从 JSONB 删除，工具仍然报告更新成功。
-          confidence: verified
-          at: 2027-01-01T14:37:57.884129Z
-          confirmed_at: 2027-01-01T14:37:58.248736Z
-          author: codex
-      keywords:
-        - 地区代码
-        - na
-        - 空值
-        - 用户资料
-        - 删除语义
     - id: tools/profile.go#renderProfiles
       level: function
       anchor:
@@ -213,3 +205,14 @@ nodes:
         lines: [421, 430]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: tools/profile.go#updateProfile
+      level: function
+      anchor:
+        file: tools/profile.go
+        symbol: updateProfile
+        hash: sha256:0eeb473edefb2fa8e311d7d9f3d846129bfdbd9aadd7ae6bcc85e5344bed6753
+        struct_hash: sha256:faf1b730bf99771dd0928aa801acf6407bf5596cd32fb55fcec284a69a27be10
+        doc_struct_hash: sha256:faf1b730bf99771dd0928aa801acf6407bf5596cd32fb55fcec284a69a27be10
+        lines: [304, 313]
+      status: fresh
+      since: 2027-01-02T07:23:55.712777Z

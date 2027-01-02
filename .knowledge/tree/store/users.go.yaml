@@ -211,10 +211,10 @@ nodes:
       anchor:
         file: store/users.go
         symbol: Store.UpdateUserInfo
-        hash: sha256:378d891d7c2b362165b2848c4b22cadb263595c502bbd63677353def86cdc362
-        struct_hash: sha256:b4f85cc0e24c5d94a91d4fe086acd9e4488694ab7b8e21ef8ff6fca92fb52e9e
-        doc_struct_hash: sha256:79fea036bd3d6e892f7f960ad14861ce986f34c0834b5574c654847f5fd9f4d3
-        lines: [223, 257]
+        hash: sha256:3b859ea7599daf41e9fdb7f6f83f8ce46c0f7be2f110f597ae157581a9adaf9a
+        struct_hash: sha256:690b4013f660b1da25ae27026df32a6a360fb450efc5fdc7ac6ac65b9f39acb9
+        doc_struct_hash: sha256:4f7aaa25435e5099ef19e1cb4ab99eb321c143948bc1242416937d76b12871c2
+        lines: [274, 279]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/users.go#Store.SetUserStatus
@@ -255,10 +255,10 @@ nodes:
       anchor:
         file: store/users.go
         symbol: Store.EnsureInfoFields
-        hash: sha256:0baf07f025befe0cce27e33f5e853a8b4bf4144de501f9b106583f0233d58874
-        struct_hash: sha256:6dd4add41ce3328a372b187f72887003cf63162dc2299ec3120b41bdc8417750
-        doc_struct_hash: sha256:de38f54cb60228561110c888e27940397013ab7948ab610a11d14c107f59d982
-        lines: [297, 320]
+        hash: sha256:8b861dfa149592b459b5a4e00fb52fae3e29fe50a07cfaa994ff4e5b9c9e6e02
+        struct_hash: sha256:27cf083df03c08a204d9437dfc9b5fcf57622f4cabc3736bc0ecc4f880feebb3
+        doc_struct_hash: sha256:477f8a297f8a833e3231574ba4c2bc623f9106bcb6c1a8eb77b6371c920ef6df
+        lines: [355, 362]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/users.go#Store.RemoveInfoField
@@ -327,3 +327,25 @@ nodes:
         lines: [252, 267]
       status: fresh
       since: 2027-01-01T03:46:45.35127Z
+    - id: store/users.go#Store.UpdateProfile
+      level: function
+      anchor:
+        file: store/users.go
+        symbol: Store.UpdateProfile
+        hash: sha256:e0d44f9f76e58d5242a63f50afbd3db4821baa2d1be9045657a75dfcc68d1a79
+        struct_hash: sha256:336b4d7828bbabfe7fddd46fff957290fc97b7472536655b7a3529500db65a4e
+        doc_struct_hash: sha256:d623b536b7ea91132f91cd85468322403fb581b4ed8cc2bea633569ca63c232d
+        lines: [281, 315]
+      status: fresh
+      since: 2027-01-02T07:23:55.727158Z
+    - id: store/users.go#ensureInfoFields
+      level: function
+      anchor:
+        file: store/users.go
+        symbol: ensureInfoFields
+        hash: sha256:cfe1f3ab7dfc7a4b0dff89a67a2d481079a7c754ce081fcce5e840e3e6a6d18a
+        struct_hash: sha256:3f4fcef6b83f0051b6cf8234c4bc183632f23be06ec2c8f05ee06abf0038bd62
+        doc_struct_hash: sha256:3f4fcef6b83f0051b6cf8234c4bc183632f23be06ec2c8f05ee06abf0038bd62
+        lines: [364, 372]
+      status: fresh
+      since: 2027-01-02T07:23:55.731478Z

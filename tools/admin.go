@@ -275,7 +275,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 				return b.String(), nil
 			}),
 
-		tool("update_user_info", "修改系统成员的基本信息（真人员工和 AI worker 都是系统成员）。需要对其 edit_info 主动权限；优先传员工ID/user_id；tg_id 仅作 Telegram 精确绑定；姓名只是兜底且必须唯一；值为空串/null/无表示清除字段，常见字段别名会自动归一。",
+		tool("update_user_info", "修改系统成员的基本信息（真人员工和 AI worker 都是系统成员）。需要对其 edit_info 主动权限；优先传员工ID/user_id；tg_id 仅作 Telegram 精确绑定；姓名只是兜底且必须唯一；仅用 JSON null 或空字符串清除字段，常见字段别名会自动归一。",
 			obj(map[string]any{
 				"user_id":   p("integer", "员工ID/系统用户ID（可选，优先）"),
 				"tg_id":     p("string", "Telegram 用户 ID（可选，精确匹配已绑定身份）"),
@@ -283,7 +283,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 				"user_name": p("string", "同 user（可选）"),
 				"target":    p("string", "用户ID | 唯一姓名 | tg:<Telegram ID>（可选）"),
 				"name":      p("string", "新名字（可选）"),
-				"fields":    infoFieldsSchema("动态字段名→值（空串/null/无清除）"),
+				"fields":    infoFieldsSchema("动态字段名→值"),
 			}),
 			func(ctx context.Context, raw json.RawMessage) (string, error) {
 				var args struct {
@@ -317,24 +317,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 						return "你没有对该用户的 edit_info 权限。", nil
 					}
 				}
-				fields, msg, err := normalizeInfoFieldsPtrForWrite(ctx, d.Store, args.Fields)
-				if err != nil {
-					return "", err
-				}
-				if msg != "" {
-					return msg, nil
-				}
-				if args.Name != "" {
-					if err := d.Store.UpdateUserName(ctx, target.ID, args.Name); err != nil {
-						return "", err
-					}
-				}
-				if len(fields) > 0 {
-					if err := d.Store.UpdateUserInfo(ctx, target.ID, fields); err != nil {
-						return "", err
-					}
-				}
-				return "已更新。", nil
+				return updateProfile(ctx, d.Store, target.ID, args.Name, args.Fields)
 			}),
 
 		tool("bulk_update_user_info", "批量修改多名系统成员的基本信息。适合花名册/JSON 批量维护；比逐个调用 update_user_info 更稳。每行需要 user_id，可选 name、fields。需要对每个目标有 edit_info 主动权限。",
@@ -346,7 +329,7 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 						"properties": map[string]any{
 							"user_id": p("integer", "用户ID"),
 							"name":    p("string", "新名字（可选）"),
-							"fields":  infoFieldsSchema("动态字段名→值（空串/null/无清除）"),
+							"fields":  infoFieldsSchema("动态字段名→值"),
 						},
 						"required": []string{"user_id"},
 					},
@@ -407,15 +390,8 @@ func adminTools(d Deps, u *store.User) []ai.Tool {
 						fmt.Fprintf(&b, "- %s：%s，已跳过。\n", target.Name, msg)
 						continue
 					}
-					if strings.TrimSpace(row.Name) != "" {
-						if err := d.Store.UpdateUserName(ctx, row.UserID, row.Name); err != nil {
-							return "", err
-						}
-					}
-					if len(fields) > 0 {
-						if err := d.Store.UpdateUserInfo(ctx, row.UserID, fields); err != nil {
-							return "", err
-						}
+					if err := d.Store.UpdateProfile(ctx, row.UserID, strings.TrimSpace(row.Name), fields); err != nil {
+						return "", err
 					}
 					ok++
 				}

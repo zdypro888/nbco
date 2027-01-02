@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/profile_write_test.go
+      level: file
+      anchor:
+        file: tools/profile_write_test.go
+        hash: sha256:87bcabaa967812e5b9573e2a62b868563ac6eb58b98b2ae54f57fd3bb8da5604
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T07:23:55.742328Z
+    - id: tools/profile_write_test.go#TestProfileWritePreservesLiteralValuesAndCanonicalFields
+      level: function
+      anchor:
+        file: tools/profile_write_test.go
+        symbol: TestProfileWritePreservesLiteralValuesAndCanonicalFields
+        hash: sha256:267b9227e255890645af5f8c6af45261dd4ef9797a40320f7eeea729e28d9547
+        struct_hash: sha256:fd739eb34fd290673e7cc3ed93ae720931bbd629c0d34cd2c0943bf95039dcae
+        doc_struct_hash: sha256:fd739eb34fd290673e7cc3ed93ae720931bbd629c0d34cd2c0943bf95039dcae
+        lines: [9, 63]
+      status: fresh
+      since: 2027-01-02T07:23:55.742267Z
+    - id: tools/profile_write_test.go#TestProfileConflictDoesNotCommitPartialWrites
+      level: function
+      anchor:
+        file: tools/profile_write_test.go
+        symbol: TestProfileConflictDoesNotCommitPartialWrites
+        hash: sha256:ed67d4d993e8e8a2369a2d2c7d27c25c2835666d2251b28adfbc528d16c0adbc
+        struct_hash: sha256:586fe96610c1c99aac76de40b8891c8c71c648c21ef1dcb6eb0b8a0d4bc6f18e
+        doc_struct_hash: sha256:586fe96610c1c99aac76de40b8891c8c71c648c21ef1dcb6eb0b8a0d4bc6f18e
+        lines: [65, 86]
+      status: fresh
+      since: 2027-01-02T07:23:55.742786Z

@@ -119,7 +119,11 @@ func createDataCampaign(ctx context.Context, d Deps, u *store.User, title, instr
 	if title == "" {
 		return "title 不能为空。", nil
 	}
-	required := canonicalDataFields(fields)
+	defined, err := d.Store.ListInfoFields(ctx)
+	if err != nil {
+		return "", err
+	}
+	required := canonicalDataFields(fields, defined)
 	if len(required) == 0 {
 		return "required_fields 不能为空。", nil
 	}
@@ -410,11 +414,12 @@ func dataCampaignMessage(sender *store.User, c *store.DataCollectionCampaign, t 
 	return b.String()
 }
 
-func canonicalDataFields(fields []string) []string {
+func canonicalDataFields(fields, defined []string) []string {
+	lookup := newInfoFieldLookup(defined)
 	seen := map[string]bool{}
 	var out []string
 	for _, f := range fields {
-		name := defaultInfoFieldCanonical(f)
+		name, _ := lookup.canonical(f)
 		if name == "" || seen[name] {
 			continue
 		}

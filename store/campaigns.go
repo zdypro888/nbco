@@ -2,10 +2,11 @@ package store
 
 import (
 	"context"
-	"encoding/json"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 const (
@@ -161,94 +162,85 @@ func (s *Store) DataCollectionCampaignTargets(ctx context.Context, campaignID in
 }
 
 func (s *Store) RefreshDataCollectionCampaign(ctx context.Context, campaignID int64) (int, error) {
-	c, err := s.DataCollectionCampaignByID(ctx, campaignID)
-	if err != nil {
+	if _, err := s.DataCollectionCampaignByID(ctx, campaignID); err != nil {
 		return 0, err
 	}
-	rows, err := s.pool.Query(ctx,
-		`SELECT t.user_id, u.info
-		   FROM data_collection_campaign_targets t
-		   JOIN users u ON u.id = t.user_id
-		  WHERE t.campaign_id = $1`, campaignID)
-	if err != nil {
-		return 0, err
-	}
-	defer rows.Close()
-	type row struct {
-		userID int64
-		info   map[string]string
-	}
-	var items []row
-	for rows.Next() {
-		var it row
-		var raw []byte
-		if err := rows.Scan(&it.userID, &raw); err != nil {
-			return 0, wrapErr(err)
-		}
-		if len(raw) > 0 {
-			if err := json.Unmarshal(raw, &it.info); err != nil {
-				return 0, err
-			}
-		}
-		items = append(items, it)
-	}
-	if err := rows.Err(); err != nil {
-		return 0, wrapErr(err)
-	}
-	updated := 0
-	for _, it := range items {
-		missing := missingRequiredFields(c.RequiredFields, it.info)
-		status := DataCampaignTargetPending
-		var completedAt any = nil
-		if len(missing) == 0 {
-			status = DataCampaignTargetCompleted
-			completedAt = time.Now()
-		}
-		if _, err := s.pool.Exec(ctx,
-			`UPDATE data_collection_campaign_targets
-			    SET status = $3,
-			        missing_fields = $4,
-			        completed_at = CASE WHEN $3 = 'completed' THEN COALESCE(completed_at, $5) ELSE NULL END,
-			        updated_at = now()
-			  WHERE campaign_id = $1 AND user_id = $2`,
-			campaignID, it.userID, status, missing, completedAt); err != nil {
-			return updated, wrapErr(err)
-		}
-		updated++
-	}
-	_, err = s.pool.Exec(ctx, `UPDATE data_collection_campaigns SET updated_at = now() WHERE id = $1`, campaignID)
-	return updated, wrapErr(err)
+	return s.refreshTargets(ctx, campaignID, 0)
 }
 
 func (s *Store) RefreshDataCollectionCampaignsForUser(ctx context.Context, userID int64) (int, error) {
-	rows, err := s.pool.Query(ctx,
-		`SELECT campaign_id FROM data_collection_campaign_targets t
-		  JOIN data_collection_campaigns c ON c.id = t.campaign_id
-		 WHERE t.user_id = $1 AND c.status = 'active'`, userID)
+	if userID <= 0 {
+		return 0, ErrNotFound
+	}
+	return s.refreshTargets(ctx, 0, userID)
+}
+
+func (s *Store) refreshTargets(ctx context.Context, campaignID, userID int64) (int, error) {
+	var count int
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		n, err := refreshCampaignTargets(ctx, tx, campaignID, userID)
+		count = n
+		return err
+	})
 	if err != nil {
 		return 0, err
 	}
+	return count, nil
+}
+
+// Refresh either a campaign or the edited member's active targets. Lock
+// readers in member order so a refresh cannot overwrite newer profile data.
+func refreshCampaignTargets(ctx context.Context, tx pgx.Tx, campaignID, userID int64) (int, error) {
+	rows, err := tx.Query(ctx, `SELECT t.campaign_id,t.user_id,c.required_fields,u.info
+		FROM data_collection_campaign_targets t
+		JOIN data_collection_campaigns c ON c.id=t.campaign_id
+		JOIN users u ON u.id=t.user_id
+		WHERE ($1::bigint>0 AND t.campaign_id=$1)
+		   OR ($2::bigint>0 AND t.user_id=$2 AND c.status='active')
+		ORDER BY t.user_id,t.campaign_id FOR NO KEY UPDATE OF u`, campaignID, userID)
+	if err != nil {
+		return 0, wrapErr(err)
+	}
+	type target struct {
+		campaign, user int64
+		missing        []string
+	}
 	defer rows.Close()
-	var ids []int64
+	var targets []target
 	for rows.Next() {
-		var id int64
-		if err := rows.Scan(&id); err != nil {
+		var t target
+		var required []string
+		var info map[string]string
+		if err := rows.Scan(&t.campaign, &t.user, &required, &info); err != nil {
 			return 0, wrapErr(err)
 		}
-		ids = append(ids, id)
+		t.missing = missingRequiredFields(required, info)
+		targets = append(targets, t)
 	}
 	if err := rows.Err(); err != nil {
 		return 0, wrapErr(err)
 	}
-	total := 0
-	for _, id := range ids {
-		n, err := s.RefreshDataCollectionCampaign(ctx, id)
-		if err != nil {
-			return total, err
+	var last int64
+	for _, t := range targets {
+		status := DataCampaignTargetPending
+		if len(t.missing) == 0 {
+			status = DataCampaignTargetCompleted
 		}
-		total += n
+		if _, err := tx.Exec(ctx, `UPDATE data_collection_campaign_targets
+		    SET status=$3,missing_fields=$4,
+		        completed_at=CASE WHEN $3='completed' THEN coalesce(completed_at,now()) ELSE NULL END,
+		        updated_at=now()
+		    WHERE campaign_id=$1 AND user_id=$2`, t.campaign, t.user, status, t.missing); err != nil {
+			return 0, wrapErr(err)
+		}
+		if last != t.campaign {
+			if _, err := tx.Exec(ctx, `UPDATE data_collection_campaigns SET updated_at=now() WHERE id=$1`, t.campaign); err != nil {
+				return 0, wrapErr(err)
+			}
+			last = t.campaign
+		}
 	}
-	return total, nil
+	return len(targets), nil
 }
 
 func (s *Store) MarkDataCollectionCampaignTargetsNotified(ctx context.Context, campaignID int64, userIDs []int64) error {

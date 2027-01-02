@@ -19,3 +19,14 @@ nodes:
         lines: [5, 13]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
+    - id: store/campaigns_test.go#TestProfileAndCollectionCommitTogether
+      level: function
+      anchor:
+        file: store/campaigns_test.go
+        symbol: TestProfileAndCollectionCommitTogether
+        hash: sha256:2b16ee68e42a42a3855fadb89d588c5c3a27cdc43fd516c2fd0c3f1e8528aece
+        struct_hash: sha256:b13f7a1eecbc2ed1dc2d1174ded516f4d4d2e9a9a0b9ed0e4706c4d071a936b3
+        doc_struct_hash: sha256:b13f7a1eecbc2ed1dc2d1174ded516f4d4d2e9a9a0b9ed0e4706c4d071a936b3
+        lines: [19, 64]
+      status: fresh
+      since: 2027-01-02T07:23:55.743193Z
