@@ -87,6 +87,7 @@ var webAssets embed.FS
 // LLMConfig worker 内置智能体的模型管道配置（/api/worker/llm 透传代理）。
 // 中枢只做管道：model 服务端钉死、API key 不出中枢、内容不解析。
 type LLMConfig struct {
+	CodexFirst          bool // Display policy only. Identity and quota stay with the engine.
 	Provider            string
 	OpenAIAPI           string
 	BaseURL             string // OpenAI 或 Claude/Anthropic 兼容网关地址；空 = 管道关闭

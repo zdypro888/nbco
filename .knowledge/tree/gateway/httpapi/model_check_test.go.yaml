@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: gateway/httpapi/model_check_test.go
         symbol: TestManualModelCheck
-        hash: sha256:1ad7cb38debb14de8088ce705c38ef71b702a3037b36dd703e37b53c23993795
-        struct_hash: sha256:0525206e927ad435e3279524135070d5d76a3694952775aeb8835f2898a636ac
-        doc_struct_hash: sha256:0525206e927ad435e3279524135070d5d76a3694952775aeb8835f2898a636ac
+        hash: sha256:7093b8198734857f472843caeb9a2eddb334200529541878b56d8a5bd7ff537b
+        struct_hash: sha256:b32c0d899fac16fd8a3f2d39a11cae47cb149d858ec3bf5f48462f5b77b93122
+        doc_struct_hash: sha256:b32c0d899fac16fd8a3f2d39a11cae47cb149d858ec3bf5f48462f5b77b93122
         lines: [19, 127]
       status: fresh
       since: 2026-12-28T16:43:30.381022Z

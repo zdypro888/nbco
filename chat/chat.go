@@ -805,12 +805,12 @@ func (o *Orchestrator) runTurn(
 	}
 	if err != nil {
 		slog.Warn("轮次失败", "session", sess.ID, "dur", time.Since(start).Round(time.Millisecond), "err", err)
-		o.noteEngineResult(req.Model, false, err)
+		o.noteEngineResult(req.Model, usage, repairUsage, err)
 		return TurnReply{TurnID: turnIDOf(durableTurn)}, fmt.Errorf("%w: %w", ErrEngine, err)
 	}
 	if res == nil {
 		err := fmt.Errorf("%w: AI engine returned no result", ErrEngine)
-		o.noteEngineResult(req.Model, false, err)
+		o.noteEngineResult(req.Model, usage, repairUsage, err)
 		return TurnReply{TurnID: turnIDOf(durableTurn)}, err
 	}
 	if res.ModelRoute != "" {
@@ -877,7 +877,7 @@ func (o *Orchestrator) runTurn(
 		}
 		if rerr != nil {
 			slog.Warn("可见答复整理失败，使用系统说明", "session", sess.ID, "err", rerr)
-			o.noteEngineResult(req.Model, false, rerr)
+			o.noteEngineResult(req.Model, usage, repairUsage, rerr)
 			engineOK = false
 			if internal {
 				return TurnReply{}, fmt.Errorf("自动化最终说明无法恢复: %w", rerr)
@@ -888,7 +888,7 @@ func (o *Orchestrator) runTurn(
 		}
 	}
 	if engineOK {
-		o.noteEngineResult(req.Model, true, nil)
+		o.noteEngineResult(req.Model, usage, repairUsage, nil)
 	}
 	res.Text = sanitizeTurnOutput(res.Text, automationOptions.JSONOutput)
 	var total ai.Usage
@@ -2470,13 +2470,20 @@ func (o *Orchestrator) recordUsage(ctx context.Context, userID int64, sessionID 
 // noteEngineResult 记录引擎调用成败：成功归零，失败累加并在超阈值时给超管告警。
 // 引擎挂掉会让催办/周报/画像等主动行为静默停摆，operator 通常只能等用户投诉才知道——
 // 这里把「连续失败」变成可见信号。
-func (o *Orchestrator) noteEngineResult(model string, success bool, err error) {
-	if !success && errors.Is(err, context.Canceled) {
+func (o *Orchestrator) noteEngineResult(model string, main, repair *store.AIUsage, err error) {
+	if errors.Is(err, context.Canceled) {
 		return
 	}
+	call := EngineCall{Model: model, At: time.Now().UTC(), OK: err == nil}
+	if main != nil {
+		call.Route, call.Reason = main.Route, main.Reason
+	}
+	if repair != nil {
+		call.RepairRoute = repair.Route
+	}
 	o.engineMu.Lock()
-	o.lastEngineCall = EngineCall{Model: model, At: time.Now().UTC(), OK: success}
-	if success {
+	o.lastEngineCall = call
+	if call.OK {
 		o.engineFails = 0
 		o.engineLast = ""
 		o.engineMu.Unlock()
@@ -2563,11 +2570,12 @@ func (o *Orchestrator) EngineHealth() (fails int64, lastErr string) {
 // ErrEngine 标识推理调用失败，供渠道区分存储、授权等其他轮次错误。
 var ErrEngine = errors.New("AI 引擎失败")
 
-// EngineCall 仅记录实际轮次使用的模型与完成时间，不保存输入、输出或错误详情。
+// EngineCall 仅记录模型、通道和状态，不保存输入、输出、身份或错误详情。
 type EngineCall struct {
-	Model string
-	At    time.Time
-	OK    bool
+	Route, Reason, RepairRoute string
+	Model                      string
+	At                         time.Time
+	OK                         bool
 }
 
 func (o *Orchestrator) LastEngineCall() EngineCall {

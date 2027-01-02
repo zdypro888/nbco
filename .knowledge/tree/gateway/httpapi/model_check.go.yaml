@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: gateway/httpapi/model_check.go
         symbol: modelObservation
-        hash: sha256:170173aee4751e87016429bbb8bcb6e922490ee3884674cc32cf80ad432abb0e
-        struct_hash: sha256:0e10af732fa6e44245a0bc332deab9abce77ba0ccdec1da8d6fb4eb9ad4500f5
-        doc_struct_hash: sha256:93ac3c2fef3bd0fe081d9e609b177e5154971a21525c3f11bcd9a3b110a3fad0
-        lines: [17, 25]
+        hash: sha256:982605b468d6e207cbc7c7fd347fe1e6ff77116ae87ca199e9dd6fe56fce6073
+        struct_hash: sha256:a89362c6f1b41f04a3c1bda315521294d5493186a2bf103511b3de6851e5fb6d
+        doc_struct_hash: sha256:c2d4d717817a38a1cc78b3969fe628bc2e966867e1f4685438cd193e30cb96ae
+        lines: [17, 28]
       status: fresh
       since: 2026-12-28T16:43:30.377356Z
     - id: gateway/httpapi/model_check.go#Server.modelObservation
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/model_check.go
         symbol: Server.modelObservation
-        hash: sha256:eaf1c6b3038abf6f771b69748444be7905d8a75be379d61409ff73896bb0fb45
-        struct_hash: sha256:3c09d8eca36a6529bbeb70451d8b4bcfe400622ef00d86dc72afffffe6c2351c
-        doc_struct_hash: sha256:3c09d8eca36a6529bbeb70451d8b4bcfe400622ef00d86dc72afffffe6c2351c
-        lines: [27, 46]
+        hash: sha256:4c5b7f051701286b5cf6cd08880566596fdd6e0a486cf1f2605556e52e1314c7
+        struct_hash: sha256:0e44cefbe01b1f35334d59c25c1002b2180861751c848f46aecb1a99054ab33c
+        doc_struct_hash: sha256:0e44cefbe01b1f35334d59c25c1002b2180861751c848f46aecb1a99054ab33c
+        lines: [30, 50]
       status: fresh
       since: 2026-12-28T16:43:30.37888Z
     - id: gateway/httpapi/model_check.go#Server.handleTestAIModel
@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: gateway/httpapi/model_check.go
         symbol: Server.handleTestAIModel
-        hash: sha256:17c4569f432747d890d7de371c8b2cc5debd3d464247a01f75724e7269427208
-        struct_hash: sha256:c435712cf5111830c11fe792a2cbb86d3c492d261dcefd555c062b7841aca952
-        doc_struct_hash: sha256:c435712cf5111830c11fe792a2cbb86d3c492d261dcefd555c062b7841aca952
-        lines: [48, 117]
+        hash: sha256:a7cf3289180a2956822cbf57ff21ff31942a75f617b36860c4b7416e85e935b2
+        struct_hash: sha256:a4eb6ffa6bfe4ceb1acc59b2eaa9c6018ff96851c1620ccbf1b0a9643fc32eba
+        doc_struct_hash: sha256:a4eb6ffa6bfe4ceb1acc59b2eaa9c6018ff96851c1620ccbf1b0a9643fc32eba
+        lines: [52, 121]
       status: fresh
       since: 2026-12-28T16:43:30.379849Z
     - id: gateway/httpapi/model_check.go#modelFailureHint

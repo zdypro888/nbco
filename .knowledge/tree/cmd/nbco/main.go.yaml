@@ -70,10 +70,10 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: run
-        hash: sha256:42cfb4c4e892f4ce8753d36f9e24a22df45abed81adbc20c7ecffba3d06aedfb
-        struct_hash: sha256:56f245f47e1e593f73fa1c3273c973b68f67cda7dc8df3cd287d168932f1675e
-        doc_struct_hash: sha256:56f245f47e1e593f73fa1c3273c973b68f67cda7dc8df3cd287d168932f1675e
-        lines: [92, 361]
+        hash: sha256:b3bd9bc52321eea712c4993f613947b3c5b4170fea1423c054cf0a8d56453991
+        struct_hash: sha256:9ab4c95fcf596e567f8af5bd3b3da5f6cbf21fe7a8f0e5b801b0216014a763fe
+        doc_struct_hash: sha256:9ab4c95fcf596e567f8af5bd3b3da5f6cbf21fe7a8f0e5b801b0216014a763fe
+        lines: [92, 362]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco/main.go#buildEngine

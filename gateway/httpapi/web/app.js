@@ -14,7 +14,7 @@ import { mountWaits } from "./waits.js";
 import { mountToday, openDayMaterial, openDayEntry } from "./today.js";
 import { newExpenses, loadExpenses, mountExpenses } from "./expenses.js";
 import { loadWorkspaceAssets, historyMessages, showHistory, newTopic } from "./assistant.js";
-import { modelIndicator, modelReport, checkSavedModel, workerConnection, workerRoutes, workerSummary, workerDiagnostics } from "./model-check.js";
+import { modelIndicator, modelReport, privateRouteText, checkSavedModel, workerConnection, workerRoutes, workerSummary, workerDiagnostics } from "./model-check.js";
 import { unreadLabel, watchInbox, openInbox } from "./inbox.js";
 import { learningTabs, practicePath, practicePanel, openPractice, candidateRows, openCandidate } from "./learning.js";
 import { inviteMember, openForm, showWorkerBinding, workerDownloads } from "./team.js";
@@ -914,14 +914,15 @@ function renderModelRoute() {
         <h2>当前模型 <span class="pill blue">${esc(ai.provider || "AI")}</span></h2>
         <strong>${esc(ai.current_model || "未读取")}</strong>
       </div>
-      <button class="btn" type="button" data-action="test-model" aria-describedby="test-model-hint" ${state.testingModel || state.savingModel || !ai.current_model ? "disabled" : ""}>${icon("activity")}测试当前模型</button>
+      <button class="btn" type="button" data-action="test-model" aria-describedby="test-model-hint" ${state.testingModel || state.savingModel || !ai.current_model ? "disabled" : ""}>${icon("activity")}测试 API 连接</button>
     </header>
     <dl>
       <div><dt>默认模型</dt><dd>${esc(ai.default_model || "未配置")}</dd></div>
       <div><dt>生效来源</dt><dd>${ai.runtime_model ? "运行时设置" : "配置文件默认值"}</dd></div>
     </dl>
+    <p class="form-hint">${esc(privateRouteText(ai.private_chat_policy))}</p>
     <div id="model-report" role="status">${modelReport(state, { esc, fmtTime })}</div>
-    <p id="test-model-hint">测试会向已保存的模型发送一条短消息，可能产生少量费用。</p>
+    <p id="test-model-hint">测试只向当前模型的 API 发送一条短消息，可能产生少量费用。它无法验证 Codex 登录或剩余额度。</p>
   </section>
   <section class="surface model-settings">
     <h2>模型设置</h2>

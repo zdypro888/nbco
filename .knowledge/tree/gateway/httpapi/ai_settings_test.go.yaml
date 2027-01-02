@@ -8,3 +8,14 @@ nodes:
         lines: [0, 0]
       status: fresh
       since: 2026-12-28T15:19:31.850493Z
+    - id: gateway/httpapi/ai_settings_test.go#TestAdminModelSettingsValidateOnceAndPreserveOverrides
+      level: function
+      anchor:
+        file: gateway/httpapi/ai_settings_test.go
+        symbol: TestAdminModelSettingsValidateOnceAndPreserveOverrides
+        hash: sha256:50c6f1ac3cc4a19151158a33826fdbdf503d235cefbf8ad3bdbc2b57522c800d
+        struct_hash: sha256:7608d98be2ed9f96c8bda02dbc6ccc39763eeb53de431dae5e544c4c0bfa8db0
+        doc_struct_hash: sha256:7608d98be2ed9f96c8bda02dbc6ccc39763eeb53de431dae5e544c4c0bfa8db0
+        lines: [15, 100]
+      status: fresh
+      since: 2027-01-02T07:39:14.107323Z

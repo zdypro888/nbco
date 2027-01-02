@@ -90,8 +90,16 @@ func (s *Server) aiSettingsPayload(ctx context.Context, checked *modelcatalog.Li
 	if current == "" {
 		current = strings.TrimSpace(s.llm.Model)
 	}
+	privatePolicy := "api"
+	if s.llm.CodexFirst {
+		privatePolicy = "codex_first"
+		if current != strings.TrimSpace(s.llm.Model) {
+			privatePolicy = "api_model_override"
+		}
+	}
 	budget, budgetField := s.llmOutputBudget()
 	out := map[string]any{
+		"private_chat_policy":     privatePolicy,
 		"default_model":           strings.TrimSpace(s.llm.Model),
 		"runtime_model":           strings.TrimSpace(runtimeModel),
 		"current_model":           current,

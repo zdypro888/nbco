@@ -94,10 +94,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: LLMConfig
-        hash: sha256:07fb99feacbaab8be177496fa4c2a77adf31f4f34662a83146c36c9a79298e41
-        struct_hash: sha256:282732da9cdcb0ecc9f96e4a272111f9f0e54c7a8e1291d944d9bcc5dea83c38
-        doc_struct_hash: sha256:d8cbc72a3e49f1f79e0f766f366287a5a20c0fbc850a6ac226d65a18b8576b0c
-        lines: [83, 95]
+        hash: sha256:91007555e57f0d99373f21adea310d55b4bdd769f94f467c29e19d7eb9539955
+        struct_hash: sha256:1fbe811be2c052201aad973f70ec151bfff5bab90553e096027279da9a2e62a5
+        doc_struct_hash: sha256:f9b82e40966dce72461164560a9a3e5d119a368e60c72e2709baf1ffb8613309
+        lines: [87, 100]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#Server

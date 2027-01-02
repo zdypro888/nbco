@@ -260,21 +260,24 @@ test('action logs show observed iterations and compactions without inventing leg
   assert.match(label,/模型调用 4 次 · 迭代 3 次 · 上下文压缩 1 次/);
 });
 
-test('model settings distinguish the running model, the catalog and actual tool access', () => {
+test('model settings distinguish the running model, the catalog and actual tool access', async () => {
+  const {privateRouteText} = await import('./model-check.js');
   const state = {
     me: {is_superadmin:true},
-    ai: {current_model:'live<1>', default_model:'standard', available_models:['option'], provider:'<provider>'},
+    ai: {current_model:'live<1>', private_chat_policy:'api_model_override', default_model:'standard', available_models:['option'], provider:'<provider>'},
     capabilities:[
       {domain_label:'任务', available:true}, {domain_label:'任务', available:false},
       {domain:'<files>', available:true},
     ],
   };
-  const ctx = vm.createContext({ state, icon: () => '', modelReport: () => 'report', fmtTime: String });
+  const ctx = vm.createContext({ state, icon: () => '', modelReport: () => 'report', privateRouteText, fmtTime: String });
   vm.runInContext(['esc','modelOptions','renderModelRoute','modelForm','actionResult','capabilitySummary']
     .map(functionSource).join('\n'), ctx);
   const [current,settings] = ctx.renderModelRoute().split('<section class="surface model-settings">');
   assert.match(current, /live&lt;1/);
   assert.match(current, /test-model/);
+  assert.match(current, /当前模型使用 API/);
+  assert.match(current, /无法验证 Codex 登录/);
   assert.doesNotMatch(current, /<provider>|apply-model|modelSelect/);
   assert.match(settings, /modelSelect/);
   assert.match(settings, /apply-model/);

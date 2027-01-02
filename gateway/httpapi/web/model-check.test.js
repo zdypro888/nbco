@@ -174,3 +174,38 @@ test('engine discovery is distinct from the live model and ignores untrusted pro
   assert.equal(workerSummary({ capability: { engine: 'dsh' } }).label, 'DeepSeek Harness');
   assert.doesNotMatch(workerDiagnostics({}, null, display), /检测到的程序/);
 });
+
+test("policy and observed routes are separate from manual API connectivity", async () => {
+  const { privateRouteText, modelReport } = await import("./model-check.js");
+  assert.match(privateRouteText("codex_first"), /绑定.*Codex.*额度.*API/);
+  assert.match(privateRouteText("api_model_override"), /当前模型.*API.*默认模型/);
+  assert.doesNotMatch(privateRouteText("api"), /Codex/);
+  const user = owner();
+  const display = {esc: s => String(s).replaceAll("<", "&lt;"), fmtTime: () => "12:00"};
+  const observed = {model:"saved", source:"turn", ok:true, checked_at:"2026-10-01T13:20:30Z",message:"收到"};
+  user.modelObservation = {...observed, route:"codex", repair_route:"api"};
+  assert.match(modelReport(user,display), /Codex.*API 整理/);
+  user.modelObservation = {...observed, route:"api", reason:"quota_retry"};
+  assert.match(modelReport(user,display), /API.*额度复核/);
+  user.modelObservation = {...observed, route:"<bad>", reason:"<bad>"};
+  assert.doesNotMatch(modelReport(user,display), /<bad>/);
+  user.modelObservation = {...observed, source:"test", route:"api"};
+  assert.match(modelReport(user,display), /API 连接测试/);
+});
+
+test("worker diagnostics use connection and model source codes independently of labels", async () => {
+  const {workerConnectionState, workerSummary} = await import("./model-check.js");
+  for (const [worker, code] of [
+    [{status:"disabled",online:true},"disabled"], [{online:true},"online"],
+    [{recently_active:true},"recent"], [{bound:false},"unbound"], [{bound:true},"connecting"],
+    [{},"unknown"], [{last_seen:"2023-01-01",recently_active:false},"offline"],
+  ]) {
+    assert.equal(workerConnectionState(worker),code);
+    const s = workerSummary(worker);
+    assert.equal(s.connectionState,code);
+    assert.equal(s.active,["online","recent"].includes(code));
+    assert.equal(s.needsAttention,code==="offline");
+  }
+  assert.equal(workerSummary({capability:{engine:"builtin"}}).sourceMode,"central");
+  assert.equal(workerSummary({capability:{metadata:{model_source:"local"}}}).sourceMode,"local");
+});

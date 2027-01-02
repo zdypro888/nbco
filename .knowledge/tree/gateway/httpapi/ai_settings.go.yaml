@@ -35,10 +35,10 @@ nodes:
       anchor:
         file: gateway/httpapi/ai_settings.go
         symbol: Server.aiSettingsPayload
-        hash: sha256:e51a253c10ee057eb0c9337bf564f8317f748e184e68e8a3a90ad6876d63ba46
-        struct_hash: sha256:13fda3d4cf378a6c418a27c1bd6324be5510908e635f072dd81711259c5bd030
-        doc_struct_hash: sha256:13fda3d4cf378a6c418a27c1bd6324be5510908e635f072dd81711259c5bd030
-        lines: [76, 122]
+        hash: sha256:06383c1fa11259760ed9de9684b49ebd671e8d1bc1fa26253f8d9f317cf07228
+        struct_hash: sha256:f03bac246847c9b8ae7e93d7a0c4ace571be0a7a866ed4521317a68ad307d7c8
+        doc_struct_hash: sha256:f03bac246847c9b8ae7e93d7a0c4ace571be0a7a866ed4521317a68ad307d7c8
+        lines: [76, 130]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/ai_settings.go#Server.loadedRuntimeModels

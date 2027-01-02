@@ -602,7 +602,7 @@ func TestMemoryClassRequiresDurableConsensus(t *testing.T) {
 
 func TestEngineHealthAccounting(t *testing.T) {
 	o := &Orchestrator{}
-	o.noteEngineResult("first", false, context.Canceled)
+	o.noteEngineResult("first", nil, nil, context.Canceled)
 	if fails, last := o.EngineHealth(); fails != 0 || last != "" {
 		t.Fatalf("取消请求不应计引擎故障，fails=%d last=%q", fails, last)
 	}
@@ -613,7 +613,7 @@ func TestEngineHealthAccounting(t *testing.T) {
 	bearer := "sk-" + strings.Repeat("x", 20)
 	apiKey := strings.Repeat("a", 12)
 	err := errors.New("upstream failed: Authorization: Bearer " + bearer + " api_key=" + apiKey)
-	o.noteEngineResult("first", false, err)
+	o.noteEngineResult("first", nil, nil, err)
 	fails, last := o.EngineHealth()
 	if fails != 1 {
 		t.Fatalf("失败计数 = %d, want 1", fails)
@@ -631,9 +631,9 @@ func TestEngineHealthAccounting(t *testing.T) {
 	if failed.Model != "first" || failed.At.IsZero() || failed.OK {
 		t.Fatalf("失败记录不正确 %+v", failed)
 	}
-	o.noteEngineResult("second", true, nil)
-	o.noteEngineResult("third", false, context.Canceled)
-	if got := o.LastEngineCall(); got.Model != "second" || got.At.Before(failed.At) || !got.OK {
+	o.noteEngineResult("second", &store.AIUsage{Route: "codex"}, &store.AIUsage{Route: "api"}, nil)
+	o.noteEngineResult("third", nil, nil, context.Canceled)
+	if got := o.LastEngineCall(); got.Model != "second" || got.Route != "codex" || got.RepairRoute != "api" || got.At.Before(failed.At) || !got.OK {
 		t.Fatalf("新模型成功后记录不正确 %+v", got)
 	}
 	if fails, last := o.EngineHealth(); fails != 0 || last != "" {
@@ -642,7 +642,7 @@ func TestEngineHealthAccounting(t *testing.T) {
 
 	o.deps.Notifier = notify.Func(func(context.Context, int64, string) error { return nil })
 	for range engineAlertThreshold {
-		o.noteEngineResult("first", false, errors.New("still down"))
+		o.noteEngineResult("first", nil, nil, errors.New("still down"))
 	}
 	if fails, _ := o.EngineHealth(); fails != int64(engineAlertThreshold) {
 		t.Fatalf("无 Store 告警路径不应影响失败计数，fails=%d", fails)

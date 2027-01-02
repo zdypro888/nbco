@@ -16,12 +16,15 @@ import (
 
 // modelObservation 是本进程观察到的最近一次结果，不代表上游持续可用。
 type modelObservation struct {
-	Model     string    `json:"model"`
-	Source    string    `json:"source"`
-	CheckedAt time.Time `json:"checked_at"`
-	ElapsedMS int64     `json:"elapsed_ms,omitempty"`
-	OK        bool      `json:"ok"`
-	Message   string    `json:"message"`
+	Route       string    `json:"route,omitempty"`
+	Reason      string    `json:"reason,omitempty"`
+	RepairRoute string    `json:"repair_route,omitempty"`
+	Model       string    `json:"model"`
+	Source      string    `json:"source"`
+	CheckedAt   time.Time `json:"checked_at"`
+	ElapsedMS   int64     `json:"elapsed_ms,omitempty"`
+	OK          bool      `json:"ok"`
+	Message     string    `json:"message"`
 }
 
 func (s *Server) modelObservation(model string) *modelObservation {
@@ -35,9 +38,10 @@ func (s *Server) modelObservation(model string) *modelObservation {
 	if s.orch != nil {
 		call := s.orch.LastEngineCall()
 		if call.Model == model && !call.At.IsZero() && (test == nil || call.At.After(test.CheckedAt)) {
-			result := &modelObservation{Model: model, Source: "turn", CheckedAt: call.At, OK: call.OK, Message: "最近一次对话调用成功"}
+			result := &modelObservation{Model: model, Source: "turn", CheckedAt: call.At, OK: call.OK, Message: "最近一次调用成功",
+				Route: call.Route, Reason: call.Reason, RepairRoute: call.RepairRoute}
 			if !call.OK {
-				result.Message = "最近一次对话调用失败，可在这里测试模型连接。"
+				result.Message = "最近一次调用失败，请核对该通道的状态。"
 			}
 			return result
 		}
@@ -98,7 +102,7 @@ func (s *Server) handleTestAIModel(w http.ResponseWriter, r *http.Request) {
 		Model: current, Purpose: "connection_test",
 		Prompt: "请只回复 OK。", MaxOutputTokens: 32, Reasoning: ai.ReasoningDisabled,
 	})
-	result := &modelObservation{Model: current, Source: "test", CheckedAt: time.Now().UTC(), ElapsedMS: time.Since(start).Milliseconds()}
+	result := &modelObservation{Model: current, Source: "test", Route: "api", CheckedAt: time.Now().UTC(), ElapsedMS: time.Since(start).Milliseconds()}
 	switch {
 	case err != nil:
 		result.Message = modelFailureHint(err)

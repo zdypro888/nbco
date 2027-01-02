@@ -288,7 +288,8 @@ func run(configPath string, checkConfig bool) error {
 	// worker 内置智能体的模型管道：与中枢对话共用模型配置，HTTP 层按 provider
 	// 适配 OpenAI 或 Claude/Anthropic 兼容协议。
 	llm := httpapi.LLMConfig{
-		Provider: cfg.AI.Provider, BaseURL: cfg.AI.BaseURL, APIKey: cfg.AI.APIKey, OpenAIAPI: cfg.AI.OpenAIAPI,
+		CodexFirst: cfg.AI.CodexFirst != nil,
+		Provider:   cfg.AI.Provider, BaseURL: cfg.AI.BaseURL, APIKey: cfg.AI.APIKey, OpenAIAPI: cfg.AI.OpenAIAPI,
 		Model: cfg.AI.Model, MaxTokens: cfg.AI.MaxTokens,
 		MaxCompletionTokens: cfg.AI.MaxCompletionTokens, ReasoningEffort: cfg.AI.ReasoningEffort,
 		TimeoutMS: cfg.AI.TimeoutMS,

@@ -50,7 +50,7 @@ func TestAdminModelSettingsValidateOnceAndPreserveOverrides(t *testing.T) {
 		}
 	}))
 	defer provider.Close()
-	s := &Server{store: db, llm: LLMConfig{BaseURL: provider.URL + "/v1", Provider: "openai", APIKey: "fake-model-key", Model: "default"}}
+	s := &Server{store: db, llm: LLMConfig{BaseURL: provider.URL + "/v1", Provider: "openai", APIKey: "fake-model-key", Model: "default", CodexFirst: true}}
 	handler := s.Handler()
 	request := func(who, path, body string, want int) map[string]any {
 		t.Helper()
@@ -79,7 +79,7 @@ func TestAdminModelSettingsValidateOnceAndPreserveOverrides(t *testing.T) {
 		t.Fatal("dashboard requested remote models")
 	}
 	out := request(admin, path, `{"model":"two","stream_reasoning":true}`, 200)
-	if out["current_model"] != "two" || out["model_list_source"] != "catalog" || out["stream_reasoning"] != true ||
+	if out["current_model"] != "two" || out["private_chat_policy"] != "api_model_override" || out["model_list_source"] != "catalog" || out["stream_reasoning"] != true ||
 		len(out["available_models"].([]any)) != 2 || len(out["loaded_models"].([]any)) != 0 || probes.Load() != 1 || catalogs.Load() != 1 {
 		t.Fatalf("switch: %v", out)
 	}
@@ -94,7 +94,7 @@ func TestAdminModelSettingsValidateOnceAndPreserveOverrides(t *testing.T) {
 		t.Fatal(out)
 	}
 	out = request(admin, path, `{"model":""}`, 200)
-	if out["current_model"] != "default" || out["stream_reasoning"] != false {
+	if out["current_model"] != "default" || out["private_chat_policy"] != "codex_first" || out["stream_reasoning"] != false {
 		t.Fatal(out)
 	}
 }

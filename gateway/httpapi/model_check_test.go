@@ -97,13 +97,13 @@ func TestManualModelCheck(t *testing.T) {
 	close(release)
 	<-done
 	if got := admin.request("POST", path, body, "test1", 200); w.Code != 200 || strings.TrimSpace(w.Body.String()) != strings.TrimSpace(got) ||
-		calls.Load() != 1 || strings.Contains(got, "private") || !strings.Contains(got, `"ok":true`) {
+		calls.Load() != 1 || strings.Contains(got, "private") || !strings.Contains(got, `"ok":true`) || !strings.Contains(got, `"route":"api"`) {
 		t.Fatalf("expected a single replayable test, status %d calls %d", w.Code, calls.Load())
 	}
 	if got := other.request("GET", "/api/me", "", "", 200); strings.Contains(got, "model_observation") || strings.Contains(got, "primary") {
 		t.Fatal("member received model settings")
 	}
-	if got := admin.request("GET", "/api/me", "", "", 200); !strings.Contains(got, `"ok":true`) {
+	if got := admin.request("GET", "/api/me", "", "", 200); !strings.Contains(got, `"ok":true`) || !strings.Contains(got, `"route":"api"`) {
 		t.Fatal("test not reflected in header")
 	}
 	model := "other"

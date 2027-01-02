@@ -255,10 +255,10 @@ nodes:
       anchor:
         file: chat/chat_test.go
         symbol: TestEngineHealthAccounting
-        hash: sha256:f8fb44bbfc115f5b65409d159f804b98557949ec113ce2232b7ed49a31a3edf4
-        struct_hash: sha256:f217b2a961a61bece26730f6c3a4df722e028f605178f086579cf1e35a98928f
-        doc_struct_hash: sha256:f217b2a961a61bece26730f6c3a4df722e028f605178f086579cf1e35a98928f
-        lines: [598, 645]
+        hash: sha256:b7711c00522976d3b7aef3e043a3bfd0d0e05ec4dd4c04f06039afcbb53dab45
+        struct_hash: sha256:ce6dbbeb27b9b936c8e678816f0fb6d4255b2d52c9bda0bf44adeb2021f0b1d8
+        doc_struct_hash: sha256:ce6dbbeb27b9b936c8e678816f0fb6d4255b2d52c9bda0bf44adeb2021f0b1d8
+        lines: [603, 650]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat_test.go#TestNeedsVisibleReplyRepair
