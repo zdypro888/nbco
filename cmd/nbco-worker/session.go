@@ -1,8 +1,7 @@
 package main
 
 // PTY 会话层：把 claude/codex 的交互式 TUI 跑在本进程的伪终端下，
-// 原始字节流喂给支持宽字符的内存终端仿真器，一切检测（就绪、忙碌、完成）
-// 都读渲染后的屏幕，而不是在原始流上扒 ANSI。
+// 原生会话事件优先判断轮次状态。缺少信号时读取支持宽字符的终端仿真器。
 // 手法来自用户已验证的 github.com/zdypro888/aibridge（agent + bridge/driver）。
 
 import (
@@ -31,7 +30,7 @@ const (
 	submitEnterDelay = 250 * time.Millisecond
 )
 
-// waitOpts 控制一轮回复的完成检测（屏幕稳定性启发式）。
+// waitOpts 优先使用本轮会话事件，未观察到原生事件时使用终端适配。
 type waitOpts struct {
 	Poll   time.Duration // 屏幕采样间隔
 	Stable time.Duration // 屏幕开始变化后，连续静止多久算完成
@@ -53,6 +52,7 @@ type waitOpts struct {
 	// 正常失败/重试链路，而不是把纯 spinner 当成可持续两小时的有效工作。
 	BusyStuck time.Duration
 	closed    <-chan struct{}
+	native    *nativeTurns
 }
 
 // busyRe：claude 与 codex 工作中都渲染 "esc to interrupt"，空闲时消失。
@@ -187,22 +187,63 @@ func (s *cliSession) Kill() {
 // Startup screens are transport state. A word like "trust" in the
 // previous conversation is never enough to send a keystroke on resume.
 var (
-	bypassPromptRe = regexp.MustCompile(`(?im)^\s*(?:warning:?\s*)?.*bypass permissions mode.*$\s*(?:[^\n]*\n){0,16}\s*(?:❯\s*)?2\.\s*Yes, I accept\s*$`)
-	trustPromptRe  = regexp.MustCompile(`(?im)^\s*(?:Do you trust the files in this folder\?|(?:❯\s*)?1\.\s*Yes, I trust this folder|(?:›\s*)?1\.\s*Yes, (?:continue|proceed))\s*$`)
+	bypassPromptRe = regexp.MustCompile(`(?im)^ *warning:? +Claude Code running in Bypass Permissions mode[.! ]*\n(?:[^\n]*\n){0,16} *❯ *1\. *No, exit *\n *2\. *Yes, I accept *$`)
+	trustPromptRe  = regexp.MustCompile(`(?im)^ *Do you trust the files in this folder\? *\n(?:[^\n]*\n){0,16} *(?:❯|›) *1\. *Yes, I trust this folder *$`)
+	menuItemRe     = regexp.MustCompile(`^[0-9]+[.):、．]`)
 	setupPromptRe  = regexp.MustCompile(`(?im)^\s*(?:Choose the text style that looks best with your terminal|Select login method:|Sign in with ChatGPT)\s*$`)
 	errCLIClosed   = errors.New("CLI 在交互结束前退出")
 	errCLINotReady = errors.New("CLI 启动未就绪，请用工作机服务账号先在本机完成初始化和登录")
 )
 
+// Snapshot cursor and screen together. Some terminals draw the input
+// border with background colors, leaving blank lines in the text view.
+func (s *cliSession) startupScreen() (string, int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	row := -1
+	if !s.vt.CursorHidden() {
+		row = s.vt.CursorPosition().Y
+	}
+	return s.vt.String(), row
+}
+
+// The placeholder and status bar can be in any language. Inspect the
+// last prompt, never a question quoted higher up in a resumed session.
+func stockComposerVisible(screen, engine string, cursorRow int) bool {
+	lines := strings.Split(strings.TrimRight(screen, " \r\n\t"), "\n")
+	glyph := "❯"
+	if engine == "codex" {
+		glyph = "›"
+	}
+	for i := len(lines) - 1; i >= max(0, len(lines)-7); i-- {
+		line := strings.TrimSpace(lines[i])
+		if !strings.HasPrefix(line, glyph) {
+			continue
+		}
+		rest := strings.TrimSpace(strings.TrimPrefix(line, glyph))
+		if menuItemRe.MatchString(rest) {
+			return false
+		}
+		if i == cursorRow || rest == "" && i == len(lines)-1 {
+			return true
+		}
+		return i > 0 && i+1 < len(lines) &&
+			strings.HasPrefix(strings.TrimSpace(lines[i-1]), "──") &&
+			strings.HasPrefix(strings.TrimSpace(lines[i+1]), "──")
+	}
+	return false
+}
+
 // Only stock launches can answer their known startup dialogs. A stalled
 // dialog, a first-run wizard or an empty screen must not receive a task.
-func warmup(ctx context.Context, screen func() string, write func([]byte) error, closed <-chan struct{}, engine string) error {
+func warmup(ctx context.Context, screen func() (string, int), write func([]byte) error, closed <-chan struct{}, engine string) error {
 	timeout := time.NewTimer(25 * time.Second)
 	defer timeout.Stop()
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
 	var stableSince time.Time
 	var answers int
+	var answered string
 	for {
 		select {
 		case <-ctx.Done():
@@ -213,21 +254,28 @@ func warmup(ctx context.Context, screen func() string, write func([]byte) error,
 			return errCLINotReady
 		case <-ticker.C:
 		}
-		cur := strings.TrimSpace(screen())
-		if cur == "" {
+		cur, cursorRow := screen()
+		if strings.TrimSpace(cur) == "" {
 			stableSince = time.Time{}
 			continue
 		}
-		var keys string
-		switch {
-		case engine != "" && setupPromptRe.MatchString(cur):
-			return errCLINotReady
-		case engine == "claude" && bypassPromptRe.MatchString(cur):
-			keys = "2\r"
-		case (engine == "claude" || engine == "codex") && trustPromptRe.MatchString(cur):
-			keys = "\r"
-		}
-		if keys != "" {
+		if engine != "" && !stockComposerVisible(cur, engine, cursorRow) {
+			stableSince = time.Time{}
+			if setupPromptRe.MatchString(cur) {
+				return errCLINotReady
+			}
+			var keys string
+			switch {
+			case engine == "claude" && bypassPromptRe.MatchString(cur):
+				keys = "2\r"
+			case trustPromptRe.MatchString(cur):
+				keys = "\r"
+			default:
+				continue // a static menu or banner is not an input prompt
+			}
+			if keys == answered {
+				continue
+			}
 			answers++
 			if answers > maxStartupPromptAnswers {
 				return errCLINotReady
@@ -235,7 +283,7 @@ func warmup(ctx context.Context, screen func() string, write func([]byte) error,
 			if err := write([]byte(keys)); err != nil {
 				return err
 			}
-			stableSince = time.Time{}
+			answered = keys
 			continue
 		}
 		if stableSince.IsZero() {
@@ -264,6 +312,10 @@ func (s *cliSession) submitAndWait(ctx context.Context, text string, o waitOpts)
 		return "", err
 	}
 	o.closed = s.done
+	o.native.begin(text)
+	if o.native != nil && o.native.state == turnInterrupted {
+		return "", errNativeInterrupted
+	}
 	baseline := s.Screen()
 	if err := writePromptTwoStep(s.Write, text, submitEnterDelay); err != nil {
 		return "", err
@@ -276,8 +328,8 @@ type errStuck struct{}
 
 func (errStuck) Error() string { return "CLI 长时间无活动，疑似卡死" }
 
-// waitIdle 采样渲染屏幕直到这轮回复看起来结束了：屏幕先「动起来」（回复开始
-// 渲染），随后连续 Stable 不变。Busy 匹配期间视为仍在干活，永不判闲、永不判卡。
+// waitIdle 有明确执行信号时只等待本轮结束。终端降级路径需先看到屏幕变化，
+// 再等待稳定，长期无进展返回失败以免把卡死当成成功。
 func waitIdle(ctx context.Context, o waitOpts, baseline string, screen func() string) (string, error) {
 	start := time.Now()
 	ticker := time.NewTicker(o.Poll)
@@ -291,7 +343,7 @@ func waitIdle(ctx context.Context, o waitOpts, baseline string, screen func() st
 	// busy 兜底用「去噪快照」判是否有实质进展：把滴答计时/心跳/token 计数/spinner
 	// 这类纯动画噪声归一掉，避免它们不停使整屏 cur!=last、让 BusyStable 形同虚设。
 	busyRef := ""
-	var busyRefAt time.Time
+	var busyRefAt, finishedAt time.Time
 
 	for {
 		select {
@@ -302,8 +354,35 @@ func waitIdle(ctx context.Context, o waitOpts, baseline string, screen func() st
 		case <-ticker.C:
 		}
 
+		state, progress := o.native.poll()
 		cur := screen()
-		busy := o.Busy != nil && o.Busy.MatchString(cur)
+		if err := ctx.Err(); err != nil {
+			return cur, err
+		}
+		select {
+		case <-o.closed:
+			return "", errCLIClosed
+		default:
+		}
+		switch state {
+		case turnInterrupted:
+			return "", errNativeInterrupted
+		case turnFinished:
+			// Give the PTY the last render even if an old busy hint is still
+			// visible in quoted text. The normal evidence checks still apply.
+			if finishedAt.IsZero() {
+				finishedAt = time.Now()
+				continue
+			}
+			if time.Since(finishedAt) >= min(o.Stable, time.Second) {
+				return cur, nil
+			}
+			continue
+		}
+		busy := state == turnRunning || o.Busy != nil && o.Busy.MatchString(cur)
+		if state == turnRunning && progress {
+			busyRefAt = time.Now()
+		}
 		if busy || cur != last {
 			lastActivity = time.Now()
 		}
@@ -336,7 +415,7 @@ func waitIdle(ctx context.Context, o waitOpts, baseline string, screen func() st
 			}
 			// 去噪后连续 BusyStable 无实质变化：几乎必是 busy_pattern 误匹配到常驻
 			// 文本（提示符/横幅）叠加纯动画，而非真在干活——兜底判完成，避免空转。
-			if o.BusyStable > 0 && time.Since(busyRefAt) >= o.BusyStable {
+			if state == turnUnobserved && o.BusyStable > 0 && time.Since(busyRefAt) >= o.BusyStable {
 				return cur, nil
 			}
 			continue

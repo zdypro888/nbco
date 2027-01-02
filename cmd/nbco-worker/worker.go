@@ -401,14 +401,16 @@ func (w *Worker) execute(ctx context.Context, task *Run, knowledge, history []st
 	observers.Go(func() { w.relayProgress(observeCtx, task.ID, task.ClaimID, sess) })
 
 	supervisor := newAgentSupervisor(w, task, knowledge, history, dir)
-	screen, werr := sess.submitAndWait(runCtx, prompt, w.wait)
+	wait := w.wait
+	wait.native = watchNativeTurns(w.cfg, dir, ref, initialMarker, sessionStartedAt)
+	screen, werr := sess.submitAndWait(runCtx, prompt, wait)
 	turns := 1
 	var summary, lessons, question string
 	var ok, needsInput bool
 	submitTurn := func(continuation string) (string, error) {
 		turns++
 		log.Printf("任务 #%d 尚未收尾，继续自主执行（交互回合 %d）", task.ID, turns)
-		return sess.submitAndWait(runCtx, continuation, w.wait)
+		return sess.submitAndWait(runCtx, continuation, wait)
 	}
 	reviewFailures := map[string]int{}
 	for {

@@ -1,0 +1,178 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/turn_events.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        hash: sha256:26e32a196ad71e6bc0cb9b78796c14a68a994f1419850bab02f8ed5cde7d5e6d
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns
+        hash: sha256:3dcc82a7186336cdb349f59d7605bf2b3a92f61b8766d959622d24fb18115463
+        struct_hash: sha256:ec804d2fe5e26961d5a1afb66f60f9677e56d92e0f8dd8c69acf1dced2bbb83a
+        doc_struct_hash: sha256:f9abdf19c1ed01c8d919bef7100c6ce77fdb9aae7c59f5f09fb1995655a9850b
+        lines: [14, 27]
+      status: fresh
+      since: 2027-01-02T07:54:38.990339Z
+      entries:
+        - id: e_0ea275b7
+          kind: contract
+          text: 原生事件只在单次领取内辅助 PTY 判断轮次，不替代交付和验收。投递前快照偏移，首次 Codex 由首轮随机标记唯一定位，续接校验 ID 和目录，Claude 由显式会话 ID 定位。只有本轮确切输入与终态关联后才允许结束，已跟踪的中断或截断不回退为静默成功。
+          confidence: verified
+          at: 2027-01-02T07:59:17.690755Z
+          confirmed_at: 2027-01-02T07:59:18.112227Z
+          author: codex
+      keywords:
+        - 原生会话事件
+        - turn_events.go
+        - nativesession
+        - waitidle
+        - 轮次完成
+    - id: cmd/nbco-worker/turn_events.go#turnState
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: turnState
+        hash: sha256:4ea8c0858094c7360e09b797a26e59aa505d578e28f21793c99d19908c61525e
+        struct_hash: sha256:73f9553230f69904f22e3810c2d711ddb80eb321d85a1dea1efc0c3ac72a1514
+        doc_struct_hash: sha256:73f9553230f69904f22e3810c2d711ddb80eb321d85a1dea1efc0c3ac72a1514
+        lines: [29, 29]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#turnUnobserved
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: turnUnobserved
+        hash: sha256:53ea453f63ebba7144992a79249533a6d64bca4b25c9e733c44c2c4e071afa5e
+        struct_hash: sha256:deaf30880c5a86288b2b5a96f567476931f8f26c1985f65c9482a89ecfdaf7d1
+        doc_struct_hash: sha256:deaf30880c5a86288b2b5a96f567476931f8f26c1985f65c9482a89ecfdaf7d1
+        lines: [31, 31]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#turnRunning
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: turnRunning
+        hash: sha256:8aad247ba6fa6b3dc284b0ee196895bbbc30b17880f781d32b7880dc4543dc39
+        struct_hash: sha256:a8872ab3c73dae9ac29be86b5addf571252f57578732fc18d199e42184d0a4fe
+        doc_struct_hash: sha256:a8872ab3c73dae9ac29be86b5addf571252f57578732fc18d199e42184d0a4fe
+        lines: [32, 32]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#turnFinished
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: turnFinished
+        hash: sha256:650728dbaea980d416cc4269155cb8bcc62342ab3c0810c634cb2c0bb1579617
+        struct_hash: sha256:a8872ab3c73dae9ac29be86b5addf571252f57578732fc18d199e42184d0a4fe
+        doc_struct_hash: sha256:a8872ab3c73dae9ac29be86b5addf571252f57578732fc18d199e42184d0a4fe
+        lines: [33, 33]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#turnInterrupted
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: turnInterrupted
+        hash: sha256:ef68a37ecb3a68280042a9de40b8a9aa32a8479609b99d33072e2b4ea2fa85d3
+        struct_hash: sha256:a8872ab3c73dae9ac29be86b5addf571252f57578732fc18d199e42184d0a4fe
+        doc_struct_hash: sha256:a8872ab3c73dae9ac29be86b5addf571252f57578732fc18d199e42184d0a4fe
+        lines: [34, 34]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#errNativeInterrupted
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: errNativeInterrupted
+        hash: sha256:ffbe4fe3682de5232dc04dc56af500c44ebe454925a98388355f3ee30b332ee4
+        struct_hash: sha256:e0733b41af6928e82ab47224289b3939eabe52e9316d8ea447363976f92ecaaa
+        doc_struct_hash: sha256:e0733b41af6928e82ab47224289b3939eabe52e9316d8ea447363976f92ecaaa
+        lines: [38, 38]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#watchNativeTurns
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: watchNativeTurns
+        hash: sha256:2e5515193e3cff717470e3af1b22bd85f33c639da9e8dcaacbee5a211fcc6cca
+        struct_hash: sha256:6781a1158a86d956f49245a643e4f51e41733b5d573e4877e506384ac6073507
+        doc_struct_hash: sha256:6781a1158a86d956f49245a643e4f51e41733b5d573e4877e506384ac6073507
+        lines: [40, 49]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns.begin
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns.begin
+        hash: sha256:f9326d05fb4f77a088e95c8e920890899379b7aa647553b8d6a92f060d5a1951
+        struct_hash: sha256:f84e2f9e4d439c3cd81a367158170432630e6ebf0f07172c318d03d9cfd557e3
+        doc_struct_hash: sha256:5e60f7370310169b1601d7af3c25cfe3199b5d9c7b032cc5a57ae7cf1e26b5c5
+        lines: [51, 71]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns.locate
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns.locate
+        hash: sha256:b420533e80d91a6039a8565818cdaaa97626637f711804b9892aa39cf7ce10c1
+        struct_hash: sha256:6184da8bfcac31c8a8bb2ba882182aca85d68464ff44e4bfb20680833b50e85d
+        doc_struct_hash: sha256:6184da8bfcac31c8a8bb2ba882182aca85d68464ff44e4bfb20680833b50e85d
+        lines: [73, 110]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns.poll
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns.poll
+        hash: sha256:c991bcb62bbaf6910bb2b120a0372e18b25df8aa09e9ff7d71d1e45dc4abcaa6
+        struct_hash: sha256:b140359f653bb2d7eea7fa5e795f65b1ac7ace8a70bdcaa166e94b8010f12163
+        doc_struct_hash: sha256:af1131189f9d13e8dd5eb7665cb33ee8dfa7b8377e87c5d1184eef317b9d739a
+        lines: [112, 168]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns.lost
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns.lost
+        hash: sha256:df7016b8a0e2b58a51f6df80040dce14fa4ccd25f12b3afb0976ec0a6a59fdcb
+        struct_hash: sha256:92be93a0db6bbe284d5c2559ccfb84968198179cc653bce0e30b1b0c14c7337a
+        doc_struct_hash: sha256:92be93a0db6bbe284d5c2559ccfb84968198179cc653bce0e30b1b0c14c7337a
+        lines: [170, 175]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns.codexEvent
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns.codexEvent
+        hash: sha256:ebb91b843fd5391e098e5989f13d6737e84c8686a21c7526e26cdb87448e7a1d
+        struct_hash: sha256:7070902224162477ff0bdbf2774ec4d896b35bfaf21d9ccafa0f41d52f93db79
+        doc_struct_hash: sha256:7070902224162477ff0bdbf2774ec4d896b35bfaf21d9ccafa0f41d52f93db79
+        lines: [177, 212]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events.go#nativeTurns.claudeEvent
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events.go
+        symbol: nativeTurns.claudeEvent
+        hash: sha256:30f1eb8e90d9bcc3419dd34b9a8aca2891b78b2c2df0caa86f7725aad6bc6ae6
+        struct_hash: sha256:efa0f9573df73c303735c58573dc2773667e467a61528978dafe913a5cda9588
+        doc_struct_hash: sha256:efa0f9573df73c303735c58573dc2773667e467a61528978dafe913a5cda9588
+        lines: [214, 263]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z

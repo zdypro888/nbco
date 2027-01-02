@@ -66,7 +66,7 @@ func (w *Worker) startInteractive(ctx context.Context, task *Run, dir string, rt
 		if len(w.cfg.Args) > 0 || stock != "claude" && stock != "codex" {
 			stock = ""
 		}
-		readyErr := warmup(ctx, s.Screen, s.Write, s.done, stock)
+		readyErr := warmup(ctx, s.startupScreen, s.Write, s.done, stock)
 		if readyErr == nil && s.Alive() && ctx.Err() == nil {
 			if freshRef != "" {
 				// The CLI can materialize its local identity, project and

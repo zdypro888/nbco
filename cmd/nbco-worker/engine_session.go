@@ -461,7 +461,7 @@ func (w *Worker) detectEngineSessionRef(dir string, since time.Time, marker stri
 	return ref
 }
 
-func codexSessionRef(dir string, since time.Time, marker string) (string, error) {
+func codexSessionsDir() (string, error) {
 	root := strings.TrimSpace(os.Getenv("CODEX_HOME"))
 	if root == "" {
 		home, err := os.UserHomeDir()
@@ -470,10 +470,19 @@ func codexSessionRef(dir string, since time.Time, marker string) (string, error)
 		}
 		root = filepath.Join(home, ".codex")
 	}
-	return latestJSONLSessionRef(filepath.Join(root, "sessions"), dir, since, marker)
+	return filepath.Join(root, "sessions"), nil
+}
+
+func codexSessionRef(dir string, since time.Time, marker string) (string, error) {
+	root, err := codexSessionsDir()
+	if err != nil {
+		return "", err
+	}
+	return latestJSONLSessionRef(root, dir, since, marker)
 }
 
 type sessionMeta struct {
+	Path      string
 	ID        string
 	CWD       string
 	Timestamp time.Time
@@ -483,14 +492,25 @@ type sessionMeta struct {
 // A candidate must contain our exact first-prompt echo nonce in a user input.
 // If a transcript was duplicated, do not guess which one to resume.
 func latestJSONLSessionRef(root, dir string, since time.Time, marker string) (string, error) {
+	meta, err := findCodexSession(root, dir, since, marker, "")
+	return meta.ID, err
+}
+
+// A resume already has a validated identity. Locate it by exact filename
+// suffix and verify the session header instead of reading other transcripts.
+func findCodexSession(root, dir string, since time.Time, marker, ref string) (sessionMeta, error) {
 	dir = canonicalDir(dir)
-	if dir == "" || marker == "" {
-		return "", nil
+	if root == "" || dir == "" || ref == "" && marker == "" {
+		return sessionMeta{}, nil
 	}
-	var found string
+	var found sessionMeta
 	cutoff := since.Add(-2 * time.Second)
+	if ref != "" {
+		cutoff = time.Time{}
+		marker = ""
+	}
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() || !d.Type().IsRegular() || !strings.HasSuffix(path, ".jsonl") {
+		if err != nil || d.IsDir() || !d.Type().IsRegular() || !strings.HasSuffix(path, ref+".jsonl") {
 			return nil
 		}
 		info, err := d.Info()
@@ -498,14 +518,15 @@ func latestJSONLSessionRef(root, dir string, since time.Time, marker string) (st
 			return nil
 		}
 		meta := readSessionMeta(path, dir, cutoff, marker)
-		if meta.ID == "" {
+		if meta.ID == "" || ref != "" && meta.ID != ref {
 			return nil
 		}
-		if found != "" && found != meta.ID {
-			found = ""
+		if found.ID != "" {
+			found = sessionMeta{}
 			return filepath.SkipAll
 		}
-		found = meta.ID
+		meta.Path = path
+		found = meta
 		return nil
 	})
 	return found, err
@@ -529,6 +550,9 @@ func readSessionMeta(path, dir string, cutoff time.Time, marker string) sessionM
 			if canonicalDir(meta.CWD) != dir || !meta.Timestamp.IsZero() && meta.Timestamp.Before(cutoff) {
 				return sessionMeta{}
 			}
+			if marker == "" {
+				return meta
+			}
 			continue
 		}
 		if bytes.Contains(sc.Bytes(), []byte(marker)) && isCodexUserInput(sc.Bytes(), marker) {
@@ -539,6 +563,10 @@ func readSessionMeta(path, dir string, cutoff time.Time, marker string) sessionM
 }
 
 func isCodexUserInput(line []byte, marker string) bool {
+	return marker != "" && strings.Contains(codexInputText(line), marker)
+}
+
+func codexInputText(line []byte) string {
 	var item struct {
 		Type    string `json:"type"`
 		Payload struct {
@@ -549,20 +577,21 @@ func isCodexUserInput(line []byte, marker string) bool {
 		} `json:"payload"`
 	}
 	if json.Unmarshal(line, &item) != nil {
-		return false
+		return ""
 	}
 	p := item.Payload
 	if item.Type == "event_msg" && p.Type == "user_message" {
-		return strings.Contains(p.Message, marker)
+		return p.Message
 	}
+	var text strings.Builder
 	if item.Type == "response_item" && p.Type == "message" && p.Role == "user" {
 		for _, b := range p.Content {
-			if b.Type == "input_text" && strings.Contains(b.Text, marker) {
-				return true
+			if b.Type == "input_text" {
+				text.WriteString(b.Text)
 			}
 		}
 	}
-	return false
+	return text.String()
 }
 
 func parseCodexSessionLine(line []byte) sessionMeta {

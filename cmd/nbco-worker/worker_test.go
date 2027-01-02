@@ -918,13 +918,13 @@ func TestWaitIdleStuck(t *testing.T) {
 func TestWarmupAcceptsTrust(t *testing.T) {
 	var mu sync.Mutex
 	accepted := false
-	screen := func() string {
+	screen := func() (string, int) {
 		mu.Lock()
 		defer mu.Unlock()
 		if accepted {
-			return "✻ Welcome!"
+			return "✻ Welcome!\n─────\n❯ \n─────", -1
 		}
-		return "Do you trust the files in this folder?"
+		return "Do you trust the files in this folder?\n❯ 1. Yes, I trust this folder\n  2. No, exit", -1
 	}
 	write := func(p []byte) error {
 		mu.Lock()
@@ -949,13 +949,13 @@ func TestWarmupAcceptsTrust(t *testing.T) {
 func TestWarmupAcceptsBypassDialog(t *testing.T) {
 	var mu sync.Mutex
 	var sent string
-	screen := func() string {
+	screen := func() (string, int) {
 		mu.Lock()
 		defer mu.Unlock()
 		if strings.Contains(sent, "2") {
-			return "✻ Welcome!"
+			return "✻ Welcome!\n─────\n❯ \n─────", -1
 		}
-		return "WARNING: Claude Code running in Bypass Permissions mode\n❯ 1. No, exit\n  2. Yes, I accept"
+		return "WARNING: Claude Code running in Bypass Permissions mode\n❯ 1. No, exit\n  2. Yes, I accept", -1
 	}
 	write := func(p []byte) error {
 		mu.Lock()
@@ -991,7 +991,7 @@ func TestSessionEndToEnd(t *testing.T) {
 	// 输入；若只 read 一行，较长任务会填满 tty 输入缓冲并把写入端假卡死。
 	script := fmt.Sprintf(`
 stty -echo -icanon min 1 time 0
-printf 'mock-tui ready\n'
+printf 'mock-tui ready\n─────\n❯ \n─────\n'
 dd bs=1 count=%d of=/dev/null 2>/dev/null
 printf 'thinking... esc to interrupt\n'
 sleep 1.2
@@ -1007,7 +1007,7 @@ sleep 60
 	}
 	defer sess.Kill()
 
-	if err := warmup(ctx, sess.Screen, sess.Write, sess.done, "claude"); err != nil {
+	if err := warmup(ctx, sess.startupScreen, sess.Write, sess.done, "claude"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1042,7 +1042,7 @@ func TestSmokeClaude(t *testing.T) {
 	}
 	defer sess.Kill()
 
-	if err := warmup(ctx, sess.Screen, sess.Write, sess.done, "claude"); err != nil {
+	if err := warmup(ctx, sess.startupScreen, sess.Write, sess.done, "claude"); err != nil {
 		t.Fatal(err)
 	}
 

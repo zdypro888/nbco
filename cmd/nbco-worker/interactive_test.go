@@ -22,7 +22,7 @@ func TestClaudeExplicitSessionIdentity(t *testing.T) {
 	home, dir := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", home)
 	bin := filepath.Join(home, "claude")
-	if err := os.WriteFile(bin, []byte("#!/bin/sh\nif [ \"$1\" = --version ]; then echo fixture; exit 0; fi\nprintf '%s\\n' \"$@\" > .launch-args\necho ready\nexec sleep 20\n"), 0700); err != nil {
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\nif [ \"$1\" = --version ]; then echo fixture; exit 0; fi\nprintf '%s\\n' \"$@\" > .launch-args\nprintf '─────\\n❯ \\n─────\\n'\nexec sleep 20\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
 	w := newWorker(Config{Engine: "claude", Bin: bin})
@@ -147,13 +147,17 @@ exec sleep 15
 	}
 }
 
+func startupFixture(text string) func() (string, int) {
+	return func() (string, int) { return text, -1 }
+}
+
 func TestCLIStartupAndExitAreNotTurns(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
 	defer cancel()
 	closed := make(chan struct{})
 	close(closed)
 	write := func([]byte) error { t.Fatal("unexpected startup input"); return nil }
-	if err := warmup(ctx, func() string { return "" }, write, closed, "codex"); !errors.Is(err, errCLIClosed) {
+	if err := warmup(ctx, startupFixture(""), write, closed, "codex"); !errors.Is(err, errCLIClosed) {
 		t.Fatal(err)
 	}
 	o := defaultWaitOpts()
@@ -161,11 +165,11 @@ func TestCLIStartupAndExitAreNotTurns(t *testing.T) {
 	if screen, err := waitIdle(ctx, o, "", func() string { return "stale" }); screen != "" || !errors.Is(err, errCLIClosed) {
 		t.Fatal(screen, err)
 	}
-	err := warmup(ctx, func() string { return "Choose the text style that looks best with your terminal" }, write, nil, "claude")
+	err := warmup(ctx, startupFixture("Choose the text style that looks best with your terminal"), write, nil, "claude")
 	if !errors.Is(err, errCLINotReady) {
 		t.Fatal(err)
 	}
-	err = warmup(ctx, func() string { return "Review the trust policy and bypass permissions mode.\n❯ " }, write, nil, "claude")
+	err = warmup(ctx, startupFixture("Do you trust the files in this folder?\n❯ 1. Yes, I trust this folder\n────\n❯ \n────\n就绪"), write, nil, "claude")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,5 +239,34 @@ func TestClaudeRuntimeTracksAccountAndToolsNotCounters(t *testing.T) {
 	write("settings.json", `{"model":"beta"}`)
 	if fp() == first {
 		t.Fatal("model change ignored")
+	}
+}
+
+func TestStockComposerRequiresAnInputSurface(t *testing.T) {
+	for _, tc := range []struct {
+		engine, screen string
+		ready          bool
+	}{
+		{"codex", "─────\n› 请输入问题\n─────\n模型 · 工作目录", true},
+		{"claude", "─────\n❯ \n─────\n工作模式", true},
+		{"codex", "Loading…", false},
+		{"codex", "› 1. Yes, continue\n  2. No", false},
+		{"claude", "─────\n❯ 1. 确认\n─────", false},
+		{"claude", "❯ earlier message\nWorking…", false},
+		{"codex", "›\nOther dialog\n› 2. 返回", false},
+	} {
+		if stockComposerVisible(tc.screen, tc.engine, -1) != tc.ready {
+			t.Errorf("%s %q", tc.engine, tc.screen)
+		}
+	}
+	const borderless = "\n\n› 输入问题\n\n模型和目录\n快捷键"
+	if !stockComposerVisible(borderless, "codex", 2) || stockComposerVisible(borderless, "codex", 5) || stockComposerVisible("› 1. Yes, proceed", "codex", 0) {
+		t.Fatal("cursor should be on the active input line, never on a menu")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 2200*time.Millisecond)
+	defer cancel()
+	err := warmup(ctx, startupFixture("› 1. Yes, continue\n  2. No"), func([]byte) error { t.Fatal("unrelated prompt acknowledged"); return nil }, nil, "codex")
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("static unknown menu accepted: %v", err)
 	}
 }

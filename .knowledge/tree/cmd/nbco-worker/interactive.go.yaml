@@ -13,9 +13,9 @@ nodes:
       anchor:
         file: cmd/nbco-worker/interactive.go
         symbol: Worker.startInteractive
-        hash: sha256:16a3ea033666520fb303db973354c3f69b561318d7d596f0ec79969402bfadd8
-        struct_hash: sha256:cce7d0f697e03993e63bb0bed80534b1b3f677b651c34637a6b96abdc5d926c6
-        doc_struct_hash: sha256:cce7d0f697e03993e63bb0bed80534b1b3f677b651c34637a6b96abdc5d926c6
+        hash: sha256:fdc40f6c9dc0490e3db5809d44676dfa367772723747950ccf58f71301c9672d
+        struct_hash: sha256:c94caa057f8a39bac670a4ff6479444511dc7fb4fc56397928deea97abaf43ef
+        doc_struct_hash: sha256:c94caa057f8a39bac670a4ff6479444511dc7fb4fc56397928deea97abaf43ef
         lines: [21, 95]
       status: fresh
       since: 2026-12-30T07:41:19.478185Z

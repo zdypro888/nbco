@@ -1,0 +1,54 @@
+schema: 1
+nodes:
+    - id: cmd/nbco-worker/turn_events_test.go
+      level: file
+      anchor:
+        file: cmd/nbco-worker/turn_events_test.go
+        hash: sha256:6e5a0a780178ab1d7042154c92a8b44af2ed5e4028627a37fb82061118fe7278
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events_test.go#appendCLIRecord
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events_test.go
+        symbol: appendCLIRecord
+        hash: sha256:5e28c987c2f251690c96759f81094331c009e0a247b7b5cb57fb716bee1a6ee6
+        struct_hash: sha256:bcb977bcc65ba5f037568fcd3899188e39b6c3810aac6450270c416391b5921e
+        doc_struct_hash: sha256:bcb977bcc65ba5f037568fcd3899188e39b6c3810aac6450270c416391b5921e
+        lines: [16, 28]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events_test.go#TestCodexTurnEventsRespectIdentityAndRepeatedInput
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events_test.go
+        symbol: TestCodexTurnEventsRespectIdentityAndRepeatedInput
+        hash: sha256:d3835824f3d0efcd4e74e8feea438ca6deb1bbaac9e1290b9717cf1b8cab7549
+        struct_hash: sha256:1533339b74cb8f7f187de0debd94802d7149cfad5264e0fa6355b102e5151d82
+        doc_struct_hash: sha256:1533339b74cb8f7f187de0debd94802d7149cfad5264e0fa6355b102e5151d82
+        lines: [30, 76]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events_test.go#TestClaudeTurnEventsIgnoreOtherSessionsToolsAndTruncation
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events_test.go
+        symbol: TestClaudeTurnEventsIgnoreOtherSessionsToolsAndTruncation
+        hash: sha256:28641b0f7e7ad39e529361f634184fe939a6a19d55987515a630d85ed36d2377
+        struct_hash: sha256:24deba22839bee836c73be6352c12b83507c28988805d661169a7478c63c3ea9
+        doc_struct_hash: sha256:24deba22839bee836c73be6352c12b83507c28988805d661169a7478c63c3ea9
+        lines: [78, 118]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z
+    - id: cmd/nbco-worker/turn_events_test.go#TestNativeLifecycleOutranksBusyAndQuietText
+      level: function
+      anchor:
+        file: cmd/nbco-worker/turn_events_test.go
+        symbol: TestNativeLifecycleOutranksBusyAndQuietText
+        hash: sha256:7f82c9c01117ab71865b0d0193add669c0e171f0e54b956bcd2fa7e5b8df1167
+        struct_hash: sha256:b9155e3fc191971819430296d9c474b722c6915dd63a1f23d2e01ad59e21d45a
+        doc_struct_hash: sha256:b9155e3fc191971819430296d9c474b722c6915dd63a1f23d2e01ad59e21d45a
+        lines: [120, 148]
+      status: undigested
+      since: 2027-01-02T07:54:38.990339Z

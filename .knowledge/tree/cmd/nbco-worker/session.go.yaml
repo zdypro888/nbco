@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: waitOpts
-        hash: sha256:56d7607c110f70575da1f5a8065fa6198ada9ab41ce3ed5b4836cf500c7f1b85
-        struct_hash: sha256:f0407183c4e4a759a3dc594b6f1c68b533cd9d5af9b615b7edfc2192b268b66e
-        doc_struct_hash: sha256:48237ae799d002f7ee0c1a6e16c2ef10540081da0246a3d4e51e6825324d14f3
-        lines: [34, 56]
+        hash: sha256:2a0661242d2a7b0d56572d4d101f3aec8d6a7b911f583212532b8ac50e24fb42
+        struct_hash: sha256:120fa9c8b718dc3cb0ff2d669750441952467a52ff44c123d718bfa6ecf49224
+        doc_struct_hash: sha256:c8536ecdbaa12f0540d3e5c99140256b4b5f37e0d5b9b0c5a66ea6439730d1fb
+        lines: [33, 56]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/session.go#busyRe
@@ -68,10 +68,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: busyRe
-        hash: sha256:bf7089617c575bb4262e6e58ae0d98b7a4a6cba23747c3bedbb23a82e4898d2c
-        struct_hash: sha256:f448742661d46545de7955aeafaf01ceef64c6e2093b5da754b7e7ad44e53b9e
-        doc_struct_hash: sha256:cfd45a3c212ca2b1f2634419a0a10ec2ace1e41dd0bf54387f3d3fc2ba73ff81
-        lines: [55, 56]
+        hash: sha256:fb6e46c769de63c4b9023c0007b189f0e4aa65255ccf734fa49ca63340359774
+        struct_hash: sha256:32eed370e10dee32106c0e266ef19a72f8cb777938488df3bbe77b09821f2a45
+        doc_struct_hash: sha256:8e93e011c4e154c8508332942522474dd246e106e25d60b92572d572089d8c3b
+        lines: [58, 59]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/session.go#defaultWaitOpts
@@ -167,10 +167,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: bypassPromptRe
-        hash: sha256:a22948d21ec00d6ecd5706f3c29eec0f6aa4bd6eeeb3d318c8e2039521b7259e
-        struct_hash: sha256:fbddf501826541133755c0b09ad3d556495e4ebda5535136c1e6977ce2c46924
-        doc_struct_hash: sha256:e1fc5282fc99eb865b719b6f29576bc948995b6904b19e960a744bc535635ce1
-        lines: [152, 152]
+        hash: sha256:2cd289cab8caac2becab212b515313dedb3a5a17cbc34877b28e6c92cf29af86
+        struct_hash: sha256:5d0b814cd29e20e217401445b36d4a3de09de4428af761254ecaffc345a38d79
+        doc_struct_hash: sha256:f40f3930922628f80b640f629b551c48cd3c2fe703116673db790a1b73f4b9d1
+        lines: [190, 190]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/session.go#trustPromptRe
@@ -178,10 +178,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: trustPromptRe
-        hash: sha256:88dbd60e97440adadca6f6e53877619bdda12db965d7d02abad682c8465a93d6
-        struct_hash: sha256:5ae71a29c4a6526a0a7821e03f353fc1b30d1f570b1e4563d89463183d6927bd
-        doc_struct_hash: sha256:11909de2b6ec46ad19c657b934722531d7225a1b78346d03deb4e59ee8770d1e
-        lines: [153, 153]
+        hash: sha256:52e53894113426249f50c8c6777e8e8ad6167978fbe2a3e9c1fbe94742bfb8a9
+        struct_hash: sha256:4edc6bf07c77aac03b1b24de4cc95e9ecb7dc06e3f9186b0e4b64b6272327087
+        doc_struct_hash: sha256:461b353664864dca672876a0aeff8995299436f5d8472e2800cc4c176fb46e92
+        lines: [191, 191]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/session.go#warmup
@@ -189,12 +189,25 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: warmup
-        hash: sha256:41b3f871d86ad2ec929e1f67d4ec6b1770fb77245b2fa0363b83c73628be3cb8
-        struct_hash: sha256:0d18f0c1bf4446ce4727b6f2c73123a218cd5650c0fa81f08adcf7a10254f533
-        doc_struct_hash: sha256:9367a28ae9ee0f8d7efbf93c0af446911ee187961dc14fd15f6e5ea501909030
-        lines: [197, 248]
-      status: undigested
+        hash: sha256:ec1ff055b2ccd3827488fff1a235907921863a77c842e15e6230822c87cd21fe
+        struct_hash: sha256:935ae376120ab88ed2ef98fd5cb667e7c88cffd9c0b78f7b20b84dbadbe5e200
+        doc_struct_hash: sha256:8841c6773ca589810bf759290c98d816fb5462c1d4169a9b0bff42d4e9400544
+        lines: [237, 296]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_b34a9c67
+          kind: pitfall
+          text: stock 启动屏需确认输入框，检查当前光标和菜单选项。CVT 中 Codex 的背景色边框有时是空行，Claude 有时隐藏光标，单靠边框、光标或英文提示都无法覆盖二者。读取同一屏的光标和文本，恢复会话中的旧引文不应触发确认键。
+          confidence: verified
+          at: 2027-01-02T07:59:18.724741Z
+          confirmed_at: 2027-01-02T07:59:19.165787Z
+          author: codex
+      keywords:
+        - 光标
+        - 启动就绪
+        - cursorposition
+        - clistartup
     - id: cmd/nbco-worker/session.go#writePromptTwoStep
       level: function
       anchor:
@@ -211,10 +224,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: cliSession.submitAndWait
-        hash: sha256:16984347ee2bbfb79d944607d80903e75242f32b7e77b9e592f2adf09f59f769
-        struct_hash: sha256:237092ad7de6ef3099e73c7abe5d4e695a412926669d5ecce2b8cd7783ba0d1f
-        doc_struct_hash: sha256:e0594c59321e0d4a3850783e96589985d10fbf6f3367894801a52cead8fee0e4
-        lines: [260, 272]
+        hash: sha256:df827a49bbddc9a2b43dd6542e0ff7f690bbc90991872042c2598f9467dfd61f
+        struct_hash: sha256:f0fb0580ddc4794b8c6ef4929727cbdc857de5c52b52a57c97a43388c57525cf
+        doc_struct_hash: sha256:d6c94767a82bd58f66aa06f1dee5d05fb3346fd9628a7b53ea64df7f023f97d7
+        lines: [308, 324]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/session.go#errStuck
@@ -244,10 +257,10 @@ nodes:
       anchor:
         file: cmd/nbco-worker/session.go
         symbol: waitIdle
-        hash: sha256:9d3f74e45f5ea9c45c4671c9c1f9aa9e91024084992c01cd86cebc5bf3a0e6eb
-        struct_hash: sha256:766abc4f25812121fdd59e0c8886b763ca719060b6b1c57edea8f5379f911623
-        doc_struct_hash: sha256:170e39ae7e11e3c1cf86ec7d4a0adeb8ffff5c7370f0d96a69745787fd8e70f9
-        lines: [279, 354]
+        hash: sha256:823953c47d7e4c588815faea3a494a4d213b5be5b0b4009f2f9310ce1aec450b
+        struct_hash: sha256:02596ee276eed45f5bd77dec3c19e9c8dda626983c0c48080314afe238f79e8c
+        doc_struct_hash: sha256:4a3b4030beda5102ee43e0df9e72f979ea38544586d50284511baee743550e17
+        lines: [331, 433]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: cmd/nbco-worker/session.go#noiseDigitsRe
@@ -333,3 +346,47 @@ nodes:
         - 终端仿真
         - 重绘
         - 屏幕
+    - id: cmd/nbco-worker/session.go#setupPromptRe
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/session.go
+        symbol: setupPromptRe
+        hash: sha256:8473551ab1cf1c55c03fe4f783866f8eeb6ac333e242ad404401aaccbfb870be
+        struct_hash: sha256:37853719f8a03ad900a95012a456264adcb29f95a9bead746d98711e015829ff
+        doc_struct_hash: sha256:57971140dce7eb99f1bc62dc3cfd5cd3100bb9042ba1ab9c4678a61ae7204091
+        lines: [193, 193]
+      status: fresh
+      since: 2027-01-02T07:59:30.350238Z
+    - id: cmd/nbco-worker/session.go#menuItemRe
+      level: decl
+      anchor:
+        file: cmd/nbco-worker/session.go
+        symbol: menuItemRe
+        hash: sha256:e0ec66e749b6be663fb7cdefdfe0ab7400c83d896fab01729b9ec718175ea9e1
+        struct_hash: sha256:9536260c7e6357b6e67ffdf5bc230f09862a6393b41eb45b92b22902927a6686
+        doc_struct_hash: sha256:a37e9c5b05cba860dbe148a1544f0da3d3c3b1b09dff11359ad085bfef125a0a
+        lines: [192, 192]
+      status: fresh
+      since: 2027-01-02T07:59:30.356523Z
+    - id: cmd/nbco-worker/session.go#cliSession.startupScreen
+      level: function
+      anchor:
+        file: cmd/nbco-worker/session.go
+        symbol: cliSession.startupScreen
+        hash: sha256:f134da2ba920f2db92093cfb08a6f432d221d06a220c7f5705c75c7cf29e5216
+        struct_hash: sha256:13835a0f39cab89b5bf55003e4bc2c4eea18a93bd4320daa36184269f4970e58
+        doc_struct_hash: sha256:1aa5d51d631152c7a8704881dfc563be6480ef040c7990c03dc63f93226695e0
+        lines: [198, 208]
+      status: fresh
+      since: 2027-01-02T07:59:30.357876Z
+    - id: cmd/nbco-worker/session.go#stockComposerVisible
+      level: function
+      anchor:
+        file: cmd/nbco-worker/session.go
+        symbol: stockComposerVisible
+        hash: sha256:605b1387bc40f45deb969b82634b289cadbf3d56641d83696145ae243f15cfde
+        struct_hash: sha256:40359ceed03f78dab14e6fea442b64ec61cd666f007a828cebffa179c15f946d
+        doc_struct_hash: sha256:4370929d673e64a0bf6af2b428071a6aeb6be63cda3416b0aaabffcf61e024d5
+        lines: [210, 235]
+      status: fresh
+      since: 2027-01-02T07:59:30.359124Z
