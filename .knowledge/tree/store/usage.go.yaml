@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: store/usage.go
         symbol: AIUsage
-        hash: sha256:c9d4c9b93dafbe6b58ab7661a71079999e51cccfbf5242fc1a24337f205a3d0e
-        struct_hash: sha256:2e871fe3f3da60fb56a5e1dc32a10b16b9a4a84bfffaa6aab6e57daf7bc4be1c
-        doc_struct_hash: sha256:1feb8db37e8060d57b5b734e0e7554395d33e8c715e5f3771bb82d0eedb096fb
-        lines: [8, 19]
+        hash: sha256:8e2fbf06785b5ee621d8a1426e5ab0f01198781c95afa413b2434f0b1efd4ca8
+        struct_hash: sha256:a353bd33e95fa6e283fc5d4e6b9c81389baca1c451e059883bf9b23a66865769
+        doc_struct_hash: sha256:bbfec7b83ed2ba58dd75850d63ef2bd196e58c2ba7d3cf2781a9f720d05cc5d5
+        lines: [11, 25]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/usage.go#Store.RecordAIUsage
@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: store/usage.go
         symbol: Store.RecordAIUsage
-        hash: sha256:4802eb2c4824ca3aa47be255cc3d8456f1ac0c80416d123af17a052a0a0b2b1d
-        struct_hash: sha256:f230346244f97990edb61086316819000e5be4747eba1245f20153e0c077c5b5
-        doc_struct_hash: sha256:6d7ba0b522149858d9d90195040d3ea3d794f2fb76b070e300b9f64acbf064a9
-        lines: [21, 30]
+        hash: sha256:82eb81602ffa5ec3398e1d89ac4a95a34f24d37af547e8570f0935b7c1cd5a03
+        struct_hash: sha256:49545a3fa1edec52a40c339afd9a0a84736c098ab41a3571ee0a440e212cae7b
+        doc_struct_hash: sha256:38d066b2f5880ad4409217b21e81b720371a4454d4706cc91149c11018ae3360
+        lines: [27, 30]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: store/usage.go#AIUsageTotal
@@ -118,3 +118,61 @@ nodes:
         lines: [39, 49]
       status: fresh
       since: 2026-12-29T04:41:01.218546Z
+    - id: store/usage.go#insertAIUsage
+      level: function
+      anchor:
+        file: store/usage.go
+        symbol: insertAIUsage
+        hash: sha256:30aaee9a4e1ac346d240f763f6da5c806fee837672d272e2488234b729acf5ef
+        struct_hash: sha256:7a79a56b5ed1df3f423a9d6bf87c6b315ec1a9ac2dbf80fc42659db600bf4b85
+        doc_struct_hash: sha256:7a79a56b5ed1df3f423a9d6bf87c6b315ec1a9ac2dbf80fc42659db600bf4b85
+        lines: [32, 42]
+      status: fresh
+      since: 2027-01-02T07:35:07.870652Z
+    - id: store/usage.go#insertTurnUsage
+      level: function
+      anchor:
+        file: store/usage.go
+        symbol: insertTurnUsage
+        hash: sha256:57703e9878af4a77e449fc09dc37d62394c401e53b74adae2ef758d937acb685
+        struct_hash: sha256:75dbbad42908663e61698b91550a808e4bab8d5659afb896879cbf68bda1fef4
+        doc_struct_hash: sha256:178094edd667b77fdf007227d9b355eaaa63d89208d2d4868cd398f99232ae2c
+        lines: [44, 57]
+      status: fresh
+      since: 2027-01-02T07:35:07.871367Z
+      entries:
+        - id: e_30063f7f
+          kind: contract
+          text: 交互调用与所归属的状态转换同事务记账，由锁定的轮次给出成员、会话及尝试序号。审批暂停在此记账且保存不含用量的检查点，恢复时只有旧版检查点才需合并尚未入账的用量。
+          confidence: verified
+          at: 2027-01-02T07:35:23.85404Z
+          confirmed_at: 2027-01-02T07:35:24.283089Z
+          author: codex
+      keywords:
+        - 通道用量
+        - 审批续跑
+        - 调用归因
+        - turn_attempt
+        - 答复整理
+    - id: store/usage.go#AIUsageByRoute
+      level: decl
+      anchor:
+        file: store/usage.go
+        symbol: AIUsageByRoute
+        hash: sha256:bfc2ec8b2012e36f5a86bfd183daabca79a24083d5547c1dc2aea9b3275ea120
+        struct_hash: sha256:15fa722c31c0d495a879e0c418511141af44f6fc31375fcb555b4ecd12e8892a
+        doc_struct_hash: sha256:16c333b5cc8d8df32b0fe5180b2e719ae3cb2e9d6bcb9431339cc68376279bc3
+        lines: [95, 101]
+      status: fresh
+      since: 2027-01-02T07:35:21.849401Z
+    - id: store/usage.go#Store.AIUsageByRouteSince
+      level: function
+      anchor:
+        file: store/usage.go
+        symbol: Store.AIUsageByRouteSince
+        hash: sha256:21022a3cdf0f8f283e090f8d5d9f89582f2d0d5d6c3c03146e3db8d417e42ade
+        struct_hash: sha256:acea6e502db770e67a9621d4396644c56bb626ea3ea8ee9039050a8aee3ae54b
+        doc_struct_hash: sha256:acea6e502db770e67a9621d4396644c56bb626ea3ea8ee9039050a8aee3ae54b
+        lines: [103, 122]
+      status: fresh
+      since: 2027-01-02T07:35:21.850132Z

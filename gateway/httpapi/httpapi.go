@@ -2649,7 +2649,7 @@ func recordWorkerLLMUsage(ctx context.Context, st *store.Store, userID int64, mo
 		}
 	}
 	if err := st.RecordAIUsage(ctx, store.AIUsage{
-		UserID: userID, Kind: "worker_llm", Model: model,
+		UserID: userID, Kind: "worker_llm", Model: model, Route: "api", Phase: "background",
 		InputTokens: in, OutputTokens: outTok, GoalID: goalID, WorkerAttemptID: attemptID,
 	}); err != nil {
 		slog.Warn("worker llm 用量落库失败", "worker", userID, "err", err)

@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: chat/usage_test.go
+      level: file
+      anchor:
+        file: chat/usage_test.go
+        hash: sha256:af6e888fae5b4d09a026fc2aa17a4bece7e3498e145daf317d0635e2f7529b07
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T07:35:07.866149Z
+    - id: chat/usage_test.go#TestTurnUsageSurvivesRecoveryRejectionAndReplay
+      level: function
+      anchor:
+        file: chat/usage_test.go
+        symbol: TestTurnUsageSurvivesRecoveryRejectionAndReplay
+        hash: sha256:d2d51e95dff4816f99f7c4056a7554600a236a79995fde54d44fe8504fc8f036
+        struct_hash: sha256:a231af196cc4ed4f5f3e48490173608a447a595c62bd888c3a9e0262e99c537b
+        doc_struct_hash: sha256:a231af196cc4ed4f5f3e48490173608a447a595c62bd888c3a9e0262e99c537b
+        lines: [34, 94]
+      status: fresh
+      since: 2027-01-02T07:35:07.866118Z
+    - id: chat/usage_test.go#TestUsageDistinguishesQuotaAndModelOverride
+      level: function
+      anchor:
+        file: chat/usage_test.go
+        symbol: TestUsageDistinguishesQuotaAndModelOverride
+        hash: sha256:6f61c123d4f44616bc4351a55652af16918b9d75b66fa065ede95d07d4cdd8ed
+        struct_hash: sha256:e3434451db7688feb555b2f84fefd0375fc0db72c26ea11ebd7d42c639fdb645
+        doc_struct_hash: sha256:e3434451db7688feb555b2f84fefd0375fc0db72c26ea11ebd7d42c639fdb645
+        lines: [96, 105]
+      status: fresh
+      since: 2027-01-02T07:35:07.866672Z

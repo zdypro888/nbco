@@ -6,7 +6,7 @@ nodes:
         file: gateway/httpapi/httpapi.go
         hash: sha256:ddceb30dd882d5a9a68f88b7daadbbe675983531adf3f5998bd15ae97c44d216
         lines: [0, 0]
-      status: fresh
+      status: suspect
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_84ed4bbe
@@ -932,10 +932,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: recordWorkerLLMUsage
-        hash: sha256:4cf99955ff8f1cfbff0c404037c63c13e6aff9bfbcaafec29fa12022807e33b4
-        struct_hash: sha256:477958a4677fe30ec578a5d2ebd956c36bc42025de880c9188ddf7d60e51c4a5
-        doc_struct_hash: sha256:477958a4677fe30ec578a5d2ebd956c36bc42025de880c9188ddf7d60e51c4a5
-        lines: [2345, 2396]
+        hash: sha256:0d90f09c8069889f7858c5f554ee0ff03652e22033b210725471756bda713f5b
+        struct_hash: sha256:ebb266298d9aae35eb71bb2e63ed30d9879998377ed8a34ea79ab3df7dbe1501
+        doc_struct_hash: sha256:ebb266298d9aae35eb71bb2e63ed30d9879998377ed8a34ea79ab3df7dbe1501
+        lines: [2606, 2657]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#claudeMessageReq

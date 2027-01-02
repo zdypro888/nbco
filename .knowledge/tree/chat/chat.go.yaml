@@ -551,10 +551,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.runTurn
-        hash: sha256:93c460f1a6db1a201315408c88aab57e322c94930199f96d22378c616119fd51
-        struct_hash: sha256:b2bc5cb4f9eced2a7cbc8769f02e927e151da3c4a47ea27a46a17f4118b628d3
-        doc_struct_hash: sha256:5f2dea6df4acc6af8705142894bd3daaa16a0289c6b43aeb520bce449a338e86
-        lines: [494, 906]
+        hash: sha256:ff5ce0b9c4d8280b140e83b63f96227409c969a31bc13423bbea9128eb57ceaa
+        struct_hash: sha256:77e71fc9e36efb27cc9184fec2701134c62bded2ba9fb4de292517e6682acbfc
+        doc_struct_hash: sha256:35f6f7dfe689b612b37ffac061ee2a8e9d3f1d38860ed46b07b318da7c485d7c
+        lines: [494, 947]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -687,10 +687,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.repairDegenerateTurn
-        hash: sha256:cc1b03050af2b8531274920aedf1d476886935999d0827e722ba479e45a5e0b6
-        struct_hash: sha256:fd3adc48221f9f8e903878ff4313b83b2ac9a01fc2902441578e3e58185ac4d1
-        doc_struct_hash: sha256:fd3adc48221f9f8e903878ff4313b83b2ac9a01fc2902441578e3e58185ac4d1
-        lines: [1077, 1129]
+        hash: sha256:5991b8db740fb3cd1cd9eae5236676c7655ea5bdc8e17ca0f2e96de9b21d9bc4
+        struct_hash: sha256:ea3290e4669c3f5a216ca314dd5628c741b667cb38a9dd9e381be9deb29e6088
+        doc_struct_hash: sha256:ea3290e4669c3f5a216ca314dd5628c741b667cb38a9dd9e381be9deb29e6088
+        lines: [1118, 1168]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -1196,10 +1196,10 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: Orchestrator.recordUsage
-        hash: sha256:6cc0fbc6e65c87293fa3968b9f6ec811b27ff95e71581133b66b646c23842dab
-        struct_hash: sha256:290da54d0ea0cee11da3ddda28a61279e47e811fdc7b2573708f59a5c547afe4
-        doc_struct_hash: sha256:ab9abda710c91307a30a513a3b433fa0de9761a418c5e976649a277300ff4ee2
-        lines: [1687, 1701]
+        hash: sha256:14e52882746f97ce50ead5851fef1a01d4c456ccf801edb350813adbe51e65a4
+        struct_hash: sha256:c18f0a235b918e797c6b2071427d8937a61b46a4c2ec2aaa06f80230c8806035
+        doc_struct_hash: sha256:176d642189f8122e2cedf6ee24f637226254f72c3b7ddbce457afce968e24d7b
+        lines: [2454, 2468]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: chat/chat.go#Orchestrator.noteEngineResult
@@ -2006,3 +2006,14 @@ nodes:
         lines: [1157, 1175]
       status: fresh
       since: 2027-01-02T07:27:28.227081Z
+    - id: chat/chat.go#turnUsage
+      level: function
+      anchor:
+        file: chat/chat.go
+        symbol: turnUsage
+        hash: sha256:bb8407ef6a772fabd668c4f8b3c699b21788783cd88135687a6d5dfe7ae59c92
+        struct_hash: sha256:c24789d76d2d5012771e7acc1f21675212dbc5c91b4a1b306d993539b14a7ab7
+        doc_struct_hash: sha256:d6575f5f6fc578716b956c621b03ad4e6ca2645877811916459ed2ac8be74255
+        lines: [2437, 2452]
+      status: fresh
+      since: 2027-01-02T07:35:07.865284Z

@@ -13,10 +13,10 @@ nodes:
       anchor:
         file: ai/einoengine/codex_first.go
         symbol: codexPreference.run
-        hash: sha256:3900e53feeb54270c3d291dd51ee71cbbc820be2b08d88078b254df5f4230e67
-        struct_hash: sha256:3621ba786bf0ac8a9c265a87441b4d640d9ff4e4f50b99d23a860b367c95853e
-        doc_struct_hash: sha256:3621ba786bf0ac8a9c265a87441b4d640d9ff4e4f50b99d23a860b367c95853e
-        lines: [80, 127]
+        hash: sha256:6b4b553c14e79cd095e3caa68f384b886ed48216335ff37005f7429129cc3fd3
+        struct_hash: sha256:92efd69b23c6b8b04c106185be6b51521564104d3a795c5e0e0310cf8a53995c
+        doc_struct_hash: sha256:92efd69b23c6b8b04c106185be6b51521564104d3a795c5e0e0310cf8a53995c
+        lines: [80, 129]
       status: fresh
       since: 2027-01-01T13:56:22.582855Z
       entries:

@@ -95,9 +95,11 @@ func (p *codexPreference) run(ctx context.Context, userID int64, req *agent.Turn
 		return call(p.primary, "codex")
 	}
 	if p == nil || userID != p.userID || req.Resume != nil || req.EngineSession != "" ||
-		req.MaxOutputTokens != 0 || (req.Mode != "" && req.Mode != agent.TurnModeDeep) ||
-		(req.Model != "" && req.Model != p.model) {
+		req.MaxOutputTokens != 0 || (req.Mode != "" && req.Mode != agent.TurnModeDeep) {
 		return call(api, "")
+	}
+	if req.Model != "" && req.Model != p.model {
+		return call(api, "api_model_override")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, "", err

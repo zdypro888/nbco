@@ -218,7 +218,8 @@ func TestOrchestratorApprovalResumePreservesTurnAndDomainGate(t *testing.T) {
 				t.Fatalf("turn=%+v", turn)
 			}
 			var usage int64
-			if err := s.Pool().QueryRow(ctx, `SELECT input_tokens FROM ai_usage WHERE conversation_turn_id=$1`, turn.ID).Scan(&usage); err != nil || usage != wantUsage {
+			var calls int
+			if err := s.Pool().QueryRow(ctx, `SELECT sum(input_tokens), count(*) FROM ai_usage WHERE conversation_turn_id=$1 AND ((turn_attempt=1 AND phase='main') OR (turn_attempt=2 AND phase='resume'))`, turn.ID).Scan(&usage, &calls); err != nil || usage != wantUsage || calls != len(eng.requests) {
 				t.Fatalf("usage=%d err=%v", usage, err)
 			}
 			messages, _ := s.MessagesAfter(ctx, turn.SessionID, 0, 0)

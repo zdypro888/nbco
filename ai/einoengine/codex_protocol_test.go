@@ -64,7 +64,7 @@ func newCodexFixture(t *testing.T) *codexFixture {
 			t.Error("wrong backup API endpoint or credentials")
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
-		fmt.Fprint(w, `data: {"type":"response.completed","response":{"id":"ok","object":"response","created_at":1,"status":"completed","model":"m","output":[{"type":"message","id":"m","role":"assistant","status":"completed","content":[{"type":"output_text","text":"from API","annotations":[]}]}]}}`+"\n\n")
+		fmt.Fprint(w, `data: {"type":"response.completed","response":{"id":"ok","object":"response","created_at":1,"status":"completed","model":"m","usage":{"input_tokens":22,"output_tokens":2,"total_tokens":24},"output":[{"type":"message","id":"m","role":"assistant","status":"completed","content":[{"type":"output_text","text":"from API","annotations":[]}]}]}}`+"\n\n")
 	}))
 	t.Cleanup(api.Close)
 	f.cfg = config.AIConfig{Model: "m", Provider: "openai", OpenAIAPI: "responses", APIKey: "fixture", BaseURL: api.URL, MaxTokens: 8192, MaxCompletionTokens: 8192, TimeoutMS: 5000, MaxTurns: 8, CodexFirst: &config.CodexFirstConfig{UserID: 7, Binary: exe}}
@@ -278,8 +278,22 @@ func TestCodexCompletedShortReplyDoesNotCallAPI(t *testing.T) {
 			t.Fatalf("output tokens=%d reply=%q Codex=%d API=%d", n, reply.Text, f.turns.Load(), f.paid.Load())
 		}
 		var measured int64
-		if err := st.Pool().QueryRow(ctx, "SELECT output_tokens FROM ai_usage WHERE conversation_turn_id=$1", reply.TurnID).Scan(&measured); err != nil || measured != n {
+		if err := st.Pool().QueryRow(ctx, "SELECT output_tokens FROM ai_usage WHERE conversation_turn_id=$1 AND route='codex' AND phase='main' AND reason=''", reply.TurnID).Scan(&measured); err != nil || measured != n {
 			t.Fatalf("reported tokens=%d want=%d err=%v", measured, n, err)
+		}
+	}
+
+	// A clean quota race and a cached preflight both use the same API,
+	// but must retain distinct explanations in the usage ledger.
+	f.expireOnTurn.Store(true)
+	for i, reason := range []string{"quota_retry", "quota"} {
+		reply, err := o.HandleMessageResult(ctx, u, tools.WebChatChannel, "check again")
+		if err != nil || reply.Text != "from API" || f.turns.Load() != 5 || f.paid.Load() != int32(i+1) {
+			t.Fatalf("quota %s: %+v %v codex=%d api=%d", reason, reply, err, f.turns.Load(), f.paid.Load())
+		}
+		var actual string
+		if err := st.Pool().QueryRow(ctx, `SELECT concat_ws('/',route,phase,reason,input_tokens,output_tokens) FROM ai_usage WHERE conversation_turn_id=$1`, reply.TurnID).Scan(&actual); err != nil || actual != "api/main/"+reason+"/22/2" {
+			t.Fatalf("quota %s: %q %v", reason, actual, err)
 		}
 	}
 }

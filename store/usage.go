@@ -3,6 +3,9 @@ package store
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // AIUsage 一次模型调用的用量流水。
@@ -12,6 +15,9 @@ type AIUsage struct {
 	UserID             int64
 	SessionID          *int64
 	Kind               string // telegram / api / worker_llm / compact / summarize …
+	Route              string // codex / api / unknown
+	Phase              string // main / resume / repair / background
+	Reason             string // quota, model override or recovery trigger, never arbitrary provider errors
 	Model              string
 	InputTokens        int64
 	OutputTokens       int64
@@ -20,13 +26,34 @@ type AIUsage struct {
 
 // RecordAIUsage 记一笔用量（尽力而为：失败由调用方记日志，不阻断业务）。
 func (s *Store) RecordAIUsage(ctx context.Context, u AIUsage) error {
-	_, err := s.pool.Exec(ctx,
-		`INSERT INTO ai_usage
-		   (user_id, session_id, kind, model, input_tokens, output_tokens, goal_id, conversation_turn_id, worker_attempt_id)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-		u.UserID, u.SessionID, u.Kind, u.Model, u.InputTokens, u.OutputTokens, u.GoalID,
-		u.ConversationTurnID, u.WorkerAttemptID)
-	return err
+	return insertAIUsage(ctx, s.pool, u, 0)
+}
+
+func insertAIUsage(ctx context.Context, db interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}, u AIUsage, attempt int) error {
+	_, err := db.Exec(ctx, `INSERT INTO ai_usage
+        (user_id,session_id,kind,model,input_tokens,output_tokens,goal_id,conversation_turn_id,worker_attempt_id,
+        route,phase,reason,turn_attempt)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,coalesce(nullif($10,''),'unknown'),coalesce(nullif($11,''),'legacy'),$12,$13)`,
+		u.UserID, u.SessionID, u.Kind, u.Model, u.InputTokens, u.OutputTokens, u.GoalID, u.ConversationTurnID, u.WorkerAttemptID,
+		u.Route, u.Phase, u.Reason, attempt)
+	return wrapErr(err)
+}
+
+// The locked turn, not a request or model-supplied identity, owns these rows.
+func insertTurnUsage(ctx context.Context, tx pgx.Tx, turn *ConversationTurn, calls ...*AIUsage) error {
+	for _, call := range calls {
+		if call == nil {
+			continue
+		}
+		u := *call
+		u.UserID, u.SessionID, u.ConversationTurnID = turn.UserID, &turn.SessionID, &turn.ID
+		if err := insertAIUsage(ctx, tx, u, turn.Attempts); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Resolve before the model request. Looking up the latest session in the
@@ -63,6 +90,35 @@ func (s *Store) AIUsageSince(ctx context.Context, since time.Time) (AIUsageTotal
 		 FROM ai_usage WHERE created_at >= $1`, since).
 		Scan(&t.Calls, &t.InputTokens, &t.OutputTokens)
 	return t, err
+}
+
+// AIUsageByRoute is a group of engine invocations, not a provider invoice.
+// Some engines return a result without token counts.
+type AIUsageByRoute struct {
+	AIUsageTotal
+	Route, Phase, Reason, Kind string
+	MissingTokens              int64
+}
+
+func (s *Store) AIUsageByRouteSince(ctx context.Context, since time.Time) ([]AIUsageByRoute, error) {
+	rows, err := s.pool.Query(ctx, `SELECT route,phase,reason,
+        CASE WHEN phase='background' THEN kind ELSE '' END,
+        count(*),sum(input_tokens),sum(output_tokens),count(*) FILTER (WHERE input_tokens=0 AND output_tokens=0)
+        FROM ai_usage WHERE created_at >= $1
+        GROUP BY 1,2,3,4 ORDER BY 1,2,3,4`, since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var groups []AIUsageByRoute
+	for rows.Next() {
+		var group AIUsageByRoute
+		if err := rows.Scan(&group.Route, &group.Phase, &group.Reason, &group.Kind, &group.Calls, &group.InputTokens, &group.OutputTokens, &group.MissingTokens); err != nil {
+			return nil, err
+		}
+		groups = append(groups, group)
+	}
+	return groups, rows.Err()
 }
 
 // AIUsageByUser 一名用户的用量小计。

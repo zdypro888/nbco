@@ -17,7 +17,7 @@ nodes:
         struct_hash: sha256:dc3af5e11b02a7d1b69e48bc2ef8577c671ef6b8e32f4473a873006f202ab037
         doc_struct_hash: sha256:62fa854607a78e255bcfb2de9b22e86d774dba2d6487db5954393ee288169cb7
         lines: [150, 245]
-      status: fresh
+      status: suspect
       since: 2026-10-12T10:40:05.792005Z
       entries:
         - id: e_566bf2c2
@@ -35,7 +35,7 @@ nodes:
         struct_hash: sha256:0ca5b1600ecd3bb09773240ee04a5490d4e8e956a32452967dfdf294df632e8c
         doc_struct_hash: sha256:640212a6a0e60476edd2df8f2dd4924a365557e1d31602796737506ea2f673dc
         lines: [277, 289]
-      status: fresh
+      status: suspect
       since: 2026-12-29T16:42:02.429129Z
       entries:
         - id: e_9b937602
@@ -50,3 +50,25 @@ nodes:
         - 审批清理
         - sqlstate 42883
         - 回收未消费授权
+    - id: store/conversation_approvals.go#Store.PauseConversationTurn
+      level: function
+      anchor:
+        file: store/conversation_approvals.go
+        symbol: Store.PauseConversationTurn
+        hash: sha256:7e56b692bf45037f71049b8436310097e69d14d0ac8d0d10e78ad7d6445fa7fa
+        struct_hash: sha256:4579474738001c86db261994a95218e5f691d41ee4527762390ab79dd2c2899d
+        doc_struct_hash: sha256:6b742fdde6aed27aeee7efae4f62746eab86af4acc1f40c14d2f7bf254e8aa6d
+        lines: [73, 121]
+      status: fresh
+      since: 2027-01-02T07:35:07.838266Z
+    - id: store/conversation_approvals.go#Store.FailConversationTurnAttempt
+      level: function
+      anchor:
+        file: store/conversation_approvals.go
+        symbol: Store.FailConversationTurnAttempt
+        hash: sha256:f78fd320e1504585a38db1e6a3f3fc9786e3b78af22653c22d10a2db40c7c320
+        struct_hash: sha256:2864ffb6d05cd17c5f054be05a0e7d1ec9cde516eccd76508efe825c287bef11
+        doc_struct_hash: sha256:ed16187da57d250bfd2b275282334bce71de902d886349bca741dff980a85896
+        lines: [275, 290]
+      status: fresh
+      since: 2027-01-02T07:35:07.872514Z

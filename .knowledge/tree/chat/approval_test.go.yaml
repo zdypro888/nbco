@@ -35,9 +35,9 @@ nodes:
       anchor:
         file: chat/approval_test.go
         symbol: TestOrchestratorApprovalResumePreservesTurnAndDomainGate
-        hash: sha256:b90c12ea85ebd5cd9609a16cb8228869190570d4a9150401891b91aab157c7d1
-        struct_hash: sha256:a6df4b992d6ed8e472e588ad742e6d262005502a4617a4532558e99d7b0004c5
-        doc_struct_hash: sha256:a6df4b992d6ed8e472e588ad742e6d262005502a4617a4532558e99d7b0004c5
-        lines: [126, 230]
+        hash: sha256:3182fac814fd3ec60cdcac924e6223df1080c4d1518ef050218e2be45b1f4a02
+        struct_hash: sha256:0abbb65a876c689c01f6e1fdc9c7efb86713913e4d484928e5a33d8ce01d1ea5
+        doc_struct_hash: sha256:0abbb65a876c689c01f6e1fdc9c7efb86713913e4d484928e5a33d8ce01d1ea5
+        lines: [126, 231]
       status: fresh
       since: 2026-12-30T11:30:19.680818Z

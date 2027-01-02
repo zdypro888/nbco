@@ -508,6 +508,7 @@ func (o *Orchestrator) runTurn(
 	internal, _ := ctx.Value(internalTurnKey{}).(bool)
 	resume, _ := ctx.Value(approvalResumeKey{}).(*approvalResume)
 	var durableTurn *store.ConversationTurn
+	var usage, repairUsage *store.AIUsage
 	turnCommitted := internal
 	storedUserText := text
 	memorySourceText := storedUserText
@@ -555,7 +556,7 @@ func (o *Orchestrator) runTurn(
 			if err != nil {
 				cause = sanitizeEngineError(err)
 			}
-			if failErr := o.store.FailConversationTurnAttempt(failCtx, durableTurn.ID, durableTurn.Attempts, cause); failErr != nil {
+			if failErr := o.store.FailConversationTurnAttempt(failCtx, durableTurn.ID, durableTurn.Attempts, cause, usage, repairUsage); failErr != nil {
 				slog.Warn("轮次失败状态落库失败", "turn", durableTurn.ID, "err", failErr)
 			}
 			if usageErr := o.store.RecordConversationAssetUsages(failCtx, durableTurn.ID,
@@ -773,10 +774,32 @@ func (o *Orchestrator) runTurn(
 		"catalog_schema_chars", diag.ToolSchemaChars, "system_chars", diag.SystemChars,
 		"history_chars", diag.HistoryChars)
 
+	if internal {
+		// Internal runs have no conversation_turn transaction, including when
+		// recovery fails. Meter returned usage even on that error path.
+		defer func() {
+			usageCtx, cancel := turnFinalizationContext(ctx)
+			defer cancel()
+			for _, call := range []*store.AIUsage{usage, repairUsage} {
+				if call == nil {
+					continue
+				}
+				call.UserID, call.SessionID = u.ID, &sess.ID
+				if err := o.store.RecordAIUsage(usageCtx, *call); err != nil {
+					slog.Warn("自动化用量落库失败", "phase", call.Phase, "err", err)
+				}
+			}
+		}()
+	}
 	var res *ai.TurnResult
 	invokeEngine := resume == nil || validateResumedTools(toolset, resume.approval.Tools) == nil
 	if invokeEngine {
 		res, err = o.engine.RunTurn(ctx, req)
+		phase := "main"
+		if resume != nil {
+			phase = "resume"
+		}
+		usage = turnUsage(res, channelKind(channel), req.Model, phase, "")
 	} else {
 		res = invalidatedApprovalResult(resume.approval.Tools, req.OnEvent)
 	}
@@ -796,6 +819,14 @@ func (o *Orchestrator) runTurn(
 	markPendingApprovalSteps(res)
 	if resume != nil {
 		mergeApprovalProgress(res, resume.progress)
+		// Before per-attempt metering, paused progress carried unbilled
+		// usage. New checkpoints carry none because the pause commits it.
+		if resume.progress != nil && resume.progress.Usage != (ai.Usage{}) {
+			if usage == nil {
+				usage = turnUsage(resume.progress, channelKind(channel), req.Model, "main", "")
+			}
+			usage.InputTokens, usage.OutputTokens = res.Usage.InputTokens, res.Usage.OutputTokens
+		}
 	}
 	if res.PendingApproval != nil {
 		if durableTurn == nil || !req.RequireApproval || req.Mode != ai.TurnModeDeep || req.DisableSession {
@@ -806,14 +837,16 @@ func (o *Orchestrator) runTurn(
 			return TurnReply{TurnID: durableTurn.ID}, pendingErr
 		}
 		res.ExperienceExposures = turnExposures(turnSkills, resume)
-		progress, pendingErr := json.Marshal(res)
+		checkpoint := *res
+		checkpoint.Usage = ai.Usage{}
+		progress, pendingErr := json.Marshal(checkpoint)
 		if pendingErr != nil {
 			return TurnReply{TurnID: durableTurn.ID}, pendingErr
 		}
 		pauseCtx, pauseCancel := turnFinalizationContext(ctx)
 		defer pauseCancel()
 		pending, pendingErr := o.store.PauseConversationTurn(pauseCtx, durableTurn.ID, durableTurn.Attempts,
-			res.PendingApproval.CheckPointID, res.EngineSession, pendingTools, progress)
+			res.PendingApproval.CheckPointID, res.EngineSession, pendingTools, progress, usage)
 		if pendingErr != nil {
 			return TurnReply{TurnID: durableTurn.ID}, pendingErr
 		}
@@ -837,6 +870,11 @@ func (o *Orchestrator) runTurn(
 			"session", sess.ID, "reply_len", len(res.Text), "out_tokens", res.Usage.OutputTokens,
 			"finish_reason", res.FinishReason, "tool_calls", countToolCalls(res.Steps))
 		repaired, rerr := o.repairDegenerateTurn(ctx, req, res, onDelta)
+		repairUsage = turnUsage(repaired, channelKind(channel), req.Model, "repair", visibleReplyRepairReason(res))
+		if repairUsage != nil {
+			slog.Info("答复整理调用", "session", sess.ID, "route", repairUsage.Route, "reason", repairUsage.Reason, "accepted", rerr == nil,
+				"in_tokens", repairUsage.InputTokens, "out_tokens", repairUsage.OutputTokens)
+		}
 		if rerr != nil {
 			slog.Warn("可见答复整理失败，使用系统说明", "session", sess.ID, "err", rerr)
 			o.noteEngineResult(req.Model, false, rerr)
@@ -853,8 +891,15 @@ func (o *Orchestrator) runTurn(
 		o.noteEngineResult(req.Model, true, nil)
 	}
 	res.Text = sanitizeTurnOutput(res.Text, automationOptions.JSONOutput)
-	slog.Info("轮次完成", "session", sess.ID, "route", diag.Route, "dur", time.Since(start).Round(time.Millisecond),
-		"steps", len(res.Steps), "in_tokens", res.Usage.InputTokens, "out_tokens", res.Usage.OutputTokens,
+	var total ai.Usage
+	for _, call := range []*store.AIUsage{usage, repairUsage} {
+		if call != nil {
+			total.InputTokens += call.InputTokens
+			total.OutputTokens += call.OutputTokens
+		}
+	}
+	slog.Info("轮次完成", "session", sess.ID, "route", diag.Route, "repair", repairUsage != nil, "dur", time.Since(start).Round(time.Millisecond),
+		"steps", len(res.Steps), "in_tokens", total.InputTokens, "out_tokens", total.OutputTokens,
 		"reply_len", len(res.Text), "finish_reason", res.FinishReason)
 	slog.Debug("轮次答复", "session", sess.ID, "reply_len", len(res.Text), "reply_sha", contentHash(res.Text))
 	storedReply := normalizeAssistantReply(channel, res.Text)
@@ -869,15 +914,10 @@ func (o *Orchestrator) runTurn(
 	if internal {
 		// Scheduler/event ledgers own idempotency and delivery for internal turns.
 		o.recordActionTurn(finalizeCtx, u, sess, channel, text, actionAudit, res, diag)
-		o.recordUsage(finalizeCtx, u.ID, &sess.ID, channelKind(channel), req.Model, res.Usage)
 		return TurnReply{Text: res.Text, Actions: resultActions, Execution: &execution}, nil
 	}
 
 	action := buildActionTurnInput(u, sess, channel, text, actionAudit, res, diag)
-	usage := &store.AIUsage{
-		UserID: u.ID, SessionID: &sess.ID, Kind: channelKind(channel), Model: req.Model,
-		InputTokens: res.Usage.InputTokens, OutputTokens: res.Usage.OutputTokens,
-	}
 	assistantMsgID, err := o.store.CompleteConversationTurn(finalizeCtx, store.ConversationTurnCompletion{
 		TurnID:           durableTurn.ID,
 		ExpectedAttempt:  durableTurn.Attempts,
@@ -887,6 +927,7 @@ func (o *Orchestrator) runTurn(
 		EngineSession:    res.EngineSession,
 		Action:           action,
 		Usage:            usage,
+		RepairUsage:      repairUsage,
 		EnqueueMemory:    true,
 		MemoryEvidence:   verifiedMemoryToolEvidence(toolset, res.Steps),
 		MemorySourceText: &memorySourceText,
@@ -1120,8 +1161,6 @@ func (o *Orchestrator) repairDegenerateTurn(ctx context.Context, req *ai.TurnReq
 		return res, errors.New("答复整理未能生成完整的正文")
 	}
 	res.Steps = append(append(make([]ai.Step, 0, len(first.Steps)+len(res.Steps)), first.Steps...), res.Steps...)
-	res.Usage.InputTokens += first.Usage.InputTokens
-	res.Usage.OutputTokens += first.Usage.OutputTokens
 	if first.FinishReason != "agent_error" {
 		res.EngineSession = first.EngineSession
 	}
@@ -2395,6 +2434,23 @@ func (o *Orchestrator) embedMessage(id int64, content string) {
 	}
 }
 
+// turnUsage snapshots one engine invocation before combining execution
+// evidence. Empty ModelRoute is the native configured API path in Eino.
+func turnUsage(result *ai.TurnResult, kind, model, phase, reason string) *store.AIUsage {
+	if result == nil {
+		return nil
+	}
+	route := result.ModelRoute
+	switch route {
+	case "":
+		route = "api"
+	case "api_quota", "api_quota_retry", "api_model_override":
+		reason = strings.TrimPrefix(route, "api_")
+		route = "api"
+	}
+	return &store.AIUsage{Kind: kind, Model: model, Route: route, Phase: phase, Reason: reason, InputTokens: result.Usage.InputTokens, OutputTokens: result.Usage.OutputTokens}
+}
+
 // recordUsage 记一笔模型用量（零用量不记；失败只记日志）。
 func (o *Orchestrator) recordUsage(ctx context.Context, userID int64, sessionID *int64, kind, model string, u ai.Usage) {
 	if o == nil || o.store == nil {
@@ -2404,7 +2460,7 @@ func (o *Orchestrator) recordUsage(ctx context.Context, userID int64, sessionID 
 		return
 	}
 	if err := o.store.RecordAIUsage(ctx, store.AIUsage{
-		UserID: userID, SessionID: sessionID, Kind: kind, Model: model,
+		UserID: userID, SessionID: sessionID, Kind: kind, Model: model, Route: "api", Phase: "background",
 		InputTokens: u.InputTokens, OutputTokens: u.OutputTokens,
 	}); err != nil {
 		slog.Warn("AI 用量落库失败", "err", err)

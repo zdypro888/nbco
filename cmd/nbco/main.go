@@ -264,7 +264,7 @@ func run(configPath string, checkConfig bool) error {
 		}
 		if userID > 0 && (res.Usage.InputTokens > 0 || res.Usage.OutputTokens > 0) {
 			if err := st.RecordAIUsage(actx, store.AIUsage{
-				UserID: userID, Kind: "subcall_" + purpose, Model: model,
+				UserID: userID, Kind: "subcall_" + purpose, Model: model, Route: "api", Phase: "background",
 				InputTokens: res.Usage.InputTokens, OutputTokens: res.Usage.OutputTokens,
 			}); err != nil {
 				slog.Warn("AI 子调用用量落库失败", "purpose", purpose, "err", err)

@@ -57,10 +57,10 @@ nodes:
       anchor:
         file: store/conversation_turns.go
         symbol: ConversationTurnCompletion
-        hash: sha256:9f843d772f32d48d309f4fcd72d0ce7fbb851d4ab92e3aa7e1babaaed50c73d0
-        struct_hash: sha256:272d3658b9b9a0e98ee1d1bdcc4303e02250961f0009ec65e5f776c10ff0e60a
-        doc_struct_hash: sha256:272d3658b9b9a0e98ee1d1bdcc4303e02250961f0009ec65e5f776c10ff0e60a
-        lines: [46, 58]
+        hash: sha256:02c5fe54f5efa812e9073185c7908cd04b978b9d66e2256ef55fa992b9dec04e
+        struct_hash: sha256:cab4deebeae9f7d5d34062643bae6839ab25680169b6c946061a33794f948cb0
+        doc_struct_hash: sha256:cab4deebeae9f7d5d34062643bae6839ab25680169b6c946061a33794f948cb0
+        lines: [49, 64]
       status: undigested
       since: 2026-08-19T15:38:18.043251Z
     - id: store/conversation_turns.go#scanConversationTurn
@@ -112,10 +112,10 @@ nodes:
       anchor:
         file: store/conversation_turns.go
         symbol: Store.CompleteConversationTurn
-        hash: sha256:690a6c14de98f1b5ef18f606bb51a597b9bdd4c3acff46f31f2324d56d333e7e
-        struct_hash: sha256:743776aa1c617ef868dea30aed6b30242abb17dd2cb7b6bb5807818de052f36c
-        doc_struct_hash: sha256:5cc84083fdd8aa128742013941e39b96cdbd92a1efea609f0a604b1f833ac609
-        lines: [170, 267]
+        hash: sha256:0886ab07642e3651d3fb87e71338e550e42b3211f2996e5c9e748e01fab2607d
+        struct_hash: sha256:0e2da0f776deea8fbdf1ade42a2fdc91511cc3a12188b4b49054a8a3fdd17dca
+        doc_struct_hash: sha256:0b43025dd8afa1a123a0f933df90e98004235253dccc4a5477b445c08a716547
+        lines: [178, 267]
       status: fresh
       since: 2026-07-25T10:14:40.50635Z
     - id: store/conversation_turns.go#insertActionTurn

@@ -6,7 +6,7 @@ nodes:
         file: cmd/nbco/main.go
         hash: sha256:338694fc4da4dbad4a81d1276e163135703d2b5aec126c0899708053cbbf3923
         lines: [0, 0]
-      status: fresh
+      status: suspect
       since: 2026-07-19T18:32:51.345695Z
       entries:
         - id: e_5196ad49
@@ -70,9 +70,9 @@ nodes:
       anchor:
         file: cmd/nbco/main.go
         symbol: run
-        hash: sha256:d016d6787ce3ce3afdc933485a775943b30975d8d6159502ea571ea5918916d5
-        struct_hash: sha256:02b5b4aaa04f3ca02cedb1d68bea889e5f76459b7acd7f41085fdf337a07fbc3
-        doc_struct_hash: sha256:02b5b4aaa04f3ca02cedb1d68bea889e5f76459b7acd7f41085fdf337a07fbc3
+        hash: sha256:42cfb4c4e892f4ce8753d36f9e24a22df45abed81adbc20c7ecffba3d06aedfb
+        struct_hash: sha256:56f245f47e1e593f73fa1c3273c973b68f67cda7dc8df3cd287d168932f1675e
+        doc_struct_hash: sha256:56f245f47e1e593f73fa1c3273c973b68f67cda7dc8df3cd287d168932f1675e
         lines: [92, 361]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z

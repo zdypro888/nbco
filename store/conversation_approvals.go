@@ -7,6 +7,8 @@ import (
 	"errors"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 var ErrApprovalExpired = errors.New("approval expired")
@@ -71,7 +73,7 @@ func validateApprovalTools(tools []ConversationApprovalTool) error {
 // PauseConversationTurn publishes a native checkpoint only after its private
 // state is durable. A stale executor cannot pause a terminal or newer attempt.
 func (s *Store) PauseConversationTurn(ctx context.Context, turnID int64, attempt int,
-	checkpointID, engineSession string, tools []ConversationApprovalTool, progress json.RawMessage) (*ConversationApproval, error) {
+	checkpointID, engineSession string, tools []ConversationApprovalTool, progress json.RawMessage, usage ...*AIUsage) (*ConversationApproval, error) {
 	if turnID <= 0 || attempt <= 0 || strings.TrimSpace(checkpointID) == "" || strings.TrimSpace(engineSession) == "" {
 		return nil, ErrConflict
 	}
@@ -94,13 +96,17 @@ func (s *Store) PauseConversationTurn(ctx context.Context, turnID int64, attempt
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	tag, err := tx.Exec(ctx, `UPDATE conversation_turns SET status='awaiting_approval', engine_session=$3, updated_at=now()
-	 WHERE id=$1 AND status='running' AND attempts=$2`, turnID, attempt, engineSession)
+	turn := ConversationTurn{ID: turnID, Attempts: attempt}
+	err = tx.QueryRow(ctx, `UPDATE conversation_turns SET status='awaiting_approval', engine_session=$3, updated_at=now()
+        WHERE id=$1 AND status='running' AND attempts=$2 RETURNING user_id,session_id`, turnID, attempt, engineSession).Scan(&turn.UserID, &turn.SessionID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrConflict
+	}
 	if err != nil {
 		return nil, err
 	}
-	if tag.RowsAffected() != 1 {
-		return nil, ErrConflict
+	if err := insertTurnUsage(ctx, tx, &turn, usage...); err != nil {
+		return nil, err
 	}
 	approval, err := scanConversationApproval(tx.QueryRow(ctx, `INSERT INTO conversation_approvals
 	 (turn_id,checkpoint_id,engine_session,tools,progress,consent_key) VALUES ($1,$2,$3,$4,$5,$6)
@@ -268,10 +274,19 @@ func mergeApprovalDecisions(a *ConversationApproval, incoming map[string]bool) e
 
 // FailConversationTurnAttempt prevents late completion cleanup from mutating a
 // newer execution. Running attempts are not automatically resumed or reclaimed.
-func (s *Store) FailConversationTurnAttempt(ctx context.Context, turnID int64, attempt int, cause string) error {
-	_, err := s.pool.Exec(ctx, `UPDATE conversation_turns SET status='failed',last_error=$3,completed_at=now(),updated_at=now()
-	 WHERE id=$1 AND status='running' AND attempts=$2`, turnID, attempt, truncateRunes(strings.TrimSpace(cause), 2000))
-	return wrapErr(err)
+func (s *Store) FailConversationTurnAttempt(ctx context.Context, turnID int64, attempt int, cause string, usage ...*AIUsage) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		turn := ConversationTurn{ID: turnID, Attempts: attempt}
+		err := tx.QueryRow(ctx, `UPDATE conversation_turns SET status='failed',last_error=$3,completed_at=now(),updated_at=now()
+            WHERE id=$1 AND status='running' AND attempts=$2 RETURNING user_id,session_id`, turnID, attempt, truncateRunes(strings.TrimSpace(cause), 2000)).Scan(&turn.UserID, &turn.SessionID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return wrapErr(err)
+		}
+		return insertTurnUsage(ctx, tx, &turn, usage...)
+	})
 }
 
 // RevokeConversationApprovalGrants closes unconsumed grants when a resumed

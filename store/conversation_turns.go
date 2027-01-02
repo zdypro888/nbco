@@ -55,6 +55,7 @@ type ConversationTurnCompletion struct {
 	EngineSession    string
 	Action           *ActionTurnInput
 	Usage            *AIUsage
+	RepairUsage      *AIUsage
 	EnqueueMemory    bool
 	MemoryEvidence   string
 	MemorySourceText *string
@@ -242,19 +243,8 @@ func (s *Store) CompleteConversationTurn(ctx context.Context, in ConversationTur
 			return 0, err
 		}
 	}
-	if in.Usage != nil && (in.Usage.InputTokens != 0 || in.Usage.OutputTokens != 0) {
-		usage := *in.Usage
-		sessionID := turn.SessionID
-		usage.UserID = turn.UserID
-		usage.SessionID = &sessionID
-		if _, err := tx.Exec(ctx,
-			`INSERT INTO ai_usage
-			   (user_id, session_id, kind, model, input_tokens, output_tokens, goal_id, conversation_turn_id)
-			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-			usage.UserID, usage.SessionID, usage.Kind, usage.Model,
-			usage.InputTokens, usage.OutputTokens, usage.GoalID, turn.ID); err != nil {
-			return 0, wrapErr(err)
-		}
+	if err := insertTurnUsage(ctx, tx, turn, in.Usage, in.RepairUsage); err != nil {
+		return 0, err
 	}
 	if in.EnqueueMemory {
 		if _, err := tx.Exec(ctx,

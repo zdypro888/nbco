@@ -58,47 +58,95 @@ func memoryTools(d Deps, u *store.User) []ai.Tool {
 				return b.String(), nil
 			})),
 
-		tool("ai_usage_stats", "查看 AI 用量统计：今天/7天/30天 token 总量与调用次数，7天内按人排行，以及按战略目标的执行成本。"+
+		tool("ai_usage_stats", "查看业务时区今天、近7天和30天的调用和 token 统计，按通道、用途和回退原因区分，含按人排行和战略目标执行成本。"+
 			"注意：目标维度只反映 AI 员工执行成本（worker 调用模型），不含对话/催办/周报等系统轮次，也未归因的目标为空——评估目标 ROI 时以 worker 执行成本为准。",
 			obj(nil),
 			func(ctx context.Context, _ json.RawMessage) (string, error) {
-				now := time.Now()
-				var b strings.Builder
-				for _, r := range []struct {
-					label string
-					since time.Time
-				}{
-					{"今天", now.Truncate(24 * time.Hour)},
-					{"近7天", now.AddDate(0, 0, -7)},
-					{"近30天", now.AddDate(0, 0, -30)},
-				} {
-					t, err := d.Store.AIUsageSince(ctx, r.since)
-					if err != nil {
-						return "", err
-					}
-					fmt.Fprintf(&b, "%s：%d 次调用，输入 %d / 输出 %d tokens\n", r.label, t.Calls, t.InputTokens, t.OutputTokens)
-				}
-				rows, err := d.Store.AIUsageByUserSince(ctx, now.AddDate(0, 0, -7))
-				if err != nil {
-					return "", err
-				}
-				if len(rows) > 0 {
-					b.WriteString("\n近7天按人（含 AI 员工）：\n")
-					for _, r := range rows {
-						fmt.Fprintf(&b, "- %s：%d 次，输入 %d / 输出 %d\n", r.Name, r.Calls, r.InputTokens, r.OutputTokens)
-					}
-				}
-				goals, err := d.Store.AIUsageByGoalSince(ctx, now.AddDate(0, 0, -30))
-				if err != nil {
-					return "", err
-				}
-				if len(goals) > 0 {
-					b.WriteString("\n近30天按战略目标（仅 worker 执行成本）：\n")
-					for _, g := range goals {
-						fmt.Fprintf(&b, "- %s（%s）：%d 次，输入 %d / 输出 %d\n", g.Title, internalRef("目标", g.GoalID), g.Calls, g.InputTokens, g.OutputTokens)
-					}
-				}
-				return b.String(), nil
+				return usageReport(ctx, d, time.Now())
 			}),
 	}
+}
+
+func usageDayStart(now time.Time, zone *time.Location) time.Time {
+	if zone == nil {
+		zone = time.UTC
+	}
+	year, month, day := now.In(zone).Date()
+	return time.Date(year, month, day, 0, 0, 0, 0, zone)
+}
+
+func usageReport(ctx context.Context, d Deps, now time.Time) (string, error) {
+	today := usageDayStart(now, d.TZ)
+	now = now.In(today.Location())
+	var b strings.Builder
+	fmt.Fprintf(&b, "业务时区 %s，按引擎调用记录汇总。历史合计保留为未归因，金额以供应商账单为准。\n", today.Location())
+	for _, r := range []struct {
+		label string
+		since time.Time
+	}{
+		{"今天", today}, {"近7天", now.AddDate(0, 0, -7)}, {"近30天", now.AddDate(0, 0, -30)},
+	} {
+		groups, err := d.Store.AIUsageByRouteSince(ctx, r.since)
+		if err != nil {
+			return "", err
+		}
+		var t store.AIUsageTotal
+		for _, g := range groups {
+			t.Calls += g.Calls
+			t.InputTokens += g.InputTokens
+			t.OutputTokens += g.OutputTokens
+		}
+		fmt.Fprintf(&b, "%s：%d 次调用，输入 %d / 输出 %d tokens\n", r.label, t.Calls, t.InputTokens, t.OutputTokens)
+		for _, g := range groups {
+			fmt.Fprintf(&b, "- %s：%d 次，输入 %d / 输出 %d", usageRouteLabel(g), g.Calls, g.InputTokens, g.OutputTokens)
+			if g.MissingTokens > 0 {
+				fmt.Fprintf(&b, "（%d 次未上报 token）", g.MissingTokens)
+			}
+			b.WriteByte('\n')
+		}
+	}
+	rows, err := d.Store.AIUsageByUserSince(ctx, now.AddDate(0, 0, -7))
+	if err != nil {
+		return "", err
+	}
+	if len(rows) > 0 {
+		b.WriteString("\n近7天按人（含 AI 员工）：\n")
+		for _, r := range rows {
+			fmt.Fprintf(&b, "- %s：%d 次，输入 %d / 输出 %d\n", r.Name, r.Calls, r.InputTokens, r.OutputTokens)
+		}
+	}
+	goals, err := d.Store.AIUsageByGoalSince(ctx, now.AddDate(0, 0, -30))
+	if err != nil {
+		return "", err
+	}
+	if len(goals) > 0 {
+		b.WriteString("\n近30天按战略目标（仅 worker 执行成本）：\n")
+		for _, g := range goals {
+			fmt.Fprintf(&b, "- %s（%s）：%d 次，输入 %d / 输出 %d\n", g.Title, internalRef("目标", g.GoalID), g.Calls, g.InputTokens, g.OutputTokens)
+		}
+	}
+	return b.String(), nil
+}
+
+func usageRouteLabel(g store.AIUsageByRoute) string {
+	route := map[string]string{"codex": "Codex", "api": "API"}[g.Route]
+	if route == "" {
+		return "未归因"
+	}
+	phase := map[string]string{"main": "主调用", "resume": "审批续跑", "repair": "答复整理", "background": "后台调用"}[g.Phase]
+	if g.Phase == "background" {
+		if name := map[string]string{"memory_miner": "记忆提取", "worker_llm": "工作机", "automation_assessment": "自动化核验", "compact": "上下文压缩"}[g.Kind]; name != "" {
+			phase = name
+		} else if g.Kind != "" {
+			phase += " · " + g.Kind
+		}
+	}
+	reason := map[string]string{"quota": "额度预检已满", "quota_retry": "额度复核已满", "model_override": "临时模型", "output_limit": "输出上限", "empty_reply": "缺少正文", "agent_error": "执行中断"}[g.Reason]
+	if phase != "" {
+		route += " · " + phase
+	}
+	if reason != "" {
+		route += " · " + reason
+	}
+	return route
 }

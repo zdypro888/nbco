@@ -1,0 +1,32 @@
+schema: 1
+nodes:
+    - id: tools/usage_test.go
+      level: file
+      anchor:
+        file: tools/usage_test.go
+        hash: sha256:419453410dfd36bc7d647c555119827ea8c9d8f78c02552ed225652752970455
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T07:35:21.850633Z
+    - id: tools/usage_test.go#TestUsageDayStartFollowsBusinessCalendar
+      level: function
+      anchor:
+        file: tools/usage_test.go
+        symbol: TestUsageDayStartFollowsBusinessCalendar
+        hash: sha256:8f289b5f7487604b88cfc3acdd1c329441ebdcd4b75655de560e8f2e2e8940f7
+        struct_hash: sha256:e5a728d79deb1e5a40ce1ec47230493235b08dc2d1ddbd1f548611ec6c8c19de
+        doc_struct_hash: sha256:e5a728d79deb1e5a40ce1ec47230493235b08dc2d1ddbd1f548611ec6c8c19de
+        lines: [9, 35]
+      status: fresh
+      since: 2027-01-02T07:35:21.850608Z
+    - id: tools/usage_test.go#TestUsageReportKeepsHistoricalTotalsAndSeparatesRoutes
+      level: function
+      anchor:
+        file: tools/usage_test.go
+        symbol: TestUsageReportKeepsHistoricalTotalsAndSeparatesRoutes
+        hash: sha256:803a6a75454b4bc53477443fa9628fb01c3fcb6d030a3a084381a8fa3a5eb91e
+        struct_hash: sha256:ca00178567e9d9f1cdf6d8f404aebbe1ba476c40148118800ed25984fde27886
+        doc_struct_hash: sha256:ca00178567e9d9f1cdf6d8f404aebbe1ba476c40148118800ed25984fde27886
+        lines: [37, 69]
+      status: fresh
+      since: 2027-01-02T07:35:21.850973Z

@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: tools/memory.go
         symbol: memoryTools
-        hash: sha256:3ebf461e9c3046c29c85aa9458bf9a4eb73c71bb174e91e32130e9d8bb41a818
-        struct_hash: sha256:6d9baabca1ef831ebff6a8126dd5db4a949b8f1697b979025db6af647a946430
-        doc_struct_hash: sha256:893f7a19543ec6e6de5d7de725d17e5aaba131dec5482a6142f515be499f8651
-        lines: [17, 104]
+        hash: sha256:160e2fb501845345b38204b7e6a25fe73576439fcda9bafc1340feab5defcaaf
+        struct_hash: sha256:93a5cc98b8c842b1308534e18a7f98144299976ccf286a25c8330bf5ea724a96
+        doc_struct_hash: sha256:b017cfed041f34a0bf87548ae34d21bce89a5fd3adafd037403e0511d5a49395
+        lines: [17, 68]
       status: fresh
       since: 2026-07-19T18:32:51.345695Z
       entries:
@@ -38,6 +38,14 @@ nodes:
           at: 2027-01-01T14:38:08.366506Z
           confirmed_at: 2027-01-01T14:38:08.732988Z
           author: codex
+          superseded_by: e_c3d608ad
+        - id: e_c3d608ad
+          kind: contract
+          text: 今天以 Deps.TZ 的当地日期构造午夜，缺少时区时用 UTC。7/30 天仍为滚动窗口；AIUsageByRouteSince 按时间戳筛选，本身不做日期换算。
+          confidence: verified
+          at: 2027-01-02T07:35:22.787136Z
+          confirmed_at: 2027-01-02T07:35:23.219313Z
+          author: codex
       keywords:
         - ai_usage_stats
         - 用量统计
@@ -46,3 +54,36 @@ nodes:
         - 自然日
         - utc
         - token
+    - id: tools/memory.go#usageDayStart
+      level: function
+      anchor:
+        file: tools/memory.go
+        symbol: usageDayStart
+        hash: sha256:1757fd4f3ce0203ce5fb08a16d864892cd4b99f7c98d1b53008824f212c5c600
+        struct_hash: sha256:933fe394b7b8777e5715db209db471b54f78eddd65d40406f5ebaff686a18a0c
+        doc_struct_hash: sha256:933fe394b7b8777e5715db209db471b54f78eddd65d40406f5ebaff686a18a0c
+        lines: [70, 76]
+      status: fresh
+      since: 2027-01-02T07:35:21.847049Z
+    - id: tools/memory.go#usageReport
+      level: function
+      anchor:
+        file: tools/memory.go
+        symbol: usageReport
+        hash: sha256:9e918900582c9a3c1efa28bb33ea676558609081c2f1ebd97e56c7976f6dc194
+        struct_hash: sha256:b534fa2611e310df75f50521bd03f4a1160742207536fa11eb786a68deb7a9bd
+        doc_struct_hash: sha256:b534fa2611e310df75f50521bd03f4a1160742207536fa11eb786a68deb7a9bd
+        lines: [78, 129]
+      status: fresh
+      since: 2027-01-02T07:35:21.847889Z
+    - id: tools/memory.go#usageRouteLabel
+      level: function
+      anchor:
+        file: tools/memory.go
+        symbol: usageRouteLabel
+        hash: sha256:ee2ee5e42fa7eb115f0754f44a900c6741397cafbad20ad9fb842d698f932857
+        struct_hash: sha256:b1c2f26c123c680c75a73f8a3e898e83c85ac531285464aba792df9ce73e43a5
+        doc_struct_hash: sha256:b1c2f26c123c680c75a73f8a3e898e83c85ac531285464aba792df9ce73e43a5
+        lines: [131, 152]
+      status: fresh
+      since: 2027-01-02T07:35:21.848655Z
