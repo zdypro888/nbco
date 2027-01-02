@@ -1198,10 +1198,10 @@ nodes:
       anchor:
         file: gateway/httpapi/httpapi.go
         symbol: Server.handleWorkerSubmit
-        hash: sha256:4858d127bcc1d122bacb356f57c4e8f7d0659de7e7e9ea3e2a7bc32ecbb861f9
-        struct_hash: sha256:667e45fabee60ebe9e4a2cee3c150ef0bb71bc28cad841ed1094e70130dd50f4
-        doc_struct_hash: sha256:f06a9d9357ca80fcf919885b4d6b4cf87849d2c4abc61525390c0e6e73a71bf4
-        lines: [3283, 3476]
+        hash: sha256:369b3bf1c838a9daaea6e5aeb44f13bdac48d760e4f89483e2e11fa07785855b
+        struct_hash: sha256:884e94b07b9b9377e1666186cab6feca32a9f323884e56f5f172616b40f043ce
+        doc_struct_hash: sha256:db05eafa7d9847b54f5d9c619b485f9797497c6f5496d0965d0e487965082267
+        lines: [3577, 3775]
       status: undigested
       since: 2026-07-19T18:32:51.345695Z
     - id: gateway/httpapi/httpapi.go#workerRunFinishedEventDetail

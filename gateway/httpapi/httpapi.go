@@ -3714,7 +3714,11 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 	// Derived durable state is now complete. Only then wake dependent work and
 	// publish completion events; every operation below is idempotent on replay.
-	if task != nil && task.Status == store.TaskAccepted {
+	// Replaying a receipt can return today's task. Never publish effects
+	// for a later revision using the old finalization key.
+	target := run.SubmittedTask()
+	sameSubmission := task != nil && target.TaskID == task.ID && target.Revision == task.Revision
+	if sameSubmission && task.Status == store.TaskAccepted {
 		if err := tools.FireReadyDependents(ctx, s.deps, task.ID); err != nil {
 			slog.Warn("worker 完成后的依赖事件入队失败，将等待同一提交重试", "run", run.ID, "task", task.ID, "err", err)
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "依赖任务事件暂未完成入队，请重试同一提交"})
@@ -3728,7 +3732,8 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if s.bus != nil && task != nil {
+	completionKey := store.WorkerCompletionEventKey(runID, finalization.ID)
+	if s.bus != nil && sameSubmission {
 		events := tools.Deps{Store: s.store, Events: s.bus}
 		if !tools.EnqueueChainReviews(ctx, events, u, chain) {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "上级任务验收通知暂未完成入队，请重试同一提交"})
@@ -3739,7 +3744,7 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 			extra = fmt.Sprintf(" 已抽取 %d 条学习候选，可用 list_learning_candidates 审核。", learned)
 		}
 		if task.Status == store.TaskDone {
-			if !tools.EnqueueReview(ctx, events, task, u.ID, fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalization.ID),
+			if !tools.EnqueueReview(ctx, events, task, u.ID, completionKey,
 				fmt.Sprintf("AI 员工「%s」提交了任务「%s」（任务内部编号 %d）待你验收。提交摘要：%s%s",
 					u.Name, task.Title, task.ID, truncateRunes(req.Summary, 400), extra),
 				fmt.Sprintf("AI 员工「%s」提交了任务「%s」（任务内部编号 %d），你是指定验收人。", u.Name, task.Title, task.ID)) {
@@ -3747,7 +3752,7 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		} else if task.AssignerID != u.ID {
-			if !s.bus.EnqueueRequiredOnce(fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalization.ID), "任务执行结束", task.AssignerID,
+			if !s.bus.EnqueueRequiredOnce(completionKey, "任务执行结束", task.AssignerID,
 				fmt.Sprintf("AI 员工「%s」已完成任务「%s」（任务内部编号 %d），任务已归入历史。执行摘要：%s%s",
 					u.Name, task.Title, task.ID, truncateRunes(req.Summary, 400), extra)) {
 				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "完成通知暂未完成入队，请重试同一提交"})
@@ -3755,7 +3760,7 @@ func (s *Server) handleWorkerSubmit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else if s.bus != nil && task == nil && run.RequestedBy != u.ID {
-		if !s.bus.EnqueueRequiredOnce(fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalization.ID),
+		if !s.bus.EnqueueRequiredOnce(completionKey,
 			"Worker 执行结束", run.RequestedBy, workerRunFinishedEventDetail(u.Name, run)) {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "完成通知暂未完成入队，请重试同一提交"})
 			return

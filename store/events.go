@@ -17,6 +17,11 @@ func TaskReviewEventKey(id, revision int64) string {
 	return fmt.Sprintf("task:%d:review:%d", id, revision)
 }
 
+// WorkerCompletionEventKey stays identical across retries and upgrades.
+func WorkerCompletionEventKey(runID int64, finalizationID string) string {
+	return fmt.Sprintf("worker-run:%d:finalization:%s:completed", runID, finalizationID)
+}
+
 // ReviewTarget is resolved only from a typed occurrence or the original
 // worker finalization. A description, including any AI rewrite, is never a link.
 type ReviewTarget struct {
@@ -36,30 +41,53 @@ func (e *Event) ReviewTaskID() int64 {
 	return e.reviewTarget().TaskID
 }
 
-// EventReviewTarget preserves the existing worker delivery key on retries.
-// completeWorkerRun increments the claimed task revision exactly once.
+// SubmittedTask identifies the immutable submission, even after a review,
+// reassignment or new execution. completeWorkerRun advances the claimed revision
+// once. A manual review always advances it again.
+func (r *WorkerRun) SubmittedTask() ReviewTarget {
+	if r.TaskID == nil || r.TaskRevision == nil {
+		return ReviewTarget{}
+	}
+	return ReviewTarget{*r.TaskID, *r.TaskRevision + 1}
+}
+
 func (s *Store) EventReviewTarget(ctx context.Context, e *Event) (ReviewTarget, error) {
 	if target := e.reviewTarget(); target.TaskID > 0 {
 		return target, nil
 	}
-	if e.Kind != "任务提交待验收" || !strings.HasPrefix(e.SourceKey, "worker-run:") || !strings.HasSuffix(e.SourceKey, ":completed") {
+	source, ok := strings.CutPrefix(e.SourceKey, "worker-run:")
+	if !ok {
 		return ReviewTarget{}, nil
 	}
-	id, finalization, ok := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(e.SourceKey, "worker-run:"), ":completed"), ":finalization:")
+	id, tail, ok := strings.Cut(source, ":finalization:")
 	runID, err := strconv.ParseInt(id, 10, 64)
-	if err != nil || !ok || runID <= 0 || finalization == "" {
+	finalization, completed := strings.CutSuffix(tail, ":completed")
+	if !ok || err != nil || runID <= 0 || !completed || finalization == "" || e.SourceKey != WorkerCompletionEventKey(runID, finalization) {
 		return ReviewTarget{}, nil
 	}
-	var target ReviewTarget
-	err = s.pool.QueryRow(ctx, `SELECT r.task_id, r.task_revision+1
-		FROM worker_runs r JOIN worker_run_attempts a ON a.run_id=r.id
-		WHERE r.id=$1 AND a.finalization_id=$2 AND a.finalization_kind=$3
-		  AND a.status='completed' AND r.task_id IS NOT NULL AND r.task_revision IS NOT NULL`,
-		runID, finalization, workerFinalizationComplete).Scan(&target.TaskID, &target.Revision)
+
+	// A direct run has no task. Only automatic acceptance can produce
+	// 'accepted' at the exact submission revision. For later revisions keep
+	// the original target so delivery rechecks and discards stale reminders.
+	var run WorkerRun
+	var current int64
+	var status string
+	err = s.pool.QueryRow(ctx, `SELECT r.task_id,r.task_revision,coalesce(t.revision,0),coalesce(t.status,'')
+        FROM worker_runs r JOIN worker_run_attempts a ON a.run_id=r.id
+        LEFT JOIN tasks t ON t.id=r.task_id
+        WHERE r.id=$1 AND a.finalization_id=$2 AND a.finalization_kind=$3 AND a.status='completed'`,
+		runID, finalization, workerFinalizationComplete).Scan(&run.TaskID, &run.TaskRevision, &current, &status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ReviewTarget{}, ErrNotFound
 	}
-	return target, err
+	if err != nil {
+		return ReviewTarget{}, err
+	}
+	target := run.SubmittedTask()
+	if current == target.Revision && status == TaskAccepted {
+		return ReviewTarget{}, nil
+	}
+	return target, nil
 }
 
 func (s *Store) ReviewIsCurrent(ctx context.Context, target ReviewTarget, userID int64) (bool, error) {

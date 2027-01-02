@@ -65,6 +65,11 @@ func TestWorkerReviewNotifications(t *testing.T) {
 		if replay := actor.request("POST", "/api/worker/submit", payload, "", 200); !strings.Contains(replay, `"replayed":true`) {
 			t.Fatal("submission not replayed")
 		}
+		// Presentation text can be localized after enqueue. The occurrence
+		// still owns its original revision and reviewer list.
+		if _, err := db.Pool().Exec(ctx, `UPDATE events SET kind='Review requested',detail='Localized' WHERE status='pending'`); err != nil {
+			t.Fatal(err)
+		}
 		drainReviewEvents(t, db, bus, 2+i)
 		if got := owner.inbox(""); len(got.Messages) != 1 {
 			t.Fatalf("wrong owner deliveries %+v", got)
@@ -77,6 +82,15 @@ func TestWorkerReviewNotifications(t *testing.T) {
 		must(err)
 		_, _, err = db.ReviewTask(ctx, task.ID, done.Revision, reviewer.ID, store.TaskOutcomeAccepted, "通过")
 		must(err)
+		replay := actor.request("POST", "/api/worker/submit", payload, "", 200)
+		if !strings.Contains(replay, `"replayed":true`) {
+			t.Fatal("late retry was not acknowledged")
+		}
+		var count int
+		must(db.Pool().QueryRow(ctx, "SELECT count(*) FROM events").Scan(&count))
+		if count != 2+i {
+			t.Fatalf("late retry emitted new notifications: %d", count)
+		}
 		if !peer.inbox("").Messages[0].Superseded {
 			t.Fatal("actionable reminder remained after acceptance")
 		}

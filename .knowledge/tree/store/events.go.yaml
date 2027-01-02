@@ -299,10 +299,10 @@ nodes:
       anchor:
         file: store/events.go
         symbol: Store.EventReviewTarget
-        hash: sha256:22706d2d3b7d96a225e3722436f68419c4bcbab17ee04f4a762e839c135781c3
-        struct_hash: sha256:d1c26a19f8007bc8fe6504d02123fe709b3517b086e5e32febac7d1424049896
-        doc_struct_hash: sha256:9b095e892333f19dec11726bc77a191c58cc16905eaa1c6cc3ff928f138d485e
-        lines: [39, 63]
+        hash: sha256:d0b92b7b9d5fb8359871a53e45af9188a96cc515c8e85dd79cffb7019eb9b028
+        struct_hash: sha256:d055cfbb5a376aceb4b933281be45536fda9b95df4852c4c7380bf837026244c
+        doc_struct_hash: sha256:d055cfbb5a376aceb4b933281be45536fda9b95df4852c4c7380bf837026244c
+        lines: [54, 91]
       status: fresh
       since: 2026-12-28T16:57:37.23769Z
       entries:
@@ -312,6 +312,14 @@ nodes:
           confidence: inferred
           at: 2026-12-28T16:57:37.964481Z
           author: nbco-local
+          superseded_by: e_fb822600
+        - id: e_fb822600
+          kind: contract
+          text: 同一完成键兼容直接执行、自动通过、待验收。由已完成尝试核验键；只有同一提交版本的 accepted 是自动通过。后来人工验收还会推进版本，必须继续返回原始提交目标让 ReviewIsCurrent 过滤，不能借用新版本。
+          confidence: verified
+          at: 2027-01-02T07:42:48.345694Z
+          confirmed_at: 2027-01-02T07:42:48.743641Z
+          author: codex
       keywords:
         - worker验收
         - 版本
@@ -338,3 +346,25 @@ nodes:
         lines: [80, 80]
       status: fresh
       since: 2026-12-28T16:57:37.239601Z
+    - id: store/events.go#WorkerCompletionEventKey
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: WorkerCompletionEventKey
+        hash: sha256:c9f952877b9ee004665402a7d7141788efc22ca5697b5fa644acff4fab7f8398
+        struct_hash: sha256:6e596f7fa725d3f036c621bf6326f77cf75c2845b1ceff77ee9983772bd69688
+        doc_struct_hash: sha256:aa5b7383c7e271df00d8e5584e9c6f16f8945c49e7724a96eacc005ae0532dae
+        lines: [20, 23]
+      status: fresh
+      since: 2027-01-02T07:42:47.42559Z
+    - id: store/events.go#WorkerRun.SubmittedTask
+      level: function
+      anchor:
+        file: store/events.go
+        symbol: WorkerRun.SubmittedTask
+        hash: sha256:95250abcacf044a71755cbbb8c7a06fb81f292da0ba2e3c502ed8f71c9a7934b
+        struct_hash: sha256:a3fea2b7b869df05dd6f648195b17ba34e2baf2e566e9d9312851078dc2920e4
+        doc_struct_hash: sha256:4502df9ad5ad4816528eb65931dab3c355e73907356b2476fa057994667f5c42
+        lines: [44, 52]
+      status: fresh
+      since: 2027-01-02T07:42:47.426796Z

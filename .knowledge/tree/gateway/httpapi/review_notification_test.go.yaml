@@ -24,10 +24,10 @@ nodes:
       anchor:
         file: gateway/httpapi/review_notification_test.go
         symbol: TestWorkerReviewNotifications
-        hash: sha256:5d1c4e52b7238f358722966606bc447f176e23e5304d776fae6c40353b9c637f
-        struct_hash: sha256:051fe5a19d90e365518f012da9a35e4349e4f2d7f0d93b1a9a30de385f0a510a
-        doc_struct_hash: sha256:051fe5a19d90e365518f012da9a35e4349e4f2d7f0d93b1a9a30de385f0a510a
-        lines: [37, 84]
+        hash: sha256:7fe191127a71bb36b2e9614b6541665cdf207be37b8a8e0191ca22b57c446755
+        struct_hash: sha256:bd2784aa984b38234b4684fb514f125b4324684eb3eb7bcd1702c0af96a6754b
+        doc_struct_hash: sha256:bd2784aa984b38234b4684fb514f125b4324684eb3eb7bcd1702c0af96a6754b
+        lines: [37, 98]
       status: fresh
       since: 2026-12-28T16:57:37.285111Z
     - id: gateway/httpapi/review_notification_test.go#TestReviewNotificationDropsStaleSubmissions

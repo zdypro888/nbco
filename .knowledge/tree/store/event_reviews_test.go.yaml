@@ -1,0 +1,21 @@
+schema: 1
+nodes:
+    - id: store/event_reviews_test.go
+      level: file
+      anchor:
+        file: store/event_reviews_test.go
+        hash: sha256:1a13b2f4b9407ab10132f3a33bd134c3a7029fa5f7ae2bd9517065a292164b68
+        lines: [0, 0]
+      status: undigested
+      since: 2027-01-02T07:42:47.440524Z
+    - id: store/event_reviews_test.go#TestWorkerEventTargetUsesFinalizationAndSubmission
+      level: function
+      anchor:
+        file: store/event_reviews_test.go
+        symbol: TestWorkerEventTargetUsesFinalizationAndSubmission
+        hash: sha256:fc7ce6cb3218cb84bad694566ea8b9a5379f66571c9133a8dd842f32bc2a762b
+        struct_hash: sha256:f83c12be577fafe7e69640a762bfd682336505c8fd9b49baa14f861a9c75fabd
+        doc_struct_hash: sha256:f83c12be577fafe7e69640a762bfd682336505c8fd9b49baa14f861a9c75fabd
+        lines: [11, 72]
+      status: fresh
+      since: 2027-01-02T07:42:47.440455Z
