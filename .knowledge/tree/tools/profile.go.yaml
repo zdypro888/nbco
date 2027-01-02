@@ -116,8 +116,23 @@ nodes:
         struct_hash: sha256:aadba12d6033d5351a3abfe252cf1c0fba0375fb4ada0ebb2d99a3b230d5d0c2
         doc_struct_hash: sha256:aadba12d6033d5351a3abfe252cf1c0fba0375fb4ada0ebb2d99a3b230d5d0c2
         lines: [319, 344]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_d0e2eb53
+          kind: pitfall
+          text: 动态字段生成与写入有两套别名映射。若字段原来不存在，EnsureInfoFields 已提交默认字段后，重试仍按传入名称走 newInfoFieldLookup，可能产生有定义无值的字段。资料自助、管理和批量入口共用此逻辑。
+          confidence: verified
+          at: 2027-01-01T14:37:57.021555Z
+          confirmed_at: 2027-01-01T14:37:57.372921Z
+          author: codex
+      keywords:
+        - 资料写入
+        - 动态字段
+        - 字段别名
+        - 部门
+        - 组别
+        - mobile
     - id: tools/profile.go#missingInfoFieldNames
       level: function
       anchor:
@@ -171,8 +186,22 @@ nodes:
         struct_hash: sha256:7f352a413f21fa3aee3fbf14f4a8279d492ec1e1aad58cd533be6cb5eec6b2f3
         doc_struct_hash: sha256:7f352a413f21fa3aee3fbf14f4a8279d492ec1e1aad58cd533be6cb5eec6b2f3
         lines: [411, 419]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_06189c11
+          kind: pitfall
+          text: 空值归一按英文字母大小写不敏感匹配所有动态字段。像地区代码 NA 这样的字符串也会被当作清空，变为空串后由 UpdateUserInfo 从 JSONB 删除，工具仍然报告更新成功。
+          confidence: verified
+          at: 2027-01-01T14:37:57.884129Z
+          confirmed_at: 2027-01-01T14:37:58.248736Z
+          author: codex
+      keywords:
+        - 地区代码
+        - na
+        - 空值
+        - 用户资料
+        - 删除语义
     - id: tools/profile.go#renderProfiles
       level: function
       anchor:

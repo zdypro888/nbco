@@ -33,3 +33,6 @@ nodes:
         - 数量与单位
         - 单价基准
         - draft.normalize
+        - 货币
+        - 币种
+        - iso 4217

@@ -24,9 +24,25 @@ nodes:
       anchor:
         file: tools/memory.go
         symbol: memoryTools
-        hash: sha256:91e80bdf8f1de201392764c13025b2a347f6ce3d4388631c4725a8197c2f9651
-        struct_hash: sha256:154ef626cf16907f22fb4524293ed640e845c6dd38ed9be6c54e6dbba5ddb9b8
-        doc_struct_hash: sha256:f486183e5efdf6aa0c8ec1905e98fe8b8a6e2d184499b244e59b7fdf803e4034
+        hash: sha256:3ebf461e9c3046c29c85aa9458bf9a4eb73c71bb174e91e32130e9d8bb41a818
+        struct_hash: sha256:6d9baabca1ef831ebff6a8126dd5db4a949b8f1697b979025db6af647a946430
+        doc_struct_hash: sha256:893f7a19543ec6e6de5d7de725d17e5aaba131dec5482a6142f515be499f8651
         lines: [17, 104]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_d592a1ae
+          kind: pitfall
+          text: ai_usage_stats 的“今天”使用 now.Truncate(24*time.Hour) 作为绝对时间下界，绕过 Deps.TZ。AIUsageSince 不会重算日界。东九区在当地 09:00 才重置，凌晨可能带入前一天、白天可能漏掉当天凌晨。
+          confidence: verified
+          at: 2027-01-01T14:38:08.366506Z
+          confirmed_at: 2027-01-01T14:38:08.732988Z
+          author: codex
+      keywords:
+        - ai_usage_stats
+        - 用量统计
+        - 今天
+        - 时区
+        - 自然日
+        - utc
+        - token

@@ -683,8 +683,22 @@ nodes:
         struct_hash: sha256:60f7b4eef4e340eafeeb5a303dce39f6536ed6cea34d60e38191a33e6d15dd10
         doc_struct_hash: sha256:60f7b4eef4e340eafeeb5a303dce39f6536ed6cea34d60e38191a33e6d15dd10
         lines: [1077, 1124]
-      status: undigested
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_b0525095
+          kind: pitfall
+          text: 此处删除身份、工具及审批后以 one_shot 转交 API，只传请求和工具证据。它把首轮用量加到整理结果后才检查整理结果是否截断，首轮 token 多时可使短小且正常结束的二次回复也被拒绝。完成日志沿用主轮 route，ai_usage 仅记聚合用量。
+          confidence: verified
+          at: 2027-01-01T14:37:56.14202Z
+          confirmed_at: 2027-01-01T14:37:56.508192Z
+          author: codex
+      keywords:
+        - 整理答复
+        - 二次调用
+        - finish_reason
+        - token 合并
+        - 费用归因
       lineage:
         - chat/reply_grounding.go#Orchestrator.groundVisibleReply
     - id: chat/chat.go#visibleReplyRepairTimeout
@@ -736,12 +750,28 @@ nodes:
       anchor:
         file: chat/chat.go
         symbol: needsVisibleReplyRepair
-        hash: sha256:3891e92543c4be11bcb497973b384d23a7e7a2fe4ffd80a2c6102db8c2a0c228
-        struct_hash: sha256:16822b37c7b1964ab7dacae0624064b9cf0bcc6ae2f57b9e4867f1f9fce230db
-        doc_struct_hash: sha256:16822b37c7b1964ab7dacae0624064b9cf0bcc6ae2f57b9e4867f1f9fce230db
-        lines: [986, 1011]
-      status: undigested
+        hash: sha256:909ea65639d3220ea2231685d15b541785bef88368ec64c2241879d2306925d8
+        struct_hash: sha256:d3db846c180b6e80286ed25e495a022d4a8d8b6e914862cf7c97a7a7243a0443
+        doc_struct_hash: sha256:d3db846c180b6e80286ed25e495a022d4a8d8b6e914862cf7c97a7a7243a0443
+        lines: [1148, 1173]
+      status: fresh
       since: 2026-07-19T18:32:51.345695Z
+      entries:
+        - id: e_1b0fe192
+          kind: pitfall
+          text: 兼容网关的短答启发式会覆盖明确的 stop。输出用量是整个执行轮的合计，未必对应最终一条可见文本。Codex 主轮额度充足也可因累计用量和短文本组合而进入 API 整理分支，不能仅凭 route 判断本轮是否只有一次调用。
+          confidence: verified
+          at: 2027-01-01T14:37:55.157165Z
+          confirmed_at: 2027-01-01T14:37:55.525532Z
+          author: codex
+      keywords:
+        - 短答
+        - 正常结束
+        - "4000"
+        - 误判截断
+        - codex
+        - api 整理
+        - finish_reason
     - id: chat/chat.go#finishReasonIsTruncated
       level: function
       anchor:
